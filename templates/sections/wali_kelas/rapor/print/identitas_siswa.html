@@ -1,0 +1,1532 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        {% if mode_massal %}
+            Identitas Peserta Didik - Cetak Massal
+        {% else %}
+            Identitas Peserta Didik - {{ siswa.nama }}
+        {% endif %}
+    </title>
+
+    
+    <style>
+        /* =====================================================
+        IDENTITAS PESERTA DIDIK — PREMIUM DOCUMENT
+        SMP UNGGULAN HAMZANWADI
+        ===================================================== */
+
+        @page {
+            size: {{ page_size }};
+            margin: 6mm 14mm 19mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --green: #064e3b;
+            --green-dark: #033b2d;
+            --green-soft: #edf4ef;
+            --gold: #b58a32;
+            --text: #26352e;
+            --muted: #78877e;
+            --border: #dce5df;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+        }
+
+        body {
+            color: var(--text);
+            background: #d5dce2;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 9pt;
+            line-height: 1.45;
+        }
+
+        /* =====================================================
+        KONTEN DOKUMEN
+        ===================================================== */
+
+        .document {
+            position: relative;
+            width: auto;
+            max-width: none;
+            min-height: 0;
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        /* =====================================================
+        KOP SEKOLAH
+        ===================================================== */
+
+        .kop-surat {
+            position: relative;
+            width: 100%;
+            margin-bottom: 16px;
+            padding: 0;
+            border-bottom: 3px double var(--green);
+
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .kop-konten {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 31mm;
+        }
+
+        .kop-logo {
+            display: block;
+            width: 42%;
+            max-height: 29mm;
+            object-fit: contain;
+            object-position: left center;
+            flex-shrink: 0;
+        }
+
+        .kop-pemisah {
+            width: 4px;
+            flex-shrink: 0;
+            background: var(--gold);
+            height: 90px;
+        }
+
+        .kop-teks-kanan {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .kop-izin {
+            padding: 6px 8px;
+            color: #073f35;
+            background: #e8ece9;
+            border-left: 4px solid var(--green);
+            font-size: 9pt;
+            font-weight: 700;
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+        }
+
+        .kop-kontak {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px 12px;
+            padding: 5px 3px;
+            color: var(--green);
+            font-size: 8pt;
+            font-weight: 600;
+        }
+
+        .kop-alamat {
+            display: block;
+            width: calc(100% + 50px);
+            margin-right: -50px;
+            padding: 6px 10px;
+            color: #fff;
+            background: var(--green-dark);
+            font-family: Georgia, serif;
+            font-size: 7pt;
+            line-height: 1.4;
+            text-align: left;
+            border-radius: 15px 0 0 15px;
+        }
+
+        /* =====================================================
+        JUDUL DOKUMEN
+        ===================================================== */
+
+        .document-title {
+            position: relative;
+            margin: 17px 0 15px;
+            padding: 0 0 11px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .document-title .eyebrow {
+            margin-bottom: 4px;
+            color: var(--gold);
+            font-size: 8pt;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .document-title h2 {
+            margin: 0;
+            color: var(--green);
+            font-family: Georgia, serif;
+            font-size: 17pt;
+            letter-spacing: 1.4px;
+        }
+
+        .document-title .title-en {
+            display: block;
+            margin-top: 4px;
+            color: #8c7950;
+            font-size: 9pt;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+        }
+
+        .document-title .subtitle {
+            margin-top: 7px;
+            color: var(--muted);
+            font-size: 8pt;
+        }
+
+        /* =====================================================
+        JUDUL BAGIAN
+        ===================================================== */
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 13px 0 7px;
+            padding: 7px 10px;
+            color: #fff;
+            background: var(--green);
+            border-left: 4px solid var(--gold);
+
+            page-break-after: avoid;
+            break-after: avoid;
+            break-inside: avoid;
+            page-break-inside: avoid;
+
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .section-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 25px;
+            height: 25px;
+            flex-shrink: 0;
+            color: var(--gold);
+            border: 1px solid rgba(255,255,255,.4);
+            font-size: 9pt;
+            font-weight: bold;
+        }
+
+        .section-heading-text {
+            display: inline;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .section-id {
+            font-size: 9pt;
+            font-weight: bold;
+            letter-spacing: .5px;
+        }
+
+        .section-en {
+            color: #d5e3da;
+            font-size: 7.5pt;
+            font-weight: normal;
+            font-style: italic;
+        }
+
+        /* =====================================================
+        TABEL DATA
+        ===================================================== */
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            page-break-inside: auto;
+            break-inside: auto;
+        }
+
+        tr {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        td {
+            padding: 5px 7px;
+            border: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        .label {
+            width: 34%;
+            background: #f1f6f2;
+
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .label-id {
+            display: block;
+            color: #315344;
+            font-size: 8.5pt;
+            font-weight: 600;
+            line-height: 1.25;
+        }
+
+        .label-en {
+            display: block;
+            margin-top: 2px;
+            color: #87958d;
+            font-size: 7pt;
+            font-style: italic;
+            line-height: 1.2;
+        }
+
+        .colon {
+            width: 15px;
+            text-align: center;
+            font-weight: bold;
+            color: #718078;
+        }
+
+        .value {
+            color: var(--text);
+            font-size: 9pt;
+            font-weight: 500;
+            overflow-wrap: anywhere;
+        }
+
+        /* =====================================================
+        IDENTITAS DAN FOTO
+        ===================================================== */
+
+        .identity-layout {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .identity-table {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .photo-area {
+            width: 31mm;
+            flex-shrink: 0;
+            text-align: center;
+        }
+
+        .photo-frame {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 30mm;
+            height: 40mm;
+            padding: 5px;
+            border: 1px solid #9baea2;
+            background: #f8faf8;
+            color: #7b8a80;
+            font-size: 8pt;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .photo-caption {
+            display: block;
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 7pt;
+        }
+
+        /* =====================================================
+        TANDA TANGAN
+        ===================================================== */
+
+        .signature-area {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 27px;
+            flex-direction: column;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .signature {
+            width: 100%;
+            text-align: center;
+            font-size: 8.5pt;
+        }
+
+        .signature-en {
+            display: block;
+            color: var(--muted);
+            font-size: 7.5pt;
+            font-style: italic;
+        }
+
+        .signature-space {
+            height: 58px;
+        }
+
+        .signature-name {
+            display: inline-block;
+            min-width: 150px;
+            border-bottom: 1px solid #333;
+            font-weight: bold !important;
+        }
+
+        /* =====================================================
+        PREMIUM BILINGUAL FOOTER
+        ===================================================== */
+
+        .rps-document-footer {
+            position: absolute !important;
+            left: 14mm !important;
+            right: 14mm !important;
+            bottom: 6mm !important;
+
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 5px;
+
+            width: auto !important;
+            height: auto !important;
+            padding-top: 2.5mm !important;
+
+            border-top: 1px solid #cbd8cf;
+            color: #52675b;
+            font-family: Arial, Helvetica, sans-serif;
+
+            box-sizing: border-box;
+            z-index: 999;
+            pointer-events: none;
+        }
+
+        .rps-footer-main {
+            display: flex;
+            justify-content: space-between !important;
+            align-items: center;
+            width: 100% !important;
+            gap: 10px;
+        }
+
+        .rps-footer-identity {
+            margin-right: auto !important;
+            text-align: left !important;
+        }
+
+        .rps-footer-pagination {
+            margin-left: auto !important;
+            text-align: right !important;
+        }
+
+        .rps-footer-identity,
+        .rps-footer-pagination {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .rps-footer-title {
+            color: #064e3b;
+            font-size: 8pt;
+            font-weight: 700;
+            letter-spacing: .5px;
+        }
+
+        .rps-footer-subtitle {
+            color: #89958d;
+            font-size: 6.5pt;
+            font-weight: 500;
+            letter-spacing: .6px;
+        }
+
+        .rps-footer-page {
+            color: #064e3b;
+            font-size: 8pt;
+            font-weight: 700;
+            letter-spacing: .4px;
+            white-space: nowrap;
+        }
+
+        .rps-footer-page-en {
+            color: #89958d;
+            font-size: 6.5pt;
+            letter-spacing: .6px;
+            white-space: nowrap;
+        }
+
+        .rps-footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+
+            padding-top: 4px;
+            border-top: 1px solid #edf1ee;
+
+            color: #8a968e;
+            font-size: 6pt;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+        }
+
+        /* =====================================================
+        PREVIEW LAYAR — KERTAS TERPISAH SEPERTI WORD
+        ===================================================== */
+
+        @media screen {
+
+            html,
+            body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #d5dce2 !important;
+            }
+
+            /*
+            * Jangan gunakan flex/gap untuk memisahkan halaman.
+            * Jarak dibuat menggunakan elemen .rps-page-gap.
+            */
+            .pagedjs_pages {
+                display: block !important;
+
+                width: 100% !important;
+                min-height: 100vh !important;
+
+                margin: 0 !important;
+                padding: 28px 16px !important;
+
+                box-sizing: border-box !important;
+                background: #d5dce2 !important;
+            }
+
+            .pagedjs_page {
+                position: relative !important;
+                display: block !important;
+
+                margin: 0 auto !important;
+
+                background-color: #fff !important;
+
+                outline: 1px solid #c4cdd5 !important;
+
+                box-shadow:
+                    0 2px 5px rgba(15, 23, 42, .08),
+                    0 12px 28px rgba(15, 23, 42, .16) !important;
+            }
+
+            /* Pemisah fisik antarlembar */
+            .rps-page-gap {
+                display: block !important;
+
+                width: 100% !important;
+                height: 42px !important;
+                min-height: 42px !important;
+
+                margin: 0 !important;
+                padding: 0 !important;
+
+                background: #d5dce2 !important;
+                box-sizing: border-box !important;
+            }
+
+        }
+
+        /* =====================================================
+        CETAK — TANPA GAP, BAYANGAN, DAN BACKGROUND PREVIEW
+        ===================================================== */
+
+        @media print {
+
+            html,
+            body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+            }
+
+            .pagedjs_pages {
+                display: block !important;
+
+                width: auto !important;
+                min-height: 0 !important;
+
+                margin: 0 !important;
+                padding: 0 !important;
+
+                background: #fff !important;
+            }
+
+            .pagedjs_page {
+                position: relative !important;
+                display: block !important;
+
+                margin: 0 !important;
+
+                outline: none !important;
+                box-shadow: none !important;
+                background-color: #fff !important;
+            }
+
+            /* Pemisah tidak ikut tercetak */
+            .rps-page-gap {
+                display: none !important;
+                width: 0 !important;
+                height: 0 !important;
+                min-height: 0 !important;
+            }
+
+            .rps-document-footer {
+                display: flex !important;
+                position: absolute !important;
+                bottom: 6mm !important;
+
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .document {
+                width: auto !important;
+                max-width: none !important;
+                min-height: 0 !important;
+
+                margin: 0 !important;
+                padding: 0 !important;
+
+                background: transparent !important;
+                box-shadow: none !important;
+            }
+
+            .kop-izin,
+            .kop-alamat,
+            .section-title,
+            .label {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .section-title {
+                page-break-after: avoid;
+                break-after: avoid;
+            }
+
+            .signature-area,
+            .kop-surat {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+        }
+
+
+        /* =========================================================
+        FIX FINAL — JARAK ANTARKERTAS SEPERTI MICROSOFT WORD
+        Hanya berlaku pada preview layar, tidak pada hasil cetak
+        ========================================================= */
+
+        @media screen {
+
+            html,
+            body {
+                background: #d5dce2 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                min-height: 100% !important;
+            }
+
+            /* Area yang menampung seluruh lembar kertas */
+            .pagedjs_pages {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                justify-content: flex-start !important;
+
+                width: 100% !important;
+                height: auto !important;
+                min-height: 100vh !important;
+
+                margin: 0 !important;
+                padding: 30px 20px 40px !important;
+
+                gap: 0 !important;
+                row-gap: 0 !important;
+
+                background: #d5dce2 !important;
+                box-sizing: border-box !important;
+            }
+
+            /* Setiap halaman menjadi lembar kertas tersendiri */
+            .pagedjs_pages > .pagedjs_page,
+            .pagedjs_pages .pagedjs_page {
+                display: block !important;
+                position: relative !important;
+
+                flex: 0 0 auto !important;
+                flex-shrink: 0 !important;
+
+                margin: 0 auto 36px !important;
+
+                background-color: #ffffff !important;
+
+                border: 1px solid #c5cdd5 !important;
+                outline: none !important;
+
+                box-shadow:
+                    0 2px 5px rgba(15, 23, 42, 0.08),
+                    0 8px 22px rgba(15, 23, 42, 0.13) !important;
+
+                overflow: visible !important;
+            }
+
+            /* Jarak setelah kertas terakhir tidak diperlukan */
+            .pagedjs_pages > .pagedjs_page:last-child,
+            .pagedjs_pages .pagedjs_page:last-child {
+                margin-bottom: 0 !important;
+            }
+
+            /* Footer tetap berada di dalam masing-masing kertas */
+            .pagedjs_pages .pagedjs_page .rps-document-footer {
+                position: absolute !important;
+                left: 14mm !important;
+                right: 14mm !important;
+                bottom: 6mm !important;
+            }
+        }
+
+
+        /* =========================================================
+        PRINT — HILANGKAN JARAK PREVIEW
+        ========================================================= */
+
+        @media print {
+
+            html,
+            body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+            }
+
+            .pagedjs_pages {
+                display: block !important;
+                width: auto !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+            }
+
+            .pagedjs_pages .pagedjs_page {
+                display: block !important;
+                margin: 0 !important;
+                border: none !important;
+                outline: none !important;
+                box-shadow: none !important;
+                break-after: page !important;
+                page-break-after: always !important;
+            }
+
+            .pagedjs_pages .pagedjs_page:last-child {
+                break-after: auto !important;
+                page-break-after: auto !important;
+            }
+        }
+
+        /* =========================================================
+            IDENTITAS SISWA — BACKGROUND KHUSUS HALAMAN PERTAMA
+            Tidak memengaruhi dokumen atau template lainnya
+        ========================================================= */
+
+        @media screen, print {
+
+            /* Semua halaman menggunakan dasar putih */
+            .pagedjs_pages > .pagedjs_page {
+                background-color: #ffffff !important;
+                background-image: none !important;
+                background-repeat: no-repeat !important;
+            }
+
+            /* Background SVG hanya pada halaman pertama */
+            .pagedjs_page.rps-student-first-page {
+                background-color: #ffffff !important;
+
+                background-image:
+                    url("{{ url_for('static', filename='img/background.svg') }}") !important;
+
+                background-position: top center !important;
+                background-size: 100% auto !important;
+                background-repeat: no-repeat !important;
+
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+        }
+
+        /* =====================================================
+            PADDING KONSISTEN PER SISWA
+        ===================================================== */
+
+        @media screen, print {
+
+            /* Halaman pertama setiap siswa */
+            .pagedjs_page.rps-student-first-page .pagedjs_page_content {
+                padding-top: 0mm !important;
+            }
+
+            /* Halaman lanjutan setiap siswa */
+            .pagedjs_page:not(.rps-student-first-page) .pagedjs_page_content {
+                padding-top: 8mm !important;
+            }
+
+        }
+
+        .signature-heading {
+            width: 100%;
+            text-align: center;
+            font-size: 8.5pt;
+            font-weight: 600;
+        }
+
+        .signature-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20mm;
+            width: 100%;
+        }
+
+        .signature {
+            text-align: center;
+        }
+
+        .signature-position {
+            font-weight: 600;
+        }
+
+        .signature-en {
+            display: block;
+            font-size: 8pt;
+            font-style: italic;
+            color: #718078;
+        }
+
+        /* =====================================================
+        CETAK MASSAL — IDENTITAS SETIAP SISWA DIMULAI
+        PADA HALAMAN BARU
+        ===================================================== */
+
+        .massal-document + .massal-document {
+            page-break-before: always;
+            break-before: page;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+{% for siswa_item in (daftar_siswa if mode_massal else [siswa]) %}
+{% set siswa = siswa_item %}
+
+<div
+    class="document{% if mode_massal %} massal-document{% endif %}"
+    data-student-index="{{ loop.index0 }}"
+>
+
+    <!-- =====================================
+         KOP SEKOLAH
+    ====================================== -->
+
+    <header class="kop-surat">
+        <div class="kop-konten">
+
+            <img
+                src="{{ url_for('static', filename='img/logo-school.svg') }}"
+                alt="Logo SMP Unggulan Hamzanwadi"
+                class="kop-logo"
+            >
+
+            <div class="kop-pemisah"></div>
+
+            <div class="kop-teks-kanan">
+
+                <div class="kop-izin">
+                    IZIN OPERASIONAL:
+                    500.16.7.2/97/PMPTSP-SMP/01/2025
+                </div>
+
+                <div class="kop-kontak">
+                    <span>☎ 081915780964</span>
+                    <span>✉ smpu@hamzanwadi.ac.id</span>
+                </div>
+
+                <div class="kop-alamat">
+                    Jl. Dr. Ciptromangun Kusumo, Sawing, Kel. Majidi,
+                    Kec. Selong, Kab. Lombok Timur - NTB
+                </div>
+
+            </div>
+
+        </div>
+    </header>
+
+    <!-- =====================================
+         JUDUL DOKUMEN
+    ====================================== -->
+
+    <div class="document-title">
+
+        <div class="eyebrow">
+            STUDENT ACADEMIC RECORD
+        </div>
+
+        <h2>IDENTITAS PESERTA DIDIK</h2>
+
+        <span class="title-en">
+            STUDENT IDENTITY RECORD
+        </span>
+
+        <div class="subtitle">
+            SMP UNGGULAN HAMZANWADI
+            &nbsp; | &nbsp;
+            OFFICIAL STUDENT INFORMATION
+        </div>
+
+    </div>
+
+    <!-- =====================================
+         01. IDENTITAS PRIBADI
+    ====================================== -->
+
+    <div class="section-title">
+        <span class="section-number">01</span>
+        <div class="section-heading-text">
+            <span class="section-id">IDENTITAS PRIBADI</span>
+            <span class="section-en"> / PERSONAL INFORMATION</span>
+        </div>
+    </div>
+
+    <div class="identity-layout">
+
+        <div class="identity-table">
+
+            <table>
+
+                <tr>
+                    <td class="label">
+                        <span class="label-id">Nama Lengkap</span>
+                        <span class="label-en">Full Name</span>
+                    </td>
+                    <td class="colon">:</td>
+                    <td class="value">{{ siswa.nama or '-' }}</td>
+                </tr>
+
+                <tr>
+                    <td class="label">
+                        <span class="label-id">Nomor Induk Siswa</span>
+                        <span class="label-en">Student Identification Number</span>
+                    </td>
+                    <td class="colon">:</td>
+                    <td class="value">{{ siswa.nis or '-' }}</td>
+                </tr>
+
+                <tr>
+                    <td class="label">
+                        <span class="label-id">NISN</span>
+                        <span class="label-en">National Student Identification Number</span>
+                    </td>
+                    <td class="colon">:</td>
+                    <td class="value">{{ siswa.nisn or '-' }}</td>
+                </tr>
+
+                <tr>
+                    <td class="label">
+                        <span class="label-id">NIK</span>
+                        <span class="label-en">National Identity Number</span>
+                    </td>
+                    <td class="colon">:</td>
+                    <td class="value">{{ siswa.nik or '-' }}</td>
+                </tr>
+
+                <tr>
+                    <td class="label">
+                        <span class="label-id">Jenis Kelamin</span>
+                        <span class="label-en">Gender</span>
+                    </td>
+                    <td class="colon">:</td>
+                    <td class="value">{{ siswa.jenis_kelamin or '-' }}</td>
+                </tr>
+
+                <tr>
+                    <td class="label">
+                        <span class="label-id">Tempat, Tanggal Lahir</span>
+                        <span class="label-en">Place and Date of Birth</span>
+                    </td>
+                    <td class="colon">:</td>
+                    <td class="value">
+                        {{ siswa.tempat_lahir or '-' }},
+                        {{ siswa.tanggal_lahir.strftime('%d-%m-%Y') if siswa.tanggal_lahir else '-' }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="label">
+                        <span class="label-id">Agama</span>
+                        <span class="label-en">Religion</span>
+                    </td>
+                    <td class="colon">:</td>
+                    <td class="value">{{ siswa.agama or '-' }}</td>
+                </tr>
+
+                <tr>
+                    <td class="label">
+                        <span class="label-id">Alamat Peserta Didik</span>
+                        <span class="label-en">Student's Address</span>
+                    </td>
+                    <td class="colon">:</td>
+                    <td class="value">{{ siswa.alamat or '-' }}</td>
+                </tr>
+
+            </table>
+
+        </div>
+
+        <div class="photo-area">
+            <div class="photo-frame">
+                FOTO<br>
+                PESERTA DIDIK<br>
+                <span style="font-size:7pt;">STUDENT PHOTO</span>
+            </div>
+            <span class="photo-caption">3 × 4 cm</span>
+        </div>
+
+    </div>
+
+    <!-- =====================================
+         02. RIWAYAT PENDIDIKAN
+    ====================================== -->
+
+    <div class="section-title">
+        <span class="section-number">02</span>
+        <div class="section-heading-text">
+            <span class="section-id">RIWAYAT PENDIDIKAN SEBELUMNYA</span>
+            <span class="section-en"> / PREVIOUS EDUCATION</span>
+        </div>
+    </div>
+
+    <table>
+
+        <tr>
+            <td class="label">
+                <span class="label-id">Nama Sekolah Asal</span>
+                <span class="label-en">Previous School</span>
+            </td>
+            <td class="colon">:</td>
+            <td class="value">
+                {{ siswa.sekolah_asal_pindah or siswa.sekolah_sd or '-' }}
+            </td>
+        </tr>
+
+        <tr>
+            <td class="label">
+                <span class="label-id">Alamat Sekolah Asal</span>
+                <span class="label-en">Previous School Address</span>
+            </td>
+            <td class="colon">:</td>
+            <td class="value">
+                {{ siswa.alamat_sekolah_pindah or siswa.alamat_sekolah_sd or '-' }}
+            </td>
+        </tr>
+
+        <tr>
+            <td class="label">
+                <span class="label-id">Tahun Lulus</span>
+                <span class="label-en">Year of Graduation</span>
+            </td>
+            <td class="colon">:</td>
+            <td class="value">
+                {{ siswa.tahun_lulus_sd or '-' }}
+            </td>
+        </tr>
+
+    </table>
+
+    <!-- =====================================
+         03. INFORMASI PENERIMAAN
+    ====================================== -->
+
+    <div class="section-title">
+        <span class="section-number">03</span>
+        <div class="section-heading-text">
+            <span class="section-id">INFORMASI PENERIMAAN DI SMPU</span>
+            <span class="section-en"> / ADMISSION INFORMATION</span>
+        </div>
+    </div>
+
+    <table>
+
+        <tr>
+            <td class="label">
+                <span class="label-id">Jenis Pendaftaran</span>
+                <span class="label-en">Admission Type</span>
+            </td>
+            <td class="colon">:</td>
+            <td class="value">
+                {% if siswa.jenis_pendaftaran == 'pindahan' %}
+                    Siswa Pindahan / Transfer Student
+                {% elif siswa.jenis_pendaftaran == 'baru' %}
+                    Siswa Baru / New Student
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+
+        <tr>
+            <td class="label">
+                <span class="label-id">Tanggal Diterima</span>
+                <span class="label-en">Date of Admission</span>
+            </td>
+            <td class="colon">:</td>
+            <td class="value">
+                {{ siswa.tanggal_diterima.strftime('%d-%m-%Y') if siswa.tanggal_diterima else '-' }}
+            </td>
+        </tr>
+
+        <tr>
+            <td class="label">
+                <span class="label-id">Diterima di Kelas</span>
+                <span class="label-en">Initial Grade</span>
+            </td>
+            <td class="colon">:</td>
+            <td class="value">
+                {{ siswa.kelas_awal.nama_kelas if siswa.kelas_awal else '-' }}
+            </td>
+        </tr>
+
+    </table>
+
+    <!-- =====================================
+         04. DATA ORANG TUA
+    ====================================== -->
+
+    <div class="section-title">
+        <span class="section-number">04</span>
+        <div class="section-heading-text">
+            <span class="section-id">DATA ORANG TUA</span>
+            <span class="section-en"> / PARENTS' INFORMATION</span>
+        </div>
+    </div>
+
+    <table>
+
+        <tr>
+            <td class="label">
+                <span class="label-id">Nama Ayah</span>
+                <span class="label-en">Father's Name</span>
+            </td>
+            <td class="colon">:</td>
+            <td class="value">{{ siswa.nama_ayah or '-' }}</td>
+        </tr>
+
+        <tr>
+            <td class="label">
+                <span class="label-id">Pekerjaan Ayah</span>
+                <span class="label-en">Father's Occupation</span>
+            </td>
+            <td class="colon">:</td>
+            <td class="value">{{ siswa.pekerjaan_ayah or '-' }}</td>
+        </tr>
+
+        <tr>
+            <td class="label">
+                <span class="label-id">Nama Ibu</span>
+                <span class="label-en">Mother's Name</span>
+            </td>
+            <td class="colon">:</td>
+            <td class="value">{{ siswa.nama_ibu or '-' }}</td>
+        </tr>
+
+        <tr>
+            <td class="label">
+                <span class="label-id">Pekerjaan Ibu</span>
+                <span class="label-en">Mother's Occupation</span>
+            </td>
+            <td class="colon">:</td>
+            <td class="value">{{ siswa.pekerjaan_ibu or '-' }}</td>
+        </tr>
+
+        <tr>
+            <td class="label">
+                <span class="label-id">Nomor HP Orang Tua</span>
+                <span class="label-en">Parents' Phone Number</span>
+            </td>
+            <td class="colon">:</td>
+            <td class="value">{{ siswa.no_hp_ortu or '-' }}</td>
+        </tr>
+
+        <tr>
+            <td class="label">
+                <span class="label-id">Alamat Orang Tua</span>
+                <span class="label-en">Parents' Address</span>
+            </td>
+            <td class="colon">:</td>
+            <td class="value">{{ siswa.alamat_ortu or '-' }}</td>
+        </tr>
+
+    </table>
+
+    <!-- =====================================
+         05. DATA WALI
+    ====================================== -->
+
+    <div class="section-title">
+        <span class="section-number">05</span>
+        <div class="section-heading-text">
+            <span class="section-id">DATA WALI</span>
+            <span class="section-en"> / GUARDIAN'S INFORMATION</span>
+        </div>
+    </div>
+
+    <table>
+
+        <tr>
+            <td class="label">
+                <span class="label-id">Nama Wali</span>
+                <span class="label-en">Guardian's Name</span>
+            </td>
+            <td class="colon">:</td>
+            <td class="value">{{ siswa.nama_wali or '-' }}</td>
+        </tr>
+
+        <tr>
+            <td class="label">
+                <span class="label-id">Pekerjaan Wali</span>
+                <span class="label-en">Guardian's Occupation</span>
+            </td>
+            <td class="colon">:</td>
+            <td class="value">{{ siswa.pekerjaan_wali or '-' }}</td>
+        </tr>
+
+        <tr>
+            <td class="label">
+                <span class="label-id">Nomor HP Wali</span>
+                <span class="label-en">Guardian's Phone Number</span>
+            </td>
+            <td class="colon">:</td>
+            <td class="value">{{ siswa.no_hp_wali or '-' }}</td>
+        </tr>
+
+        <tr>
+            <td class="label">
+                <span class="label-id">Alamat Wali</span>
+                <span class="label-en">Guardian's Address</span>
+            </td>
+            <td class="colon">:</td>
+            <td class="value">{{ siswa.alamat_wali or '-' }}</td>
+        </tr>
+
+    </table>
+
+    
+    <!-- =====================================
+        TANDA TANGAN
+    ====================================== -->
+
+    <div class="signature-area">
+
+        <div class="signature-heading">
+            Mengetahui,
+        </div>
+
+        <div class="signature-columns">
+
+            <!-- ORANG TUA / WALI -->
+            <div class="signature">
+
+                <div class="signature-position">
+                    Orang Tua / Wali
+                </div>
+
+                <span class="signature-en">
+                    Parent / Guardian
+                </span>
+
+                <div class="signature-space"></div>
+
+                <span class="signature-name">
+                    {{ siswa.nama_ayah or siswa.nama_ibu or siswa.nama_wali or '................................' }}
+                </span>
+
+            </div>
+
+            <!-- KEPALA SEKOLAH -->
+            <div class="signature">
+
+                <div class="signature-position">
+                    Kepala Sekolah
+                </div>
+
+                <span class="signature-en">
+                    Principal
+                </span>
+
+                <div class="signature-space"></div>
+
+                <span class="signature-name">
+                    {{ nama_kepala_sekolah or '................................' }}
+                </span>
+
+            </div>
+
+        </div>
+
+        </div>
+
+</div>
+
+{% endfor %}
+
+<script>
+    window.PagedConfig = {
+        auto: false
+    };
+</script>
+
+<script src="https://unpkg.com/pagedjs@0.4.3/dist/paged.polyfill.js"></script>
+
+
+<script>
+(async function () {
+
+    try {
+
+        if (!window.PagedPolyfill) {
+            throw new Error('Paged.js gagal dimuat.');
+        }
+
+        // =================================================
+        // 1. JALANKAN PAGINATION
+        // =================================================
+
+        window.__rpsPaginationPromise =
+            window.PagedPolyfill.preview();
+
+        await window.__rpsPaginationPromise;
+
+        // =================================================
+        // 2. AMBIL SEMUA HALAMAN
+        // =================================================
+
+        const pages = Array.from(
+            document.querySelectorAll('.pagedjs_page')
+        );
+
+        if (!pages.length) {
+            throw new Error('Halaman dokumen tidak ditemukan.');
+        }
+
+        // =================================================
+        // 3. BERSIHKAN FOOTER DAN GAP LAMA
+        // =================================================
+
+        document.querySelectorAll(
+            '.rps-document-footer, .rps-page-gap'
+        ).forEach(function (element) {
+            element.remove();
+        });
+
+        // =================================================
+        // 4. KELOMPOKKAN HALAMAN BERDASARKAN SISWA
+        // =================================================
+
+        const pageGroups = new Map();
+
+        pages.forEach(function (page) {
+
+            const studentElement = page.querySelector(
+                '[data-student-index]'
+            );
+
+            const studentIndex = studentElement
+                ? studentElement.getAttribute('data-student-index')
+                : 'single';
+
+            if (!pageGroups.has(studentIndex)) {
+                pageGroups.set(studentIndex, {
+                    total: 0,
+                    current: 0
+                });
+            }
+
+            pageGroups.get(studentIndex).total++;
+
+        });
+
+        // Tandai halaman pertama setiap siswa
+        const firstPages = new Set();
+
+        pages.forEach(function (page) {
+            const studentElement = page.querySelector(
+                '[data-student-index]'
+            );
+
+            if (!studentElement) return;
+
+            const studentIndex =
+                studentElement.getAttribute('data-student-index');
+
+            if (!firstPages.has(studentIndex)) {
+                firstPages.add(studentIndex);
+                page.classList.add('rps-student-first-page');
+            }
+        });
+
+        // =================================================
+        // 5. PASANG FOOTER PER SISWA
+        // =================================================
+
+        pages.forEach(function (page) {
+
+            const studentElement = page.querySelector(
+                '[data-student-index]'
+            );
+
+            const studentIndex = studentElement
+                ? studentElement.getAttribute('data-student-index')
+                : 'single';
+
+            const group = pageGroups.get(studentIndex);
+
+            group.current++;
+
+            const nomorHalaman = String(
+                group.current
+            ).padStart(2, '0');
+
+            const jumlahHalaman = String(
+                group.total
+            ).padStart(2, '0');
+
+            const footer = document.createElement('div');
+            footer.className = 'rps-document-footer';
+
+            const main = document.createElement('div');
+            main.className = 'rps-footer-main';
+
+            const identity = document.createElement('div');
+            identity.className = 'rps-footer-identity';
+
+            const identityTitle = document.createElement('span');
+            identityTitle.className = 'rps-footer-title';
+            identityTitle.textContent = 'IDENTITAS PESERTA DIDIK';
+
+            const identitySubtitle = document.createElement('span');
+            identitySubtitle.className = 'rps-footer-subtitle';
+            identitySubtitle.textContent = 'STUDENT IDENTITY RECORD';
+
+            identity.appendChild(identityTitle);
+            identity.appendChild(identitySubtitle);
+
+            const pagination = document.createElement('div');
+            pagination.className = 'rps-footer-pagination';
+
+            const pageTitle = document.createElement('span');
+            pageTitle.className = 'rps-footer-page';
+            pageTitle.textContent =
+                'HALAMAN ' + nomorHalaman + ' / ' + jumlahHalaman;
+
+            const pageSubtitle = document.createElement('span');
+            pageSubtitle.className = 'rps-footer-page-en';
+            pageSubtitle.textContent =
+                'PAGE ' + nomorHalaman + ' / ' + jumlahHalaman;
+
+            pagination.appendChild(pageTitle);
+            pagination.appendChild(pageSubtitle);
+
+            main.appendChild(identity);
+            main.appendChild(pagination);
+
+            const bottom = document.createElement('div');
+            bottom.className = 'rps-footer-bottom';
+
+            const school = document.createElement('span');
+            school.textContent = 'SMP UNGGULAN HAMZANWADI';
+
+            const documentType = document.createElement('span');
+            documentType.textContent = 'OFFICIAL SCHOOL DOCUMENT';
+
+            bottom.appendChild(school);
+            bottom.appendChild(documentType);
+
+            footer.appendChild(main);
+            footer.appendChild(bottom);
+
+            page.appendChild(footer);
+
+        });
+
+        // =================================================
+        // 6. BUAT GAP ANTAR KERTAS
+        // =================================================
+
+        pages.forEach(function (page, index) {
+
+            if (index === 0) return;
+
+            const gap = document.createElement('div');
+
+            gap.className = 'rps-page-gap';
+            gap.setAttribute('aria-hidden', 'true');
+
+            page.parentNode.insertBefore(gap, page);
+
+        });
+
+        // =================================================
+        // 7. TANDAI PAGINATION SELESAI
+        // =================================================
+
+        window.__rpsPaginationReady = true;
+
+        window.dispatchEvent(
+            new Event('rps-pagination-ready')
+        );
+
+        console.log(
+            'Pagination berhasil:',
+            totalPages = pages.length,
+            'halaman.'
+        );
+
+    } catch (error) {
+
+        console.error('Pagination error:', error);
+
+        window.__rpsPaginationReady = false;
+        window.__rpsPaginationError = error.message;
+
+    }
+
+})();
+</script>
+
+
+
+</body>
+</html>

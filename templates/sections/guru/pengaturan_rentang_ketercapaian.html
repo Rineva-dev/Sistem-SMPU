@@ -1,0 +1,300 @@
+
+{% extends "layout.html" %}
+
+{% block title %}Pengaturan Rentang Ketercapaian TP{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/jabatan/guru/pengaturan_rentang_ketercapaian.css') }}">
+
+<div class="rentang-page">
+
+    <!-- HEADER -->
+    <section class="rentang-hero">
+        <div class="rentang-hero-content">
+            <div class="rentang-eyebrow">
+                <i class="fas fa-sliders-h"></i>
+                PENGATURAN PENILAIAN
+            </div>
+
+            <h1>Rentang Ketercapaian TP</h1>
+
+            <p>
+                Atur kategori ketercapaian berdasarkan rata-rata nilai
+                Tujuan Pembelajaran. Kategori ini akan digunakan sistem
+                untuk mengelompokkan hasil belajar setiap siswa.
+            </p>
+        </div>
+
+        <div class="rentang-hero-icon">
+            <i class="fas fa-chart-line"></i>
+        </div>
+    </section>
+
+    <!-- INFORMASI -->
+    <section class="rentang-info">
+        <div class="rentang-info-icon">
+            <i class="fas fa-info-circle"></i>
+        </div>
+        <div>
+            <strong>Bagaimana sistem menentukan ketercapaian?</strong>
+            <p>
+                Sistem menghitung rata-rata seluruh penilaian yang
+                dipetakan ke masing-masing TP. Hasil rata-rata tersebut
+                kemudian dicocokkan dengan rentang kategori di bawah ini.
+            </p>
+        </div>
+    </section>
+
+    <!-- ERROR -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="rentang-alert {{ category }}">
+                <i class="fas fa-exclamation-circle"></i>
+                {{ message }}
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    <!-- FORM -->
+    <form method="POST"
+        action="{{ request.path }}"
+        id="formRentangKetercapaian">
+
+        {% if csrf_token is defined %}
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% endif %}
+
+        <section class="rentang-card">
+
+            <div class="rentang-card-header">
+                <div>
+                    <span class="rentang-section-label">KONFIGURASI PENILAIAN</span>
+                    <h2>Kriteria Ketuntasan Minimal</h2>
+                    <p>Atur KKM untuk menentukan rentang ketercapaian TP secara otomatis.</p>
+                </div>
+            </div>
+
+            <div class="rentang-kkm-panel">
+                <div class="rentang-kkm-info">
+                    <label for="inputKKM">Nilai KKM</label>
+                    <p>KKM berlaku untuk mata pelajaran dan kelas pada penugasan ini.</p>
+                </div>
+
+                <div class="rentang-kkm-input-wrap">
+                    <input type="number"
+                        id="inputKKM"
+                        name="kkm"
+                        class="rentang-input rentang-kkm-input"
+                        value="{{ kkm }}"
+                        min="60.01"
+                        max="85"
+                        step="0.01"
+                        required>
+                    <span>Nilai</span>
+                </div>
+            </div>
+
+            <div class="rentang-card-header rentang-category-header">
+                <div>
+                    <span class="rentang-section-label">KATEGORI KETERCAPAIAN</span>
+                    <h2>Daftar Rentang Nilai</h2>
+                    <p>Rentang nilai dihitung otomatis berdasarkan KKM. Nama kategori tetap dapat diubah.</p>
+                </div>
+            </div>
+
+            <div class="rentang-table-wrap">
+                <table class="rentang-table">
+                    <thead>
+                        <tr>
+                            <th class="col-number">NO.</th>
+                            <th>Nama Kategori</th>
+                            <th class="col-range">Rentang Nilai Otomatis</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="rentangTableBody">
+                        {% for item in daftar_rentang %}
+                        <tr class="rentang-row">
+                            <td class="rentang-number">{{ loop.index }}</td>
+
+                            <td>
+                                <input type="text"
+                                    name="nama_kategori[]"
+                                    class="rentang-input nama-kategori"
+                                    value="{{ item.nama_kategori if item.nama_kategori is defined else item['nama_kategori'] }}"
+                                    maxlength="100"
+                                    placeholder="Nama kategori"
+                                    required>
+                            </td>
+
+                            <td>
+                                <span class="rentang-preview">
+                                    {{ '%.2f'|format(item.nilai_min|float) }}
+                                    –
+                                    {{ '%.2f'|format(item.nilai_max|float) }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="rentang-validation" id="rentangValidation">
+                <i class="fas fa-check-circle"></i>
+                <span>Rentang nilai dihitung otomatis berdasarkan KKM.</span>
+            </div>
+
+            <div class="rentang-footer">
+                <button type="button"
+                        class="rentang-cancel-btn"
+                        onclick="history.back()">
+                    Kembali
+                </button>
+
+                <button type="submit"
+                        class="rentang-save-btn"
+                        id="btnSimpanRentang">
+                    <i class="fas fa-save"></i>
+                    Simpan Pengaturan
+                </button>
+            </div>
+
+        </section>
+    </form>
+
+
+</div>
+
+
+<script>
+(function () {
+    function initRentangPage() {
+        const form = document.getElementById('formRentangKetercapaian');
+        if (!form || form.dataset.initialized === '1') return;
+
+        form.dataset.initialized = '1';
+
+        const inputKKM = document.getElementById('inputKKM');
+        const tbody = document.getElementById('rentangTableBody');
+        const validation = document.getElementById('rentangValidation');
+
+        function formatNilai(value) {
+            return Number(value).toFixed(2);
+        }
+
+        function tampilkanPesan(pesan, valid) {
+            validation.className = valid
+                ? 'rentang-validation valid'
+                : 'rentang-validation invalid';
+
+            validation.innerHTML = `
+                <i class="fas ${valid ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+                <span>${pesan}</span>
+            `;
+        }
+
+        function hitungRentang() {
+            const kkm = Number(inputKKM.value);
+
+            if (!Number.isFinite(kkm) || kkm < 60.01 || kkm > 85) {
+                tampilkanPesan(
+                    'KKM harus berada pada rentang 60,01 sampai 85,00.',
+                    false
+                );
+                return false;
+            }
+
+            // Menggunakan satuan sen agar pembulatan konsisten
+            const kkmCents = Math.round(kkm * 100);
+            const intervalCents = Math.round((10000 - kkmCents) / 3);
+            const batasBawah = Math.round(kkmCents / 2);
+
+            const batasC = kkmCents + intervalCents - 1;
+            const batasB = kkmCents + (intervalCents * 2) - 1;
+
+            const rentang = [
+                [0, batasBawah - 1],
+                [batasBawah, kkmCents - 1],
+                [kkmCents, batasC],
+                [batasC + 1, batasB],
+                [batasB + 1, 10000]
+            ];
+
+            const rows = [...tbody.querySelectorAll('.rentang-row')];
+
+            if (rows.length !== 5) {
+                tampilkanPesan(
+                    'Sistem harus memiliki tepat lima kategori.',
+                    false
+                );
+                return false;
+            }
+
+            rows.forEach((row, index) => {
+                row.querySelector('.rentang-number').textContent = index + 1;
+
+                const min = rentang[index][0] / 100;
+                const max = rentang[index][1] / 100;
+
+                row.querySelector('.rentang-preview').textContent =
+                    `${formatNilai(min)} – ${formatNilai(max)}`;
+            });
+
+            tampilkanPesan(
+                'Rentang nilai berhasil dihitung berdasarkan KKM.',
+                true
+            );
+
+            return true;
+        }
+
+
+        inputKKM.addEventListener('input', hitungRentang);
+
+        form.addEventListener('submit', function (event) {
+            const namaKategori = [
+                ...tbody.querySelectorAll('.nama-kategori')
+            ];
+
+            const namaValid = namaKategori.every(
+                input => input.value.trim() !== ''
+            );
+
+            if (!hitungRentang() || !namaValid) {
+                event.preventDefault();
+
+                if (!namaValid) {
+                    tampilkanPesan(
+                        'Seluruh nama kategori wajib diisi.',
+                        false
+                    );
+                }
+
+                validation.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center'
+                });
+            }
+        });
+
+        hitungRentang();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initRentangPage);
+    } else {
+        initRentangPage();
+    }
+
+    document.addEventListener('spa:page-loaded', initRentangPage);
+})();
+</script>
+
+
+{% endblock %}

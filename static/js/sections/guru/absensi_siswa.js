@@ -80,20 +80,34 @@
                 '.as-participation-note'
             );
 
-            if (nilaiInput) {
-                nilaiInput.disabled = !isHadir;
+            if (!nilaiInput || !catatanInput) return;
 
-                if (!isHadir || reset) {
-                    nilaiInput.value = '';
-                }
+            // Simpan nilai sementara sebelum dinonaktifkan.
+            if (reset && !isHadir) {
+                row.dataset.previousParticipation = nilaiInput.value;
+                row.dataset.previousParticipationNote = catatanInput.value;
             }
 
-            if (catatanInput) {
-                catatanInput.disabled = !isHadir;
+            if (isHadir) {
+                // Pulihkan nilai sementara jika kembali menjadi hadir.
+                if (reset && row.dataset.previousParticipation !== undefined) {
+                    nilaiInput.value = row.dataset.previousParticipation;
+                    catatanInput.value =
+                        row.dataset.previousParticipationNote || '';
 
-                if (!isHadir || reset) {
-                    catatanInput.value = '';
+                    delete row.dataset.previousParticipation;
+                    delete row.dataset.previousParticipationNote;
                 }
+
+                nilaiInput.disabled = false;
+                catatanInput.disabled = false;
+
+            } else {
+                nilaiInput.disabled = true;
+                catatanInput.disabled = true;
+
+                nilaiInput.value = '';
+                catatanInput.value = '';
             }
         }
 

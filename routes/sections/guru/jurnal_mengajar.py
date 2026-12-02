@@ -235,6 +235,10 @@ def simpan_jurnal():
             request.form.get('tugas_bentuk') or ''
         ).strip().lower()
 
+        tugas_jenis = (
+            request.form.get('tugas_jenis') or ''
+        ).strip().lower()
+
         tugas_deskripsi = (
             request.form.get('tugas_deskripsi') or ''
         ).strip()
@@ -276,12 +280,16 @@ def simpan_jurnal():
                 flash('Judul tugas wajib diisi.', 'warning')
                 return redirect(halaman_kembali)
 
-            if len(tugas_judul) > 225:
-                flash('Judul tugas maksimal 225 karakter.', 'warning')
+            if len(tugas_judul) > 150:
+                flash('Judul tugas maksimal 150 karakter.', 'warning')
                 return redirect(halaman_kembali)
 
             if tugas_bentuk not in ('individu', 'kelompok'):
                 flash('Bentuk tugas tidak valid.', 'warning')
+                return redirect(halaman_kembali)
+
+            if tugas_jenis not in ('tugas', 'kuis', 'praktik'):
+                flash('Jenis penilaian tidak valid.', 'warning')
                 return redirect(halaman_kembali)
 
             if len(tugas_deskripsi) > 10000:
@@ -445,19 +453,15 @@ def simpan_jurnal():
                 guru_id=guru_data.id,
                 tahun_pelajaran=kode_tahun,
 
-                jenis='tugas',
+                jenis=tugas_jenis,
                 judul=tugas_judul,
                 deskripsi=tugas_deskripsi or None,
 
                 tanggal=tanggal_jurnal,
                 nilai_maksimal=100,
-
-                # Bobot tidak diberikan per tugas.
-                # Bobot kategori Tugas adalah 20%.
                 bobot=0,
-
                 bentuk_tugas=tugas_bentuk,
-                status='draft'
+                status='aktif'
             )
 
             db.session.add(penilaian_tugas)

@@ -26,16 +26,13 @@
   </div>
 
   <!-- PEMILIH WORKSPACE -->
-  {% set daftar_tugas = [] %}
+  {% set daftar_tugas = session.get('daftar_tugas', []) %}
 
-  {% if user.tugas_tambahan %}
-    {% if user.tugas_tambahan is string %}
-      {% set daftar_tugas = user.tugas_tambahan.split(',') %}
-      {% set daftar_tugas = daftar_tugas | map('trim') | list %}
-    {% else %}
-      {% set daftar_tugas = user.tugas_tambahan %}
-    {% endif %}
+  {% if daftar_tugas is string %}
+      {% set daftar_tugas = daftar_tugas.split(',') %}
   {% endif %}
+
+  {% set daftar_tugas = daftar_tugas | map('trim') | list %}
 
   {% if g.sistem_mode == 'sekolah'
         and user.jabatan != "Admin"
@@ -70,6 +67,8 @@
                   <i class="fas fa-users"></i>
                 {% elif halaman_aktif == 'pembina_ekskul' %}
                   <i class="fas fa-futbol"></i>
+                {% elif halaman_aktif == 'pembina_peminatan' %}
+                  <i class="fas fa-lightbulb"></i>
                 {% else %}
                   <i class="fas fa-school"></i>
                 {% endif %}
@@ -93,6 +92,8 @@
                     Waka Kesiswaan
                   {% elif halaman_aktif == 'pembina_ekskul' %}
                     Pembina Ekskul
+                  {% elif halaman_aktif == 'pembina_peminatan' %}
+                    Pembina Peminatan
                   {% else %}
                     Beralih Halaman
                   {% endif %}
@@ -209,6 +210,21 @@
                   <i class="fas fa-check workspace-check"></i>
                 {% endif %}
               </a>
+            </li>
+            {% endif %}
+
+            {% if "Pembina Peminatan" in daftar_tugas %}
+            <li>
+                <a
+                    href="{{ url_for('dashboard.pindah_halaman', nama_halaman='pembina_peminatan') }}"
+                    class="{% if halaman_aktif == 'pembina_peminatan' %}aktif{% endif %}"
+                >
+                    <i class="fas fa-lightbulb"></i>
+                    <span>Pembina Peminatan</span>
+                    {% if halaman_aktif == 'pembina_peminatan' %}
+                        <i class="fas fa-check workspace-check"></i>
+                    {% endif %}
+                </a>
             </li>
             {% endif %}
 
@@ -440,6 +456,14 @@
                     <span>Input Nilai</span>
                   </a>
                 </li>
+
+                <li class="menu-item">
+                  <a href="/guru/nilai-akhir"
+                    class="menu-link {% if active_page == 'nilai_akhir' %}active{% endif %}">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Nilai Akhir</span>
+                  </a>
+                </li>
               </ul>
             </div>
 
@@ -455,6 +479,15 @@
                     <i class="fas fa-gauge-high"></i>
                     <span>Dashboard Utama</span>
                   </a>
+                </li>
+
+                <!-- MASTER PROFIL SEKOLAH -->
+                <li class="menu-item">
+                    <a href="{{ url_for('profil_sekolah.index') }}"
+                      class="menu-link {% if active_page == 'profil_sekolah' %}active{% endif %}">
+                        <i class="fas fa-school"></i>
+                        <span>Profil Sekolah</span>
+                    </a>
                 </li>
 
                 <li class="menu-item">
@@ -503,6 +536,15 @@
                     <i class="fas fa-gauge-high"></i>
                     <span>Dashboard</span>
                   </a>
+                </li>
+
+                <!-- MASTER PROFIL SEKOLAH -->
+                <li class="menu-item">
+                    <a href="{{ url_for('profil_sekolah.index') }}"
+                      class="menu-link {% if active_page == 'profil_sekolah' %}active{% endif %}">
+                        <i class="fas fa-school"></i>
+                        <span>Profil Sekolah</span>
+                    </a>
                 </li>
 
                 <li class="menu-item">
@@ -708,11 +750,48 @@
                       </a>
                   </li>
 
+                  <li>
+                      <a href="{{ url_for('rapor_wali.index') }}"
+                          class="menu-link {% if active_page == 'rapor_wali' %}active{% endif %}">
+                          <i class="fas fa-file-invoice"></i>
+                          <span>Rapor Siswa</span>
+                      </a>
+                  </li>
+
                   <li class="menu-item">
                       <a href="{{ url_for('riwayat_pembinaan.index') }}"
                         class="menu-link {% if active_page == 'riwayat_pembinaan_wali' %}active{% endif %}">
                           <i class="fas fa-user-shield"></i>
                           <span>Riwayat Pembinaan</span>
+                      </a>
+                  </li>
+              </ul>
+          </div>
+
+          {% endif %}
+
+          <!-- ==========================================
+              PEMBINA EKSTRAKURIKULER
+              ========================================== -->
+          {% if halaman_aktif == 'pembina_ekskul' %}
+
+          <div class="menu-section">
+              <h5 class="menu-title">Manajemen Ekstrakurikuler</h5>
+
+              <ul>
+                  <li class="menu-item">
+                      <a href="{{ url_for('dashboard_ekskul.index') }}"
+                        class="menu-link {% if active_page == 'dashboard_ekskul' %}active{% endif %}">
+                          <i class="fas fa-gauge-high"></i>
+                          <span>Dashboard</span>
+                      </a>
+                  </li>
+
+                  <li class="menu-item">
+                      <a href="{{ url_for('dashboard_ekskul.kegiatan_binaan') }}"
+                        class="menu-link {% if active_page == 'kegiatan_binaan' %}active{% endif %}">
+                          <i class="fas fa-futbol"></i>
+                          <span>Kegiatan Binaan</span>
                       </a>
                   </li>
               </ul>

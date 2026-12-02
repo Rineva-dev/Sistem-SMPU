@@ -360,6 +360,13 @@ def tambah_siswa():
         no_hp_ortu = request.form.get('no_hp_ortu', '').strip()
         pekerjaan_ayah = request.form.get('pekerjaan_ayah', '').strip()
         pekerjaan_ibu = request.form.get('pekerjaan_ibu', '').strip()
+
+        alamat_ortu = request.form.get('alamat_ortu', '').strip()
+        nama_wali = request.form.get('nama_wali', '').strip()
+        pekerjaan_wali = request.form.get('pekerjaan_wali', '').strip()
+        alamat_wali = request.form.get('alamat_wali', '').strip()
+        no_hp_wali = request.form.get('no_hp_wali', '').strip()
+
         jenis_pendaftaran = request.form.get('jenis_pendaftaran', '').strip()
         tanggal_diterima = request.form.get('tanggal_diterima')
         tahun_diterima = request.form.get('tahun_diterima') or None
@@ -515,6 +522,12 @@ def tambah_siswa():
                 no_hp_ortu=no_hp_ortu,
                 pekerjaan_ayah=pekerjaan_ayah,
                 pekerjaan_ibu=pekerjaan_ibu,
+                alamat_ortu=alamat_ortu,
+                nama_wali=nama_wali,
+                pekerjaan_wali=pekerjaan_wali,
+                alamat_wali=alamat_wali,
+                no_hp_wali=no_hp_wali,
+
                 jenis_pendaftaran=jenis_pendaftaran,
                 tanggal_diterima=tanggal_obj,
                 tahun_diterima=tahun_diterima,
@@ -637,6 +650,12 @@ def ubah_siswa(public_id):
         pekerjaan_ayah = request.form.get('pekerjaan_ayah', '').strip()
         pekerjaan_ibu = request.form.get('pekerjaan_ibu', '').strip()
 
+        alamat_ortu = request.form.get('alamat_ortu', '').strip()
+        nama_wali = request.form.get('nama_wali', '').strip()
+        pekerjaan_wali = request.form.get('pekerjaan_wali', '').strip()
+        alamat_wali = request.form.get('alamat_wali', '').strip()
+        no_hp_wali = request.form.get('no_hp_wali', '').strip()
+
         jenis_pendaftaran = request.form.get('jenis_pendaftaran', '').strip()
         tanggal_diterima = request.form.get('tanggal_diterima')
         tanggal_obj = datetime.strptime(tanggal_diterima, '%Y-%m-%d') if tanggal_diterima else None
@@ -737,6 +756,13 @@ def ubah_siswa(public_id):
         siswa.no_hp_ortu = no_hp_ortu
         siswa.pekerjaan_ayah = pekerjaan_ayah
         siswa.pekerjaan_ibu = pekerjaan_ibu
+
+        siswa.alamat_ortu = alamat_ortu
+        siswa.nama_wali = nama_wali
+        siswa.pekerjaan_wali = pekerjaan_wali
+        siswa.alamat_wali = alamat_wali
+        siswa.no_hp_wali = no_hp_wali
+        
         siswa.jenis_pendaftaran = jenis_pendaftaran
         siswa.tanggal_diterima = tanggal_obj
         siswa.tahun_diterima = tahun_diterima

@@ -1,0 +1,131 @@
+
+{% extends "layout.html" %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/jabatan/guru/nilai_akhir.css') }}">
+{% endblock %}
+{% block content %}
+
+<div class="na-page">
+
+    <div class="na-header">
+        <div>
+            <div class="na-eyebrow">ACADEMIC PERFORMANCE</div>
+            <h2>Nilai Akhir</h2>
+            <p>
+                Rekap hasil belajar dan deskripsi rapor peserta didik
+                berdasarkan penugasan mata pelajaran.
+            </p>
+        </div>
+
+        <div class="na-year">
+            <i class="fas fa-calendar-alt"></i>
+            <span>
+                {{ tahun_aktif or 'Tahun pelajaran belum aktif' }}
+            </span>
+        </div>
+    </div>
+
+    <div class="na-stats">
+
+        <div class="na-stat-card">
+            <div class="na-stat-icon blue">
+                <i class="fas fa-chalkboard"></i>
+            </div>
+            <div>
+                <span>Total Kelas</span>
+                <strong>{{ total_kelas }}</strong>
+            </div>
+        </div>
+
+        <div class="na-stat-card">
+            <div class="na-stat-icon purple">
+                <i class="fas fa-book-open"></i>
+            </div>
+            <div>
+                <span>Mata Pelajaran</span>
+                <strong>{{ total_mapel }}</strong>
+            </div>
+        </div>
+
+        <div class="na-stat-card">
+            <div class="na-stat-icon green">
+                <i class="fas fa-layer-group"></i>
+            </div>
+            <div>
+                <span>Total Penugasan</span>
+                <strong>{{ daftar_penugasan|length }}</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="na-section-heading">
+        <div>
+            <h3>Daftar Penugasan</h3>
+            <p>Pilih kelas dan mata pelajaran untuk melihat rekap nilai akhir.</p>
+        </div>
+    </div>
+
+    {% if daftar_penugasan %}
+
+    <div class="na-assignment-grid">
+
+        {% for item in daftar_penugasan %}
+
+        <a href="{{ url_for(
+            'nilai_akhir.detail',
+            penugasan_id=item.id
+        ) }}" class="na-assignment-card">
+
+            <div class="na-card-top">
+                <div class="na-subject-icon">
+                    <i class="fas fa-book"></i>
+                </div>
+
+                <span class="na-card-arrow">
+                    <i class="fas fa-arrow-up-right-from-square"></i>
+                </span>
+            </div>
+
+            <div class="na-subject-name">
+                {{ item.mata_pelajaran.nama_pelajaran
+                   if item.mata_pelajaran else 'Mata Pelajaran' }}
+            </div>
+
+            <div class="na-class-info">
+                <i class="fas fa-users"></i>
+                <span>
+                    {{ item.kelas.nama_kelas
+                       if item.kelas else 'Kelas tidak tersedia' }}
+                </span>
+            </div>
+
+            <div class="na-card-footer">
+                <span>Lihat Rekap Nilai</span>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+
+        </a>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="na-empty">
+        <div class="na-empty-icon">
+            <i class="fas fa-folder-open"></i>
+        </div>
+        <h3>Belum Ada Penugasan</h3>
+        <p>
+            Belum ditemukan penugasan mata pelajaran untuk akun guru
+            pada tahun pelajaran aktif.
+        </p>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

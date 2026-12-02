@@ -1,0 +1,532 @@
+
+<div class="pk-penilaian-content pke-modern">
+
+    <!-- HERO -->
+    <section class="pke-hero">
+        <div class="pke-hero-orb pke-hero-orb-one"></div>
+        <div class="pke-hero-orb pke-hero-orb-two"></div>
+
+        <div class="pke-hero-content">
+            <div class="pke-hero-topline">
+                <span class="pke-hero-label">
+                    <i class="fas fa-sparkles"></i>
+                    STUDENT DEVELOPMENT
+                </span>
+
+                <span class="pke-hero-period">
+                    <i class="far fa-calendar-check"></i>
+                    {{ tahun_ajaran }} · Semester {{ semester }}
+                </span>
+            </div>
+
+            <div class="pke-hero-main">
+                <div>
+                    <h2>Penilaian <span>Ekstrakurikuler</span></h2>
+                    <p>
+                        Pantau perkembangan, berikan apresiasi, dan
+                        tetapkan hasil penilaian setiap peserta didik.
+                    </p>
+                </div>
+
+                <div class="pke-hero-icon">
+                    <i class="fas fa-award"></i>
+                    <span></span>
+                </div>
+            </div>
+
+            <div class="pke-hero-bottom">
+                <div class="pke-hero-context">
+                    <span class="pke-live-dot"></span>
+                    Evaluasi akhir semester
+                </div>
+                <span class="pke-hero-caption">
+                    Penilaian berbasis 5 indikator standar
+                </span>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- STATISTIK -->
+    <section class="pke-overview">
+
+        <article class="pke-overview-card pke-card-green">
+            <div class="pke-stat-top">
+                <span>Jumlah Anggota</span>
+                <span class="pke-stat-icon">
+                    <i class="fas fa-users"></i>
+                </span>
+            </div>
+            <div class="pke-stat-value">{{ total_anggota }}</div>
+            <div class="pke-stat-bottom">
+                <span>Peserta terdaftar</span>
+                <i class="fas fa-arrow-up-right-from-square"></i>
+            </div>
+        </article>
+
+        <article class="pke-overview-card">
+            <div class="pke-stat-top">
+                <span>Indikator</span>
+                <span class="pke-stat-icon pke-icon-gold">
+                    <i class="fas fa-list-check"></i>
+                </span>
+            </div>
+            <div class="pke-stat-value">{{ indikator_aktif|length }}</div>
+            <div class="pke-stat-bottom">
+                <span>Aspek penilaian</span>
+                <span class="pke-stat-mini-tag">STANDAR</span>
+            </div>
+        </article>
+
+        <article class="pke-overview-card">
+            <div class="pke-stat-top">
+                <span>Total Bobot</span>
+                <span class="pke-stat-icon pke-icon-blue">
+                    <i class="fas fa-scale-balanced"></i>
+                </span>
+            </div>
+            <div class="pke-stat-value">
+                {{ '%.0f'|format(total_bobot|float) }}<small>%</small>
+            </div>
+            <div class="pke-stat-bottom">
+                <span>{{ 'Konfigurasi valid' if bobot_valid else 'Perlu pemeriksaan' }}</span>
+                {% if bobot_valid %}
+                    <i class="fas fa-circle-check pke-success-icon"></i>
+                {% else %}
+                    <i class="fas fa-circle-exclamation pke-warning-icon"></i>
+                {% endif %}
+            </div>
+        </article>
+
+        <article class="pke-overview-card">
+            <div class="pke-stat-top">
+                <span>Sudah Ditetapkan</span>
+                <span class="pke-stat-icon pke-icon-purple">
+                    <i class="fas fa-file-circle-check"></i>
+                </span>
+            </div>
+            <div class="pke-stat-value">
+                {{ jumlah_sudah_dinilai }}
+                <small class="pke-stat-total">/ {{ total_anggota }}</small>
+            </div>
+            <div class="pke-stat-bottom">
+                <span>Peserta selesai dinilai</span>
+                <span class="pke-stat-mini-tag">
+                    {% if total_anggota %}
+                        {{ ((jumlah_sudah_dinilai / total_anggota) * 100)|round|int }}%
+                    {% else %}
+                        0%
+                    {% endif %}
+                </span>
+            </div>
+        </article>
+
+    </section>
+
+
+    <!-- PROGRESS PENILAIAN -->
+    <section class="pke-progress-panel">
+        <div class="pke-progress-heading">
+            <div>
+                <span class="pke-section-kicker">ASSESSMENT PROGRESS</span>
+                <h3>Progres Penilaian</h3>
+                <p>
+                    Pantau jumlah peserta yang sudah memperoleh penilaian.
+                </p>
+            </div>
+
+            <div class="pke-progress-number">
+                {% if total_anggota %}
+                    {{ ((jumlah_sudah_dinilai / total_anggota) * 100)|round|int }}%
+                {% else %}
+                    0%
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="pke-progress-track">
+            <div
+                class="pke-progress-fill"
+                style="width: {{ ((jumlah_sudah_dinilai / total_anggota) * 100) if total_anggota else 0 }}%;"
+            ></div>
+        </div>
+
+        <div class="pke-progress-legend">
+            <span>
+                <i class="pke-legend-dot pke-legend-done"></i>
+                {{ jumlah_sudah_dinilai }} sudah ditetapkan
+            </span>
+            <span>
+                <i class="pke-legend-dot pke-legend-pending"></i>
+                {{ total_anggota - jumlah_sudah_dinilai }} belum ditetapkan
+            </span>
+        </div>
+    </section>
+
+
+    <!-- INDIKATOR PENILAIAN -->
+    <section class="pke-surface">
+
+        <div class="pke-section-heading">
+            <div class="pke-heading-copy">
+                <span class="pke-section-kicker">ASSESSMENT FRAMEWORK</span>
+                <h3>Indikator Penilaian</h3>
+                <p>
+                    Lima aspek baku yang digunakan secara seragam
+                    dalam penilaian seluruh kegiatan ekstrakurikuler.
+                </p>
+            </div>
+
+            <div class="pke-standard-badge">
+                <i class="fas fa-shield-halved"></i>
+                Standar Sistem
+            </div>
+        </div>
+
+        <div class="pke-indicator-grid">
+
+            {% for item in indikator_aktif %}
+
+            <article class="pke-indicator-card">
+
+                <div class="pke-indicator-card-top">
+                    <span class="pke-indicator-index">
+                        {{ '%02d'|format(loop.index) }}
+                    </span>
+
+                    <span class="pke-indicator-check">
+                        <i class="fas fa-check"></i>
+                    </span>
+                </div>
+
+                <div class="pke-indicator-card-body">
+                    <h4>{{ item.nama_indikator }}</h4>
+                    <p>
+                        {{ keterangan_indikator.get(item.nama_indikator, '') }}
+                    </p>
+                </div>
+
+                <div class="pke-indicator-card-footer">
+                    <div class="pke-weight-label">
+                        <span>Bobot penilaian</span>
+                        <strong>{{ '%.0f'|format(item.bobot|float) }}%</strong>
+                    </div>
+
+                    <div class="pke-weight-track">
+                        <div
+                            class="pke-weight-fill"
+                            style="width: {{ item.bobot|float }}%;"
+                        ></div>
+                    </div>
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="pke-policy-note">
+            <div class="pke-policy-icon">
+                <i class="fas fa-lock"></i>
+            </div>
+            <div>
+                <strong>Indikator standar dan permanen</strong>
+                <p>
+                    Indikator serta bobot dikelola oleh sistem dan tidak
+                    dapat diubah oleh Pembina. Nilai akhir dihitung
+                    otomatis berdasarkan bobot masing-masing indikator.
+                </p>
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- INPUT PENILAIAN -->
+    <section class="pke-surface pke-assessment-surface">
+
+        <div class="pke-section-heading pke-assessment-heading">
+            <div class="pke-heading-copy">
+                <span class="pke-section-kicker">STUDENT ASSESSMENT</span>
+                <h3>Input Nilai Anggota</h3>
+                <p>
+                    Berikan nilai untuk setiap peserta berdasarkan
+                    perkembangan selama mengikuti kegiatan.
+                </p>
+            </div>
+
+            <div class="pke-participant-count">
+                <i class="fas fa-user-group"></i>
+                {{ total_anggota }} Peserta
+            </div>
+        </div>
+
+
+        {% if not bobot_valid %}
+
+            <div class="pke-state-message pke-state-warning">
+                <div class="pke-state-icon">
+                    <i class="fas fa-triangle-exclamation"></i>
+                </div>
+                <div>
+                    <strong>Konfigurasi indikator belum valid</strong>
+                    <p>
+                        Total bobot indikator harus tepat 100%.
+                        Silakan hubungi administrator sistem.
+                    </p>
+                </div>
+            </div>
+
+        {% elif not data_siswa %}
+
+            <div class="pke-empty-state">
+                <div class="pke-empty-icon">
+                    <i class="fas fa-user-group"></i>
+                </div>
+                <h4>Belum ada anggota</h4>
+                <p>
+                    Belum terdapat peserta didik yang terdaftar
+                    dalam kegiatan ekstrakurikuler ini.
+                </p>
+            </div>
+
+        {% else %}
+
+        <form
+            method="POST"
+            action="{{ url_for('dashboard_ekskul.tetapkan_penilaian_ekskul', ekskul_id=ekskul.id) }}"
+            id="pkeAssessmentForm"
+        >
+
+            <div class="pke-form-intro">
+                <div class="pke-form-intro-icon">
+                    <i class="fas fa-lightbulb"></i>
+                </div>
+                <div>
+                    <strong>Petunjuk pengisian nilai</strong>
+                    <p>
+                        Isi nilai siswa yang sudah siap dinilai. Kamu boleh menyimpan
+                        sebagian nilai terlebih dahulu dan melanjutkannya kapan saja.
+                        Setiap siswa yang kelima indikatornya sudah lengkap akan
+                        otomatis ditetapkan.
+                    </p>
+                </div>
+                <span class="pke-input-range">SKALA 0–100</span>
+            </div>
+
+
+            <!-- TABLE TOOLBAR -->
+            <div class="pke-table-toolbar">
+                <div>
+                    <strong>Daftar peserta didik</strong>
+                    <span>Nilai dapat diperbarui kapan saja selama periode aktif.</span>
+                </div>
+
+                <div class="pke-table-toolbar-right">
+                    <span class="pke-table-status">
+                        <i class="fas fa-circle"></i>
+                        {{ jumlah_sudah_dinilai }} ditetapkan
+                    </span>
+                </div>
+            </div>
+
+
+            <!-- TABLE -->
+            <div class="pke-table-outer">
+
+                <div class="pke-table-scroll">
+
+                    <table class="pke-table">
+
+                        <thead>
+                            <tr>
+                                <th class="pke-col-number">No.</th>
+
+                                <th class="pke-col-student">
+                                    Peserta Didik
+                                </th>
+
+                                {% for item in indikator_aktif %}
+                                <th class="pke-col-score">
+                                    <span>{{ item.nama_indikator }}</span>
+                                    <small>{{ '%.0f'|format(item.bobot|float) }}% bobot</small>
+                                </th>
+                                {% endfor %}
+
+                                <th class="pke-col-final">
+                                    Nilai Akhir
+                                </th>
+
+                                <th class="pke-col-predicate">
+                                    Predikat
+                                </th>
+                            </tr>
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for data in data_siswa %}
+
+                            <tr data-student-row="{{ data.siswa.id }}">
+
+                                <td class="pke-number-cell">
+                                    {{ loop.index }}
+                                </td>
+
+
+                                <!-- SISWA -->
+                                <td class="pke-student-cell">
+
+                                    <div class="pke-student-profile">
+                                        <div class="pke-student-avatar">
+                                            {{ (data.siswa.nama or '?')[:1]|upper }}
+                                        </div>
+
+                                        <div class="pke-student-identity">
+                                            <strong>{{ data.siswa.nama }}</strong>
+                                            <small>
+                                                NISN: {{ data.siswa.nisn or '-' }}
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                </td>
+
+
+                                <!-- INPUT INDIKATOR -->
+                                {% for item in indikator_aktif %}
+
+                                <td class="pke-score-cell">
+
+                                    <div class="pke-score-control">
+                                        
+                                        <input
+                                            type="number"
+                                            class="pke-score-input"
+                                            name="nilai_{{ data.siswa.id }}_{{ item.id }}"
+                                            min="0"
+                                            max="100"
+                                            step="0.01"
+                                            value="{{ data.nilai_indikator.get(item.id, '') if data.nilai_indikator.get(item.id) is not none else '' }}"
+                                            data-weight="{{ item.bobot }}"
+                                            data-student="{{ data.siswa.id }}"
+                                            aria-label="Nilai {{ item.nama_indikator }} untuk {{ data.siswa.nama }}"
+                                            placeholder="0"
+                                        >
+
+
+                                    </div>
+
+                                </td>
+
+                                {% endfor %}
+
+
+                                <!-- NILAI AKHIR -->
+                                <td class="pke-final-cell">
+
+                                    <div
+                                        class="pke-final-score"
+                                        data-student="{{ data.siswa.id }}"
+                                    >
+                                        {% if data.nilai_akhir is not none %}
+                                            {{ '%.2f'|format(data.nilai_akhir) }}
+                                        {% else %}
+                                            —
+                                        {% endif %}
+                                    </div>
+
+                                    <small>Nilai akhir</small>
+
+                                </td>
+
+
+                                <!-- PREDIKAT -->
+                                <td class="pke-predicate-cell">
+
+                                    {% if data.penilaian and data.penilaian.status == 'disahkan' %}
+
+                                        <span class="pke-predikat">
+                                            {{ data.predikat }}
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="pke-predikat pke-predikat-empty">
+                                            Belum Dinilai
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="pke-scroll-hint">
+                    <i class="fas fa-arrows-left-right"></i>
+                    Geser tabel ke samping untuk melihat seluruh indikator.
+                </div>
+
+            </div>
+
+
+            <!-- FORM FOOTER -->
+            <div class="pke-submit-area">
+
+                <div class="pke-submit-description">
+                    <div class="pke-submit-icon">
+                        <i class="fas fa-cloud-arrow-up"></i>
+                    </div>
+
+                    <div>
+                        <strong>Simpan progres penilaian</strong>
+                        <p>
+                            Nilai yang sudah diisi akan disimpan. Siswa dengan
+                            indikator lengkap otomatis ditetapkan, sedangkan
+                            nilai yang belum lengkap dapat dilanjutkan nanti.
+                        </p>
+                    </div>
+                </div>
+
+                <button
+                    type="submit"
+                    class="pke-submit-button"
+                    id="pkeSubmitAssessment"
+                    {% if not bobot_valid or not indikator_aktif %}disabled{% endif %}
+                >
+                    <span class="pke-submit-button-icon">
+                        <i class="fas fa-check"></i>
+                    </span>
+
+                    <span>
+                        <strong>Simpan Progres</strong>
+                        <small>Simpan nilai yang sudah diisi</small>
+                    </span>
+
+                    <i class="fas fa-arrow-right pke-submit-arrow"></i>
+                </button>
+
+            </div>
+
+        </form>
+
+        {% endif %}
+
+    </section>
+
+    <div class="pke-bottom-caption">
+        <i class="fas fa-shield-check"></i>
+        Sistem Penilaian Ekstrakurikuler · SMPU HAMZANWADI
+    </div>
+
+</div>

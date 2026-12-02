@@ -2,28 +2,36 @@
 {% extends "layout.html" %}
 
 {% block content %}
-
 <link rel="stylesheet"
       href="{{ url_for('static', filename='css/jabatan/guru/input_nilai.css') }}">
 
-<div class="nilai-page">
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/jabatan/guru/detail_penugasan_nilai.css') }}">
 
-    <!-- HEADER -->
+<div class="nilai-page nilai-detail-page">
+
+    <!-- =================================================
+         HERO
+    ================================================== -->
+
     <section class="nilai-hero">
+
         <div class="nilai-hero-content">
+
             <div class="nilai-eyebrow">
                 <span class="nilai-eyebrow-dot"></span>
-                TEACHER ASSESSMENT WORKSPACE
+                STUDENT GRADING WORKSPACE
             </div>
 
-            <h1>Kelola Penilaian</h1>
+            <h1>Penilaian Akademik</h1>
 
             <p>
-                Kelola komponen penilaian dan nilai hasil belajar
-                siswa pada kelas dan mata pelajaran ini.
+                Kelola seluruh komponen penilaian siswa dalam
+                satu halaman yang terintegrasi dengan Jurnal Mengajar.
             </p>
 
             <div class="nilai-hero-meta">
+
                 <span>
                     <i class="fas fa-user-tie"></i>
                     {{ guru.nama }}
@@ -33,229 +41,725 @@
                     <i class="fas fa-calendar-alt"></i>
                     {{ tahun_aktif.nama }}
                 </span>
+
             </div>
+
         </div>
 
         <div class="nilai-hero-icon">
-            <i class="fas fa-clipboard-list"></i>
+            <i class="fas fa-graduation-cap"></i>
         </div>
+
     </section>
 
-    <!-- NAVIGASI KEMBALI -->
-    <a href="{{ url_for('input_nilai_guru.index') }}"
-       class="nilai-back-link">
-        <i class="fas fa-arrow-left"></i>
-        Kembali ke Daftar Penugasan
-    </a>
 
-    <!-- INFORMASI PENUGASAN -->
-    <section class="nilai-section">
-        <div class="nilai-section-header">
-            <div>
-                <span class="nilai-section-eyebrow">
-                    ASSIGNMENT OVERVIEW
-                </span>
-                <h2>
-                    {{ penugasan.mata_pelajaran.nama_pelajaran }}
-                </h2>
-                <p>
-                    Kelas {{ penugasan.kelas.nama_kelas }}
-                </p>
-            </div>
-            <a href="{{ url_for(
-                'input_nilai_guru.tambah_penilaian',
-                penugasan_id=penugasan.id
-            ) }}" class="nilai-add-button">
-                <i class="fas fa-plus"></i>
-                Tambah Penilaian
-            </a>
+    <!-- =================================================
+         NAVIGASI KEMBALI
+    ================================================== -->
+
+    <div class="nilai-detail-navigation">
+        <a href="{{ url_for('input_nilai_guru.index') }}"
+            class="nilai-back-link">
+
+            <i class="fas fa-arrow-left"></i>
+            Kembali ke Daftar Penugasan
+        </a>
+    </div>
+
+
+    <!-- =================================================
+         INFORMASI PENUGASAN
+    ================================================== -->
+
+    <section class="nilai-assignment-overview">
+
+        <div class="nilai-overview-icon">
+            <i class="fas fa-book-open"></i>
         </div>
 
-        <div class="nilai-stats">
+        <div class="nilai-overview-info">
 
-            <div class="nilai-stat-card">
-                <div class="nilai-stat-icon blue">
+            <span class="nilai-overview-label">
+                MATA PELAJARAN
+            </span>
+
+            <h2>
+                {{ penugasan.mata_pelajaran.nama_pelajaran }}
+            </h2>
+
+            <div class="nilai-overview-meta">
+
+                <span>
                     <i class="fas fa-users"></i>
-                </div>
-                <div>
-                    <span>Total Siswa</span>
-                    <strong>{{ total_siswa }}</strong>
-                </div>
-            </div>
+                    {{ penugasan.kelas.nama_kelas }}
+                </span>
 
-            <div class="nilai-stat-card">
-                <div class="nilai-stat-icon purple">
-                    <i class="fas fa-clipboard-list"></i>
-                </div>
-                <div>
-                    <span>Komponen Penilaian</span>
-                    <strong>{{ daftar_penilaian|length }}</strong>
-                </div>
-            </div>
-
-            <div class="nilai-stat-card">
-                <div class="nilai-stat-icon green">
+                <span>
                     <i class="fas fa-clock"></i>
-                </div>
-                <div>
-                    <span>Alokasi Mengajar</span>
-                    <strong>{{ penugasan.jumlah_jp }} JP</strong>
-                </div>
+                    {{ penugasan.jumlah_jp }} JP
+                </span>
+
+                <span>
+                    <i class="fas fa-calendar-check"></i>
+                    {{ total_pertemuan }} Pertemuan
+                </span>
+
             </div>
 
         </div>
+
+        <div class="nilai-overview-status">
+            <span class="nilai-status-dot"></span>
+            PENILAIAN SEMESTER
+        </div>
+
     </section>
 
-    <!-- DAFTAR KOMPONEN PENILAIAN -->
-    <section class="nilai-section">
 
-        <div class="nilai-section-header">
-            <div>
-                <span class="nilai-section-eyebrow">
-                    ASSESSMENT COMPONENTS
-                </span>
-                <h2>Daftar Penilaian</h2>
-                <p>
-                    Komponen penilaian yang telah dibuat untuk
-                    kelas dan mata pelajaran ini.
-                </p>
+    <!-- =================================================
+         STATISTIK
+    ================================================== -->
+
+    <section class="nilai-stats">
+
+        <div class="nilai-stat-card">
+
+            <div class="nilai-stat-icon blue">
+                <i class="fas fa-users"></i>
             </div>
+
+            <div>
+                <span>Total Siswa</span>
+                <strong>{{ total_siswa }}</strong>
+            </div>
+
         </div>
 
-        {% if daftar_penilaian %}
 
-            <div class="nilai-assignment-grid">
+        <div class="nilai-stat-card">
 
-                {% for item in daftar_penilaian %}
+            <div class="nilai-stat-icon purple">
+                <i class="fas fa-book-open"></i>
+            </div>
 
-                <article class="nilai-assignment-card">
+            <div>
+                <span>Total Pertemuan</span>
+                <strong>{{ total_pertemuan }}</strong>
+            </div>
 
-                    <div class="assignment-top">
-                        <div class="assignment-icon">
-                            <i class="fas fa-file-signature"></i>
-                        </div>
+        </div>
 
-                        <span class="assignment-status">
-                            <span></span>
-                            {{ item.status|capitalize }}
-                        </span>
-                    </div>
 
-                    <div class="assignment-info">
+        <div class="nilai-stat-card">
 
-                        <span class="assignment-label">
-                            {{ item.jenis|replace('_', ' ')|upper }}
-                        </span>
+            <div class="nilai-stat-icon orange">
+                <i class="fas fa-tasks"></i>
+            </div>
 
-                        <h3>{{ item.judul }}</h3>
+            <div>
+                <span>Total Tugas</span>
+                <strong>{{ total_tugas }}</strong>
+            </div>
 
-                        {% if item.jurnal %}
+        </div>
 
-                            <div class="assignment-journal-context">
 
-                                <div class="journal-context-heading">
-                                    <i class="fas fa-book-open"></i>
-                                    SUMBER TUGAS: JURNAL MENGAJAR
-                                </div>
+        <div class="nilai-stat-card">
 
-                                <div class="journal-context-item">
-                                    <i class="fas fa-calendar-check"></i>
-                                    <span>
-                                        Pertemuan
-                                        {{ nomor_pertemuan_map.get(item.jurnal_id, '-') }}
-                                    </span>
-                                </div>
+            <div class="nilai-stat-icon green">
+                <i class="fas fa-check-circle"></i>
+            </div>
 
-                                <div class="journal-context-item">
-                                    <i class="fas fa-calendar"></i>
-                                    <span>
-                                        {{ item.jurnal.tanggal.strftime('%d-%m-%Y') }}
-                                    </span>
-                                </div>
+            <div>
+                <span>Nilai Lengkap</span>
+                <strong>{{ jumlah_lengkap }}</strong>
+            </div>
 
-                                {% if item.jurnal.materi %}
-                                <div class="journal-context-material">
-                                    <small>Materi Pembelajaran</small>
-                                    <p>{{ item.jurnal.materi }}</p>
-                                </div>
-                                {% endif %}
+        </div>
 
-                                {% if item.bentuk_tugas %}
-                                <span class="journal-task-type">
-                                    <i class="fas fa-users"></i>
-                                    {{ item.bentuk_tugas|capitalize }}
-                                </span>
-                                {% endif %}
+    </section>
 
-                            </div>
 
-                        {% else %}
+    <!-- =================================================
+         KOMPOSISI PENILAIAN
+    ================================================== -->
 
-                            <div class="assignment-class">
-                                <i class="fas fa-calendar"></i>
-                                {{ item.tanggal.strftime('%d-%m-%Y') }}
-                            </div>
+    <section class="nilai-composition">
 
-                        {% endif %}
+        <div class="nilai-section-header">
 
-                        {% if item.deskripsi %}
-                        <p>{{ item.deskripsi }}</p>
-                        {% endif %}
+            <div>
 
-                    </div>
+                <span class="nilai-section-eyebrow">
+                    ASSESSMENT COMPOSITION
+                </span>
 
-                    <div class="assignment-footer">
-                        <div>
-                            <small>Nilai Maksimal</small>
-                            <strong>{{ item.nilai_maksimal }}</strong>
-                        </div>
+                <h2>Komposisi Penilaian</h2>
 
-                        {% if item.jenis != 'tugas' %}
-                        <div>
-                            <small>Bobot</small>
-                            <strong>{{ item.bobot }}%</strong>
-                        </div>
-                        {% else %}
-                        <div>
-                            <small>Komponen</small>
-                            <strong>Tugas</strong>
-                        </div>
-                        {% endif %}
+                <p>
+                    Bobot penilaian yang digunakan untuk menghitung
+                    nilai akhir semester.
+                </p>
 
-                        <a href="{{ url_for('input_nilai_guru.input_nilai_siswa', penilaian_id=item.id) }}" class="assignment-next">
+            </div>
 
-                            {% if item.status == 'ditutup' %}
-                                Lihat Nilai
-                            {% else %}
-                                Input Nilai
-                            {% endif %}
+        </div>
 
-                            <i class="fas fa-arrow-right"></i>
+
+        <div class="nilai-composition-grid">
+
+            <div class="nilai-composition-item">
+                <span class="composition-icon attendance">
+                    <i class="fas fa-user-check"></i>
+                </span>
+
+                <div>
+                    <strong>Kehadiran</strong>
+                    <small>Dari absensi jurnal</small>
+                </div>
+
+                <b>5%</b>
+            </div>
+
+
+            <div class="nilai-composition-item">
+                <span class="composition-icon participation">
+                    <i class="fas fa-hand-paper"></i>
+                </span>
+
+                <div>
+                    <strong>Keaktifan</strong>
+                    <small>Dari partisipasi siswa</small>
+                </div>
+
+                <b>10%</b>
+            </div>
+
+            <!-- TUGAS -->
+            <div class="nilai-composition-item nilai-composition-tp">
+
+                <span class="composition-icon task">
+                    <i class="fas fa-clipboard-list"></i>
+                </span>
+
+                <div class="nilai-composition-tp-info">
+
+                    <strong>Tugas</strong>
+
+                    <small>
+                        Rata-rata seluruh tugas, kuis, dan praktik dari Jurnal Mengajar
+                    </small>
+
+                    <div class="nilai-tp-actions">
+
+                        <a href="{{ url_for(
+                            'input_nilai_guru.daftar_tugas',
+                            penugasan_id=penugasan.id
+                        ) }}"
+                        class="nilai-tp-manage-link">
+
+                            <i class="fas fa-clipboard-list"></i>
+                            Kelola Daftar Tugas
+
                         </a>
+
                     </div>
 
-                </article>
+                </div>
 
-                {% endfor %}
+                <b>25%</b>
+
+            </div>
+
+
+            <!-- UTS -->
+            <div class="nilai-composition-item nilai-composition-tp">
+
+                <span class="composition-icon uts">
+                    <i class="fas fa-file-alt"></i>
+                </span>
+
+                <div class="nilai-composition-tp-info">
+
+                    <strong>UTS</strong>
+
+                    <small>
+                        Ujian Tengah Semester
+                    </small>
+
+                    <div class="nilai-tp-actions">
+
+                        <a href="{{ url_for(
+                            'kelola_tp.pemetaan_tp_penilaian',
+                            penugasan_id=penugasan.id,
+                            penilaian_id=penilaian_uts.id
+                        ) }}"
+                        class="nilai-tp-manage-link">
+
+                            <i class="fas fa-sitemap"></i>
+                            Petakan TP
+
+                        </a>
+
+                        <a href="{{ url_for(
+                            'kelola_tp.daftar_input_nilai_tp',
+                            penugasan_id=penugasan.id,
+                            penilaian_id=penilaian_uts.id
+                        ) }}"
+                        class="nilai-tp-input-link">
+
+                            <i class="fas fa-pen-to-square"></i>
+                            Input Nilai TP
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <b>30%</b>
+
+            </div>
+
+
+            <!-- UAS -->
+            <div class="nilai-composition-item nilai-composition-tp">
+
+                <span class="composition-icon uas">
+                    <i class="fas fa-award"></i>
+                </span>
+
+                <div class="nilai-composition-tp-info">
+
+                    <strong>UAS</strong>
+
+                    <small>
+                        Ujian Akhir Semester
+                    </small>
+
+                    <div class="nilai-tp-actions">
+
+                        <a href="{{ url_for(
+                            'kelola_tp.pemetaan_tp_penilaian',
+                            penugasan_id=penugasan.id,
+                            penilaian_id=penilaian_uas.id
+                        ) }}"
+                        class="nilai-tp-manage-link">
+
+                            <i class="fas fa-sitemap"></i>
+                            Petakan TP
+
+                        </a>
+
+                        <a href="{{ url_for(
+                            'kelola_tp.daftar_input_nilai_tp',
+                            penugasan_id=penugasan.id,
+                            penilaian_id=penilaian_uas.id
+                        ) }}"
+                        class="nilai-tp-input-link">
+
+                            <i class="fas fa-pen-to-square"></i>
+                            Input Nilai TP
+
+                        </a>
+
+                    </div>
+
+                <b>30%</b>
+
+            </div>
+
+        </div>
+
+        <div class="nilai-composition-total">
+            <span>Total Bobot</span>
+            <strong>100%</strong>
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         TABEL NILAI SISWA
+    ================================================== -->
+
+    <section class="nilai-table-section">
+
+        <div class="nilai-section-header nilai-table-heading">
+
+            <div>
+
+                <span class="nilai-section-eyebrow">
+                    STUDENT ASSESSMENT DATA
+                </span>
+
+                <h2>Daftar Nilai Siswa</h2>
+
+                <p>
+                    Nilai seluruh komponen dihitung otomatis dari
+                    Jurnal Mengajar dan bukti penilaian setiap TP.
+                </p>
+
+            </div>
+
+            <div class="nilai-table-counter">
+
+                <span>
+                    <i class="fas fa-user-graduate"></i>
+                    {{ total_siswa }} Siswa
+                </span>
+
+            </div>
+
+        </div>
+
+
+        {% if total_siswa > 0 %}
+
+
+
+            <div class="nilai-table-toolbar">
+
+                <div class="nilai-table-information">
+
+                    <span class="nilai-info-dot"></span>
+
+                    Seluruh nilai dihitung otomatis berdasarkan data
+                    penilaian dan ketercapaian TP. Nilai UTS dan UAS
+                    dikelola melalui pemetaan serta input nilai TP.
+
+                </div>
+
+            </div>
+
+
+            <div class="nilai-table-scroll">
+
+                <table class="nilai-data-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th class="column-number">
+                                No.
+                            </th>
+
+                            <th class="column-identity">
+                                NIS / NISN
+                            </th>
+
+                            <th class="column-name">
+                                Nama Siswa
+                            </th>
+
+                            <th class="column-auto">
+                                <span>Kehadiran</span>
+                                <small>5%</small>
+                            </th>
+
+                            <th class="column-auto">
+                                <span>Keaktifan</span>
+                                <small>10%</small>
+                            </th>
+
+                            <th class="column-auto">
+                                <span>Tugas</span>
+                                <small>25%</small>
+                            </th>
+
+                            <th class="column-input">
+                                <span>UTS</span>
+                                <small>30%</small>
+                            </th>
+
+                            <th class="column-input">
+                                <span>UAS</span>
+                                <small>30%</small>
+                            </th>
+
+                            <th class="column-final">
+                                Nilai Akhir
+                            </th>
+
+                            <th class="column-category">
+                                Kategori Capaian
+                            </th>
+
+                            <th class="column-status">
+                                Status
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for item in daftar_nilai_siswa %}
+
+                        <tr>
+
+                            <td class="column-number">
+                                {{ item.nomor }}
+                            </td>
+
+
+                            <td class="column-identity">
+
+                                {{ item.siswa.nisn
+                                   |default(
+                                       item.siswa.nis
+                                       |default('-', true),
+                                       true
+                                   ) }}
+
+                            </td>
+
+
+                            <td class="column-name">
+
+                                <strong>
+                                    {{ item.siswa.nama }}
+                                </strong>
+
+                            </td>
+
+
+                            <!-- KEHADIRAN -->
+
+                            <td class="column-auto">
+
+                                {% if item.kehadiran is not none %}
+
+                                    <span class="nilai-auto-value">
+                                        {{ "%.2f"|format(item.kehadiran) }}
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="nilai-empty-value">
+                                        —
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <!-- KEAKTIFAN -->
+
+                            <td class="column-auto">
+
+                                {% if item.keaktifan is not none %}
+
+                                    <span class="nilai-auto-value">
+                                        {{ "%.2f"|format(item.keaktifan) }}
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="nilai-empty-value">
+                                        —
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- TUGAS -->
+
+                            <td class="column-auto">
+
+                                {% if item.tugas is not none %}
+
+                                    <span class="nilai-auto-value">
+                                        {{ "%.2f"|format(item.tugas) }}
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="nilai-empty-value">
+                                        —
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- UTS -->
+
+                            <td class="column-input">
+
+                                {% if item.uts is not none %}
+                                    <span class="nilai-auto-value">
+                                        {{ "%.2f"|format(item.uts) }}
+                                    </span>
+                                {% else %}
+                                    <span class="nilai-empty-value">
+                                        Belum lengkap
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- UAS -->
+
+                            <td class="column-input">
+
+                                {% if item.uas is not none %}
+                                    <span class="nilai-auto-value">
+                                        {{ "%.2f"|format(item.uas) }}
+                                    </span>
+                                {% else %}
+                                    <span class="nilai-empty-value">
+                                        Belum lengkap
+                                    </span>
+                                {% endif %}
+                            </td>
+
+
+                            <!-- NILAI AKHIR -->
+
+                            <td class="column-final">
+
+                                {% if item.nilai_akhir is not none %}
+
+                                    <strong class="nilai-final-value">
+                                        {{ "%.2f"|format(item.nilai_akhir) }}
+                                    </strong>
+
+                                {% else %}
+
+                                    <span class="nilai-empty-value">—</span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- KATEGORI CAPAIAN -->
+
+                            <td class="column-category">
+
+                                {% if item.kategori_capaian %}
+
+                                    <span class="nilai-category-badge">
+                                        {{ item.kategori_capaian }}
+                                    </span>
+
+                                {% elif item.nilai_akhir is not none %}
+
+                                    <span class="nilai-empty-value">
+                                        Kategori tidak ditemukan
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="nilai-empty-value">—</span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- STATUS -->
+
+                            <td class="column-status">
+
+                                {% if item.lengkap %}
+
+                                    <span class="nilai-status-badge complete">
+                                        <i class="fas fa-check-circle"></i>
+                                        Lengkap
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="nilai-status-badge incomplete">
+                                        <i class="fas fa-clock"></i>
+                                        Belum Lengkap
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <div class="nilai-table-footer">
+
+                <div class="nilai-footer-summary">
+
+                    <span>
+                        <i class="fas fa-check-circle"></i>
+                        {{ jumlah_lengkap }} siswa lengkap
+                    </span>
+
+                    <span>
+                        <i class="fas fa-clock"></i>
+                        {{ jumlah_belum_lengkap }} siswa belum lengkap
+                    </span>
+
+                </div>
 
             </div>
 
         {% else %}
 
-            <div class="nilai-empty">
-                <i class="fas fa-clipboard-list"></i>
-                <h3>Belum Ada Komponen Penilaian</h3>
-                <p>
-                    Anda belum membuat komponen penilaian untuk
-                    kelas dan mata pelajaran ini.
-                </p>
-                <span>
-                    Pada tahap berikutnya, Anda dapat menambahkan
-                    tugas, kuis, praktik, PTS, PAS, dan komponen lainnya.
-                </span>
-            </div>
+        <div class="nilai-empty">
+
+            <i class="fas fa-user-slash"></i>
+
+            <h3>Belum Ada Siswa</h3>
+
+            <p>
+                Belum ditemukan siswa yang terdaftar pada kelas
+                {{ penugasan.kelas.nama_kelas }}
+                untuk tahun pelajaran ini.
+            </p>
+
+        </div>
 
         {% endif %}
+
+    </section>
+
+
+    <!-- =================================================
+            INFORMASI SUMBER NILAI
+    ================================================== -->
+
+    <section class="nilai-source-information">
+
+        <div class="nilai-source-icon">
+            <i class="fas fa-info-circle"></i>
+        </div>
+
+        <div>
+
+            <strong>Integrasi Jurnal Mengajar</strong>
+
+            <p>
+                Nilai kehadiran, keaktifan, dan tugas diperoleh
+                dari data Jurnal Mengajar. Perubahan pada jurnal
+                akan menjadi sumber perhitungan komponen tersebut.
+                Nilai UTS dan UAS dikelola langsung melalui halaman ini.
+            </p>
+
+        </div>
 
     </section>
 

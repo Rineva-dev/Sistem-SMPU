@@ -1,0 +1,1750 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% if mode_massal %}
+            Isi Rapor - Cetak Massal
+        {% else %}
+            Isi Rapor - {{ siswa.nama }}
+        {% endif %}
+    </title>
+
+    <style data-spa-page-style>
+        /* =====================================================
+           PENGATURAN HALAMAN
+        ===================================================== */
+
+        @page {
+            size: {{ page_size }};
+            margin: 12mm 14mm 22mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --green: #064e3b;
+            --green-dark: #033b2d;
+            --green-soft: #edf5f0;
+            --green-pale: #f7faf8;
+            --gold: #b58a32;
+            --text: #26352e;
+            --muted: #68766f;
+            --border: #cfd9d2;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: #fff;
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10pt;
+            line-height: 1.45;
+        }
+
+        .rapor-page {
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* =====================================================
+        CETAK MASSAL — PEMISAH DOKUMEN SISWA
+        ===================================================== */
+
+        .massal-document + .massal-document {
+            page-break-before: always;
+            break-before: page;
+        }
+
+        /* =====================================================
+           HEADER
+        ===================================================== */
+
+        .school-header {
+            text-align: center;
+            border-bottom: 2px solid var(--green);
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .school-header::after {
+            content: "";
+            display: block;
+            width: 90px;
+            height: 3px;
+            background: var(--gold);
+            margin: 5px auto 0;
+        }
+
+        .school-name {
+            color: var(--green);
+            font-size: 17pt;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        .school-address {
+            color: var(--muted);
+            font-size: 8.5pt;
+            margin-top: 4px;
+        }
+
+        .document-title {
+            color: var(--green-dark);
+            font-size: 14pt;
+            font-weight: 800;
+            margin: 0;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .document-subtitle {
+            color: var(--muted);
+            font-size: 9pt;
+            text-align: center;
+            margin: 0 0 18px;
+            line-height: 1.6;
+        }
+
+        .english {
+            display: block;
+            font-size: 8pt;
+            font-weight: 400;
+            font-style: italic;
+            color: var(--muted);
+        }
+
+        /* =====================================================
+           JUDUL BAGIAN
+        ===================================================== */
+
+        .section-title {
+            color: var(--green);
+            font-size: 10pt;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+            margin: 19px 0 9px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid var(--border);
+            line-height: 1.5;
+            page-break-after: avoid;
+            break-after: avoid;
+        }
+
+        .section-title .english {
+            display: inline;
+            font-size: 8pt;
+            margin-left: 3px;
+        }
+
+        .section-description {
+            color: var(--muted);
+            font-size: 8.5pt;
+            margin: -3px 0 9px;
+        }
+
+        
+        /* =====================================================
+        IDENTITAS SEKOLAH DAN PESERTA DIDIK — TWO COLUMN
+        ===================================================== */
+
+        .identity-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 12px;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .identity-column {
+            padding: 10px 12px;
+            min-width: 0;
+        }
+
+        .identity-column + .identity-column {
+            border-left: 1px solid var(--border);
+            background: #fbfcfb;
+        }
+
+        .identity-heading {
+            color: var(--green);
+            font-size: 9pt;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+            padding-bottom: 6px;
+            margin-bottom: 6px;
+            border-bottom: 2px solid var(--green);
+        }
+
+        .identity-heading .english {
+            font-size: 7pt;
+            margin-top: 1px;
+        }
+
+        .identity-list {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .identity-list td {
+            padding: 4px 2px;
+            vertical-align: top;
+            font-size: 8.2pt;
+            line-height: 1.4;
+            overflow-wrap: break-word;
+        }
+
+        .identity-list .label {
+            width: 38%;
+            color: var(--muted);
+        }
+
+        .identity-list .separator {
+            width: 5%;
+            text-align: center;
+        }
+
+        .identity-list .value {
+            width: 57%;
+            font-weight: 700;
+            color: var(--green-dark);
+        }
+
+        .identity-list .label .english {
+            font-size: 6.5pt;
+            margin-top: 1px;
+        }
+
+        .identity-list .pending-text {
+            font-size: 7.5pt;
+        }
+
+        @media screen and (max-width: 600px) {
+            .identity-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .identity-column + .identity-column {
+                border-left: 0;
+                border-top: 1px solid var(--border);
+            }
+        }
+
+
+        /* =====================================================
+           KARTU SIKAP
+        ===================================================== */
+
+        .attitude-grid {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+            border-spacing: 8px 0;
+            margin: 8px -8px 0;
+        }
+
+        .attitude-card {
+            display: table-cell;
+            width: 50%;
+            vertical-align: top;
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--green);
+            padding: 10px 11px;
+            background: #fff;
+        }
+
+        .attitude-card.social {
+            border-top-color: var(--gold);
+        }
+
+        .attitude-heading {
+            color: var(--green-dark);
+            font-size: 9pt;
+            font-weight: 800;
+            margin-bottom: 3px;
+            display: ruby;
+        }
+
+        .attitude-card.social .attitude-heading {
+            color: #8b681f;
+        }
+
+        .attitude-description {
+            font-size: 8.8pt;
+            line-height: 1.55;
+            text-align: justify;
+            color: var(--text);
+            margin-top: 4px;
+        }
+
+        .pending-text {
+            color: #89938d;
+            font-size: 8.3pt;
+            font-style: italic;
+        }
+
+        /* =====================================================
+           TABEL NILAI
+        ===================================================== */
+
+        .grade-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            margin-top: 8px;
+        }
+
+        .grade-table th {
+            background: var(--green);
+            color: #fff;
+            border: 1px solid var(--green);
+            padding: 8px 6px;
+            font-size: 8.5pt;
+            text-align: center;
+            font-weight: 700;
+            vertical-align: middle;
+        }
+
+        .grade-table th .english {
+            color: #e0eee7;
+            font-size: 7pt;
+            margin-top: 2px;
+        }
+
+        .grade-table td {
+            border: 1px solid var(--border);
+            padding: 8px 7px;
+            font-size: 8.7pt;
+            vertical-align: top;
+        }
+
+        .grade-table tbody tr:nth-child(even) {
+            background: #f8faf8;
+        }
+
+        .col-no {
+            width: 7%;
+            text-align: center;
+        }
+
+        .col-mapel {
+            width: 27%;
+        }
+
+        .col-nilai {
+            width: 13%;
+            text-align: center;
+        }
+
+        .col-deskripsi {
+            width: 53%;
+        }
+
+        .mapel-name {
+            font-weight: 700;
+            color: var(--green-dark);
+        }
+
+        .score {
+            font-size: 12pt;
+            font-weight: 800;
+            color: var(--green);
+        }
+
+        .score-empty {
+            color: #9a6b21;
+            font-size: 9pt;
+            font-weight: 600;
+        }
+
+        .description {
+            text-align: justify;
+            line-height: 1.5;
+            overflow-wrap: break-word;
+        }
+
+        .empty-description {
+            color: #89938d;
+            font-style: italic;
+            font-size: 8.2pt;
+        }
+
+        .empty-row {
+            text-align: center;
+            color: var(--muted);
+            padding: 18px !important;
+        }
+
+        /* =====================================================
+           KEHADIRAN
+        ===================================================== */
+
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+
+        .attendance-table th,
+        .attendance-table td {
+            border: 1px solid var(--border);
+            padding: 7px 9px;
+            font-size: 8.8pt;
+            text-align: center;
+        }
+
+        .attendance-table th {
+            background: var(--green-soft);
+            color: var(--green-dark);
+            font-weight: 700;
+        }
+
+        .attendance-table th .english {
+            font-size: 7pt;
+        }
+
+        .attendance-table td:first-child {
+            text-align: left;
+            font-weight: 600;
+        }
+
+        /* =====================================================
+           BAGIAN DATA YANG BELUM TERSEDIA
+        ===================================================== */
+
+        .information-panel {
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            padding: 10px 12px;
+            margin-top: 8px;
+            background: #fff;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .information-panel p {
+            margin: 0;
+            font-size: 8.8pt;
+            line-height: 1.55;
+        }
+
+        .information-panel .pending-text {
+            display: block;
+            margin-top: 4px;
+        }
+
+        .parent-response {
+            min-height: 65px;
+            border: 1px solid var(--border);
+            padding: 10px;
+            margin-top: 8px;
+            font-size: 8.5pt;
+            color: var(--muted);
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        /* =====================================================
+           CATATAN RAPOR
+        ===================================================== */
+
+        .note-box {
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--gold);
+            padding: 9px 11px;
+            margin-top: 16px;
+            color: var(--muted);
+            font-size: 8.3pt;
+            background: #fcfdfb;
+            text-align: justify;
+            line-height: 1.55;
+        }
+
+        .note-box strong {
+            color: var(--green-dark);
+        }
+
+        /* =====================================================
+        TANDA TANGAN RAPOR
+        ===================================================== */
+
+        .signature-area {
+            width: 100%;
+            margin-top: 28px;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        /* BARIS ATAS */
+        .signature-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 30px;
+        }
+
+        .signature {
+            width: 45%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            font-size: 8.8pt;
+            line-height: 1.5;
+        }
+
+        .signature-position {
+            width: 100%;
+            height: 66px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .signature-space {
+            height: 58px;
+            flex-shrink: 0;
+            width: 100%;
+        }
+
+        .signature-name {
+            width: 100%;
+            font-weight: 700;
+            color: var(--green-dark);
+            text-decoration: underline;
+            text-align: center;
+        }
+
+        /* KEPALA SEKOLAH DI TENGAH BAWAH */
+        .signature-principal {
+            width: 45%;
+            margin: 24px auto 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            font-size: 8.8pt;
+            line-height: 1.5;
+        }
+
+        /* TANGGAL DI ATAS TANDA TANGAN */
+        .report-date {
+            width: 100%;
+            text-align: right;
+            font-size: 9pt;
+            margin-top: 24px;
+            margin-bottom: 8px;
+            page-break-after: avoid;
+            break-after: avoid; 
+        }
+
+        /* =====================================================
+           FOOTER PAGED.JS
+        ===================================================== */
+
+        .rps-document-footer {
+            position: absolute !important;
+            left: 14mm !important;
+            right: 14mm !important;
+            bottom: 6mm !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 5px;
+            width: auto !important;
+            height: auto !important;
+            padding-top: 2.5mm !important;
+            border-top: 1px solid #cbd8cf;
+            color: #52675b;
+            font-family: Arial, Helvetica, sans-serif;
+            box-sizing: border-box;
+            z-index: 999;
+            pointer-events: none;
+        }
+
+        .rps-footer-main {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            gap: 10px;
+        }
+
+        .rps-footer-identity,
+        .rps-footer-pagination {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .rps-footer-title {
+            color: #064e3b;
+            font-size: 7.5pt;
+            font-weight: 700;
+            letter-spacing: .3px;
+        }
+
+        .rps-footer-subtitle {
+            color: #89958d;
+            font-size: 6.5pt;
+            letter-spacing: .4px;
+        }
+
+        .rps-footer-student {
+            font-weight: 400;
+            letter-spacing: 0;
+            margin-left: 4px;
+        }
+
+        .rps-footer-pagination {
+            text-align: right;
+        }
+
+        .rps-footer-page {
+            color: #064e3b;
+            font-size: 8pt;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .rps-footer-page-en {
+            color: #89958d;
+            font-size: 6.5pt;
+            white-space: nowrap;
+        }
+
+        .rps-footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding-top: 4px;
+            border-top: 1px solid #edf1ee;
+            color: #8a968e;
+            font-size: 6pt;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+        }
+
+        /* =====================================================
+           PREVIEW
+        ===================================================== */
+
+        @media screen {
+            body {
+                padding: 15px;
+                background: #e9eeeb;
+            }
+
+            .rapor-page {
+                max-width: 210mm;
+                min-height: 297mm;
+                padding: 12mm 14mm 18mm;
+                background: #fff;
+                box-shadow: 0 4px 20px rgba(0,0,0,.10);
+            }
+        }
+
+        /* =====================================================
+           CETAK
+        ===================================================== */
+
+        @media print {
+            html,
+            body {
+                margin: 0;
+                padding: 0;
+                background: #fff;
+            }
+
+            .rapor-page {
+                width: 100%;
+                margin: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+
+            thead {
+                display: table-header-group;
+            }
+
+            tr {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            .signature-area,
+            .attitude-card,
+            .identity-school,
+            .information-panel,
+            .parent-response {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            .rps-document-footer {
+                display: flex !important;
+                position: absolute !important;
+                bottom: 6mm !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+
+        .document-subtitle .indonesian,
+        .document-subtitle .english {
+            display: block;
+            white-space: normal;
+            font-weight: 800;
+        }
+
+        .document-subtitle .english {
+            font-style: italic;
+            font-size: 8pt;
+        }
+
+        /* =====================================================
+            EKSTRAKURIKULER & PRESTASI
+        ===================================================== */
+
+        .information-panel {
+            margin-bottom: 12px;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .rapor-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            margin-top: 8px;
+            font-size: 8.5pt;
+        }
+
+        .rapor-table th,
+        .rapor-table td {
+            border: 1px solid var(--border);
+            padding: 7px 8px;
+            vertical-align: top;
+            line-height: 1.4;
+        }
+
+        .rapor-table th {
+            background: var(--green-soft);
+            color: var(--green-dark);
+            text-align: center;
+            font-weight: 800;
+        }
+
+        .rapor-table th .english,
+        .rapor-table td .english {
+            display: block;
+            font-size: 7pt;
+            font-weight: 400;
+            font-style: italic;
+            margin-top: 2px;
+        }
+
+        .rapor-table .text-center {
+            text-align: center;
+        }
+
+        .rapor-table .empty-data {
+            text-align: center;
+            color: var(--muted);
+            font-style: italic;
+            padding: 12px 8px;
+        }
+
+        .rapor-table .empty-data .english {
+            display: block;
+            margin-top: 3px;
+            font-size: 7.5pt;
+        }
+
+        @media print {
+            .rapor-table tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+
+        .grade-group-title {
+            margin: 12px 0 7px;
+            padding: 7px 10px;
+            background: var(--green-soft);
+            color: var(--green-dark);
+            border-left: 3px solid var(--green);
+            font-size: 9pt;
+            font-weight: 800;
+            page-break-after: avoid;
+            break-after: avoid;
+        }
+
+        .grade-group-title .english {
+            display: block;
+            margin-top: 2px;
+            font-size: 7pt;
+            font-weight: 400;
+            font-style: italic;
+        }
+
+        /* PEMISAH KELOMPOK MAPEL */
+
+        .grade-group-row td {
+            background: var(--green-soft);
+            color: var(--green-dark);
+            font-weight: 800;
+            text-align: left;
+            padding: 7px 10px;
+            font-size: 8.5pt;
+            letter-spacing: .3px;
+        }
+
+        .grade-group-row .english {
+            display: inline;
+            font-size: 7pt;
+            font-weight: 400;
+            font-style: italic;
+            margin-left: 5px;
+        }
+
+        .grade-group-row {
+            break-after: avoid;
+            page-break-after: avoid;
+        }
+    </style>
+</head>
+
+<body>
+
+{% if mode_massal %}
+
+    {% set daftar_render_rapor = data_rapor_massal %}
+
+{% else %}
+
+    {% set daftar_render_rapor = [{
+        'siswa': siswa,
+        'daftar_mapel_rapor': daftar_mapel_rapor,
+        'rekap_kehadiran': rekap_kehadiran
+    }] %}
+
+{% endif %}
+
+
+{% for item_rapor in daftar_render_rapor %}
+
+    {% set siswa = item_rapor.siswa %}
+    {% set daftar_mapel_rapor = item_rapor.daftar_mapel_rapor %}
+    {% set rekap_kehadiran = item_rapor.rekap_kehadiran %}
+
+    <div
+        class="rapor-page{% if mode_massal %} massal-document{% endif %}"
+        data-student-index="{{ loop.index0 }}"
+        data-student-name="{{ siswa.nama|e }}"
+    >
+
+    <!-- =================================================
+         HEADER SEKOLAH
+    ================================================== -->
+    <h2 class="document-title">
+        LAPORAN HASIL BELAJAR PESERTA DIDIK
+        <span class="english">
+            STUDENT LEARNING REPORT
+        </span>
+    </h2>
+
+    <p class="document-subtitle">
+        <span class="indonesian">
+            AKHIR SEMESTER
+            {% if tahun_pelajaran.semester|string == '1' %}
+                GANJIL
+            {% elif tahun_pelajaran.semester|string == '2' %}
+                GENAP
+            {% endif %}
+            TAHUN PELAJARAN
+            {{ (tahun_pelajaran.kode|default('—', true)).split('-')[0] }}
+        </span>
+
+        <span class="english">
+            {% if tahun_pelajaran.semester|string == '1' %}
+                END OF ODD SEMESTER
+            {% elif tahun_pelajaran.semester|string == '2' %}
+                END OF EVEN SEMESTER
+            {% endif %}
+            ACADEMIC YEAR
+            {{ (tahun_pelajaran.kode|default('—', true)).split('-')[0] }}
+        </span>
+    </p>
+
+
+    
+    <!-- =================================================
+        A. IDENTITAS SEKOLAH DAN PESERTA DIDIK
+    ================================================== -->
+
+    <h3 class="section-title">
+        A. Identitas Peserta Didik
+        <span class="english">/ Student Information</span>
+    </h3>
+
+    <div class="identity-wrapper">
+
+        <!-- KOLOM KIRI -->
+        <div class="identity-column">
+
+            <table class="identity-list">
+                <tr>
+                    <td class="label">
+                        Nama Sekolah
+                        <span class="english">School Name</span>
+                    </td>
+                    <td class="separator">:</td>
+                    <td class="value">SMP UNGGULAN HAMZANWADI</td>
+                </tr>
+
+                <tr>
+                    <td class="label">
+                        Alamat Sekolah
+                        <span class="english">School Address</span>
+                    </td>
+                    <td class="separator">:</td>
+                    <td class="value">
+                        <span class="pending-text">Belum tersedia / Not available</span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="label">
+                        Nama Peserta Didik
+                        <span class="english">Student Name</span>
+                    </td>
+                    <td class="separator">:</td>
+                    <td class="value">{{ siswa.nama|default('—') }}</td>
+                </tr>
+            </table>
+
+        </div>
+
+        <!-- KOLOM KANAN -->
+        <div class="identity-column">
+
+            <table class="identity-list">
+                <tr>
+                    <td class="label">
+                        NIS / NISN
+                        <span class="english">Student ID Number</span>
+                    </td>
+                    <td class="separator">:</td>
+                    <td class="value">
+                        {{ siswa.nis|default('—') }} / {{ siswa.nisn|default('—') }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="label">
+                        Kelas
+                        <span class="english">Class</span>
+                    </td>
+                    <td class="separator">:</td>
+                    <td class="value">{{ kelas.nama_kelas|default('—') }}</td>
+                </tr>
+
+                <tr>
+                    <td class="label">
+                        Tahun Pelajaran
+                        <span class="english">Academic Year</span>
+                    </td>
+                    <td class="separator">:</td>
+                    <td class="value">
+                        {{ (tahun_pelajaran.kode|default('—', true)).split('-')[0] }}
+                        {% if tahun_pelajaran.semester|string == '1' %}
+                            Ganjil / Odd Semester
+                        {% elif tahun_pelajaran.semester|string == '2' %}
+                            Genap / Even Semester
+                        {% endif %}
+                    </td>
+                </tr>
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- =================================================
+         B. PERKEMBANGAN SIKAP DAN KARAKTER
+    ================================================== -->
+
+    <h3 class="section-title">
+        B. Perkembangan Sikap dan Karakter
+        <span class="english">/ Attitude and Character Development</span>
+    </h3>
+
+    <p class="section-description">
+        Gambaran perkembangan perilaku dan pembiasaan karakter peserta didik.
+        <span class="english">
+            An overview of the student's behavioral and character development.
+        </span>
+    </p>
+
+    <div class="attitude-grid">
+
+        <div class="attitude-card">
+
+            <div class="attitude-heading">
+                Sikap Spiritual /
+                <span class="english"> Spiritual Attitude</span>
+            </div>
+
+            <div class="attitude-description">
+                <span class="pending-text">
+                    Deskripsi perkembangan sikap spiritual belum tersedia.
+                    Data akan ditampilkan setelah penilaian sikap spiritual
+                    diinput melalui sistem.
+                </span>
+            </div>
+
+        </div>
+
+        <div class="attitude-card social">
+
+            <div class="attitude-heading">
+                Sikap Sosial /
+                <span class="english"> Social Attitude</span>
+            </div>
+
+            <div class="attitude-description">
+                <span class="pending-text">
+                    Deskripsi perkembangan sikap sosial belum tersedia.
+                    Data akan ditampilkan setelah penilaian sikap sosial
+                    diinput melalui sistem.
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- =================================================
+        C. CAPAIAN HASIL BELAJAR
+    ================================================== -->
+
+    <h3 class="section-title">
+        C. Capaian Hasil Belajar
+        <span class="english">/ Learning Outcomes</span>
+    </h3>
+
+    <p class="section-description">
+        Hasil penilaian pembelajaran peserta didik pada setiap mata pelajaran.
+        <span class="english">
+            Student learning assessment results for each subject.
+        </span>
+    </p>
+
+    {% set kelompok_a = daftar_mapel_rapor
+        |selectattr('mata_pelajaran.kelompok', 'equalto', 'Wajib')
+        |list
+    %}
+
+    {% set kelompok_b = daftar_mapel_rapor
+        |selectattr('mata_pelajaran.kelompok', 'equalto', 'Mulok')
+        |list
+    %}
+
+    <table class="grade-table">
+
+        <thead>
+            <tr>
+                <th class="col-no">No.</th>
+
+                <th class="col-mapel">
+                    Mata Pelajaran
+                    <span class="english">Subject</span>
+                </th>
+
+                <th class="col-nilai">
+                    Nilai Akhir
+                    <span class="english">Final Score</span>
+                </th>
+
+                <th class="col-deskripsi">
+                    Capaian Kompetensi
+                    <span class="english">Learning Achievement</span>
+                </th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            <!-- KELOMPOK A -->
+            {% if kelompok_a %}
+            <tr class="grade-group-row">
+                <td colspan="4">
+                    <strong>KELOMPOK A</strong>
+                    <span class="english">/ GROUP A</span>
+                </td>
+            </tr>
+
+            {% for item in kelompok_a %}
+            <tr>
+                <td class="col-no">{{ loop.index }}</td>
+
+                <td class="col-mapel">
+                    <div class="mapel-name">
+                        {{ item.nama_mapel|default('—') }}
+                    </div>
+                </td>
+
+                <td class="col-nilai">
+                    {% if item.nilai is not none %}
+                        <span class="score">
+                            {{ "%.0f"|format(item.nilai|float) }}
+                        </span>
+                    {% else %}
+                        <span class="score-empty">—</span>
+                    {% endif %}
+                </td>
+
+                <td class="col-deskripsi">
+                    {% if item.deskripsi %}
+                        <div class="description">{{ item.deskripsi }}</div>
+                    {% else %}
+                        <span class="empty-description">
+                            Deskripsi capaian kompetensi belum tersedia.
+                            <br>
+                            Description of learning achievement is not yet available.
+                        </span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            {% endif %}
+
+
+            <!-- KELOMPOK B -->
+            {% if kelompok_b %}
+            <tr class="grade-group-row">
+                <td colspan="4">
+                    <strong>KELOMPOK B</strong>
+                    <span class="english">/ GROUP B</span>
+                </td>
+            </tr>
+
+            {% for item in kelompok_b %}
+            <tr>
+                <td class="col-no">{{ loop.index }}</td>
+
+                <td class="col-mapel">
+                    <div class="mapel-name">
+                        {{ item.nama_mapel|default('—') }}
+                    </div>
+                </td>
+
+                <td class="col-nilai">
+                    {% if item.nilai is not none %}
+                        <span class="score">
+                            {{ "%.0f"|format(item.nilai|float) }}
+                        </span>
+                    {% else %}
+                        <span class="score-empty">—</span>
+                    {% endif %}
+                </td>
+
+                <td class="col-deskripsi">
+                    {% if item.deskripsi %}
+                        <div class="description">{{ item.deskripsi }}</div>
+                    {% else %}
+                        <span class="empty-description">
+                            Deskripsi capaian kompetensi belum tersedia.
+                            <br>
+                            Description of learning achievement is not yet available.
+                        </span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            {% endif %}
+
+
+            <!-- JIKA KEDUA KELOMPOK KOSONG -->
+            {% if not kelompok_a and not kelompok_b %}
+            <tr>
+                <td colspan="4" class="empty-row">
+                    Belum ada data nilai mata pelajaran untuk peserta didik ini.
+                    <br>
+                    No subject assessment data is available for this student.
+                </td>
+            </tr>
+            {% endif %}
+
+        </tbody>
+    </table>
+
+    <!-- =================================================
+         D. REKAPITULASI KEHADIRAN
+    ================================================== -->
+
+    <h3 class="section-title">
+        D. Rekapitulasi Kehadiran
+        <span class="english">/ Attendance Summary</span>
+    </h3>
+
+    <table class="attendance-table">
+
+        <thead>
+            <tr>
+                <th style="width:60%;">
+                    Keterangan
+                    <span class="english">Description</span>
+                </th>
+
+                <th>
+                    Jumlah Hari
+                    <span class="english">Number of Days</span>
+                </th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            <tr>
+                <td>Sakit / Sick</td>
+                <td>{{ rekap_kehadiran.sakit|default(0) }}</td>
+            </tr>
+
+            <tr>
+                <td>Izin / Excused Absence</td>
+                <td>{{ rekap_kehadiran.izin|default(0) }}</td>
+            </tr>
+
+            <tr>
+                <td>Alfa / Absent Without Reason</td>
+                <td>{{ rekap_kehadiran.alpha|default(0) }}</td>
+            </tr>
+
+        </tbody>
+
+    </table>
+
+    <!-- =================================================
+        E. KEGIATAN EKSTRAKURIKULER
+    ================================================== -->
+
+    <h3 class="section-title">
+        E. Kegiatan Ekstrakurikuler
+        <span class="english">/ Extracurricular Activities</span>
+    </h3>
+
+    <div class="information-panel">
+
+        <p>
+            Kegiatan ekstrakurikuler yang diikuti peserta didik beserta
+            nilai dan deskripsi pencapaiannya.
+            <span class="english">
+                / Extracurricular activities followed by the student,
+                including grades and achievement descriptions.
+            </span>
+        </p>
+
+        <table class="rapor-table">
+            <thead>
+                <tr>
+                    <th style="width: 7%;">No.</th>
+                    <th style="width: 28%;">
+                        Kegiatan Ekstrakurikuler
+                        <span class="english">Extracurricular Activity</span>
+                    </th>
+                    <th style="width: 15%;">
+                        Nilai
+                        <span class="english">Grade</span>
+                    </th>
+                    <th style="width: 50%;">
+                        Deskripsi
+                        <span class="english">Description</span>
+                    </th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td class="text-center">—</td>
+                    <td colspan="3" class="empty-data">
+                        Belum ada data kegiatan ekstrakurikuler.
+                        <span class="english">
+                            No extracurricular activity data available.
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+
+    <!-- =================================================
+        F. PRESTASI PESERTA DIDIK
+    ================================================== -->
+
+    <h3 class="section-title">
+        F. Prestasi Peserta Didik
+        <span class="english">/ Student Achievements</span>
+    </h3>
+
+    <div class="information-panel">
+
+        <p>
+            Prestasi akademik maupun nonakademik yang diperoleh
+            peserta didik selama periode pembelajaran.
+            <span class="english">
+                / Academic and non-academic achievements obtained
+                by the student during the learning period.
+            </span>
+        </p>
+
+        <table class="rapor-table">
+            <thead>
+                <tr>
+                    <th style="width: 7%;">No.</th>
+                    <th style="width: 30%;">
+                        Prestasi
+                        <span class="english">Achievement</span>
+                    </th>
+                    <th style="width: 43%;">
+                        Nama Lomba / Kegiatan
+                        <span class="english">Competition / Activity Name</span>
+                    </th>
+                    <th style="width: 20%;">
+                        Tingkat
+                        <span class="english">Level</span>
+                    </th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td class="text-center">—</td>
+                    <td colspan="3" class="empty-data">
+                        Belum ada data prestasi peserta didik.
+                        <span class="english">
+                            No student achievement data available.
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+    <!-- =================================================
+         G. CATATAN WALI KELAS
+    ================================================== -->
+
+    <h3 class="section-title">
+        G. Catatan Wali Kelas
+        <span class="english">/ Homeroom Teacher's Remarks</span>
+    </h3>
+
+    <div class="information-panel">
+
+        <p>
+            Catatan perkembangan, evaluasi, dan arahan wali kelas
+            terhadap peserta didik.
+        </p>
+
+        <span class="english">
+            Homeroom teacher's remarks on the student's development,
+            evaluation, and guidance.
+        </span>
+
+        <span class="pending-text">
+            Catatan wali kelas belum tersedia.
+        </span>
+
+    </div>
+
+
+    <!-- =================================================
+         H. TANGGAPAN ORANG TUA / WALI
+    ================================================== -->
+
+    <h3 class="section-title">
+        H. Tanggapan Orang Tua / Wali
+        <span class="english">/ Parent or Guardian's Response</span>
+    </h3>
+
+    <div class="parent-response">
+        Tanggapan:
+        <span class="english">Parent / Guardian's Response</span>
+    </div>
+
+
+    <!-- =================================================
+         CATATAN PENJELASAN
+    ================================================== -->
+
+    <div class="note-box">
+
+        <strong>Catatan / Note:</strong>
+
+        Laporan hasil belajar ini disusun berdasarkan data penilaian
+        pembelajaran peserta didik pada periode tahun pelajaran dan semester
+        yang tercantum di atas. Bagian yang belum memiliki data akan
+        dilengkapi setelah proses penginputan melalui sistem sekolah.
+
+        <br>
+
+        This learning report is prepared based on the student's learning
+        assessment data for the academic year and semester stated above.
+        Sections without available data will be completed after the
+        corresponding information has been entered into the school system.
+
+    </div>
+
+
+    
+    <!-- =================================================
+        I. PENGESAHAN DAN TANDA TANGAN
+    ================================================== -->
+    <!-- TANGGAL RAPOR -->
+    <div class="report-date">
+        {{ tanggal_rapor|default('........................................') }}
+    </div>
+    
+    <div class="signature-area">
+
+        <!-- BARIS ATAS -->
+        <div class="signature-row">
+
+            <!-- ORANG TUA / WALI -->
+            <div class="signature">
+                <div class="signature-position">
+                    Mengetahui,<br>
+                    <span class="english">Acknowledged by,</span>
+                    Orang Tua / Wali (Parent / Guardian)
+                </div>
+
+                <div class="signature-space"></div>
+
+                <div class="signature-name">
+                    ........................................
+                </div>
+            </div>
+
+            <!-- WALI KELAS -->
+            <div class="signature">
+                <div class="signature-position">
+                    <br>
+                    <br>
+                    Wali Kelas / Homeroom Teacher
+                </div>
+
+                <div class="signature-space"></div>
+
+                <div class="signature-name">
+                    {{ nama_wali_kelas|default('........................................') }}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- KEPALA SEKOLAH -->
+        <div class="signature-principal">
+
+            <div class="signature-position">
+                Kepala Sekolah / Principal
+            </div>
+
+            <div class="signature-space"></div>
+
+            <div class="signature-name">
+                {{ nama_kepala_sekolah|default('........................................') }}
+            </div>
+
+        </div>
+
+    </div>
+
+    </div>
+
+{% endfor %}
+
+
+<!-- =====================================================
+     PAGED.JS CONFIGURATION
+===================================================== -->
+
+<script>
+    window.PagedConfig = {
+        auto: false
+    };
+</script>
+
+<script src="https://unpkg.com/pagedjs@0.4.3/dist/paged.polyfill.js"></script>
+
+
+<!-- =====================================================
+     PAGINATION + FOOTER
+     Dapat dijalankan ulang saat konten dimuat melalui SPA
+===================================================== -->
+
+<script>
+
+(function () {
+
+    "use strict";
+
+    if (window.__rpsPaginationRunning) {
+        return;
+    }
+
+    window.__rpsPaginationRunning = true;
+    window.__rpsPaginationReady = false;
+    window.__rpsPaginationError = null;
+
+    async function renderRaporPagination() {
+
+        try {
+
+            if (!window.PagedPolyfill) {
+                throw new Error("Paged.js gagal dimuat.");
+            }
+
+            window.__rpsPaginationPromise =
+                window.PagedPolyfill.preview();
+
+            await window.__rpsPaginationPromise;
+
+            const pages = Array.from(
+                document.querySelectorAll(".pagedjs_page")
+            );
+
+            if (!pages.length) {
+                throw new Error("Halaman dokumen tidak ditemukan.");
+            }
+
+            // Bersihkan footer lama.
+            document.querySelectorAll(
+                ".rps-document-footer"
+            ).forEach(function (footer) {
+                footer.remove();
+            });
+
+            // =========================================
+            // KELOMPOKKAN HALAMAN BERDASARKAN SISWA
+            // =========================================
+
+            const pageGroups = {};
+
+            pages.forEach(function (page) {
+
+                const studentElement = page.querySelector(
+                    "[data-student-index]"
+                );
+
+                const studentIndex = studentElement
+                    ? studentElement.getAttribute("data-student-index")
+                    : "0";
+
+                const studentName = studentElement
+                    ? studentElement.getAttribute("data-student-name")
+                    : "";
+
+                if (!pageGroups[studentIndex]) {
+
+                    pageGroups[studentIndex] = {
+                        nama: studentName || "—",
+                        pages: [],
+                        total: 0,
+                        current: 0
+                    };
+
+                }
+
+                pageGroups[studentIndex].pages.push(page);
+
+                pageGroups[studentIndex].total++;
+
+            });
+
+            // =========================================
+            // PASANG FOOTER SETIAP HALAMAN
+            // =========================================
+
+            pages.forEach(function (page) {
+
+                const studentElement = page.querySelector(
+                    "[data-student-index]"
+                );
+
+                const studentIndex = studentElement
+                    ? studentElement.getAttribute("data-student-index")
+                    : "0";
+
+                const group = pageGroups[studentIndex];
+
+                group.current++;
+
+                const nomor = String(
+                    group.current
+                ).padStart(2, "0");
+
+                const total = String(
+                    group.total
+                ).padStart(2, "0");
+
+                const footer = document.createElement("div");
+
+                footer.className = "rps-document-footer";
+
+                footer.innerHTML = `
+                    <div class="rps-footer-main">
+
+                        <div class="rps-footer-identity">
+
+                            <span class="rps-footer-title">
+                                LAPORAN HASIL BELAJAR
+
+                                <span class="rps-footer-student"></span>
+                            </span>
+
+                            <span class="rps-footer-subtitle">
+                                STUDENT LEARNING REPORT
+
+                                <span class="rps-footer-student"></span>
+                            </span>
+
+                        </div>
+
+                        <div class="rps-footer-pagination">
+
+                            <span class="rps-footer-page">
+                                HALAMAN ${nomor} / ${total}
+                            </span>
+
+                            <span class="rps-footer-page-en">
+                                PAGE ${nomor} / ${total}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="rps-footer-bottom">
+                        <span>SMP UNGGULAN HAMZANWADI</span>
+                        <span>OFFICIAL SCHOOL DOCUMENT</span>
+                    </div>
+                `;
+
+                // Nama siswa dan informasi semester.
+                // Gunakan textContent agar nama tidak dianggap HTML.
+
+                const tahun = {{ (tahun_pelajaran.kode|default('—', true)).split('-')[0]|tojson }};
+
+                const semester = {{ tahun_pelajaran.semester|string|tojson }};
+
+                const semesterID = semester === "1"
+                    ? "GANJIL"
+                    : semester === "2"
+                        ? "GENAP"
+                        : "—";
+
+                const semesterEN = semester === "1"
+                    ? "ODD SEMESTER"
+                    : semester === "2"
+                        ? "EVEN SEMESTER"
+                        : "—";
+
+                const infoID =
+                    group.nama + " | " + tahun + " | SEMESTER " + semesterID;
+
+                const infoEN =
+                    group.nama + " | " + tahun + " | " + semesterEN;
+
+                const studentLabels = footer.querySelectorAll(
+                    ".rps-footer-student"
+                );
+
+                if (studentLabels[0]) {
+                    studentLabels[0].textContent = infoID;
+                }
+
+                if (studentLabels[1]) {
+                    studentLabels[1].textContent = infoEN;
+                }
+
+                page.appendChild(footer);
+
+            });
+
+            window.__rpsPaginationReady = true;
+
+            window.dispatchEvent(
+                new Event("rps-pagination-ready")
+            );
+
+            console.log(
+                "[SMPU RAPOR] Pagination selesai:",
+                pages.length,
+                "halaman dari",
+                Object.keys(pageGroups).length,
+                "siswa."
+            );
+
+        } catch (error) {
+
+            console.error(
+                "[SMPU RAPOR] Pagination error:",
+                error
+            );
+
+            window.__rpsPaginationReady = false;
+            window.__rpsPaginationError = error.message;
+
+        } finally {
+
+            window.__rpsPaginationRunning = false;
+
+        }
+
+    }
+
+    if (window.PagedPolyfill) {
+
+        renderRaporPagination();
+
+    } else {
+
+        window.addEventListener(
+            "load",
+            renderRaporPagination,
+            { once: true }
+        );
+
+    }
+
+})();
+</script>
+
+</body>
+</html>

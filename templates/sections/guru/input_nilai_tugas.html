@@ -1,0 +1,354 @@
+
+{% extends "layout.html" %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/jabatan/guru/input_nilai.css') }}">
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/jabatan/guru/input_nilai_tugas.css') }}">
+
+<div class="input-tugas-page">
+
+    <!-- HEADER -->
+    <section class="input-tugas-hero">
+
+        <div class="input-tugas-hero-content">
+
+            <div class="input-tugas-eyebrow">
+                <span></span>
+                STUDENT ASSESSMENT WORKSPACE
+            </div>
+
+            <h1>Input Nilai Tugas</h1>
+
+            <p>
+                Kelola dan masukkan nilai siswa berdasarkan tugas
+                yang diberikan pada pertemuan pembelajaran.
+            </p>
+
+            <div class="input-tugas-breadcrumb">
+                <a href="{{ url_for('input_nilai_guru.index') }}">
+                    Penugasan
+                </a>
+
+                <i class="fas fa-chevron-right"></i>
+
+                <a href="{{ url_for(
+                    'input_nilai_guru.detail_penugasan',
+                    penugasan_id=penugasan.id
+                ) }}">
+                    Rekap Nilai
+                </a>
+
+                <i class="fas fa-chevron-right"></i>
+
+                <a href="{{ url_for(
+                    'input_nilai_guru.daftar_tugas',
+                    penugasan_id=penugasan.id
+                ) }}">
+                    Daftar Tugas
+                </a>
+
+                <i class="fas fa-chevron-right"></i>
+
+                <span>Input Nilai</span>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- NAVIGATION -->
+    <div class="input-tugas-navigation">
+
+        <a href="{{ url_for(
+            'input_nilai_guru.daftar_tugas',
+            penugasan_id=penugasan.id
+        ) }}" class="input-tugas-back">
+
+            <i class="fas fa-arrow-left"></i>
+            Kembali ke Daftar Tugas
+
+        </a>
+
+    </div>
+
+
+    <!-- INFORMASI TUGAS -->
+    <section class="input-tugas-info">
+
+        <div class="input-tugas-info-main">
+
+            <div class="input-tugas-icon">
+                {% if tugas.jenis == 'kuis' %}
+                    <i class="fas fa-bolt"></i>
+                {% elif tugas.jenis == 'praktik' %}
+                    <i class="fas fa-flask"></i>
+                {% else %}
+                    <i class="fas fa-book-open"></i>
+                {% endif %}
+            </div>
+
+            <div>
+                <span class="input-tugas-label">
+                    DETAIL PENILAIAN
+                </span>
+
+                <h2>{{ tugas.judul }}</h2>
+
+                <p>
+                    {{ tugas.deskripsi or 'Tidak ada deskripsi tugas.' }}
+                </p>
+            </div>
+
+        </div>
+
+        <div class="input-tugas-meta">
+
+            <div class="input-tugas-meta-item">
+                <span>Jenis Penilaian</span>
+                <strong>
+                    {{ (tugas.jenis or 'tugas')|capitalize }}
+                </strong>
+            </div>
+
+            <div class="input-tugas-meta-item">
+                <span>Bentuk Pengerjaan</span>
+                <strong>
+                    {{ (tugas.bentuk_tugas or 'individu')|capitalize }}
+                </strong>
+            </div>
+
+            <div class="input-tugas-meta-item">
+                <span>Tanggal</span>
+                <strong>
+                    {{ tugas.tanggal.strftime('%d-%m-%Y') if tugas.tanggal else '-' }}
+                </strong>
+            </div>
+
+            <div class="input-tugas-meta-item">
+                <span>Nilai Maksimal</span>
+                <strong>100</strong>
+            </div>
+
+            <div class="input-tugas-meta-item">
+                <span>Pertemuan</span>
+                <strong>
+                    {% if jurnal %}
+                        {{ jurnal.tanggal.strftime('%d-%m-%Y') }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </strong>
+            </div>
+
+        </div>
+
+        {% if jurnal and jurnal.materi %}
+
+            <div class="input-tugas-materi">
+                <i class="fas fa-graduation-cap"></i>
+
+                <div>
+                    <span>Materi Pembelajaran</span>
+                    <strong>{{ jurnal.materi }}</strong>
+                </div>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- PROGRESS -->
+    <section class="input-tugas-progress">
+
+        <div class="input-tugas-progress-heading">
+
+            <div>
+                <span class="input-tugas-label">
+                    PROGRES PENILAIAN
+                </span>
+
+                <h3>
+                    {{ jumlah_dinilai }} dari {{ total_siswa }} siswa
+                </h3>
+            </div>
+
+            <strong>{{ persentase }}%</strong>
+
+        </div>
+
+        <div class="input-tugas-progress-track">
+            <div class="input-tugas-progress-fill"
+                 style="width: {{ persentase }}%;">
+            </div>
+        </div>
+
+        <p>
+            Siswa yang belum memiliki nilai akan dihitung sebagai
+            belum selesai dinilai, bukan otomatis mendapat nilai nol.
+        </p>
+
+    </section>
+
+
+    <!-- FORM NILAI -->
+    <form method="POST"
+          action="{{ url_for(
+              'input_nilai_guru.input_nilai_tugas',
+              penugasan_id=penugasan.id,
+              penilaian_id=tugas.id
+          ) }}"
+          class="input-tugas-form">
+
+        <div class="input-tugas-table-header">
+
+            <div>
+                <span class="input-tugas-label">
+                    STUDENT SCORE ENTRY
+                </span>
+
+                <h3>Daftar Nilai Siswa</h3>
+
+                <p>
+                    Masukkan nilai sesuai hasil pekerjaan masing-masing siswa.
+                </p>
+            </div>
+
+            <div class="input-tugas-table-count">
+                <i class="fas fa-users"></i>
+                {{ total_siswa }} Siswa
+            </div>
+
+        </div>
+
+
+        {% if daftar_siswa %}
+
+            <div class="input-tugas-table-wrapper">
+
+                <table class="input-tugas-table">
+
+                    <thead>
+                        <tr>
+                            <th class="col-no">No.</th>
+                            <th>Nama Siswa</th>
+                            <th class="col-score">Nilai</th>
+                            <th class="col-status">Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for siswa in daftar_siswa %}
+
+                            {% set nilai = nilai_form.get(siswa.id, '') %}
+
+                            <tr>
+
+                                <td class="col-no">
+                                    {{ loop.index }}
+                                </td>
+
+                                <td>
+                                    <div class="input-tugas-student">
+                                        <div class="input-tugas-avatar">
+                                            {{ siswa.nama[:1]|upper }}
+                                        </div>
+
+                                        <strong>{{ siswa.nama }}</strong>
+                                    </div>
+                                </td>
+
+                                <td class="col-score">
+
+                                    <div class="input-tugas-score-input">
+
+                                        <input
+                                            type="number"
+                                            name="nilai_{{ siswa.id }}"
+                                            value="{{ nilai }}"
+                                            min="0"
+                                            max="{{ tugas.nilai_maksimal }}"
+                                            step="0.01"
+                                            inputmode="decimal"
+                                            placeholder="Belum dinilai"
+                                        >
+
+                                        <span>/ {{ tugas.nilai_maksimal }}</span>
+
+                                    </div>
+
+                                </td>
+
+                                <td class="col-status">
+
+                                    {% if nilai != '' %}
+                                        <span class="input-tugas-status is-done">
+                                            <i class="fas fa-check-circle"></i>
+                                            Sudah dinilai
+                                        </span>
+                                    {% else %}
+                                        <span class="input-tugas-status is-pending">
+                                            <i class="fas fa-clock"></i>
+                                            Belum dinilai
+                                        </span>
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <div class="input-tugas-form-footer">
+
+                <div class="input-tugas-footer-note">
+                    <i class="fas fa-info-circle"></i>
+
+                    <span>
+                        Kosongkan nilai jika siswa belum dinilai.
+                        Nilai harus berada pada rentang 0 sampai
+                        {{ tugas.nilai_maksimal }}.
+                    </span>
+                </div>
+
+                <button type="submit" class="input-tugas-save-button">
+                    <i class="fas fa-save"></i>
+                    Simpan Nilai
+                </button>
+
+            </div>
+
+        {% else %}
+
+            <div class="input-tugas-empty">
+
+                <i class="fas fa-user-slash"></i>
+
+                <h3>Belum Ada Siswa</h3>
+
+                <p>
+                    Tidak ditemukan siswa pada kelas dan tahun pelajaran aktif.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </form>
+
+</div>
+
+{% endblock %}

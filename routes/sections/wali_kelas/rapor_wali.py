@@ -1,0 +1,1291 @@
+
+from flask import Blueprint, render_template, session, redirect, url_for, abort, request, flash
+from sqlalchemy import func
+
+from models import (
+    db,
+    User,
+    Guru,
+    Kelas,
+    TahunPelajaran,
+    RiwayatKelas,
+    PengaturanMapelKelas,
+    Siswa,
+    JadwalPelajaran,
+    RekapAbsensiRapor,
+    JurnalMengajar,
+    AbsensiJurnalMengajar,
+    ProfilSekolah,
+)
+
+from routes.sections.guru.input_nilai import (
+    kumpulkan_data_rapor_mapel,
+    generate_deskripsi_otomatis
+)
+
+from routes.sections.wali_kelas.rapor.rapor_absensi import (
+    rekap_absensi_rapor,
+    ambil_rekap_absensi_final
+)
+
+rapor_wali_bp = Blueprint(
+    'rapor_wali',
+    __name__,
+    url_prefix='/wali-kelas/rapor'
+)
+
+
+def get_base_tahun(kode_tp):
+    """
+    Mengambil tahun pelajaran tanpa kode semester.
+    Contoh: 2026/2027-1 menjadi 2026/2027.
+    """
+    if not kode_tp:
+        return None
+
+    return kode_tp.split('-')[0].strip()
+
+
+@rapor_wali_bp.route('/')
+def index():
+
+    # -----------------------------------------
+    # 1. VALIDASI LOGIN
+    # -----------------------------------------
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+
+    if session.get('sistem_mode') != 'sekolah':
+        return redirect(url_for('login'))
+
+    user_id = session.get('user_id')
+
+    if not user_id:
+        return redirect(url_for('login'))
+
+    user = User.query.get(user_id)
+
+    if not user:
+        return redirect(url_for('login'))
+
+    # -----------------------------------------
+    # 2. VALIDASI GURU
+    # -----------------------------------------
+    if not user.guru_id:
+        return render_template(
+            'sections/wali_kelas/rapor/index.html',
+            user=user,
+            guru=None,
+            tahun_pelajaran=None,
+            daftar_kelas=[],
+            total_kelas=0,
+            total_siswa=0,
+            pesan='Akun ini belum terhubung dengan data guru.',
+            active_page='rapor_wali',
+            halaman_aktif='wali_kelas'
+        )
+
+    guru = Guru.query.get(user.guru_id)
+
+    if not guru:
+        return render_template(
+            'sections/wali_kelas/rapor/index.html',
+            user=user,
+            guru=None,
+            tahun_pelajaran=None,
+            daftar_kelas=[],
+            total_kelas=0,
+            total_siswa=0,
+            pesan='Data guru tidak ditemukan.',
+            active_page='rapor_wali',
+            halaman_aktif='wali_kelas'
+        )
+
+    # -----------------------------------------
+    # 3. AMBIL TAHUN PELAJARAN AKTIF
+    # -----------------------------------------
+    tahun_pelajaran = (
+        TahunPelajaran.query
+        .filter_by(aktif=True)
+        .order_by(TahunPelajaran.id.desc())
+        .first()
+    )
+
+    if not tahun_pelajaran:
+        return render_template(
+            'sections/wali_kelas/rapor/index.html',
+            user=user,
+            guru=guru,
+            tahun_pelajaran=None,
+            daftar_kelas=[],
+            total_kelas=0,
+            total_siswa=0,
+            pesan='Belum ada tahun pelajaran aktif.',
+            active_page='rapor_wali',
+            halaman_aktif='wali_kelas'
+        )
+
+    kode_tp = tahun_pelajaran.kode
+    tahun_dasar = get_base_tahun(kode_tp)
+
+    # -----------------------------------------
+    # 4. AMBIL KELAS YANG DIAMPU
+    # -----------------------------------------
+    query_kelas = Kelas.query.filter(
+        Kelas.wali_kelas_id == guru.id
+    )
+
+    if tahun_dasar:
+        query_kelas = query_kelas.filter(
+            Kelas.tahun_pelajaran == tahun_dasar
+        )
+
+    daftar_kelas = query_kelas.order_by(
+        Kelas.nama_kelas.asc()
+    ).all()
+
+    # -----------------------------------------
+    # 5. HITUNG SISWA PER KELAS
+    #    BERDASARKAN RIWAYAT SEMESTER
+    # -----------------------------------------
+    total_siswa = 0
+
+    for kelas in daftar_kelas:
+
+        jumlah_siswa = (
+            db.session.query(
+                func.count(
+                    func.distinct(RiwayatKelas.siswa_id)
+                )
+            )
+            .filter(
+                RiwayatKelas.kelas_id == kelas.id,
+                RiwayatKelas.tahun_pelajaran == kode_tp
+            )
+            .scalar()
+            or 0
+        )
+
+        kelas.jumlah_siswa_rapor = jumlah_siswa
+        total_siswa += jumlah_siswa
+
+    # -----------------------------------------
+    # 6. TAMPILKAN DASHBOARD RAPOR
+    # -----------------------------------------
+    return render_template(
+        'sections/wali_kelas/rapor/index.html',
+        user=user,
+        guru=guru,
+        tahun_pelajaran=tahun_pelajaran,
+        daftar_kelas=daftar_kelas,
+        total_kelas=len(daftar_kelas),
+        total_siswa=total_siswa,
+        pesan=None,
+        active_page='rapor_wali',
+        halaman_aktif='wali_kelas'
+    )
+
+@rapor_wali_bp.route('/kelas/<int:kelas_id>')
+def daftar_siswa(kelas_id):
+
+    # -----------------------------------------
+    # 1. VALIDASI LOGIN
+    # -----------------------------------------
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+
+    if session.get('sistem_mode') != 'sekolah':
+        return redirect(url_for('login'))
+
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('login'))
+
+    user = User.query.get(user_id)
+    if not user or not user.guru_id:
+        abort(403)
+
+    guru = Guru.query.get(user.guru_id)
+    if not guru:
+        abort(403)
+
+    # -----------------------------------------
+    # 2. TAHUN PELAJARAN AKTIF
+    # -----------------------------------------
+    tahun_pelajaran = (
+        TahunPelajaran.query
+        .filter_by(aktif=True)
+        .order_by(TahunPelajaran.id.desc())
+        .first()
+    )
+
+    if not tahun_pelajaran:
+        return redirect(url_for('rapor_wali.index'))
+
+    kode_tp = tahun_pelajaran.kode
+    tahun_dasar = get_base_tahun(kode_tp)
+
+    # -----------------------------------------
+    # 3. VALIDASI KEPEMILIKAN KELAS
+    # -----------------------------------------
+    kelas = Kelas.query.filter_by(
+        id=kelas_id,
+        wali_kelas_id=guru.id,
+        tahun_pelajaran=tahun_dasar
+    ).first()
+
+    if not kelas:
+        abort(404)
+
+    # -----------------------------------------
+    # 4. AMBIL SISWA BERDASARKAN RIWAYAT
+    # -----------------------------------------
+    daftar_siswa = (
+        db.session.query(Siswa)
+        .join(
+            RiwayatKelas,
+            RiwayatKelas.siswa_id == Siswa.id
+        )
+        .filter(
+            RiwayatKelas.kelas_id == kelas.id,
+            RiwayatKelas.tahun_pelajaran == kode_tp
+        )
+        .order_by(Siswa.nama.asc())
+        .all()
+    )
+
+    # -----------------------------------------
+    # 5. REKAP ABSENSI SEMESTER UNTUK RAPOR
+    # -----------------------------------------
+
+    daftar_id_siswa = [
+        siswa.id for siswa in daftar_siswa
+    ]
+
+    rekap_absensi = rekap_absensi_rapor(
+        kelas_id=kelas.id,
+        tahun_pelajaran=kode_tp,
+        tanggal_mulai=tahun_pelajaran.tanggal_mulai,
+        tanggal_selesai=tahun_pelajaran.tanggal_selesai,
+        siswa_ids=daftar_id_siswa
+    )
+
+    return render_template(
+        'sections/wali_kelas/rapor/daftar_siswa.html',
+        user=user,
+        guru=guru,
+        kelas=kelas,
+        tahun_pelajaran=tahun_pelajaran,
+        daftar_siswa=daftar_siswa,
+        rekap_absensi=rekap_absensi,
+        total_siswa=len(daftar_siswa),
+        active_page='rapor_wali',
+        halaman_aktif='wali_kelas'
+    )
+
+
+# =====================================================
+# HALAMAN REKAP KEHADIRAN RAPOR
+# =====================================================
+
+@rapor_wali_bp.route(
+    '/kelas/<int:kelas_id>/rekap-kehadiran',
+    methods=['GET', 'POST']
+)
+def rekap_kehadiran(kelas_id):
+
+    # -----------------------------------------
+    # 1. VALIDASI LOGIN
+    # -----------------------------------------
+    if (
+        not session.get('logged_in')
+        or session.get('sistem_mode') != 'sekolah'
+        or not session.get('user_id')
+    ):
+        return redirect(url_for('login'))
+
+    user = User.query.get(session.get('user_id'))
+
+    if not user or not user.guru_id:
+        abort(403)
+
+    guru = Guru.query.get(user.guru_id)
+
+    if not guru:
+        abort(403)
+
+    # -----------------------------------------
+    # 2. TAHUN PELAJARAN AKTIF
+    # -----------------------------------------
+    tahun_pelajaran = (
+        TahunPelajaran.query
+        .filter_by(aktif=True)
+        .order_by(TahunPelajaran.id.desc())
+        .first()
+    )
+
+    if not tahun_pelajaran:
+        abort(404)
+
+    kode_tp = tahun_pelajaran.kode
+    tahun_dasar = get_base_tahun(kode_tp)
+
+    # -----------------------------------------
+    # 3. VALIDASI KEPEMILIKAN KELAS
+    # -----------------------------------------
+    kelas = Kelas.query.filter_by(
+        id=kelas_id,
+        wali_kelas_id=guru.id,
+        tahun_pelajaran=tahun_dasar
+    ).first()
+
+    if not kelas:
+        abort(404)
+
+    # -----------------------------------------
+    # 4. AMBIL SISWA SEMESTER AKTIF
+    # -----------------------------------------
+    daftar_siswa = (
+        db.session.query(Siswa)
+        .join(
+            RiwayatKelas,
+            RiwayatKelas.siswa_id == Siswa.id
+        )
+        .filter(
+            RiwayatKelas.kelas_id == kelas.id,
+            RiwayatKelas.tahun_pelajaran == kode_tp
+        )
+        .order_by(Siswa.nama.asc())
+        .all()
+    )
+
+    siswa_ids = [siswa.id for siswa in daftar_siswa]
+    siswa_id_valid = set(siswa_ids)
+
+    # -----------------------------------------
+    # 5. SIMPAN KOREKSI WALI KELAS
+    # -----------------------------------------
+    if request.method == 'POST':
+
+        ids_koreksi = request.form.getlist('koreksi_ids')
+
+        if not ids_koreksi:
+            flash(
+                'Pilih minimal satu siswa yang ingin dikoreksi.',
+                'warning'
+            )
+            return redirect(
+                url_for(
+                    'rapor_wali.rekap_kehadiran',
+                    kelas_id=kelas.id
+                )
+            )
+
+        try:
+            for id_string in ids_koreksi:
+
+                try:
+                    siswa_id = int(id_string)
+                except (ValueError, TypeError):
+                    continue
+
+                # Pastikan siswa benar-benar anggota kelas
+                if siswa_id not in siswa_id_valid:
+                    continue
+
+                nilai = {}
+
+                for kategori in ('hadir', 'sakit', 'izin', 'alpha'):
+                    nilai[kategori] = int(
+                        request.form.get(
+                            f'{kategori}_{siswa_id}',
+                            0
+                        )
+                    )
+
+                    if nilai[kategori] < 0:
+                        raise ValueError(
+                            f'Jumlah {kategori} tidak boleh negatif.'
+                        )
+
+                catatan = request.form.get(
+                    f'catatan_{siswa_id}',
+                    ''
+                ).strip()
+
+                # Cari koreksi yang sudah ada
+                rekap = RekapAbsensiRapor.query.filter_by(
+                    siswa_id=siswa_id,
+                    kelas_id=kelas.id,
+                    tahun_pelajaran=kode_tp
+                ).first()
+
+                # Jika belum ada, buat baru
+                if not rekap:
+                    rekap = RekapAbsensiRapor(
+                        siswa_id=siswa_id,
+                        kelas_id=kelas.id,
+                        tahun_pelajaran=kode_tp
+                    )
+                    db.session.add(rekap)
+
+                # Perbarui angka final
+                rekap.hadir = nilai['hadir']
+                rekap.sakit = nilai['sakit']
+                rekap.izin = nilai['izin']
+                rekap.alpha = nilai['alpha']
+                rekap.catatan = catatan or None
+                rekap.diperbarui_oleh = user.id
+
+            db.session.commit()
+
+            flash(
+                'Rekap kehadiran berhasil disimpan.',
+                'success'
+            )
+
+        except (ValueError, TypeError) as e:
+            db.session.rollback()
+            flash(str(e), 'danger')
+
+        except Exception:
+            db.session.rollback()
+            flash(
+                'Terjadi kesalahan saat menyimpan rekap kehadiran.',
+                'danger'
+            )
+
+        return redirect(
+            url_for(
+                'rapor_wali.rekap_kehadiran',
+                kelas_id=kelas.id
+            )
+        )
+
+    # -----------------------------------------
+    # 6. AMBIL REKAP FINAL
+    # -----------------------------------------
+    rekap_absensi = ambil_rekap_absensi_final(
+        kelas_id=kelas.id,
+        tahun_pelajaran=kode_tp,
+        tanggal_mulai=tahun_pelajaran.tanggal_mulai,
+        tanggal_selesai=tahun_pelajaran.tanggal_selesai,
+        siswa_ids=siswa_ids
+    )
+
+    # -----------------------------------------
+    # 7. TAMPILKAN HALAMAN
+    # -----------------------------------------
+    return render_template(
+        'sections/wali_kelas/rapor/rekap_kehadiran.html',
+        user=user,
+        guru=guru,
+        kelas=kelas,
+        tahun_pelajaran=tahun_pelajaran,
+        daftar_siswa=daftar_siswa,
+        rekap_absensi=rekap_absensi,
+        total_siswa=len(daftar_siswa),
+        active_page='rapor_wali',
+        halaman_aktif='wali_kelas'
+    )
+
+
+# =====================================================
+# KEMBALIKAN REKAP SISWA KE DATA JURNAL
+# =====================================================
+
+@rapor_wali_bp.route(
+    '/kelas/<int:kelas_id>/rekap-kehadiran/<int:siswa_id>/reset',
+    methods=['POST']
+)
+def reset_rekap_kehadiran(kelas_id, siswa_id):
+
+    if (
+        not session.get('logged_in')
+        or session.get('sistem_mode') != 'sekolah'
+        or not session.get('user_id')
+    ):
+        return redirect(url_for('login'))
+
+    user = User.query.get(session.get('user_id'))
+
+    if not user or not user.guru_id:
+        abort(403)
+
+    tahun_pelajaran = (
+        TahunPelajaran.query
+        .filter_by(aktif=True)
+        .order_by(TahunPelajaran.id.desc())
+        .first()
+    )
+
+    if not tahun_pelajaran:
+        abort(404)
+
+    kelas = Kelas.query.filter_by(
+        id=kelas_id,
+        wali_kelas_id=user.guru_id,
+        tahun_pelajaran=get_base_tahun(tahun_pelajaran.kode)
+    ).first()
+
+    if not kelas:
+        abort(404)
+
+    anggota = RiwayatKelas.query.filter_by(
+        siswa_id=siswa_id,
+        kelas_id=kelas.id,
+        tahun_pelajaran=tahun_pelajaran.kode
+    ).first()
+
+    if not anggota:
+        abort(404)
+
+    rekap = RekapAbsensiRapor.query.filter_by(
+        siswa_id=siswa_id,
+        kelas_id=kelas.id,
+        tahun_pelajaran=tahun_pelajaran.kode
+    ).first()
+
+    if rekap:
+        try:
+            db.session.delete(rekap)
+            db.session.commit()
+
+            flash(
+                'Koreksi dihapus. Rekap kembali mengikuti data jurnal.',
+                'success'
+            )
+
+        except Exception:
+            db.session.rollback()
+            flash(
+                'Gagal mengembalikan rekap ke data jurnal.',
+                'danger'
+            )
+
+    return redirect(
+        url_for(
+            'rapor_wali.rekap_kehadiran',
+            kelas_id=kelas.id
+        )
+    )
+
+@rapor_wali_bp.route('/kelas/<int:kelas_id>/pratinjau-dokumen')
+def pratinjau_dokumen(kelas_id):
+
+    # --------------------------------------------------
+    # 1. VALIDASI LOGIN
+    # --------------------------------------------------
+    if (
+        not session.get('logged_in')
+        or session.get('sistem_mode') != 'sekolah'
+        or not session.get('user_id')
+    ):
+        abort(403)
+
+    user = User.query.get(session.get('user_id'))
+
+    if not user or not user.guru_id:
+        abort(403)
+
+    guru = Guru.query.get(user.guru_id)
+
+    if not guru:
+        abort(403)
+
+    # --------------------------------------------------
+    # 2. TAHUN PELAJARAN AKTIF
+    # --------------------------------------------------
+    tahun_pelajaran = (
+        TahunPelajaran.query
+        .filter_by(aktif=True)
+        .order_by(TahunPelajaran.id.desc())
+        .first()
+    )
+
+    if not tahun_pelajaran:
+        abort(404)
+
+    kode_tp = tahun_pelajaran.kode
+    tahun_dasar = get_base_tahun(kode_tp)
+
+    # --------------------------------------------------
+    # 3. VALIDASI KEPEMILIKAN KELAS
+    # --------------------------------------------------
+    kelas = (
+        Kelas.query
+        .filter_by(
+            id=kelas_id,
+            wali_kelas_id=guru.id,
+            tahun_pelajaran=tahun_dasar
+        )
+        .first()
+    )
+
+    if not kelas:
+        abort(404)
+
+    # --------------------------------------------------
+    # 4. JENIS DOKUMEN DAN MODE PREVIEW
+    # --------------------------------------------------
+    jenis = request.args.get('jenis', 'cover')
+    mode = request.args.get('mode', 'single')
+
+    template_dokumen = {
+        'cover': 'sections/wali_kelas/rapor/print/cover.html',
+        'identitas_siswa': 'sections/wali_kelas/rapor/print/identitas_siswa.html',
+        'identitas_sekolah': 'sections/wali_kelas/rapor/print/identitas_sekolah.html',
+        'isi_rapor': 'sections/wali_kelas/rapor/print/isi_rapor.html',
+    }
+
+    template = template_dokumen.get(jenis)
+
+    if not template:
+        abort(404)
+
+    if mode not in ('single', 'massal'):
+        abort(400)
+
+    # --------------------------------------------------
+    # 5. UKURAN KERTAS
+    # --------------------------------------------------
+    ukuran_kertas = request.args.get('ukuran', 'a4').lower()
+
+    ukuran_paper = {
+        'a4': '210mm 297mm',
+        'f4': '215mm 330mm',
+        'legal': '215.9mm 355.6mm'
+    }
+
+    if ukuran_kertas not in ukuran_paper:
+        ukuran_kertas = 'a4'
+
+        
+    # --------------------------------------------------
+    # 6. AMBIL SISWA
+    # --------------------------------------------------
+    siswa = None
+    daftar_siswa_preview = []
+
+    # Identitas Sekolah merupakan dokumen umum.
+    # Tidak membutuhkan data siswa.
+    if jenis != 'identitas_sekolah':
+
+        if mode == 'massal':
+
+            raw_ids = request.args.get('siswa_ids', '')
+
+            try:
+                siswa_ids = list(dict.fromkeys(
+                    int(item.strip())
+                    for item in raw_ids.split(',')
+                    if item.strip()
+                ))
+            except (TypeError, ValueError):
+                abort(400)
+
+            if not siswa_ids:
+                abort(400)
+
+            siswa_valid = (
+                Siswa.query
+                .join(
+                    RiwayatKelas,
+                    RiwayatKelas.siswa_id == Siswa.id
+                )
+                .filter(
+                    Siswa.id.in_(siswa_ids),
+                    RiwayatKelas.kelas_id == kelas.id,
+                    RiwayatKelas.tahun_pelajaran == kode_tp
+                )
+                .all()
+            )
+
+            siswa_by_id = {
+                item.id: item
+                for item in siswa_valid
+            }
+
+            if len(siswa_by_id) != len(siswa_ids):
+                abort(404)
+
+            daftar_siswa_preview = [
+                siswa_by_id[siswa_id]
+                for siswa_id in siswa_ids
+            ]
+
+        else:
+
+            siswa_id = request.args.get('siswa_id', type=int)
+
+            if not siswa_id:
+                abort(400)
+
+            siswa = (
+                Siswa.query
+                .join(
+                    RiwayatKelas,
+                    RiwayatKelas.siswa_id == Siswa.id
+                )
+                .filter(
+                    Siswa.id == siswa_id,
+                    RiwayatKelas.kelas_id == kelas.id,
+                    RiwayatKelas.tahun_pelajaran == kode_tp
+                )
+                .first()
+            )
+
+            if not siswa:
+                abort(404)
+
+
+    # --------------------------------------------------
+    # 7. DATA KEPALA SEKOLAH
+    # --------------------------------------------------
+    akun_kepala_sekolah = (
+        User.query
+        .filter(
+            db.func.lower(db.func.trim(User.jabatan)) == 'kepala sekolah',
+            User.aktif.is_(True),
+            User.guru_id.isnot(None)
+        )
+        .first()
+    )
+
+    kepala_sekolah = (
+        akun_kepala_sekolah.guru
+        if akun_kepala_sekolah else None
+    )
+
+    nama_kepala_sekolah = ''
+
+    if kepala_sekolah:
+        nama_kepala_sekolah = ' '.join(
+            bagian for bagian in [
+                kepala_sekolah.gelar_depan,
+                kepala_sekolah.nama
+            ] if bagian
+        )
+
+        if kepala_sekolah.gelar_belakang:
+            nama_kepala_sekolah += ', ' + kepala_sekolah.gelar_belakang
+
+        # --------------------------------------------------
+    # DATA WALI KELAS
+    # --------------------------------------------------
+
+    nama_wali_kelas = ' '.join(
+        bagian for bagian in [
+            guru.gelar_depan,
+            guru.nama
+        ] if bagian
+    )
+
+    if guru.gelar_belakang:
+        nama_wali_kelas += ', ' + guru.gelar_belakang
+
+    profil_sekolah = ProfilSekolah.query.first()
+
+    # --------------------------------------------------
+    # 8. DATA NILAI DAN KEHADIRAN RAPOR
+    # --------------------------------------------------
+
+    daftar_mapel_rapor = []
+
+    rekap_kehadiran_siswa = {
+        'hadir': 0,
+        'sakit': 0,
+        'izin': 0,
+        'alpha': 0
+    }
+
+    # Data khusus untuk cetak massal isi rapor.
+    data_rapor_massal = []
+
+    if jenis == 'isi_rapor':
+
+        # Ambil daftar penugasan mapel satu kali saja.
+        jadwal_mapel_ids = db.session.query(
+            JadwalPelajaran.mata_pelajaran_id
+        ).filter(
+            JadwalPelajaran.kelas_id == kelas.id,
+            JadwalPelajaran.tahun_pelajaran == kode_tp,
+            JadwalPelajaran.mata_pelajaran_id.isnot(None)
+        ).distinct()
+
+        daftar_penugasan = (
+            PengaturanMapelKelas.query
+            .filter(
+                PengaturanMapelKelas.kelas_id == kelas.id,
+                PengaturanMapelKelas.tahun_pelajaran == kode_tp,
+                PengaturanMapelKelas.guru_id.isnot(None),
+                PengaturanMapelKelas.jumlah_jp > 0,
+                PengaturanMapelKelas.mata_pelajaran_id.in_(
+                    jadwal_mapel_ids
+                )
+            )
+            .order_by(
+                PengaturanMapelKelas.mata_pelajaran_id
+            )
+            .all()
+        )
+
+        # --------------------------------------------------
+        # MODE SINGLE
+        # --------------------------------------------------
+        if mode == 'single':
+
+            for penugasan in daftar_penugasan:
+
+                data_rapor = kumpulkan_data_rapor_mapel(
+                    penugasan.id,
+                    siswa.id
+                )
+
+                hasil_akhir = data_rapor.get('hasil_akhir', {})
+
+                hasil_deskripsi = generate_deskripsi_otomatis(
+                    data_rapor
+                )
+
+                if isinstance(hasil_deskripsi, dict):
+                    deskripsi = hasil_deskripsi.get('deskripsi')
+                elif isinstance(hasil_deskripsi, str):
+                    deskripsi = hasil_deskripsi
+                else:
+                    deskripsi = None
+
+                daftar_mapel_rapor.append({
+                    'mata_pelajaran': penugasan.mata_pelajaran,
+                    'nama_mapel': (
+                        penugasan.mata_pelajaran.nama_pelajaran
+                        if penugasan.mata_pelajaran else '—'
+                    ),
+                    'nilai': hasil_akhir.get('nilai'),
+                    'kategori': hasil_akhir.get('kategori'),
+                    'deskripsi': (
+                        deskripsi.strip() if deskripsi else None
+                    ),
+                    'lengkap': bool(hasil_akhir.get('lengkap'))
+                })
+
+            rekap_final = ambil_rekap_absensi_final(
+                kelas.id,
+                kode_tp,
+                tahun_pelajaran.tanggal_mulai,
+                tahun_pelajaran.tanggal_selesai,
+                [siswa.id]
+            )
+
+            rekap_kehadiran_siswa = rekap_final.get(
+                siswa.id,
+                rekap_kehadiran_siswa
+            )
+
+        # --------------------------------------------------
+        # MODE MASSAL
+        # --------------------------------------------------
+        else:
+
+            for siswa_item in daftar_siswa_preview:
+
+                mapel_siswa = []
+
+                for penugasan in daftar_penugasan:
+
+                    data_rapor = kumpulkan_data_rapor_mapel(
+                        penugasan.id,
+                        siswa_item.id
+                    )
+
+                    hasil_akhir = data_rapor.get(
+                        'hasil_akhir', {}
+                    )
+
+                    hasil_deskripsi = generate_deskripsi_otomatis(
+                        data_rapor
+                    )
+
+                    if isinstance(hasil_deskripsi, dict):
+                        deskripsi = hasil_deskripsi.get('deskripsi')
+                    elif isinstance(hasil_deskripsi, str):
+                        deskripsi = hasil_deskripsi
+                    else:
+                        deskripsi = None
+
+                    mapel_siswa.append({
+                        'mata_pelajaran': penugasan.mata_pelajaran,
+                        'nama_mapel': (
+                            penugasan.mata_pelajaran.nama_pelajaran
+                            if penugasan.mata_pelajaran else '—'
+                        ),
+                        'nilai': hasil_akhir.get('nilai'),
+                        'kategori': hasil_akhir.get('kategori'),
+                        'deskripsi': (
+                            deskripsi.strip() if deskripsi else None
+                        ),
+                        'lengkap': bool(hasil_akhir.get('lengkap'))
+                    })
+
+                rekap_final = ambil_rekap_absensi_final(
+                    kelas.id,
+                    kode_tp,
+                    tahun_pelajaran.tanggal_mulai,
+                    tahun_pelajaran.tanggal_selesai,
+                    [siswa_item.id]
+                )
+
+                rekap_siswa = rekap_final.get(
+                    siswa_item.id,
+                    {
+                        'hadir': 0,
+                        'sakit': 0,
+                        'izin': 0,
+                        'alpha': 0
+                    }
+                )
+
+                data_rapor_massal.append({
+                    'siswa': siswa_item,
+                    'daftar_mapel_rapor': mapel_siswa,
+                    'rekap_kehadiran': rekap_siswa
+                })
+
+
+    # --------------------------------------------------
+    # 10. RENDER DOKUMEN
+    # --------------------------------------------------
+    return render_template(
+        template,
+        siswa=siswa,
+        daftar_siswa=daftar_siswa_preview,
+        data_rapor_massal=data_rapor_massal,
+        mode_massal=(mode == 'massal'),
+        kelas=kelas,
+        tahun_pelajaran=tahun_pelajaran,
+        ukuran_kertas=ukuran_kertas,
+        kepala_sekolah=kepala_sekolah,
+        nama_kepala_sekolah=nama_kepala_sekolah,
+        nama_wali_kelas=nama_wali_kelas,
+        daftar_mapel_rapor=daftar_mapel_rapor,
+        rekap_kehadiran=rekap_kehadiran_siswa,
+        page_size=ukuran_paper[ukuran_kertas],
+        profil=profil_sekolah,
+    )
+
+@rapor_wali_bp.route('/kelas/<int:kelas_id>/monitoring')
+def monitoring_mapel(kelas_id):
+
+    # -----------------------------------------
+    # 1. VALIDASI AKUN
+    # -----------------------------------------
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+
+    if session.get('sistem_mode') != 'sekolah':
+        return redirect(url_for('login'))
+
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('login'))
+
+    user = User.query.get(user_id)
+
+    if not user or not user.guru_id:
+        abort(403)
+
+    guru = Guru.query.get(user.guru_id)
+
+    if not guru:
+        abort(403)
+
+    # -----------------------------------------
+    # 2. TAHUN PELAJARAN AKTIF
+    # -----------------------------------------
+    tahun_pelajaran = (
+        TahunPelajaran.query
+        .filter_by(aktif=True)
+        .order_by(TahunPelajaran.id.desc())
+        .first()
+    )
+
+    if not tahun_pelajaran:
+        return redirect(url_for('rapor_wali.index'))
+
+    kode_tp = tahun_pelajaran.kode
+    tahun_dasar = get_base_tahun(kode_tp)
+
+    # -----------------------------------------
+    # 3. VALIDASI KELAS
+    # -----------------------------------------
+    kelas = Kelas.query.filter_by(
+        id=kelas_id,
+        wali_kelas_id=guru.id,
+        tahun_pelajaran=tahun_dasar
+    ).first()
+
+    if not kelas:
+        abort(404)
+
+    # -----------------------------------------
+    # 4. AMBIL SISWA SEMESTER AKTIF
+    # -----------------------------------------
+    daftar_siswa = (
+        db.session.query(Siswa)
+        .join(
+            RiwayatKelas,
+            RiwayatKelas.siswa_id == Siswa.id
+        )
+        .filter(
+            RiwayatKelas.kelas_id == kelas.id,
+            RiwayatKelas.tahun_pelajaran == kode_tp
+        )
+        .order_by(Siswa.nama.asc())
+        .all()
+    )
+
+    # -----------------------------------------
+    # 5. AMBIL SELURUH MAPEL KELAS
+    # -----------------------------------------
+    
+    jadwal_mapel_ids = db.session.query(
+        JadwalPelajaran.mata_pelajaran_id
+    ).filter(
+        JadwalPelajaran.kelas_id == kelas.id,
+        JadwalPelajaran.tahun_pelajaran == kode_tp,
+        JadwalPelajaran.mata_pelajaran_id.isnot(None)
+    ).distinct()
+
+    daftar_penugasan = PengaturanMapelKelas.query.filter(
+        PengaturanMapelKelas.kelas_id == kelas.id,
+        PengaturanMapelKelas.tahun_pelajaran == kode_tp,
+        PengaturanMapelKelas.guru_id.isnot(None),
+        PengaturanMapelKelas.jumlah_jp > 0,
+        PengaturanMapelKelas.mata_pelajaran_id.in_(jadwal_mapel_ids)
+    ).order_by(
+        PengaturanMapelKelas.mata_pelajaran_id
+    ).all()
+
+    # -----------------------------------------
+    # 6. HITUNG KELENGKAPAN SETIAP MAPEL
+    # -----------------------------------------
+    daftar_mapel = []
+
+    total_lengkap = 0
+    total_belum_lengkap = 0
+    total_siswa_diperiksa = 0
+
+    for penugasan in daftar_penugasan:
+
+        jumlah_lengkap = 0
+        jumlah_belum_lengkap = 0
+        jumlah_data_tersedia = 0
+
+        for siswa in daftar_siswa:
+
+            data_rapor = kumpulkan_data_rapor_mapel(
+                penugasan.id,
+                siswa.id
+            )
+
+            if not data_rapor:
+                jumlah_belum_lengkap += 1
+                continue
+
+            hasil_akhir = data_rapor.get(
+                'hasil_akhir', {}
+            )
+
+            if hasil_akhir.get('lengkap'):
+                jumlah_lengkap += 1
+                jumlah_data_tersedia += 1
+            else:
+                jumlah_belum_lengkap += 1
+
+        jumlah_belum_lengkap += (
+            len(daftar_siswa)
+            - jumlah_lengkap
+            - jumlah_belum_lengkap
+        )
+
+        total_lengkap += jumlah_lengkap
+        total_belum_lengkap += jumlah_belum_lengkap
+        total_siswa_diperiksa += len(daftar_siswa)
+
+        daftar_mapel.append({
+            'penugasan': penugasan,
+            'mata_pelajaran': penugasan.mata_pelajaran,
+            'guru_pengampu': penugasan.guru,
+            'jumlah_siswa': len(daftar_siswa),
+            'jumlah_lengkap': jumlah_lengkap,
+            'jumlah_belum_lengkap': jumlah_belum_lengkap,
+            'persentase': (
+                round(jumlah_lengkap / len(daftar_siswa) * 100)
+                if daftar_siswa else 0
+            )
+        })
+
+    # -----------------------------------------
+    # 7. RENDER HALAMAN MONITORING
+    # -----------------------------------------
+    return render_template(
+        'sections/wali_kelas/rapor/monitoring_mapel.html',
+        user=user,
+        guru=guru,
+        kelas=kelas,
+        tahun_pelajaran=tahun_pelajaran,
+        daftar_siswa=daftar_siswa,
+        daftar_mapel=daftar_mapel,
+        total_mapel=len(daftar_mapel),
+        total_siswa=len(daftar_siswa),
+        total_lengkap=total_lengkap,
+        total_belum_lengkap=total_belum_lengkap,
+        active_page='rapor_wali',
+        halaman_aktif='wali_kelas'
+    )
+
+
+@rapor_wali_bp.route(
+    '/kelas/<int:kelas_id>/mapel/<int:penugasan_id>'
+)
+def monitoring_detail(kelas_id, penugasan_id):
+
+    # Validasi akun
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+
+    if session.get('sistem_mode') != 'sekolah':
+        return redirect(url_for('login'))
+
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('login'))
+
+    user = User.query.get(user_id)
+
+    if not user or not user.guru_id:
+        abort(403)
+
+    guru = Guru.query.get(user.guru_id)
+
+    if not guru:
+        abort(403)
+
+    # Tahun pelajaran aktif
+    tahun_pelajaran = (
+        TahunPelajaran.query
+        .filter_by(aktif=True)
+        .order_by(TahunPelajaran.id.desc())
+        .first()
+    )
+
+    if not tahun_pelajaran:
+        return redirect(url_for('rapor_wali.index'))
+
+    kode_tp = tahun_pelajaran.kode
+    tahun_dasar = get_base_tahun(kode_tp)
+
+    # Validasi kelas
+    kelas = Kelas.query.filter_by(
+        id=kelas_id,
+        wali_kelas_id=guru.id,
+        tahun_pelajaran=tahun_dasar
+    ).first()
+
+    if not kelas:
+        abort(404)
+
+    # Validasi penugasan mapel
+    penugasan = PengaturanMapelKelas.query.filter_by(
+        id=penugasan_id,
+        kelas_id=kelas.id,
+        tahun_pelajaran=kode_tp
+    ).first()
+
+    if not penugasan:
+        abort(404)
+
+    # Daftar siswa semester aktif
+    daftar_siswa = (
+        db.session.query(Siswa)
+        .join(
+            RiwayatKelas,
+            RiwayatKelas.siswa_id == Siswa.id
+        )
+        .filter(
+            RiwayatKelas.kelas_id == kelas.id,
+            RiwayatKelas.tahun_pelajaran == kode_tp
+        )
+        .order_by(Siswa.nama.asc())
+        .all()
+    )
+
+    daftar_hasil = []
+
+    for siswa in daftar_siswa:
+
+        data_rapor = kumpulkan_data_rapor_mapel(
+            penugasan.id,
+            siswa.id
+        )
+
+        if not data_rapor:
+            daftar_hasil.append({
+                'siswa': siswa,
+                'data': None,
+                'hasil_akhir': {},
+                'deskripsi': None,
+                'status': 'belum_lengkap'
+            })
+            continue
+
+        hasil_akhir = data_rapor.get('hasil_akhir', {})
+
+        
+        hasil_deskripsi = generate_deskripsi_otomatis(data_rapor)
+
+        # Fungsi generator mengembalikan string langsung.
+        # Tetap mendukung dictionary jika formatnya berubah
+        # pada pengembangan berikutnya.
+
+        if isinstance(hasil_deskripsi, dict):
+            deskripsi = hasil_deskripsi.get('deskripsi')
+        elif isinstance(hasil_deskripsi, str):
+            deskripsi = hasil_deskripsi
+        else:
+            deskripsi = None
+
+        deskripsi = deskripsi.strip() if deskripsi else None
+
+
+        lengkap = bool(hasil_akhir.get('lengkap'))
+
+        daftar_hasil.append({
+            'siswa': siswa,
+            'data': data_rapor,
+            'hasil_akhir': hasil_akhir,
+            'deskripsi': deskripsi,
+            'status': (
+                'lengkap' if lengkap else 'belum_lengkap'
+            )
+        })
+
+    jumlah_lengkap = sum(
+        1 for item in daftar_hasil
+        if item['status'] == 'lengkap'
+    )
+
+    return render_template(
+        'sections/wali_kelas/rapor/monitoring_detail.html',
+        user=user,
+        guru=guru,
+        kelas=kelas,
+        tahun_pelajaran=tahun_pelajaran,
+        penugasan=penugasan,
+        daftar_hasil=daftar_hasil,
+        total_siswa=len(daftar_hasil),
+        jumlah_lengkap=jumlah_lengkap,
+        jumlah_belum_lengkap=len(daftar_hasil) - jumlah_lengkap,
+        active_page='rapor_wali',
+        halaman_aktif='wali_kelas'
+    )

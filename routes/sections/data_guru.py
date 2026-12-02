@@ -17,21 +17,34 @@ data_guru_bp = Blueprint('data_guru', __name__, url_prefix='/guru')
 # KONFIGURASI UTAMA
 # ==========================================
 # Daftar tugas tambahan (TANPA "Mengajar", karena otomatis untuk Guru)
+
+
 DAFTAR_TUGAS = {
     "Guru": [
-        "Waka Kurikulum", "Waka Kesiswaan", "Waka Sarana dan Prasarana",
-        "Pembina Ekstrakurikuler", "Bendahara", "Admin Sistem"
+        "Waka Kurikulum",
+        "Waka Kesiswaan",
+        "Waka Sarana dan Prasarana",
+        "Bendahara",
+        "Admin Sistem"
     ],
+
     "Kepala Sekolah": [
-        "Pembina Ekstrakurikuler", "Waka Kurikulum", "Waka Kesiswaan",
-        "Bendahara", "Admin Sistem"
+        "Waka Kurikulum",
+        "Waka Kesiswaan",
+        "Bendahara",
+        "Admin Sistem"
     ],
+
     "Tata Usaha": [
-        "Waka Kurikulum", "Waka Kesiswaan",
-        "Waka Sarana dan Prasarana",  "Bendahara", "Pengelola Kepegawaian",
+        "Waka Kurikulum",
+        "Waka Kesiswaan",
+        "Waka Sarana dan Prasarana",
+        "Bendahara",
+        "Pengelola Kepegawaian",
         "Admin Sistem"
     ]
 }
+
 
 # Daftar jabatan yang diizinkan dibuat lewat menu
 JABATAN_IZIN = ["Guru", "Kepala Sekolah", "Tata Usaha"]
@@ -85,25 +98,53 @@ def dapatkan_semua_tugas(jabatan, tugas_tambahan):
         daftar.extend([t.strip() for t in tugas_tambahan.split(',')])
     return daftar
 
+
 def bersihkan_tugas(jabatan, tugas_input, tugas_sudah_ada=""):
     """
-    Filter tugas agar sesuai jabatan,
-    TAPI TIDAK menghapus 'Wali Kelas' yang sudah ada.
+    Memfilter tugas manual berdasarkan jabatan.
+    Tugas otomatis tetap dipertahankan:
+    Wali Kelas, Pembina Ekstrakurikuler, Pembina Peminatan.
     """
-    if not tugas_input:
-        tugas_input = ""
 
-    tugas_lama = [t.strip() for t in tugas_sudah_ada.split(',')] if tugas_sudah_ada else []
-    simpan_wali = "Wali Kelas" in tugas_lama
+    TUGAS_OTOMATIS = {
+        "Wali Kelas",
+        "Pembina Ekstrakurikuler",
+        "Pembina Peminatan"
+    }
 
-    daftar_input = [t.strip() for t in tugas_input.split(',')]
+    tugas_lama = [
+        t.strip()
+        for t in (tugas_sudah_ada or "").split(",")
+        if t.strip()
+    ]
+
+    daftar_input = [
+        t.strip()
+        for t in (tugas_input or "").split(",")
+        if t.strip()
+    ]
+
     daftar_valid = DAFTAR_TUGAS.get(jabatan, [])
-    tugas_terpilih = [t for t in daftar_input if t in daftar_valid]
 
-    if simpan_wali and "Wali Kelas" not in tugas_terpilih:
-        tugas_terpilih.insert(0, "Wali Kelas")
+    # Hanya tugas manual yang diizinkan dari form
+    tugas_manual = [
+        t for t in daftar_input
+        if t in daftar_valid and t not in TUGAS_OTOMATIS
+    ]
 
-    return ", ".join(tugas_terpilih)
+    # Pertahankan tugas otomatis yang sudah dimiliki guru
+    tugas_otomatis = [
+        t for t in tugas_lama
+        if t in TUGAS_OTOMATIS
+    ]
+
+    hasil = []
+    for tugas in tugas_otomatis + tugas_manual:
+        if tugas not in hasil:
+            hasil.append(tugas)
+
+    return ", ".join(hasil)
+
 
 # ==========================================
 # RUTE UTAMA - TAMPILKAN DAFTAR & STATISTIK
@@ -416,8 +457,23 @@ def ubah_guru(id):
             file.save(os.path.join(folder_simpan, nama_file))
             guru.foto_profil = nama_file
 
+        # =============================================
+        # SINKRONISASI DATA GURU KE AKUN LOGIN
+        # =============================================
+        akun_guru = User.query.filter_by(guru_id=guru.id).first()
+
+        if akun_guru:
+            akun_guru.jabatan = jabatan_baru
+            akun_guru.tugas_tambahan = tugas_tambahan
+
+        # Simpan seluruh perubahan
         db.session.commit()
-        flash('Data guru berhasil diperbarui!', 'success')
+
+        flash(
+            'Data guru dan akun login berhasil diperbarui!',
+            'success'
+        )
+
         return redirect(url_for('data_guru.halaman_data_guru'))
 
     return render_template('index.html',

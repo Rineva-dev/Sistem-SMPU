@@ -1,0 +1,783 @@
+
+{% extends "layout.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/wali_kelas/rapor/daftar_siswa.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid rps-page">
+
+    <!-- AMBIENT BACKGROUND -->
+    <div class="rps-ambient rps-ambient-one"></div>
+    <div class="rps-ambient rps-ambient-two"></div>
+
+    <!-- BREADCRUMB -->
+    <nav class="rps-breadcrumb" aria-label="Breadcrumb">
+        <a href="{{ url_for('rapor_wali.index') }}">
+            <i class="fas fa-file-alt"></i>
+            <span>Rapor Siswa</span>
+        </a>
+
+        <i class="fas fa-chevron-right rps-breadcrumb-separator"></i>
+
+        <a href="{{ url_for('rapor_wali.monitoring_mapel', kelas_id=kelas.id) }}">
+            Monitoring Mapel
+        </a>
+
+        <i class="fas fa-chevron-right rps-breadcrumb-separator"></i>
+
+        <span class="rps-breadcrumb-current">Daftar Peserta Didik</span>
+    </nav>
+
+    <!-- HERO HEADER -->
+    <section class="rps-header">
+
+        <div class="rps-header-decoration">
+            <span class="rps-orbit rps-orbit-one"></span>
+            <span class="rps-orbit rps-orbit-two"></span>
+            <span class="rps-header-glow"></span>
+        </div>
+
+        <div class="rps-header-content">
+
+            <div class="rps-eyebrow">
+                <span class="rps-eyebrow-dot"></span>
+                STUDENT REPORT MANAGEMENT
+            </div>
+
+            <h1>
+                Daftar Peserta Didik
+                <span class="rps-header-class">{{ kelas.nama_kelas }}</span>
+            </h1>
+
+            <p>
+                Kelola, periksa, dan cetak dokumen rapor peserta didik
+                dengan lebih mudah dalam satu ruang kerja.
+            </p>
+
+            <div class="rps-period">
+                <span>
+                    <i class="fas fa-calendar-alt"></i>
+                    Tahun Pelajaran {{ tahun_pelajaran.kode }}
+                </span>
+
+                <span class="rps-period-divider"></span>
+
+                <span>
+                    <i class="fas fa-book-open"></i>
+                    Semester {{ 'Ganjil' if tahun_pelajaran.semester == 1 else 'Genap' }}
+                </span>
+            </div>
+
+        </div>
+
+        <div class="rps-header-actions">
+
+            <a href="{{ url_for('rapor_wali.rekap_kehadiran', kelas_id=kelas.id) }}"
+               class="rps-attendance-btn">
+                <i class="fas fa-calendar-check"></i>
+                <span>Rekap Kehadiran</span>
+            </a>
+
+            <a href="{{ url_for('rapor_wali.monitoring_mapel', kelas_id=kelas.id) }}"
+               class="rps-back">
+                <i class="fas fa-arrow-left"></i>
+                <span>Kembali</span>
+            </a>
+
+        </div>
+
+        <div class="rps-header-icon">
+            <i class="fas fa-user-graduate"></i>
+        </div>
+
+        <div class="rps-header-bottom-line"></div>
+
+    </section>
+
+    <!-- SUMMARY -->
+    <section class="rps-summary">
+
+        <article class="rps-summary-card rps-summary-students">
+            <div class="rps-summary-icon">
+                <i class="fas fa-users"></i>
+            </div>
+
+            <div class="rps-summary-info">
+                <span class="rps-summary-label">Total Peserta Didik</span>
+                <strong class="rps-summary-value">{{ total_siswa }}</strong>
+                <span class="rps-summary-caption">
+                    <i class="fas fa-user-check"></i>
+                    Terdaftar di kelas ini
+                </span>
+            </div>
+
+            <div class="rps-summary-decoration">
+                <i class="fas fa-users"></i>
+            </div>
+        </article>
+
+        <article class="rps-summary-card rps-summary-teacher">
+            <div class="rps-summary-icon">
+                <i class="fas fa-chalkboard-teacher"></i>
+            </div>
+
+            <div class="rps-summary-info">
+                <span class="rps-summary-label">Wali Kelas</span>
+                <strong class="rps-summary-value rps-teacher-name">
+                    {{ guru.nama_lengkap if guru and guru.nama_lengkap else '—' }}
+                </strong>
+                <span class="rps-summary-caption">
+                    <i class="fas fa-shield-alt"></i>
+                    Pengelola rapor kelas
+                </span>
+            </div>
+
+            <div class="rps-summary-decoration">
+                <i class="fas fa-user-tie"></i>
+            </div>
+        </article>
+
+        <article class="rps-summary-card rps-summary-period">
+            <div class="rps-summary-icon">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+
+            <div class="rps-summary-info">
+                <span class="rps-summary-label">Periode Rapor</span>
+                <strong class="rps-summary-value">
+                    {{ 'Semester Ganjil' if tahun_pelajaran.semester == 1 else 'Semester Genap' }}
+                </strong>
+                <span class="rps-summary-caption">
+                    <i class="fas fa-graduation-cap"></i>
+                    {{ tahun_pelajaran.kode }}
+                </span>
+            </div>
+
+            <div class="rps-summary-decoration">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+        </article>
+
+    </section>
+
+    <!-- BULK PRINT -->
+    <section class="rps-bulk-panel">
+
+        <div class="rps-section-heading">
+
+            <div class="rps-section-heading-left">
+                <div class="rps-section-icon">
+                    <i class="fas fa-print"></i>
+                </div>
+
+                <div>
+                    <span class="rps-section-eyebrow">DOCUMENT CENTER</span>
+                    <h2>Pusat Cetak Massal</h2>
+                    <p>
+                        Pilih jenis dokumen yang ingin disiapkan untuk peserta didik.
+                    </p>
+                </div>
+            </div>
+
+            <span class="rps-bulk-badge">
+                <i class="fas fa-users"></i>
+                {{ total_siswa }} Peserta Didik
+            </span>
+
+        </div>
+
+        <div class="rps-bulk-grid">
+
+            <button type="button"
+                    class="rps-bulk-btn"
+                    data-print-type="cover">
+                <span class="rps-bulk-icon rps-icon-green">
+                    <i class="fas fa-book-open"></i>
+                </span>
+                <span class="rps-bulk-text">
+                    <strong>Semua Cover</strong>
+                    <small>Cover seluruh siswa</small>
+                </span>
+                <i class="fas fa-arrow-right rps-bulk-arrow"></i>
+            </button>
+
+            <button type="button"
+                    class="rps-bulk-btn"
+                    data-print-type="identitas_siswa">
+                <span class="rps-bulk-icon rps-icon-blue">
+                    <i class="fas fa-user-graduate"></i>
+                </span>
+                <span class="rps-bulk-text">
+                    <strong>Identitas Siswa</strong>
+                    <small>Identitas seluruh siswa</small>
+                </span>
+                <i class="fas fa-arrow-right rps-bulk-arrow"></i>
+            </button>
+
+            <button type="button"
+                    class="rps-bulk-btn"
+                    data-print-type="identitas_sekolah">
+                <span class="rps-bulk-icon rps-icon-purple">
+                    <i class="fas fa-school"></i>
+                </span>
+                <span class="rps-bulk-text">
+                    <strong>Identitas Sekolah</strong>
+                    <small>Identitas satuan pendidikan</small>
+                </span>
+                <i class="fas fa-arrow-right rps-bulk-arrow"></i>
+            </button>
+
+            <button type="button"
+                    class="rps-bulk-btn"
+                    data-print-type="isi_rapor">
+                <span class="rps-bulk-icon rps-icon-orange">
+                    <i class="fas fa-file-alt"></i>
+                </span>
+                <span class="rps-bulk-text">
+                    <strong>Semua Isi Rapor</strong>
+                    <small>Nilai dan deskripsi capaian</small>
+                </span>
+                <i class="fas fa-arrow-right rps-bulk-arrow"></i>
+            </button>
+
+            <button type="button"
+                    class="rps-bulk-btn rps-bulk-btn-featured"
+                    data-print-type="paket_lengkap">
+                <span class="rps-bulk-icon rps-icon-gold">
+                    <i class="fas fa-layer-group"></i>
+                </span>
+                <span class="rps-bulk-text">
+                    <strong>Paket Lengkap</strong>
+                    <small>Seluruh bagian dokumen rapor</small>
+                </span>
+                <span class="rps-featured-label">COMPLETE</span>
+                <i class="fas fa-arrow-right rps-bulk-arrow"></i>
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- STUDENT TABLE -->
+    <section class="rps-panel">
+
+        <div class="rps-panel-heading">
+
+            <div class="rps-panel-title">
+                <span class="rps-section-eyebrow">STUDENT DIRECTORY</span>
+                <h2>Daftar Peserta Didik</h2>
+                <p>
+                    Cari peserta didik, pilih beberapa siswa, atau buka pusat cetak.
+                </p>
+            </div>
+
+            <div class="rps-search">
+                <i class="fas fa-search"></i>
+
+                <input type="text"
+                       id="rpsSearch"
+                       placeholder="Cari nama atau NISN..."
+                       autocomplete="off">
+
+                <span class="rps-search-shortcut">
+                    <i class="fas fa-filter"></i>
+                </span>
+            </div>
+
+        </div>
+
+        <!-- SELECTED BAR -->
+        <div class="rps-selected-bar" id="rpsSelectedBar">
+
+            <div class="rps-selected-count">
+                <span class="rps-selected-check">
+                    <i class="fas fa-check"></i>
+                </span>
+
+                <span id="rpsSelectedCount">0 siswa dipilih</span>
+            </div>
+
+            <button type="button"
+                    class="rps-selected-print"
+                    id="rpsPrintSelected">
+                <i class="fas fa-print"></i>
+                Cetak Siswa Terpilih
+            </button>
+
+        </div>
+
+        {% if daftar_siswa %}
+
+        <div class="rps-table-wrap">
+
+            <table class="rps-table">
+
+                <thead>
+                    <tr>
+                        <th class="rps-checkbox-column">
+                            <input type="checkbox"
+                                   id="rpsSelectAll"
+                                   class="rps-select-all"
+                                   title="Pilih semua siswa">
+                        </th>
+                        <th class="rps-number-column">NO.</th>
+                        <th>NISN</th>
+                        <th>PESERTA DIDIK</th>
+                        <th class="rps-action-column">AKSI</th>
+                    </tr>
+                </thead>
+
+                <tbody id="rpsTableBody">
+
+                    {% for siswa in daftar_siswa %}
+
+                    <tr class="rps-student-row"
+                        data-nama="{{ siswa.nama or '' }}"
+                        data-nisn="{{ siswa.nisn or '' }}"
+                        data-nomor="{{ loop.index }}">
+
+                        <td>
+                            <input type="checkbox"
+                                   class="rps-select-student"
+                                   value="{{ siswa.id }}"
+                                   aria-label="Pilih {{ siswa.nama }}">
+                        </td>
+
+                        <td>
+                            <span class="rps-number">
+                                {{ '%02d' % loop.index }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="rps-nisn">
+                                <i class="fas fa-id-card"></i>
+                                {{ siswa.nisn or '—' }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="rps-student">
+
+                                <div class="rps-avatar">
+                                    {{ siswa.nama[:1]|upper if siswa.nama else '?' }}
+                                </div>
+
+                                <div class="rps-student-info">
+                                    <strong class="rps-student-name">
+                                        {{ siswa.nama or 'Tanpa Nama' }}
+                                    </strong>
+
+                                    <span class="rps-student-caption">
+                                        <span class="rps-student-dot"></span>
+                                        Peserta didik aktif
+                                    </span>
+                                </div>
+
+                            </div>
+                        </td>
+
+                        <td>
+                            <button type="button"
+                                    class="rps-row-action"
+                                    data-siswa-id="{{ siswa.id }}"
+                                    data-siswa-nama="{{ siswa.nama|e }}"
+                                    data-siswa-nisn="{{ siswa.nisn or '' }}">
+                                <i class="fas fa-print"></i>
+                                <span>Pusat Cetak</span>
+                                <i class="fas fa-arrow-up-right-from-square rps-action-arrow"></i>
+                            </button>
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="rps-no-result" id="rpsNoResult">
+            <div class="rps-no-result-icon">
+                <i class="fas fa-search"></i>
+            </div>
+            <strong>Peserta didik tidak ditemukan</strong>
+            <span>Coba gunakan nama atau NISN yang berbeda.</span>
+        </div>
+
+        {% else %}
+
+        <div class="rps-empty">
+
+            <div class="rps-empty-illustration">
+                <div class="rps-empty-circle">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <span class="rps-empty-spark rps-spark-one"></span>
+                <span class="rps-empty-spark rps-spark-two"></span>
+            </div>
+
+            <h3>Belum Ada Peserta Didik</h3>
+
+            <p>
+                Belum ditemukan data peserta didik pada kelas ini
+                untuk semester yang sedang aktif.
+            </p>
+
+            <span class="rps-empty-caption">
+                <i class="fas fa-info-circle"></i>
+                Silakan periksa kembali data kelas.
+            </span>
+
+        </div>
+
+        {% endif %}
+
+        <div class="rps-table-footer">
+            <span>
+                <i class="fas fa-database"></i>
+                Data peserta didik kelas {{ kelas.nama_kelas }}
+            </span>
+            <span class="rps-table-footer-secure">
+                <i class="fas fa-shield-alt"></i>
+                Academic Workspace
+            </span>
+        </div>
+
+    </section>
+
+</div>
+
+<!-- =====================================================
+     MODAL PUSAT CETAK RAPOR
+===================================================== -->
+<div class="modal fade rps-print-modal"
+     id="rpsPrintModal"
+     data-preview-url="{{ url_for('rapor_wali.pratinjau_dokumen', kelas_id=kelas.id) }}"
+     data-kelas-nama="{{ kelas.nama_kelas|e }}"
+     data-tahun-pelajaran="{{ tahun_pelajaran.kode|e }}"
+     data-semester="{{ 'Ganjil' if tahun_pelajaran.semester == 1 else 'Genap' }}"
+     tabindex="-1"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content">
+
+            <!-- MODAL HEADER -->
+            <div class="rps-modal-header">
+
+                <div class="rps-modal-brand">
+                    <div class="rps-modal-brand-icon">
+                        <i class="fas fa-file-pdf"></i>
+                    </div>
+
+                    <div>
+                        <span class="rps-modal-eyebrow">DOCUMENT WORKSPACE</span>
+                        <h4>Pusat Cetak Rapor</h4>
+                        <p>Kelola dan periksa dokumen rapor peserta didik.</p>
+                    </div>
+                </div>
+
+                <button type="button"
+                        class="rps-modal-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Tutup">
+                    <i class="fas fa-times"></i>
+                </button>
+
+            </div>
+
+            <div class="rps-modal-body">
+
+                <!-- STUDENT INFO -->
+                <div class="rps-modal-student">
+
+                    <div class="rps-modal-student-main">
+
+                        <div class="rps-modal-avatar" id="rpsModalAvatar">
+                            ?
+                        </div>
+
+                        <div class="rps-modal-student-text">
+                            <span class="rps-modal-student-label">PESERTA DIDIK</span>
+
+                            <div class="rps-modal-student-name"
+                                 id="rpsModalStudentName">
+                                Belum memilih siswa
+                            </div>
+
+                            <div class="rps-modal-student-meta"
+                                 id="rpsModalStudentMeta">
+                                Pilih peserta didik
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <span class="rps-modal-counter" id="rpsModalCounter">
+                        0 / 0
+                    </span>
+
+                </div>
+
+                <!-- SEARCH STUDENT -->
+                <div class="rps-modal-search">
+                    <i class="fas fa-search"></i>
+
+                    <input type="text"
+                           id="rpsModalSearch"
+                           placeholder="Cari nomor urut, nama, atau NISN..."
+                           autocomplete="off">
+
+                    <span class="rps-modal-search-hint">Cari siswa</span>
+
+                    <div class="rps-modal-search-results"
+                         id="rpsModalSearchResults"></div>
+                </div>
+
+                <!-- MODAL WORKSPACE -->
+                <div class="rps-modal-layout">
+
+                    <!-- LEFT DOCUMENT MENU -->
+                    <aside class="rps-modal-options">
+
+                        <div class="rps-modal-section-heading">
+                            <span class="rps-modal-section-eyebrow">DOCUMENT MENU</span>
+                            <strong>Jenis Dokumen</strong>
+                        </div>
+
+                        <button type="button"
+                                class="rps-document-option active"
+                                data-document="cover">
+                            <span class="rps-document-icon rps-icon-green">
+                                <i class="fas fa-book-open"></i>
+                            </span>
+                            <span class="rps-document-text">
+                                <strong>Cover Rapor</strong>
+                                <small>Sampul rapor</small>
+                            </span>
+                            <i class="fas fa-chevron-right rps-document-arrow"></i>
+                        </button>
+
+                        <button type="button"
+                                class="rps-document-option"
+                                data-document="identitas_siswa">
+                            <span class="rps-document-icon rps-icon-blue">
+                                <i class="fas fa-user-graduate"></i>
+                            </span>
+                            <span class="rps-document-text">
+                                <strong>Identitas Siswa</strong>
+                                <small>Data peserta didik</small>
+                            </span>
+                            <i class="fas fa-chevron-right rps-document-arrow"></i>
+                        </button>
+
+                        <button type="button"
+                                class="rps-document-option"
+                                data-document="identitas_sekolah">
+                            <span class="rps-document-icon rps-icon-purple">
+                                <i class="fas fa-school"></i>
+                            </span>
+                            <span class="rps-document-text">
+                                <strong>Identitas Sekolah</strong>
+                                <small>Data satuan pendidikan</small>
+                            </span>
+                            <i class="fas fa-chevron-right rps-document-arrow"></i>
+                        </button>
+
+                        <button type="button"
+                                class="rps-document-option"
+                                data-document="isi_rapor">
+                            <span class="rps-document-icon rps-icon-orange">
+                                <i class="fas fa-file-alt"></i>
+                            </span>
+                            <span class="rps-document-text">
+                                <strong>Isi Rapor</strong>
+                                <small>Nilai dan deskripsi</small>
+                            </span>
+                            <i class="fas fa-chevron-right rps-document-arrow"></i>
+                        </button>
+
+                        <button type="button"
+                                class="rps-document-option"
+                                data-document="paket_lengkap">
+                            <span class="rps-document-icon rps-icon-gold">
+                                <i class="fas fa-layer-group"></i>
+                            </span>
+                            <span class="rps-document-text">
+                                <strong>Paket Lengkap</strong>
+                                <small>Semua bagian rapor</small>
+                            </span>
+                            <i class="fas fa-chevron-right rps-document-arrow"></i>
+                        </button>
+
+                        <div class="rps-options-note">
+                            <i class="fas fa-lightbulb"></i>
+                            <span>
+                                Pilih dokumen untuk melihat pratinjau sebelum mencetak.
+                            </span>
+                        </div>
+
+                    </aside>
+
+                    <!-- RIGHT PREVIEW -->
+                    <div class="rps-modal-preview">
+
+                        <div class="rps-preview-heading">
+
+                            <div>
+                                <span class="rps-modal-section-eyebrow">LIVE DOCUMENT VIEW</span>
+                                <strong>Pratinjau Dokumen</strong>
+                            </div>
+
+                            <div class="rps-zoom-toolbar">
+
+                                <button type="button"
+                                        id="rpsZoomOut"
+                                        title="Perkecil">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+
+                                <span id="rpsZoomValue">100%</span>
+
+                                <button type="button"
+                                        id="rpsZoomIn"
+                                        title="Perbesar">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+
+                                <button type="button"
+                                        id="rpsZoomFit"
+                                        title="Sesuaikan dengan area">
+                                    <i class="fas fa-expand"></i>
+                                    <span>Fit</span>
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <!-- PAPER SIZE -->
+                        <div class="rps-paper-control">
+                            <label for="rpsPaperSize">
+                                <i class="fas fa-file-alt"></i>
+                                Ukuran Kertas
+                            </label>
+
+                            <select id="rpsPaperSize">
+                                <option value="a4">A4 (21 × 29,7 cm)</option>
+                                <option value="f4">F4 / Folio (21,5 × 33 cm)</option>
+                                <option value="legal">Legal (21,59 × 35,56 cm)</option>
+                            </select>
+                        </div>
+
+                        <!-- PLACEHOLDER -->
+                        <div class="rps-preview-paper"
+                             id="rpsPreviewPlaceholder">
+
+                            <div class="rps-placeholder-decoration"></div>
+
+                            <div class="rps-preview-placeholder-icon">
+                                <i class="fas fa-file-pdf" id="rpsPreviewIcon"></i>
+                            </div>
+
+                            <span class="rps-placeholder-eyebrow">DOCUMENT PREVIEW</span>
+
+                            <h5 id="rpsPreviewTitle">Cover Rapor</h5>
+
+                            <p id="rpsPreviewDescription">
+                                Sampul rapor untuk peserta didik yang dipilih.
+                            </p>
+
+                            <div class="rps-preview-info" id="rpsPreviewInfo">
+                                <strong>Siswa:</strong> —
+                                <br>
+                                <strong>Kelas:</strong> {{ kelas.nama_kelas }}
+                                <br>
+                                <strong>Tahun Pelajaran:</strong>
+                                {{ tahun_pelajaran.kode }}
+                                <br>
+                                <strong>Semester:</strong>
+                                {{ 'Ganjil' if tahun_pelajaran.semester == 1 else 'Genap' }}
+                            </div>
+
+                        </div>
+
+                        <!-- IFRAME PREVIEW -->
+                        <div class="rps-preview-frame-wrap"
+                             id="rpsPreviewFrameWrap"
+                             hidden>
+
+                            <div class="rps-preview-zoom-stage"
+                                 id="rpsPreviewZoomStage">
+
+                                <iframe id="rpsPreviewFrame"
+                                        title="Pratinjau Dokumen Rapor"
+                                        loading="lazy">
+                                </iframe>
+
+                            </div>
+
+                        </div>
+
+                        <!-- STUDENT NAVIGATION -->
+                        <div class="rps-modal-navigation">
+
+                            <button type="button"
+                                    class="rps-nav-btn"
+                                    id="rpsPrevStudent">
+                                <i class="fas fa-chevron-left"></i>
+                                Sebelumnya
+                            </button>
+
+                            <span class="rps-navigation-caption">
+                                Navigasi peserta didik
+                            </span>
+
+                            <button type="button"
+                                    class="rps-nav-btn"
+                                    id="rpsNextStudent">
+                                Berikutnya
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- MODAL FOOTER -->
+            <div class="rps-modal-footer">
+
+                <div class="rps-modal-scope" id="rpsModalScope">
+                    <i class="fas fa-user"></i>
+                    Mode cetak satu siswa
+                </div>
+
+                <button type="button"
+                        class="rps-modal-print"
+                        id="rpsModalPrintButton"
+                        disabled>
+                    <i class="fas fa-print"></i>
+                    PDF Akan Disiapkan
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/wali_kelas/rapor/daftar_siswa.js') }}"
+        defer></script>
+{% endblock %}

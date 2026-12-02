@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash, current_app
 from models import db, Kelas, Guru, TahunPelajaran, User, Siswa, RiwayatKelas, RiwayatSemester, MataPelajaran, PengaturanMapelKelas, JadwalPelajaran
 from functools import wraps
+from utils.sinkronisasi_tugas import sinkronisasi_tugas_tambahan
 
 kelas_bp = Blueprint('data_kelas', __name__, url_prefix='/kelas')
 
@@ -79,6 +80,24 @@ def get_base_tahun(kode_tp):
         kode_tp = kode_tp.split(' ')[0]
     return kode_tp.strip()
 
+def perbarui_session_tugas_pengguna():
+    """
+    Perbarui tugas tambahan akun yang sedang login
+    setelah sinkronisasi selesai.
+    """
+    user = db.session.get(User, session.get('user_id'))
+
+    if not user:
+        return
+
+    tugas = user.tugas_tambahan or ''
+
+    session['tugas_tambahan'] = tugas
+    session['daftar_tugas'] = [
+        t.strip()
+        for t in tugas.split(',')
+        if t.strip()
+    ]
 
 def simpan_status_riwayat_semester(
     siswa,
@@ -117,52 +136,6 @@ def simpan_status_riwayat_semester(
 
     if not riwayat.kelas_nama and kelas:
         riwayat.kelas_nama = kelas.nama_kelas
-
-# --------------------------
-# Fungsi Bantu: Kelola Otomatis Tugas Wali Kelas
-# --------------------------
-def perbarui_tugas_wali_kelas(id_wali_lama, id_wali_baru):
-    """
-    Saat disimpan:
-    - Hapus 'Wali Kelas' dari guru lama
-    - Tambahkan 'Wali Kelas' ke guru baru
-    - DAN PERBARUI JUGA DI TABEL USER / AKUN
-    """
-    # Proses Guru Lama
-    if id_wali_lama:
-        guru_lama = Guru.query.get(id_wali_lama)
-        if guru_lama:
-            # Ubah di Tabel Guru
-            daftar_tugas = [t.strip() for t in (guru_lama.tugas_tambahan or '').split(',')]
-            if "Wali Kelas" in daftar_tugas:
-                daftar_tugas.remove("Wali Kelas")
-                guru_lama.tugas_tambahan = ", ".join(daftar_tugas) if daftar_tugas else ""
-                db.session.add(guru_lama)
-            # ✅ Ubah juga di Tabel User/Akun
-            if guru_lama.akun:
-                daftar_akun = [t.strip() for t in (guru_lama.akun.tugas_tambahan or '').split(',')]
-                if "Wali Kelas" in daftar_akun:
-                    daftar_akun.remove("Wali Kelas")
-                    guru_lama.akun.tugas_tambahan = ", ".join(daftar_akun) if daftar_akun else ""
-                    db.session.add(guru_lama.akun)
-
-    # Proses Guru Baru
-    if id_wali_baru:
-        guru_baru = Guru.query.get(id_wali_baru)
-        if guru_baru:
-            # Ubah di Tabel Guru
-            daftar_tugas = [t.strip() for t in (guru_baru.tugas_tambahan or '').split(',')]
-            if "Wali Kelas" not in daftar_tugas:
-                daftar_tugas.append("Wali Kelas")
-                guru_baru.tugas_tambahan = ", ".join(daftar_tugas)
-                db.session.add(guru_baru)
-            # ✅ Ubah juga di Tabel User/Akun
-            if guru_baru.akun:
-                daftar_akun = [t.strip() for t in (guru_baru.akun.tugas_tambahan or '').split(',')]
-                if "Wali Kelas" not in daftar_akun:
-                    daftar_akun.append("Wali Kelas")
-                    guru_baru.akun.tugas_tambahan = ", ".join(daftar_akun)
-                    db.session.add(guru_baru.akun)
 
 # --------------------------
 # Halaman Daftar Kelas
@@ -251,17 +224,18 @@ def tambah_kelas():
             wali_kelas_id=wali_kelas_id
         )
         db.session.add(kelas_baru)
-        perbarui_tugas_wali_kelas(None, wali_kelas_id)
+
+        # Pastikan kelas baru masuk ke sesi database.
+        db.session.flush()
+
+        # Sinkronisasi seluruh tugas tambahan.
+        sinkronisasi_tugas_tambahan()
+
+        # Simpan kelas dan hasil sinkronisasi dalam satu transaksi.
         db.session.commit()
-        user_saat_ini = User.query.get(session.get('user_id'))
-        if user_saat_ini:
-            session['jabatan'] = user_saat_ini.jabatan
-            session['tugas_tambahan'] = user_saat_ini.tugas_tambahan
-        user_id_saat_ini = session.get('user_id')
-        if wali_kelas_id and user_id_saat_ini:
-            guru_diedit = Guru.query.get(wali_kelas_id)
-            if guru_diedit and guru_diedit.akun and guru_diedit.akun.id == user_id_saat_ini:
-                session['tugas_tambahan'] = guru_diedit.tugas_tambahan
+
+        # Perbarui tugas pada session pengguna yang sedang login.
+        perbarui_session_tugas_pengguna()
         flash(f"Kelas {nama_kelas} berhasil ditambahkan!", "success")
         return redirect(url_for('data_kelas.halaman_daftar_kelas', tahun=kode_tahun_dipilih))
 
@@ -291,8 +265,6 @@ def ubah_kelas(id):
     kode_tahun_dipilih = request.args.get('tahun') or session.get('tahun_pelajaran')
     dasar_tahun = get_base_tahun(kode_tahun_dipilih)
 
-    id_wali_lama = kelas.wali_kelas_id
-
     if request.method == 'POST':
         nama_kelas = request.form.get('nama_kelas', '').strip()
         jenjang = request.form.get('jenjang', '').strip()
@@ -316,15 +288,17 @@ def ubah_kelas(id):
         kelas.jenjang = jenjang
         kelas.wali_kelas_id = wali_kelas_id
 
-        perbarui_tugas_wali_kelas(id_wali_lama, wali_kelas_id)
+        # Pastikan perubahan wali kelas masuk ke sesi database.
+        db.session.flush()
 
+        # Hitung ulang tugas seluruh guru.
+        sinkronisasi_tugas_tambahan()
+
+        # Simpan perubahan kelas dan sinkronisasi.
         db.session.commit()
 
-        user_id_saat_ini = session.get('user_id')
-        if wali_kelas_id and user_id_saat_ini:
-            guru_diedit = Guru.query.get(wali_kelas_id)
-            if guru_diedit and guru_diedit.akun and guru_diedit.akun.id == user_id_saat_ini:
-                session['tugas_tambahan'] = guru_diedit.tugas_tambahan
+        # Perbarui session pengguna yang sedang login.
+        perbarui_session_tugas_pengguna()
 
         flash(f"<i class='fas fa-save'></i> Data kelas diperbarui!", "success")
         return redirect(url_for('data_kelas.halaman_daftar_kelas', tahun=kode_tahun_dipilih))
@@ -356,10 +330,19 @@ def hapus_kelas(id):
         flash("<i class='fas fa-ban'></i> Tidak bisa dihapus! Masih ada siswa tercatat di kelas ini.", "danger")
         return redirect(url_for('data_kelas.halaman_daftar_kelas', tahun=kode_tahun_dipilih))
 
-    perbarui_tugas_wali_kelas(kelas.wali_kelas_id, None)
-
     db.session.delete(kelas)
+
+    # Pastikan penghapusan kelas diproses terlebih dahulu.
+    db.session.flush()
+
+    # Hitung ulang tugas seluruh guru.
+    sinkronisasi_tugas_tambahan()
+
+    # Simpan penghapusan dan sinkronisasi sekaligus.
     db.session.commit()
+
+    # Perbarui session pengguna yang sedang login.
+    perbarui_session_tugas_pengguna()
 
     flash(f"<i class='fas fa-trash-alt'></i> Kelas {kelas.nama_kelas} berhasil dihapus!", "success")
     return redirect(url_for('data_kelas.halaman_daftar_kelas', tahun=kode_tahun_dipilih))

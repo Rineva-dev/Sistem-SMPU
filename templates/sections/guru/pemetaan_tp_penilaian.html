@@ -1,0 +1,535 @@
+
+{% extends "layout.html" %}
+
+{% block title %}Pemetaan TP Penilaian{% endblock %}
+
+{% block content %}
+
+<style>
+.ptp-page {
+    padding: 26px;
+    max-width: 1100px;
+    margin: 0 auto;
+    color: #182230;
+}
+
+.ptp-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 30px;
+    border-radius: 22px;
+    color: white;
+    background: linear-gradient(120deg, #342078, #6546c7);
+    box-shadow: 0 12px 30px rgba(68, 48, 145, .18);
+    margin-bottom: 24px;
+}
+
+.ptp-hero::after {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    border-radius: 50%;
+    right: -65px;
+    top: -115px;
+    background: rgba(255,255,255,.09);
+}
+
+.ptp-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    opacity: .8;
+    margin-bottom: 10px;
+}
+
+.ptp-hero h2 {
+    font-size: clamp(22px, 3vw, 30px);
+    font-weight: 800;
+    margin: 0 0 10px;
+}
+
+.ptp-hero p {
+    max-width: 650px;
+    margin: 0;
+    color: rgba(255,255,255,.82);
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+.ptp-info {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.ptp-info-card {
+    background: white;
+    border: 1px solid #e9eaf1;
+    border-radius: 16px;
+    padding: 17px;
+}
+
+.ptp-info-card small {
+    display: block;
+    color: #8490a2;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 7px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.ptp-info-card strong {
+    display: block;
+    font-size: 15px;
+    color: #273449;
+    overflow-wrap: anywhere;
+}
+
+.ptp-panel {
+    background: white;
+    border: 1px solid #e9eaf1;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 5px 20px rgba(25, 35, 60, .035);
+}
+
+.ptp-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.ptp-panel-head h3 {
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0 0 5px;
+}
+
+.ptp-panel-head p {
+    color: #8993a3;
+    font-size: 13px;
+    margin: 0;
+}
+
+.ptp-counter {
+    padding: 8px 13px;
+    background: #f1edff;
+    color: #6245bd;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.ptp-list {
+    display: grid;
+    gap: 12px;
+}
+
+.ptp-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 17px;
+    border: 1px solid #e9edf3;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.ptp-item:hover {
+    border-color: #9a85e4;
+    background: #fcfbff;
+    transform: translateY(-1px);
+}
+
+.ptp-item:has(input:checked) {
+    border-color: #7558ce;
+    background: #f8f6ff;
+}
+
+.ptp-item input {
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    accent-color: #684bc4;
+    flex-shrink: 0;
+}
+
+.ptp-item-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.ptp-item-top {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-bottom: 7px;
+}
+
+.ptp-code {
+    font-size: 11px;
+    font-weight: 800;
+    color: #6548bd;
+    background: #eee9ff;
+    padding: 5px 9px;
+    border-radius: 7px;
+}
+
+.ptp-status {
+    font-size: 10px;
+    font-weight: 800;
+    color: #16845c;
+    background: #e7f8f0;
+    padding: 5px 8px;
+    border-radius: 7px;
+}
+
+.ptp-status.inactive {
+    color: #8b6470;
+    background: #f5edf0;
+}
+
+.ptp-item h4 {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.65;
+    margin: 0;
+    color: #273449;
+}
+
+.ptp-description {
+    color: #8993a3;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 6px;
+}
+
+.ptp-empty {
+    padding: 35px 20px;
+    text-align: center;
+    color: #8993a3;
+    border: 1px dashed #dce1e9;
+    border-radius: 15px;
+}
+
+.ptp-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 23px;
+    padding-top: 20px;
+    border-top: 1px solid #edf0f4;
+}
+
+.ptp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 11px;
+    padding: 11px 17px;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.ptp-btn-back {
+    color: #536174;
+    background: #f0f2f6;
+}
+
+.ptp-btn-save {
+    color: white;
+    background: linear-gradient(120deg, #6244bd, #8063dc);
+    box-shadow: 0 6px 15px rgba(98, 68, 189, .2);
+}
+
+.ptp-btn:hover {
+    transform: translateY(-2px);
+    color: inherit;
+}
+
+.ptp-btn-save:hover {
+    color: white;
+}
+
+@media (max-width: 700px) {
+    .ptp-page {
+        padding: 15px;
+    }
+
+    .ptp-hero {
+        padding: 23px;
+        border-radius: 17px;
+    }
+
+    .ptp-info {
+        grid-template-columns: 1fr;
+        gap: 9px;
+    }
+
+    .ptp-panel {
+        padding: 17px;
+    }
+
+    .ptp-actions {
+        flex-direction: column-reverse;
+    }
+
+    .ptp-btn {
+        width: 100%;
+    }
+}
+
+.ptp-auto-notice,
+.ptp-manual-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px 17px;
+    border-radius: 13px;
+    margin-bottom: 18px;
+    line-height: 1.6;
+}
+
+.ptp-auto-notice {
+    background: #f2efff;
+    border: 1px solid #ded5ff;
+    color: #6245bd;
+}
+
+.ptp-manual-notice {
+    background: #eff6ff;
+    border: 1px solid #d8e8ff;
+    color: #2563a8;
+}
+
+.ptp-auto-notice > i,
+.ptp-manual-notice > i {
+    font-size: 17px;
+    margin-top: 3px;
+    flex-shrink: 0;
+}
+
+.ptp-auto-notice strong,
+.ptp-manual-notice strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.ptp-auto-notice p,
+.ptp-manual-notice p {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: #68758a;
+}
+</style>
+
+<div class="ptp-page">
+
+    <section class="ptp-hero">
+        <div class="ptp-eyebrow">ASSESSMENT MANAGEMENT</div>
+        <h2>Pemetaan Tujuan Pembelajaran</h2>
+        <p>
+            Tentukan Tujuan Pembelajaran yang diukur dalam penilaian ini.
+            Pemetaan akan menjadi dasar analisis ketercapaian TP setiap siswa
+            dan penyusunan deskripsi rapor.
+        </p>
+    </section>
+
+    <div class="ptp-info">
+
+        <div class="ptp-info-card">
+            <small>Penilaian</small>
+            <strong>{{ penilaian.judul }}</strong>
+        </div>
+
+        <div class="ptp-info-card">
+            <small>Jenis Penilaian</small>
+            <strong>{{ penilaian.jenis|upper }}</strong>
+        </div>
+
+        <div class="ptp-info-card">
+            <small>TP Terpetakan</small>
+            <strong>{{ total_tp_terpilih }} dari {{ total_tp }}</strong>
+        </div>
+
+    </div>
+
+    <section class="ptp-panel">
+
+        <div class="ptp-panel-head">
+            <div>
+                <h3>Pilih Tujuan Pembelajaran</h3>
+                <p>
+                    Centang semua TP yang benar-benar diukur oleh penilaian ini.
+                </p>
+            </div>
+
+            <div class="ptp-counter">
+                {{ total_tp_terpilih }} TP dipilih
+            </div>
+        </div>
+
+        <form method="POST" id="formPemetaanTP">
+
+            {% if pemetaan_awal_otomatis %}
+                <div class="ptp-auto-notice">
+                    <i class="fas fa-magic"></i>
+                    <div>
+                        <strong>Pemetaan awal UAS</strong>
+                        <p>
+                            Semua TP yang berstatus aktif dipilih secara otomatis.
+                            Guru tetap dapat menyesuaikan pilihan sesuai materi
+                            yang benar-benar diujikan.
+                        </p>
+                    </div>
+                </div>
+            {% elif penilaian.jenis == 'uts' %}
+                <div class="ptp-manual-notice">
+                    <i class="fas fa-info-circle"></i>
+                    <div>
+                        <strong>Pemetaan UTS dilakukan secara manual</strong>
+                        <p>
+                            Pilih TP yang sudah dipelajari dan menjadi cakupan UTS.
+                        </p>
+                    </div>
+                </div>
+            {% endif %}
+
+            {% if daftar_tp %}
+
+                <div class="ptp-list">
+
+                    {% for tp in daftar_tp %}
+
+                        <label class="ptp-item">
+
+                            <input
+                                type="checkbox"
+                                name="tp_ids"
+                                value="{{ tp.id }}"
+                                {% if tp.id in tp_terpilih %}checked{% endif %}
+                                {% if tp.status != 'aktif' and tp.id not in tp_terpilih %}disabled{% endif %}
+                            >
+
+                            <div class="ptp-item-content">
+
+                                <div class="ptp-item-top">
+
+                                    <span class="ptp-code">
+                                        {{ tp.kode or 'TP-' ~ tp.urutan }}
+                                    </span>
+
+                                    {% if tp.status == 'aktif' %}
+                                        <span class="ptp-status">AKTIF</span>
+                                    {% else %}
+                                        <span class="ptp-status inactive">NONAKTIF</span>
+                                    {% endif %}
+
+                                </div>
+
+                                <h4>{{ tp.tujuan }}</h4>
+
+                                {% if tp.deskripsi %}
+                                    <div class="ptp-description">
+                                        {{ tp.deskripsi }}
+                                    </div>
+                                {% endif %}
+
+                            </div>
+
+                        </label>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="ptp-empty">
+                    <i class="fas fa-bullseye fa-2x mb-3"></i>
+                    <h5>Belum Ada Tujuan Pembelajaran</h5>
+                    <p class="mb-3">
+                        Tambahkan TP terlebih dahulu sebelum melakukan pemetaan.
+                    </p>
+
+                    <a
+                        href="{{ url_for(
+                            'kelola_tp.kelola_tp',
+                            penugasan_id=penugasan.id
+                        ) }}"
+                        class="ptp-btn ptp-btn-back"
+                    >
+                        <i class="fas fa-plus"></i>
+                        Kelola TP
+                    </a>
+                </div>
+
+            {% endif %}
+
+            <div class="ptp-actions">
+
+                <a
+                    href="{{ url_for(
+                        'input_nilai_guru.detail_penugasan',
+                        penugasan_id=penugasan.id
+                    ) }}"
+                    class="ptp-btn ptp-btn-back"
+                >
+                    <i class="fas fa-arrow-left"></i>
+                    Kembali
+                </a>
+
+                {% if daftar_tp %}
+                    <button type="submit" class="ptp-btn ptp-btn-save">
+                        <i class="fas fa-save"></i>
+                        Simpan Pemetaan
+                    </button>
+                {% endif %}
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+<script>
+(function () {
+    function initPemetaanTP() {
+        const form = document.getElementById('formPemetaanTP');
+
+        if (!form || form.dataset.initialized === 'true') return;
+
+        form.dataset.initialized = 'true';
+
+        form.addEventListener('submit', function (event) {
+            const terpilih = form.querySelectorAll(
+                'input[name="tp_ids"]:checked'
+            );
+
+            if (terpilih.length === 0) {
+                event.preventDefault();
+                alert('Pilih minimal satu Tujuan Pembelajaran sebelum menyimpan pemetaan.');
+            }
+        });
+    }
+
+    initPemetaanTP();
+})();
+</script>
+{% endblock %}

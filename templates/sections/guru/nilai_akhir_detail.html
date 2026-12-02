@@ -1,0 +1,219 @@
+
+{% extends "layout.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/jabatan/guru/nilai_akhir_detail.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="na-page">
+
+    <!-- HEADER -->
+    <div class="na-header">
+        <div>
+            <div class="na-eyebrow">ACADEMIC PERFORMANCE</div>
+            <h2>Rekap Nilai Akhir</h2>
+            <p>
+                Rekap hasil belajar dan deskripsi rapor seluruh peserta didik.
+            </p>
+        </div>
+
+        <a href="{{ url_for('nilai_akhir.index') }}"
+           class="na-back-button">
+            <i class="fas fa-arrow-left"></i>
+            Kembali
+        </a>
+    </div>
+
+    <!-- IDENTITAS PENUGASAN -->
+    <div class="na-assignment-info">
+        <div class="na-info-icon">
+            <i class="fas fa-book-open"></i>
+        </div>
+
+        <div class="na-info-content">
+            <span>MATA PELAJARAN</span>
+            <h3>
+                {{ penugasan.mata_pelajaran.nama_pelajaran
+                   if penugasan.mata_pelajaran else 'Mata Pelajaran' }}
+            </h3>
+
+            <div class="na-info-meta">
+                <span>
+                    <i class="fas fa-users"></i>
+                    {{ penugasan.kelas.nama_kelas
+                       if penugasan.kelas else 'Kelas tidak tersedia' }}
+                </span>
+
+                <span>
+                    <i class="fas fa-calendar-alt"></i>
+                    {{ tahun_aktif }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- STATISTIK -->
+    <div class="na-stats">
+
+        <div class="na-stat-card">
+            <div class="na-stat-icon blue">
+                <i class="fas fa-user-graduate"></i>
+            </div>
+            <div>
+                <span>Total Siswa</span>
+                <strong>{{ total_siswa }}</strong>
+            </div>
+        </div>
+
+        <div class="na-stat-card">
+            <div class="na-stat-icon green">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div>
+                <span>Nilai Lengkap</span>
+                <strong>{{ total_lengkap }}</strong>
+            </div>
+        </div>
+
+        <div class="na-stat-card">
+            <div class="na-stat-icon purple">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <div>
+                <span>Deskripsi Berhasil</span>
+                <strong>{{ total_deskripsi_berhasil }}</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- DAFTAR SISWA -->
+    <div class="na-section-heading">
+        <div>
+            <h3>Hasil Belajar Peserta Didik</h3>
+            <p>
+                Nilai akhir dan deskripsi capaian pembelajaran setiap siswa.
+            </p>
+        </div>
+    </div>
+
+    {% if daftar_rekap %}
+
+    <div class="na-student-list">
+
+        {% for item in daftar_rekap %}
+
+        <div class="na-student-card">
+
+            <div class="na-student-header">
+
+                <div class="na-student-identity">
+                    <div class="na-student-avatar">
+                        {{ item.siswa.nama[:1]|upper }}
+                    </div>
+
+                    <div>
+                        <h4>{{ item.siswa.nama }}</h4>
+                        <span>Peserta Didik</span>
+                    </div>
+                </div>
+
+                {% if item.lengkap %}
+                    <span class="na-status complete">
+                        <i class="fas fa-check-circle"></i>
+                        Nilai Lengkap
+                    </span>
+                {% else %}
+                    <span class="na-status incomplete">
+                        <i class="fas fa-clock"></i>
+                        Belum Lengkap
+                    </span>
+                {% endif %}
+
+            </div>
+
+            <div class="na-student-result">
+
+                <div class="na-grade-box">
+                    <span>Nilai Akhir</span>
+
+                    <strong>
+                        {% if item.hasil_akhir and item.hasil_akhir.nilai is not none %}
+                            {{ item.hasil_akhir.nilai }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="na-category-box">
+                    <span>Kategori Capaian</span>
+
+                    <strong>
+                        {% if item.hasil_akhir %}
+                            {{ item.hasil_akhir.kategori or 'Belum tersedia' }}
+                        {% else %}
+                            Belum tersedia
+                        {% endif %}
+                    </strong>
+                </div>
+
+            </div>
+
+            <div class="na-description">
+
+                <div class="na-description-heading">
+                    <i class="fas fa-file-signature"></i>
+                    <strong>Deskripsi Rapor</strong>
+                </div>
+
+                {% if item.deskripsi %}
+
+                    <p>{{ item.deskripsi }}</p>
+
+                {% elif item.pesan %}
+
+                    <div class="na-description-warning">
+                        <i class="fas fa-info-circle"></i>
+                        <span>{{ item.pesan }}</span>
+                    </div>
+
+                {% else %}
+
+                    <div class="na-description-warning">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Deskripsi rapor belum tersedia.</span>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="na-empty">
+        <div class="na-empty-icon">
+            <i class="fas fa-user-graduate"></i>
+        </div>
+
+        <h3>Belum Ada Peserta Didik</h3>
+
+        <p>
+            Belum ditemukan peserta didik yang terdaftar
+            pada kelas dan tahun pelajaran ini.
+        </p>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

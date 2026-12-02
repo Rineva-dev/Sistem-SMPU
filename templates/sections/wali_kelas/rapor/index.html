@@ -1,0 +1,313 @@
+
+{% extends "layout.html" %}
+
+{% block title %}Rapor Wali Kelas{% endblock %}
+
+{% block extra_css %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/wali_kelas/rapor/index.css') }}"
+>
+{% endblock %}
+
+
+{% block content %}
+<div class="container-fluid rpw-page">
+
+    <!-- ================================================
+         HEADER HALAMAN
+    ================================================= -->
+
+    <header class="rpw-heading">
+
+        <div class="rpw-heading-main">
+
+            <div class="rpw-breadcrumb">
+                <span>WALI KELAS</span>
+                <i class="fas fa-chevron-right"></i>
+                <span class="current">PENGELOLAAN RAPOR</span>
+            </div>
+
+            <h1 class="rpw-heading-title">
+                Rapor Wali Kelas
+            </h1>
+
+            <p class="rpw-heading-description">
+                Ruang pengelolaan rapor hasil belajar peserta didik.
+                Pantau perkembangan akademik dan persiapkan laporan
+                pembelajaran setiap kelas binaan.
+            </p>
+
+        </div>
+
+        <div class="rpw-heading-badge">
+
+            <div class="rpw-heading-badge-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+
+            <div>
+                <small>ACADEMIC PORTAL</small>
+                <strong>Sistem Rapor Digital</strong>
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- ================================================
+         HERO SECTION
+    ================================================= -->
+
+    <section class="rpw-hero">
+
+        <div class="rpw-hero-content">
+
+            <div class="rpw-hero-eyebrow">
+                <i class="fas fa-graduation-cap"></i>
+                SMP UNGGULAN HAMZANWADI
+            </div>
+
+            <h2 class="rpw-hero-title">
+                Pusat Pengelolaan
+                <span>Rapor Siswa.</span>
+            </h2>
+
+            <p class="rpw-hero-description">
+                Kelola proses penilaian, periksa capaian pembelajaran,
+                tinjau perkembangan peserta didik, dan persiapkan
+                dokumen rapor secara terstruktur dalam satu tempat.
+            </p>
+
+            <div class="rpw-hero-period">
+                <i class="fas fa-calendar-check"></i>
+
+                {% if tahun_pelajaran %}
+                    Tahun Pelajaran {{ tahun_pelajaran.kode }}
+                    <span>|</span>
+                    Semester
+                    {{ 'Ganjil' if tahun_pelajaran.semester == 1 else 'Genap' }}
+                {% else %}
+                    Tahun pelajaran belum aktif
+                {% endif %}
+            </div>
+
+        </div>
+
+
+        <div class="rpw-hero-visual" aria-hidden="true">
+            <div class="rpw-hero-orbit"></div>
+
+            <div class="rpw-hero-book">
+                <i class="fas fa-book-open"></i>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ================================================
+         PESAN SISTEM
+    ================================================= -->
+
+    {% if pesan %}
+    <div class="rpw-alert" role="status">
+        <i class="fas fa-info-circle"></i>
+        <div>{{ pesan }}</div>
+    </div>
+    {% endif %}
+
+
+    <!-- ================================================
+         RINGKASAN PENGELOLAAN
+    ================================================= -->
+
+    <section class="rpw-overview">
+
+        <div class="rpw-overview-heading">
+
+            <div>
+                <h3 class="rpw-overview-title">
+                    Ringkasan Kelas Binaan
+                </h3>
+
+                <p class="rpw-overview-subtitle">
+                    Gambaran umum peserta didik yang berada dalam pendampingan Anda.
+                </p>
+            </div>
+
+            <div class="rpw-overview-label">
+                <i class="fas fa-chart-pie"></i>
+                RINGKASAN
+            </div>
+
+        </div>
+
+
+        <div class="rpw-stats">
+
+            <div class="rpw-stat">
+                <div class="rpw-stat-icon green">
+                    <i class="fas fa-chalkboard"></i>
+                </div>
+
+                <div class="rpw-stat-info">
+                    <div class="rpw-stat-label">TOTAL KELAS BINAAN</div>
+                    <div class="rpw-stat-value">{{ total_kelas }}</div>
+                </div>
+            </div>
+
+
+            <div class="rpw-stat">
+                <div class="rpw-stat-icon gold">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+
+                <div class="rpw-stat-info">
+                    <div class="rpw-stat-label">TOTAL PESERTA DIDIK</div>
+                    <div class="rpw-stat-value">{{ total_siswa }}</div>
+                </div>
+            </div>
+
+
+            <div class="rpw-stat">
+                <div class="rpw-stat-icon blue">
+                    <i class="fas fa-file-signature"></i>
+                </div>
+
+                <div class="rpw-stat-info">
+                    <div class="rpw-stat-label">PERIODE RAPOR</div>
+
+                    <div class="rpw-stat-value is-text">
+                        {% if tahun_pelajaran %}
+                            {{ 'Ganjil' if tahun_pelajaran.semester == 1 else 'Genap' }}
+                        {% else %}
+                            Belum aktif
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================================
+         PILIH KELAS
+    ================================================= -->
+
+    <section class="rpw-class-section">
+
+        <div class="rpw-section-heading">
+
+            <div class="rpw-section-title-wrap">
+
+                <div class="rpw-section-mark">
+                    <i class="fas fa-layer-group"></i>
+                </div>
+
+                <div>
+                    <h3 class="rpw-section-title">
+                        Kelas Wali Binaan
+                    </h3>
+
+                    <p class="rpw-section-description">
+                        Pilih kelas untuk mengakses pengelolaan dan monitoring rapor.
+                    </p>
+                </div>
+
+            </div>
+
+            {% if daftar_kelas %}
+            <div class="rpw-section-count">
+                <i class="fas fa-users"></i>
+                {{ daftar_kelas|length }} Kelas
+            </div>
+            {% endif %}
+
+        </div>
+
+
+        {% if daftar_kelas %}
+
+        <div class="rpw-class-grid">
+
+            {% for kelas in daftar_kelas %}
+
+            <a
+                href="{{ url_for('rapor_wali.monitoring_mapel', kelas_id=kelas.id) }}"
+                class="rpw-class-card"
+                aria-label="Buka pengelolaan rapor {{ kelas.nama_kelas }}"
+            >
+
+                <div class="rpw-class-top">
+
+                    <div class="rpw-class-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+
+                    {% if kelas.jenjang %}
+                    <span class="rpw-class-level">
+                        {{ kelas.jenjang }}
+                    </span>
+                    {% endif %}
+
+                </div>
+
+
+                <h4>{{ kelas.nama_kelas }}</h4>
+
+                <p class="rpw-class-subtitle">
+                    Wali kelas:
+                    {{ guru.nama_lengkap if guru and guru.nama_lengkap else '—' }}
+                </p>
+
+
+                <div class="rpw-class-footer">
+
+                    <div class="rpw-student-count">
+                        <i class="fas fa-user-graduate"></i>
+                        {{ kelas.jumlah_siswa_rapor }} Peserta Didik
+                    </div>
+
+                    <span class="rpw-card-action">
+                        Kelola Rapor
+                        <i class="fas fa-arrow-right"></i>
+                    </span>
+
+                </div>
+
+            </a>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="rpw-empty">
+
+            <div class="rpw-empty-icon">
+                <i class="fas fa-folder-open"></i>
+            </div>
+
+            <h4>Belum Ada Kelas Binaan</h4>
+
+            <p>
+                {% if pesan %}
+                    {{ pesan }}
+                {% else %}
+                    Belum ditemukan kelas yang diampu pada tahun pelajaran aktif.
+                    Silakan periksa penugasan wali kelas terlebih dahulu.
+                {% endif %}
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+{% endblock %}

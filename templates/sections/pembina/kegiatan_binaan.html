@@ -1,0 +1,279 @@
+
+{% extends "layout.html" %}
+
+{% block title %}Kegiatan Binaan | SMPU Hamzanwadi{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/jabatan/pembina/kegiatan_binaan.css') }}"
+      data-spa-page-style>
+{% endblock %}
+
+{% block content %}
+<div class="pk-page">
+
+    <!-- Ambient background -->
+    <div class="pk-ambient pk-ambient-one"></div>
+    <div class="pk-ambient pk-ambient-two"></div>
+
+    <!-- Header -->
+    <header class="pk-page-heading pk-animate">
+
+        <div class="pk-heading-main">
+            <div class="pk-breadcrumb">
+                <span>Ruang Pembina</span>
+                <i class="fas fa-chevron-right"></i>
+                <span class="current">Kegiatan Binaan</span>
+            </div>
+
+            <div class="pk-eyebrow">
+                <span class="pk-eyebrow-dot"></span>
+                EXTRACURRICULAR MANAGEMENT
+            </div>
+
+            <h1>Kegiatan <span>Binaan.</span></h1>
+
+            <p class="pk-subtitle">
+                Kelola dan pantau seluruh kegiatan ekstrakurikuler
+                yang menjadi tanggung jawab Anda.
+            </p>
+        </div>
+
+        <div class="pk-heading-side">
+            <div class="pk-heading-art">
+                <div class="pk-art-circle circle-one"></div>
+                <div class="pk-art-circle circle-two"></div>
+                <div class="pk-art-circle circle-three"></div>
+
+                <div class="pk-art-icon">
+                    <i class="fas fa-medal"></i>
+                </div>
+
+                <span class="pk-art-star star-one">✦</span>
+                <span class="pk-art-star star-two">✧</span>
+            </div>
+        </div>
+
+    </header>
+
+
+    {% if periode_tidak_tersedia %}
+    <section class="pk-alert pk-animate">
+        <div class="pk-alert-icon">
+            <i class="fas fa-calendar-times"></i>
+        </div>
+        <div>
+            <strong>Periode akademik belum tersedia</strong>
+            <p>Data kegiatan binaan akan ditampilkan setelah tahun pelajaran diaktifkan.</p>
+        </div>
+    </section>
+    {% else %}
+
+    <!-- Overview -->
+    <section class="pk-overview pk-animate">
+        <div class="pk-section-heading">
+            <div>
+                <span class="pk-section-kicker">OVERVIEW</span>
+                <h2>Ringkasan Binaan</h2>
+                <p>Gambaran singkat tanggung jawab pembinaan Anda.</p>
+            </div>
+            <div class="pk-live-label">
+                <span></span> Periode aktif
+            </div>
+        </div>
+
+        <div class="pk-stats-grid">
+            <article class="pk-stat-card stat-emerald">
+                <div class="pk-stat-top">
+                    <div class="pk-stat-icon">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                    <span class="pk-stat-caption">PROGRAM</span>
+                </div>
+                <div class="pk-stat-value">{{ total_ekskul }}</div>
+                <div class="pk-stat-bottom">
+                    <div>
+                        <strong>Ekstrakurikuler</strong>
+                        <span>Program yang Anda bina</span>
+                    </div>
+                    <i class="fas fa-arrow-up-right-from-square pk-stat-arrow"></i>
+                </div>
+                <div class="pk-stat-watermark">
+                    <i class="fas fa-layer-group"></i>
+                </div>
+            </article>
+
+            <article class="pk-stat-card stat-gold">
+                <div class="pk-stat-top">
+                    <div class="pk-stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <span class="pk-stat-caption">PARTICIPANTS</span>
+                </div>
+                <div class="pk-stat-value">{{ total_peserta }}</div>
+                <div class="pk-stat-bottom">
+                    <div>
+                        <strong>Total Peserta</strong>
+                        <span>Peserta dari seluruh binaan</span>
+                    </div>
+                    <i class="fas fa-arrow-up-right-from-square pk-stat-arrow"></i>
+                </div>
+                <div class="pk-stat-watermark">
+                    <i class="fas fa-users"></i>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- Activity list -->
+    <section class="pk-program-section pk-animate">
+        <div class="pk-section-heading pk-list-heading">
+            <div>
+                <span class="pk-section-kicker">YOUR PROGRAMS</span>
+                <h2>Daftar Kegiatan Binaan</h2>
+                <p>Pilih kegiatan untuk melihat dan mengelola detail pembinaannya.</p>
+            </div>
+
+            <div class="pk-total-pill">
+                <span>{{ total_ekskul }}</span>
+                <small>Program</small>
+            </div>
+        </div>
+
+        {% if daftar_ekskul %}
+        <div class="pk-program-grid">
+            {% for item in daftar_ekskul %}
+            <article class="pk-program-card"
+                     style="--card-index: {{ loop.index0 }}">
+
+                <div class="pk-card-top">
+                    <div class="pk-card-symbol">
+                        <i class="fas fa-futbol"></i>
+                    </div>
+                    <span class="pk-card-number">
+                        {{ '%02d'|format(loop.index) }}
+                    </span>
+                </div>
+
+                <div class="pk-card-content">
+                    <div class="pk-card-label">
+                        <span class="pk-card-dot"></span>
+                        KEGIATAN EKSTRAKURIKULER
+                    </div>
+
+                    <h3>{{ item.nama }}</h3>
+
+                    <p class="pk-card-description">
+                        {{ item.keterangan or 'Program pengembangan minat, bakat, dan potensi peserta didik.' }}
+                    </p>
+                </div>
+
+                <div class="pk-card-meta">
+                    <div class="pk-meta-item">
+                        <div class="pk-meta-icon">
+                            <i class="fas fa-user-group"></i>
+                        </div>
+                        <div>
+                            <strong>{{ item.anggota|length }}</strong>
+                            <span>Peserta</span>
+                        </div>
+                    </div>
+
+                    <div class="pk-meta-divider"></div>
+
+                    <div class="pk-meta-item">
+                        <div class="pk-meta-icon">
+                            <i class="far fa-calendar-check"></i>
+                        </div>
+                        <div>
+                            <strong>
+                                {% if item.tgl_mulai %}
+                                    {{ item.tgl_mulai.strftime('%d %b %Y') }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </strong>
+                            <span>Tanggal mulai</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pk-card-footer">
+                    <span class="pk-assignment-status">
+                        <i class="fas fa-circle-check"></i>
+                        Penugasan aktif
+                    </span>
+
+                    <a href="{{ url_for('dashboard_ekskul.detail_kegiatan', ekskul_id=item.id) }}"
+                        class="pk-card-action">
+                        Kelola kegiatan
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="pk-card-glow"></div>
+            </article>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <div class="pk-empty">
+            <div class="pk-empty-art">
+                <div class="pk-empty-ring"></div>
+                <div class="pk-empty-icon">
+                    <i class="fas fa-folder-open"></i>
+                </div>
+                <span class="pk-empty-star star-a">✦</span>
+                <span class="pk-empty-star star-b">✧</span>
+            </div>
+            <h3>Belum Ada Kegiatan Binaan</h3>
+            <p>
+                Saat ini belum ada ekstrakurikuler yang ditugaskan kepada Anda
+                pada periode akademik ini.
+            </p>
+            <span class="pk-empty-note">
+                <i class="fas fa-circle-info"></i>
+                Hubungi bagian Tata Usaha atau Wakil Kepala Sekolah bidang terkait.
+            </span>
+        </div>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    <footer class="pk-footer">
+        <span> <i class="fas fa-shield-halved"></i> SMPU HAMZANWADI</span>
+        <span>School Management System <b>•</b> Pembina Workspace</span>
+    </footer>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const page = document.querySelector('.pk-page');
+    if (!page || page.dataset.initialized === 'true') return;
+
+    page.dataset.initialized = 'true';
+
+    const cards = page.querySelectorAll('.pk-program-card');
+
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+
+        cards.forEach(card => observer.observe(card));
+    } else {
+        cards.forEach(card => card.classList.add('is-visible'));
+    }
+})();
+</script>
+{% endblock %}

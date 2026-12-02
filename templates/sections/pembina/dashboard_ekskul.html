@@ -1,0 +1,697 @@
+
+{% extends "layout.html" %}
+
+{% block title %}Dashboard Pembina Ekskul | SMP Unggulan Hamzanwadi{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      data-spa-page-style
+      href="{{ url_for('static', filename='css/jabatan/pembina/dashboard_ekskul.css') }}">
+{% endblock %}
+
+{% block content %}
+
+{% set total_program = daftar_ekskul|length %}
+
+<div class="pembina-dashboard" id="pembinaDashboard">
+
+    <!-- =================================================
+         HERO
+    ================================================== -->
+    <section class="pdb-hero">
+
+        <div class="pdb-hero-content">
+
+            <div class="pdb-eyebrow">
+                <span class="pdb-eyebrow-dot"></span>
+                WORKSPACE PEMBINA EKSTRAKURIKULER
+            </div>
+
+            <h1>
+                Selamat datang,
+                <span>{{ nama_guru or 'Pembina' }}</span>!
+            </h1>
+
+            <p>
+                Kelola dan pantau program ekstrakurikuler,
+                perkembangan peserta, jurnal kegiatan,
+                kehadiran, serta penilaian dalam satu tempat.
+            </p>
+
+            <div class="pdb-hero-meta">
+
+                <span>
+                    <i class="fa-regular fa-calendar"></i>
+                    {{ today_date_long or 'Hari ini' }}
+                </span>
+
+                <span class="pdb-meta-divider"></span>
+
+                <span>
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    {{ tahun_ajaran or 'Tahun pelajaran belum tersedia' }}
+
+                    {% if semester and semester != '-' %}
+                        <span class="pdb-meta-semester">
+                            Semester {{ semester }}
+                        </span>
+                    {% endif %}
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="pdb-hero-art" aria-hidden="true">
+
+            <div class="pdb-art-orbit pdb-art-orbit-one"></div>
+            <div class="pdb-art-orbit pdb-art-orbit-two"></div>
+
+            <div class="pdb-art-glow"></div>
+
+            <div class="pdb-art-card">
+
+                <div class="pdb-art-card-top">
+                    <div class="pdb-art-icon">
+                        <i class="fa-solid fa-people-group"></i>
+                    </div>
+
+                    <span class="pdb-art-status">
+                        <span></span>
+                        AKTIF
+                    </span>
+                </div>
+
+                <span class="pdb-art-label">
+                    TOTAL PROGRAM BINAAN
+                </span>
+
+                <strong>{{ total_program }}</strong>
+
+                <small>
+                    Ekstrakurikuler yang dipercayakan kepada Anda
+                </small>
+
+                <div class="pdb-art-card-bottom">
+                    <i class="fa-solid fa-shield-heart"></i>
+                    SMP Unggulan Hamzanwadi
+                </div>
+
+            </div>
+
+            <div class="pdb-art-decoration pdb-art-decoration-one">
+                <i class="fa-solid fa-star"></i>
+            </div>
+
+            <div class="pdb-art-decoration pdb-art-decoration-two">
+                <i class="fa-solid fa-award"></i>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    {% if periode_tidak_tersedia %}
+
+    <!-- =================================================
+         PERIODE BELUM AKTIF
+    ================================================== -->
+    <section class="pdb-empty-period">
+
+        <div class="pdb-empty-illustration">
+            <div class="pdb-empty-icon">
+                <i class="fa-solid fa-calendar-xmark"></i>
+            </div>
+        </div>
+
+        <div class="pdb-empty-content">
+            <span class="pdb-section-kicker">PERIODE AKADEMIK</span>
+
+            <h2>Tahun Pelajaran Belum Diaktifkan</h2>
+
+            <p>
+                Dashboard Pembina Ekstrakurikuler belum dapat
+                menampilkan data karena belum ada Tahun Pelajaran
+                aktif. Silakan hubungi administrator sekolah
+                untuk mengaktifkan periode akademik.
+            </p>
+        </div>
+
+    </section>
+
+    {% else %}
+
+    <!-- =================================================
+         RINGKASAN STATISTIK
+    ================================================== -->
+    <section class="pdb-section">
+
+        <div class="pdb-section-heading">
+
+            <div class="pdb-heading-copy">
+                <span class="pdb-section-kicker">OVERVIEW</span>
+                <h2>Ringkasan Pembinaan</h2>
+                <p>
+                    Gambaran umum aktivitas ekstrakurikuler
+                    yang Anda bina pada periode aktif.
+                </p>
+            </div>
+
+            <div class="pdb-period-chip">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>{{ kode_tahun_pelajaran or 'Periode aktif' }}</span>
+            </div>
+
+        </div>
+
+
+        <div class="pdb-stats-grid">
+
+            <!-- PROGRAM -->
+            <article class="pdb-stat-card stat-program">
+
+                <div class="pdb-stat-top">
+                    <span class="pdb-stat-label">Program Binaan</span>
+
+                    <span class="pdb-stat-icon">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </span>
+                </div>
+
+                <strong class="pdb-stat-number"
+                       data-count="{{ statistik.get('jumlah_ekskul', 0) }}">
+                    {{ statistik.get('jumlah_ekskul', 0) }}
+                </strong>
+
+                <span class="pdb-stat-caption">
+                    Ekstrakurikuler yang Anda bina
+                </span>
+
+                <div class="pdb-stat-bottom">
+                    <span class="pdb-stat-indicator">
+                        <i class="fa-solid fa-circle-check"></i>
+                        Program penugasan
+                    </span>
+                </div>
+
+            </article>
+
+
+            <!-- PESERTA -->
+            <article class="pdb-stat-card stat-peserta">
+
+                <div class="pdb-stat-top">
+                    <span class="pdb-stat-label">Total Peserta</span>
+
+                    <span class="pdb-stat-icon">
+                        <i class="fa-solid fa-users"></i>
+                    </span>
+                </div>
+
+                <strong class="pdb-stat-number"
+                       data-count="{{ statistik.get('total_peserta', 0) }}">
+                    {{ statistik.get('total_peserta', 0) }}
+                </strong>
+
+                <span class="pdb-stat-caption">
+                    Siswa unik seluruh ekstrakurikuler
+                </span>
+
+                <div class="pdb-stat-bottom">
+                    <span class="pdb-stat-indicator">
+                        <i class="fa-solid fa-user-group"></i>
+                        Peserta binaan
+                    </span>
+                </div>
+
+            </article>
+
+
+            <!-- JURNAL -->
+            <article class="pdb-stat-card stat-jurnal">
+
+                <div class="pdb-stat-top">
+                    <span class="pdb-stat-label">Total Jurnal</span>
+
+                    <span class="pdb-stat-icon">
+                        <i class="fa-solid fa-book-open"></i>
+                    </span>
+                </div>
+
+                <strong class="pdb-stat-number"
+                       data-count="{{ statistik.get('total_jurnal', 0) }}">
+                    {{ statistik.get('total_jurnal', 0) }}
+                </strong>
+
+                <span class="pdb-stat-caption">
+                    Seluruh jurnal kegiatan
+                </span>
+
+                <div class="pdb-stat-bottom">
+                    <span class="pdb-stat-indicator">
+                        <i class="fa-regular fa-calendar"></i>
+                        {{ statistik.get('total_jurnal_bulan', 0) }}
+                        jurnal bulan ini
+                    </span>
+                </div>
+
+            </article>
+
+
+            <!-- KEHADIRAN -->
+            <article class="pdb-stat-card stat-kehadiran">
+
+                <div class="pdb-stat-top">
+                    <span class="pdb-stat-label">Kehadiran Peserta</span>
+
+                    <span class="pdb-stat-icon">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </span>
+                </div>
+
+                <strong class="pdb-stat-number">
+                    {{ statistik.get('persen_kehadiran', 0) }}<small>%</small>
+                </strong>
+
+                <span class="pdb-stat-caption">
+                    Persentase kehadiran keseluruhan
+                </span>
+
+                <div class="pdb-stat-bottom">
+                    <span class="pdb-stat-indicator">
+                        <i class="fa-solid fa-chart-line"></i>
+                        Rekapitulasi absensi
+                    </span>
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         PROGRES PENILAIAN
+    ================================================== -->
+    <section class="pdb-section">
+
+        <div class="pdb-section-heading">
+
+            <div class="pdb-heading-copy">
+                <span class="pdb-section-kicker">ASSESSMENT</span>
+                <h2>Progres Penilaian</h2>
+                <p>
+                    Pantau status penyelesaian penilaian
+                    peserta ekstrakurikuler.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="pdb-assessment-card">
+
+            <div class="pdb-assessment-main">
+
+                <div class="pdb-assessment-icon">
+                    <i class="fa-solid fa-clipboard-check"></i>
+                </div>
+
+                <div class="pdb-assessment-info">
+                    <span>Total Penilaian</span>
+
+                    <strong>
+                        {{ statistik.get('total_penilaian', 0) }}
+                    </strong>
+
+                    <small>
+                        Data penilaian pada periode aktif
+                    </small>
+                </div>
+
+            </div>
+
+
+            <div class="pdb-assessment-divider"></div>
+
+
+            <div class="pdb-assessment-status">
+
+                <div class="pdb-assessment-item">
+
+                    <div class="pdb-assessment-label">
+                        <span class="pdb-status-dot dot-draft"></span>
+                        <span>Draft</span>
+                    </div>
+
+                    <strong>
+                        {{ statistik.get('penilaian_draft', 0) }}
+                    </strong>
+
+                </div>
+
+
+                <div class="pdb-assessment-item">
+
+                    <div class="pdb-assessment-label">
+                        <span class="pdb-status-dot dot-done"></span>
+                        <span>Disahkan</span>
+                    </div>
+
+                    <strong>
+                        {{ statistik.get('penilaian_selesai', 0) }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         DAFTAR PROGRAM BINAAN
+    ================================================== -->
+    <section class="pdb-section" id="pdbPrograms">
+
+        <div class="pdb-section-heading pdb-program-heading">
+
+            <div class="pdb-heading-copy">
+                <span class="pdb-section-kicker">MY EXTRACURRICULARS</span>
+                <h2>Ekstrakurikuler Binaan Saya</h2>
+                <p>
+                    Daftar program ekstrakurikuler yang
+                    dipercayakan kepada Anda.
+                </p>
+            </div>
+
+            <div class="pdb-program-count">
+                <strong>{{ total_program }}</strong>
+                <span>Program binaan</span>
+            </div>
+
+        </div>
+
+
+        <!-- TOOLBAR -->
+        <div class="pdb-program-toolbar">
+
+            <label class="pdb-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+
+                <input
+                    type="search"
+                    id="pdbProgramSearch"
+                    placeholder="Cari nama ekstrakurikuler..."
+                    autocomplete="off"
+                    aria-label="Cari ekstrakurikuler">
+
+                <kbd>⌕</kbd>
+            </label>
+
+
+            <div class="pdb-filter" role="group"
+                 aria-label="Filter program">
+
+                <button type="button"
+                        class="active"
+                        data-filter="all"
+                        aria-pressed="true">
+                    Semua program
+                </button>
+
+                <span class="pdb-filter-total">
+                    {{ total_program }} program
+                </span>
+
+            </div>
+
+        </div>
+
+
+        {% if total_program == 0 %}
+
+        <!-- BELUM ADA PROGRAM -->
+        <div class="pdb-empty-program">
+
+            <div class="pdb-empty-illustration">
+                <div class="pdb-empty-icon">
+                    <i class="fa-solid fa-folder-open"></i>
+                </div>
+            </div>
+
+            <h3>Belum Ada Ekstrakurikuler Binaan</h3>
+
+            <p>
+                Belum ada ekstrakurikuler yang ditugaskan
+                kepada Anda pada Tahun Pelajaran ini.
+                Silakan hubungi administrator atau pihak
+                yang mengelola penugasan pembina.
+            </p>
+
+        </div>
+
+        {% else %}
+
+        <!-- GRID PROGRAM -->
+        <div class="pdb-program-grid" id="pdbProgramGrid">
+
+            {% for item in daftar_ekskul %}
+
+            <article
+                class="pdb-program-card"
+                data-category="ekskul"
+                data-name="{{ item.nama|lower }}">
+
+                <div class="pdb-program-card-top">
+
+                    <span class="pdb-program-type">
+                        <i class="fa-solid fa-people-group"></i>
+                        EKSTRAKURIKULER
+                    </span>
+
+                    <span class="pdb-program-number">
+                        {{ '%02d'|format(loop.index) }}
+                    </span>
+
+                </div>
+
+
+                <div class="pdb-program-symbol">
+                    <i class="fa-solid fa-medal"></i>
+                </div>
+
+
+                <div class="pdb-program-body">
+
+                    <h3>{{ item.nama }}</h3>
+
+                    <p class="pdb-program-description">
+                        {{ item.keterangan or 'Belum ada deskripsi program.' }}
+                    </p>
+
+                </div>
+
+
+                <div class="pdb-program-info">
+
+                    <div class="pdb-program-info-item">
+                        <span class="pdb-info-icon">
+                            <i class="fa-solid fa-users"></i>
+                        </span>
+
+                        <span>
+                            <strong>{{ item.anggota|length }}</strong>
+                            Peserta
+                        </span>
+                    </div>
+
+
+                    <div class="pdb-program-info-item">
+                        <span class="pdb-info-icon">
+                            <i class="fa-regular fa-calendar"></i>
+                        </span>
+
+                        <span>
+                            {% if item.tgl_mulai %}
+                                Mulai {{ item.tgl_mulai.strftime('%d/%m/%Y') }}
+                            {% else %}
+                                Tanggal belum ditentukan
+                            {% endif %}
+                        </span>
+                    </div>
+
+                </div>
+
+
+                <div class="pdb-program-footer">
+                    <span>Program pembinaan Anda</span>
+
+                    <span class="pdb-program-arrow"
+                          aria-hidden="true">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- HASIL PENCARIAN KOSONG -->
+        <div class="pdb-search-empty"
+             id="pdbSearchEmpty"
+             hidden>
+
+            <div class="pdb-search-empty-icon">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+
+            <strong>Ekstrakurikuler tidak ditemukan</strong>
+
+            <span>
+                Coba gunakan kata kunci yang berbeda.
+            </span>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- =================================================
+         REKAP KEHADIRAN
+    ================================================== -->
+    <section class="pdb-section">
+
+        <div class="pdb-section-heading">
+
+            <div class="pdb-heading-copy">
+                <span class="pdb-section-kicker">ATTENDANCE</span>
+                <h2>Rekap Kehadiran Peserta</h2>
+                <p>
+                    Ringkasan kehadiran dari seluruh jurnal
+                    ekstrakurikuler binaan.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="pdb-attendance-grid">
+
+            <article class="pdb-attendance-card">
+
+                <div class="pdb-attendance-top">
+
+                    <div class="pdb-attendance-icon">
+                        <i class="fa-solid fa-people-group"></i>
+                    </div>
+
+                    <span class="pdb-attendance-badge">
+                        KESELURUHAN
+                    </span>
+
+                </div>
+
+
+                <div class="pdb-attendance-content">
+
+                    <span>Kehadiran Ekstrakurikuler</span>
+
+                    <strong>
+                        {{ hadir_ekskul.get('persen', 0) }}%
+                    </strong>
+
+                    <small>
+                        {{ hadir_ekskul.get('hadir', 0) }}
+                        dari
+                        {{ hadir_ekskul.get('total', 0) }}
+                        catatan kehadiran
+                    </small>
+
+                </div>
+
+
+                <div class="pdb-attendance-track">
+                    <span
+                        data-progress="{{ hadir_ekskul.get('persen', 0) }}"
+                        style="width: {{ hadir_ekskul.get('persen', 0) }}%">
+                    </span>
+                </div>
+
+
+                <div class="pdb-attendance-breakdown">
+
+                    <div>
+                        <span class="attendance-dot dot-hadir"></span>
+                        <span>Hadir</span>
+                        <strong>{{ hadir_ekskul.get('hadir', 0) }}</strong>
+                    </div>
+
+                    <div>
+                        <span class="attendance-dot dot-sakit"></span>
+                        <span>Sakit</span>
+                        <strong>{{ hadir_ekskul.get('sakit', 0) }}</strong>
+                    </div>
+
+                    <div>
+                        <span class="attendance-dot dot-izin"></span>
+                        <span>Izin</span>
+                        <strong>{{ hadir_ekskul.get('izin', 0) }}</strong>
+                    </div>
+
+                    <div>
+                        <span class="attendance-dot dot-alpha"></span>
+                        <span>Alfa</span>
+                        <strong>{{ hadir_ekskul.get('alpha', 0) }}</strong>
+                    </div>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+
+    <!-- =================================================
+         FOOTER
+    ================================================== -->
+    <footer class="pdb-footer">
+
+        <div class="pdb-footer-brand">
+            <span class="pdb-footer-icon">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </span>
+
+            <span>
+                <strong>SMP Unggulan Hamzanwadi</strong>
+                <small>School Management System</small>
+            </span>
+        </div>
+
+        <span class="pdb-footer-workspace">
+            PEMBINA EKSTRAKURIKULER
+        </span>
+
+    </footer>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/sections/pembina/dashboard_ekskul.js') }}"></script>
+{% endblock %}

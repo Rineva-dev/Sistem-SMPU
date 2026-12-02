@@ -1,0 +1,1036 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Identitas Sekolah - {{ profil.nama_sekolah }}</title>
+
+    <style>
+        /* =====================================================
+           PENGATURAN HALAMAN
+        ===================================================== */
+
+        @page {
+            size: {{ page_size|default('A4') }};
+            margin: 6mm 14mm 19mm;
+        }
+
+        :root {
+            --green: #064e3b;
+            --green-dark: #033b2d;
+            --green-soft: #edf4ef;
+            --gold: #b58a32;
+            --text: #26352e;
+            --muted: #78877e;
+            --border: #dce5df;
+            --paper: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+            font-size: 9pt;
+            line-height: 1.45;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        body {
+            background: #d5dce2;
+        }
+
+        /* =====================================================
+           DOKUMEN
+        ===================================================== */
+
+        .document {
+            position: relative;
+            width: auto;
+            max-width: none;
+            min-height: 0;
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        /* =====================================================
+            KOP SEKOLAH — SAMA DENGAN IDENTITAS PESERTA DIDIK
+        ===================================================== */
+
+        .kop-surat {
+            position: relative;
+            width: 100%;
+            margin-bottom: 16px;
+            padding: 0;
+            border-bottom: 3px double var(--green);
+
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .kop-konten {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 31mm;
+        }
+
+        .kop-logo {
+            display: block;
+            width: 42%;
+            max-height: 29mm;
+            object-fit: contain;
+            object-position: left center;
+            flex-shrink: 0;
+        }
+
+        .kop-pemisah {
+            width: 4px;
+            flex-shrink: 0;
+            background: var(--gold);
+            height: 90px;
+        }
+
+        .kop-teks-kanan {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .kop-izin {
+            padding: 6px 8px;
+            color: #073f35;
+            background: #e8ece9;
+            border-left: 4px solid var(--green);
+            font-size: 9pt;
+            font-weight: 700;
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+        }
+
+        .kop-kontak {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px 12px;
+            padding: 5px 3px;
+            color: var(--green);
+            font-size: 8pt;
+            font-weight: 600;
+        }
+
+        .kop-alamat {
+            display: block;
+            width: calc(100% + 50px);
+            margin-right: -50px;
+            padding: 6px 10px;
+            color: #fff;
+            background: var(--green-dark);
+            font-family: Georgia, serif;
+            font-size: 7pt;
+            line-height: 1.4;
+            text-align: left;
+            border-radius: 15px 0 0 15px;
+        }
+
+        /* =====================================================
+           JUDUL DOKUMEN
+        ===================================================== */
+
+        .document-title {
+            text-align: center;
+            margin: 22px 0 21px;
+        }
+
+        .eyebrow {
+            color: var(--gold);
+            font-size: 7.5pt;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .document-title h2 {
+            color: var(--green-dark);
+            font-size: 16pt;
+            font-weight: 800;
+            letter-spacing: .8px;
+            margin: 0;
+            line-height: 1.25;
+        }
+
+        .title-en {
+            color: var(--muted);
+            font-size: 8pt;
+            font-style: italic;
+            letter-spacing: .3px;
+            margin-top: 4px;
+        }
+
+        .subtitle {
+            color: #637269;
+            font-size: 8pt;
+            margin-top: 7px;
+        }
+
+        /* =====================================================
+           BAGIAN / SECTION
+        ===================================================== */
+
+        .document-section {
+            margin-bottom: 17px;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 7px;
+            margin-bottom: 9px;
+        }
+
+        .section-number {
+            width: 27px;
+            height: 27px;
+            min-width: 27px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--green);
+            color: #ffffff;
+            border-radius: 5px;
+            font-size: 9pt;
+            font-weight: 700;
+        }
+
+        .section-heading-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .section-id {
+            color: var(--green-dark);
+            font-size: 9.5pt;
+            font-weight: 800;
+            line-height: 1.25;
+            text-transform: uppercase;
+        }
+
+        .section-en {
+            color: var(--muted);
+            font-size: 7.5pt;
+            font-style: italic;
+            margin-top: 2px;
+        }
+
+        /* =====================================================
+           TABEL IDENTITAS
+        ===================================================== */
+
+        .identity-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .identity-table tr {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .identity-table td {
+            padding: 5px 7px;
+            vertical-align: top;
+            border-bottom: 1px solid #edf1ee;
+        }
+
+        .identity-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .identity-table .label {
+            width: 34%;
+            padding-left: 0;
+        }
+
+        .label-id {
+            display: block;
+            color: #34483d;
+            font-size: 8.5pt;
+            font-weight: 700;
+        }
+
+        .label-en {
+            display: block;
+            color: var(--muted);
+            font-size: 7.2pt;
+            font-style: italic;
+            margin-top: 1px;
+        }
+
+        .identity-table .colon {
+            width: 18px;
+            text-align: center;
+            color: #849188;
+            font-weight: 600;
+        }
+
+        .identity-table .value {
+            color: #26352e;
+            font-size: 8.7pt;
+            font-weight: 500;
+            overflow-wrap: anywhere;
+        }
+
+        .value-empty {
+            color: #a0aaa4;
+            font-style: italic;
+        }
+
+        /* =====================================================
+           TANDA TANGAN KEPALA SEKOLAH
+        ===================================================== */
+
+        .signature-area {
+            width: 100%;
+            margin-top: 27px;
+            display: flex;
+            justify-content: flex-end;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .signature-single {
+            width: 48%;
+            min-width: 220px;
+            text-align: center;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .signature-position {
+            color: #34483d;
+            font-size: 8.7pt;
+            font-weight: 600;
+        }
+
+        .signature-en {
+            color: var(--muted);
+            font-size: 7.3pt;
+            font-style: italic;
+            margin-top: 2px;
+        }
+
+        .signature-space {
+            height: 67px;
+        }
+
+        .signature-name {
+            color: var(--green-dark);
+            font-size: 9pt;
+            font-weight: 800;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .signature-nip {
+            color: #59685f;
+            font-size: 8pt;
+            margin-top: 4px;
+        }
+
+        /* =====================================================
+           FOOTER DOKUMEN
+        ===================================================== */
+
+        .rps-document-footer {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -14mm;
+            height: 10mm;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: var(--muted);
+            font-size: 6.8pt;
+            line-height: 1.3;
+        }
+
+        .footer-left {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .footer-title {
+            color: var(--green);
+            font-weight: 800;
+            letter-spacing: .3px;
+        }
+
+        .footer-subtitle {
+            font-style: italic;
+        }
+
+        .footer-right {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .footer-page {
+            color: var(--green);
+            font-weight: 800;
+        }
+
+        .footer-school {
+            font-weight: 700;
+            color: #59685f;
+        }
+
+        .footer-document {
+            font-style: italic;
+        }
+
+        /* =====================================================
+           PEMISAH HALAMAN PREVIEW
+        ===================================================== */
+
+        .rps-page-gap {
+            height: 36px;
+            width: 100%;
+            flex: 0 0 36px;
+        }
+
+        @media screen {
+            .pagedjs_pages {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 0;
+                padding: 20px 0;
+            }
+
+            .pagedjs_page {
+                background: #ffffff;
+                box-shadow: 0 5px 22px rgba(25, 45, 35, .15);
+                margin: 0 !important;
+                overflow: hidden;
+            }
+        }
+
+        /* =====================================================
+           PRINT
+        ===================================================== */
+
+        @media print {
+            html,
+            body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .pagedjs_pages {
+                display: block !important;
+                padding: 0 !important;
+            }
+
+            .pagedjs_page {
+                margin: 0 !important;
+                box-shadow: none !important;
+                overflow: hidden !important;
+                page-break-after: always;
+                break-after: page;
+            }
+
+            .pagedjs_page:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+
+            .rps-page-gap {
+                display: none !important;
+            }
+        }
+
+        /* =====================================================
+            BACKGROUND IDENTITAS SEKOLAH
+            Hanya halaman pertama
+        ===================================================== */
+
+        @media screen, print {
+
+            .pagedjs_pages > .pagedjs_page {
+                background-color: #ffffff !important;
+                background-image: none !important;
+                background-repeat: no-repeat !important;
+            }
+
+            .pagedjs_page.rps-school-first-page {
+                background-color: #ffffff !important;
+
+                background-image:
+                    url("{{ url_for('static', filename='img/background.svg') }}") !important;
+
+                background-position: top center !important;
+                background-size: 100% auto !important;
+                background-repeat: no-repeat !important;
+
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+        }
+    </style>
+
+    <script>
+        window.PagedConfig = {
+            auto: false
+        };
+    </script>
+</head>
+
+<body>
+
+    <main class="document" data-document-type="identitas-sekolah">
+
+        <!-- =====================================
+            KOP SEKOLAH
+        ====================================== -->
+
+        <header class="kop-surat">
+            <div class="kop-konten">
+
+                <img
+                    src="{{ url_for('static', filename='img/logo-school.svg') }}"
+                    alt="Logo SMP Unggulan Hamzanwadi"
+                    class="kop-logo"
+                >
+
+                <div class="kop-pemisah"></div>
+
+                <div class="kop-teks-kanan">
+
+                    <div class="kop-izin">
+                        IZIN OPERASIONAL:
+                        500.16.7.2/97/PMPTSP-SMP/01/2025
+                    </div>
+
+                    <div class="kop-kontak">
+                        <span>☎ 081915780964</span>
+                        <span>✉ smpu@hamzanwadi.ac.id</span>
+                    </div>
+
+                    <div class="kop-alamat">
+                        Jl. Dr. Ciptromangun Kusumo, Sawing, Kel. Majidi,
+                        Kec. Selong, Kab. Lombok Timur - NTB
+                    </div>
+
+                </div>
+
+            </div>
+        </header>
+
+
+        <!-- =================================================
+             II. JUDUL DOKUMEN
+        ================================================== -->
+
+        <section class="document-title">
+
+            <div class="eyebrow">
+                SCHOOL ADMINISTRATION DOCUMENT
+            </div>
+
+            <h2>IDENTITAS SEKOLAH</h2>
+
+            <div class="title-en">
+                SCHOOL IDENTITY RECORD
+            </div>
+
+            <div class="subtitle">
+                Data Resmi Satuan Pendidikan
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             III. IDENTITAS SATUAN PENDIDIKAN
+        ================================================== -->
+
+        <section class="document-section">
+
+            <div class="section-title">
+
+                <div class="section-number">01</div>
+
+                <div class="section-heading-text">
+                    <div class="section-id">
+                        Identitas Satuan Pendidikan
+                    </div>
+                    <div class="section-en">
+                        School Information
+                    </div>
+                </div>
+
+            </div>
+
+            <table class="identity-table">
+                <tbody>
+
+                    <tr>
+                        <td class="label">
+                            <span class="label-id">Nama Sekolah</span>
+                            <span class="label-en">School Name</span>
+                        </td>
+                        <td class="colon">:</td>
+                        <td class="value">
+                            {{ profil.nama_sekolah or '-' }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="label">
+                            <span class="label-id">NPSN</span>
+                            <span class="label-en">National School Identification Number</span>
+                        </td>
+                        <td class="colon">:</td>
+                        <td class="value">
+                            {{ profil.npsn or '-' }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="label">
+                            <span class="label-id">Jenjang Pendidikan</span>
+                            <span class="label-en">Education Level</span>
+                        </td>
+                        <td class="colon">:</td>
+                        <td class="value">
+                            {{ profil.jenjang or '-' }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="label">
+                            <span class="label-id">Status Sekolah</span>
+                            <span class="label-en">School Status</span>
+                        </td>
+                        <td class="colon">:</td>
+                        <td class="value">
+                            {{ profil.status_sekolah or '-' }}
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+
+        </section>
+
+
+        <!-- =================================================
+             IV. ALAMAT SATUAN PENDIDIKAN
+        ================================================== -->
+
+        <section class="document-section">
+
+            <div class="section-title">
+
+                <div class="section-number">02</div>
+
+                <div class="section-heading-text">
+                    <div class="section-id">
+                        Alamat Satuan Pendidikan
+                    </div>
+                    <div class="section-en">
+                        School Address
+                    </div>
+                </div>
+
+            </div>
+
+            <table class="identity-table">
+                <tbody>
+
+                    <tr>
+                        <td class="label">
+                            <span class="label-id">Alamat Sekolah</span>
+                            <span class="label-en">School Address</span>
+                        </td>
+                        <td class="colon">:</td>
+                        <td class="value">
+                            {{ profil.alamat or '-' }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="label">
+                            <span class="label-id">Desa/Kelurahan</span>
+                            <span class="label-en">Village</span>
+                        </td>
+                        <td class="colon">:</td>
+                        <td class="value">
+                            {{ profil.desa_kelurahan or '-' }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="label">
+                            <span class="label-id">Kecamatan</span>
+                            <span class="label-en">District</span>
+                        </td>
+                        <td class="colon">:</td>
+                        <td class="value">
+                            {{ profil.kecamatan or '-' }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="label">
+                            <span class="label-id">Kabupaten/Kota</span>
+                            <span class="label-en">Regency/City</span>
+                        </td>
+                        <td class="colon">:</td>
+                        <td class="value">
+                            {{ profil.kabupaten or '-' }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="label">
+                            <span class="label-id">Provinsi</span>
+                            <span class="label-en">Province</span>
+                        </td>
+                        <td class="colon">:</td>
+                        <td class="value">
+                            {{ profil.provinsi or '-' }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="label">
+                            <span class="label-id">Kode Pos</span>
+                            <span class="label-en">Postal Code</span>
+                        </td>
+                        <td class="colon">:</td>
+                        <td class="value">
+                            {{ profil.kode_pos or '-' }}
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+
+        </section>
+
+
+        <!-- =================================================
+             V. KONTAK SEKOLAH
+        ================================================== -->
+
+        <section class="document-section">
+
+            <div class="section-title">
+
+                <div class="section-number">03</div>
+
+                <div class="section-heading-text">
+                    <div class="section-id">
+                        Kontak Sekolah
+                    </div>
+                    <div class="section-en">
+                        School Contact Information
+                    </div>
+                </div>
+
+            </div>
+
+            <table class="identity-table">
+                <tbody>
+
+                    <tr>
+                        <td class="label">
+                            <span class="label-id">Nomor Telepon</span>
+                            <span class="label-en">School Phone Number</span>
+                        </td>
+                        <td class="colon">:</td>
+                        <td class="value">
+                            {{ profil.telepon or '-' }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="label">
+                            <span class="label-id">Email</span>
+                            <span class="label-en">School Email Address</span>
+                        </td>
+                        <td class="colon">:</td>
+                        <td class="value">
+                            {{ profil.email or '-' }}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="label">
+                            <span class="label-id">Website</span>
+                            <span class="label-en">School Website</span>
+                        </td>
+                        <td class="colon">:</td>
+                        <td class="value">
+                            {{ profil.website or '-' }}
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+
+        </section>
+
+
+        <!-- =================================================
+             VI. TANDA TANGAN KEPALA SEKOLAH
+        ================================================== -->
+
+        <section class="signature-area">
+
+            <div class="signature-single">
+
+                <div class="signature-position">
+                    Kepala Sekolah
+                </div>
+
+                <div class="signature-en">
+                    Principal
+                </div>
+
+                <div class="signature-space"></div>
+
+                <div class="signature-name">
+                    {% if profil.kepala_sekolah %}
+                        {{ profil.kepala_sekolah.nama }}
+                    {% else %}
+                        ................................................
+                    {% endif %}
+                </div>
+
+                <div class="signature-nip">
+                    NIP.
+                    {% if profil.kepala_sekolah and profil.kepala_sekolah.nip %}
+                        {{ profil.kepala_sekolah.nip }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =====================================================
+         PAGED.JS
+    ====================================================== -->
+
+    <script src="https://unpkg.com/pagedjs@0.4.3/dist/paged.polyfill.js"></script>
+
+    
+    <script>
+    (async function () {
+
+        "use strict";
+
+        window.__rpsPaginationReady = false;
+        window.__rpsPaginationError = null;
+
+        try {
+
+            if (!window.PagedPolyfill) {
+                throw new Error("Paged.js gagal dimuat.");
+            }
+
+            // =============================================
+            // 1. JALANKAN PAGINATION
+            // =============================================
+
+            window.__rpsPaginationPromise =
+                window.PagedPolyfill.preview();
+
+            await window.__rpsPaginationPromise;
+
+            // =============================================
+            // 2. AMBIL HALAMAN
+            // =============================================
+
+            const pages = Array.from(
+                document.querySelectorAll(".pagedjs_page")
+            );
+
+            if (!pages.length) {
+                throw new Error(
+                    "Halaman Identitas Sekolah tidak ditemukan."
+                );
+            }
+
+            // =============================================
+            // 3. BERSIHKAN FOOTER LAMA
+            // =============================================
+
+            document.querySelectorAll(
+                ".rps-document-footer, .rps-page-gap"
+            ).forEach(function (element) {
+                element.remove();
+            });
+
+            if (pages.length > 0) {
+                pages[0].classList.add("rps-school-first-page");
+            }
+
+            const schoolName =
+                {{ (profil.nama_sekolah or 'SMP UNGGULAN HAMZANWADI')|tojson }};
+
+            const totalPages = pages.length;
+
+            // =============================================
+            // 4. BUAT FOOTER
+            // =============================================
+
+            pages.forEach(function (page, index) {
+
+                const nomor = String(index + 1).padStart(2, "0");
+                const total = String(totalPages).padStart(2, "0");
+
+                const footer = document.createElement("div");
+                footer.className = "rps-document-footer";
+
+                const main = document.createElement("div");
+                main.className = "rps-footer-main";
+
+                const identity = document.createElement("div");
+                identity.className = "rps-footer-identity";
+
+                const title = document.createElement("span");
+                title.className = "rps-footer-title";
+                title.textContent = "IDENTITAS SEKOLAH";
+
+                const subtitle = document.createElement("span");
+                subtitle.className = "rps-footer-subtitle";
+                subtitle.textContent = "SCHOOL IDENTITY RECORD";
+
+                identity.appendChild(title);
+                identity.appendChild(subtitle);
+
+                const pagination = document.createElement("div");
+                pagination.className = "rps-footer-pagination";
+
+                const pageTitle = document.createElement("span");
+                pageTitle.className = "rps-footer-page";
+                pageTitle.textContent =
+                    "HALAMAN " + nomor + " / " + total;
+
+                const pageSubtitle = document.createElement("span");
+                pageSubtitle.className = "rps-footer-page-en";
+                pageSubtitle.textContent =
+                    "PAGE " + nomor + " / " + total;
+
+                pagination.appendChild(pageTitle);
+                pagination.appendChild(pageSubtitle);
+
+                main.appendChild(identity);
+                main.appendChild(pagination);
+
+                const bottom = document.createElement("div");
+                bottom.className = "rps-footer-bottom";
+
+                const school = document.createElement("span");
+                school.textContent = schoolName;
+
+                const documentType = document.createElement("span");
+                documentType.textContent = "OFFICIAL SCHOOL DOCUMENT";
+
+                bottom.appendChild(school);
+                bottom.appendChild(documentType);
+
+                footer.appendChild(main);
+                footer.appendChild(bottom);
+
+                page.appendChild(footer);
+
+            });
+
+            // =============================================
+            // 5. GAP ANTARHALAMAN
+            // =============================================
+
+            pages.forEach(function (page, index) {
+
+                if (index === 0) return;
+
+                const gap = document.createElement("div");
+
+                gap.className = "rps-page-gap";
+                gap.setAttribute("aria-hidden", "true");
+
+                page.parentNode.insertBefore(gap, page);
+
+            });
+
+            // =============================================
+            // 6. SELESAI
+            // =============================================
+
+            window.__rpsPaginationReady = true;
+
+            window.dispatchEvent(
+                new Event("rps-pagination-ready")
+            );
+
+            console.log(
+                "Pagination Identitas Sekolah berhasil:",
+                pages.length,
+                "halaman."
+            );
+
+        } catch (error) {
+
+            console.error(
+                "Pagination Identitas Sekolah error:",
+                error
+            );
+
+            window.__rpsPaginationError =
+                error.message || "Gagal membuat pagination.";
+
+            window.__rpsPaginationReady = false;
+
+            window.dispatchEvent(
+                new Event("rps-pagination-ready")
+            );
+
+        }
+
+    })();
+    </script>
+
+
+</body>
+</html>

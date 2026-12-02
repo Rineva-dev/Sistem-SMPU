@@ -1,0 +1,608 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        {% if mode_massal %}
+            Cover Rapor Seluruh Siswa - {{ kelas.nama_kelas }}
+        {% else %}
+            Cover Rapor - {{ siswa.nama }}
+        {% endif %}
+    </title>
+
+    <style>
+        :root {
+            --green: #07583f;
+            --green-dark: #063d2e;
+            --green-soft: #eaf2ed;
+            --gold: #bd9849;
+            --gold-light: #dfc98f;
+            --text: #263c32;
+            --muted: #718078;
+            --paper-width: 210mm;
+            --paper-height: 297mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        @page {
+            size: {{ page_size|default('210mm 297mm') }};
+            margin: 0;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #e8ece9;
+            font-family: "Inter", "Segoe UI", Arial, sans-serif;
+            color: var(--text);
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        .cover {
+            position: relative;
+            width: var(--paper-width);
+            height: var(--paper-height);
+            margin: 0 auto;
+            overflow: hidden;
+            background: #fffefa;
+            padding: 15mm;
+            box-shadow: 0 10px 40px rgba(0,0,0,.13);
+        }
+
+        /* Bingkai luar */
+        .frame-outer {
+            position: absolute;
+            inset: 7mm;
+            border: 1.2mm solid var(--green);
+            pointer-events: none;
+        }
+
+        .frame-inner {
+            position: absolute;
+            inset: 9mm;
+            border: .35mm solid var(--gold);
+            pointer-events: none;
+        }
+
+        /* Ornamen sudut */
+        .corner {
+            position: absolute;
+            width: 23mm;
+            height: 23mm;
+            border-color: var(--gold);
+            border-style: solid;
+            z-index: 2;
+        }
+
+        .corner.tl {
+            top: 7mm;
+            left: 7mm;
+            border-width: 1.5mm 0 0 1.5mm;
+        }
+
+        .corner.tr {
+            top: 7mm;
+            right: 7mm;
+            border-width: 1.5mm 1.5mm 0 0;
+        }
+
+        .corner.bl {
+            bottom: 7mm;
+            left: 7mm;
+            border-width: 0 0 1.5mm 1.5mm;
+        }
+
+        .corner.br {
+            bottom: 7mm;
+            right: 7mm;
+            border-width: 0 1.5mm 1.5mm 0;
+        }
+
+        /* Watermark dekoratif */
+        .watermark {
+            position: absolute;
+            width: 115mm;
+            height: 115mm;
+            border: 1px solid rgba(7,88,63,.045);
+            border-radius: 50%;
+            top: 85mm;
+            left: 50%;
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+
+        .watermark::before,
+        .watermark::after {
+            content: "";
+            position: absolute;
+            inset: 12mm;
+            border: 1px solid rgba(189,152,73,.09);
+            border-radius: 50%;
+        }
+
+        .watermark::after {
+            inset: 25mm;
+        }
+
+        .content {
+            position: relative;
+            z-index: 3;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* Logo */
+        .logos {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 4mm;
+            margin-top: 9mm;
+            height: 29mm;
+        }
+
+        .logo {
+            width: 25mm;
+            height: 25mm;
+            object-fit: contain;
+        }
+
+        img.logo.logo-school {
+            width: 25mm;
+            height: 25mm;
+            object-fit: contain;
+        }
+
+        .top-label {
+            margin-top: 11mm;
+            color: var(--gold);
+            font-size: 9pt;
+            font-weight: 800;
+            letter-spacing: 3px;
+        }
+
+        .main-title {
+            margin-top: 5mm;
+            color: var(--green);
+            font-size: 23pt;
+            font-weight: 900;
+            letter-spacing: 1.2px;
+            line-height: 1.2;
+        }
+
+        .english-title {
+            margin-top: 3mm;
+            color: #71877b;
+            font-size: 11pt;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+        .gold-divider {
+            width: 72mm;
+            height: 1mm;
+            margin-top: 7mm;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                var(--gold),
+                var(--gold-light),
+                var(--gold),
+                transparent
+            );
+        }
+
+        /* Identitas rapor */
+        .report-section {
+            width: 100%;
+            margin-top: 27mm;
+            padding: 12mm 8mm;
+            background: linear-gradient(
+                145deg,
+                rgba(234,242,237,.96),
+                rgba(248,250,247,.96)
+            );
+            border-top: 1mm solid var(--gold);
+            border-bottom: 1mm solid var(--gold);
+            position: relative;
+        }
+
+        .report-section::before,
+        .report-section::after {
+            content: "";
+            position: absolute;
+            width: 12mm;
+            height: 12mm;
+            border-color: var(--green);
+            border-style: solid;
+        }
+
+        .report-section::before {
+            top: 2mm;
+            left: 2mm;
+            border-width: 1px 0 0 1px;
+        }
+
+        .report-section::after {
+            bottom: 2mm;
+            right: 2mm;
+            border-width: 0 1px 1px 0;
+        }
+
+        .report-title {
+            color: var(--green);
+            font-size: 19pt;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .report-subtitle {
+            margin-top: 2mm;
+            color: var(--muted);
+            font-size: 10pt;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+        .student-label {
+            margin-top: 14mm;
+            color: var(--gold);
+            font-size: 8pt;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .student-name {
+            margin-top: 4mm;
+            color: var(--green-dark);
+            font-size: 20pt;
+            font-weight: 900;
+            line-height: 1.3;
+            overflow-wrap: anywhere;
+        }
+
+        .student-english {
+            margin-top: 2mm;
+            color: var(--muted);
+            font-size: 9pt;
+            font-style: italic;
+            letter-spacing: 1px;
+        }
+
+        .student-divider {
+            width: 35mm;
+            height: .5mm;
+            margin: 6mm auto;
+            background: var(--gold);
+        }
+
+        .nisn {
+            color: var(--text);
+            font-size: 11pt;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        /* Identitas sekolah */
+        .school-footer {
+            width: 100%;
+            margin-top: auto;
+            margin-bottom: 13mm;
+        }
+
+        .footer-line {
+            width: 100%;
+            height: 1.3mm;
+            margin-bottom: 7mm;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                var(--green),
+                var(--gold),
+                var(--green),
+                transparent
+            );
+        }
+
+        .school-name {
+            color: var(--green);
+            font-size: 16pt;
+            font-weight: 900;
+            letter-spacing: .7px;
+            line-height: 1.35;
+        }
+
+        .ministry {
+            margin-top: 4mm;
+            color: #596d61;
+            font-size: 8.5pt;
+            font-weight: 800;
+            line-height: 1.7;
+            letter-spacing: .7px;
+        }
+
+        .footer-ornament {
+            width: 18mm;
+            height: 1mm;
+            margin: 5mm auto 0;
+            background: var(--gold);
+        }
+
+        
+        @media print {
+            html,
+            body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: white !important;
+            }
+
+            .cover {
+                margin: 0 !important;
+                box-shadow: none !important;
+                page-break-after: avoid;
+                break-after: avoid;
+            }
+        }
+
+
+        /* Pilihan ukuran kertas */
+        body.paper-a4 {
+            --paper-width: 210mm;
+            --paper-height: 297mm;
+        }
+
+        body.paper-f4 {
+            --paper-width: 215mm;
+            --paper-height: 330mm;
+        }
+
+        body.paper-legal {
+            --paper-width: 215.9mm;
+            --paper-height: 355.6mm;
+        }
+
+        /* =================================================
+            CETAK MASSAL — PEMISAH HALAMAN
+        ================================================= */
+
+        {% if mode_massal %}
+        .cover {
+            margin: 0 auto 20px;
+            page-break-after: always;
+            break-after: page;
+        }
+
+        .cover:last-child {
+            page-break-after: auto;
+            break-after: auto;
+        }
+
+        @media print {
+            body {
+                padding: 0 !important;
+                background: #fff !important;
+            }
+
+            .cover {
+                margin: 0 !important;
+                box-shadow: none !important;
+            }
+        }
+        {% endif %}
+    </style>
+</head>
+
+<body class="paper-{{ ukuran_kertas|default('a4')|lower }}">
+
+    {% if mode_massal %}
+
+        {% for siswa_item in daftar_siswa %}
+
+        <main class="cover">
+
+            <div class="frame-outer"></div>
+            <div class="frame-inner"></div>
+
+            <div class="corner tl"></div>
+            <div class="corner tr"></div>
+            <div class="corner bl"></div>
+            <div class="corner br"></div>
+
+            <div class="watermark"></div>
+
+            <div class="content">
+
+                <div class="logos">
+                    <img
+                        src="{{ url_for('static', filename='img/tutwuri.png') }}"
+                        class="logo"
+                        alt="Logo Tut Wuri Handayani"
+                    >
+
+                    <img
+                        src="{{ url_for('static', filename='img/logo-single.svg') }}"
+                        class="logo logo-school"
+                        alt="Logo SMP Unggulan Hamzanwadi"
+                    >
+                </div>
+
+                <div class="top-label">
+                    BUKU LAPORAN AKADEMIK
+                </div>
+
+                <div class="main-title">
+                    LAPORAN HASIL BELAJAR
+                </div>
+
+                <div class="english-title">
+                    STUDENT LEARNING REPORT
+                </div>
+
+                <div class="gold-divider"></div>
+
+                <section class="report-section">
+
+                    <div class="report-title">
+                        RAPOR PESERTA DIDIK
+                    </div>
+
+                    <div class="report-subtitle">
+                        STUDENT REPORT
+                    </div>
+
+                    <div class="student-label">
+                        IDENTITAS PESERTA DIDIK
+                    </div>
+
+                    <div class="student-name">
+                        {{ siswa_item.nama }}
+                    </div>
+
+                    <div class="student-english">
+                        FULL NAME
+                    </div>
+
+                    <div class="student-divider"></div>
+
+                    <div class="nisn">
+                        NISN: {{ siswa_item.nisn or '-' }}
+                    </div>
+
+                </section>
+
+                <footer class="school-footer">
+
+                    <div class="footer-line"></div>
+
+                    <div class="school-name">
+                        SMP UNGGULAN HAMZANWADI
+                    </div>
+
+                    <div class="ministry">
+                        KEMENTERIAN PENDIDIKAN DAN KEBUDAYAAN
+                        <br>
+                        REPUBLIK INDONESIA
+                    </div>
+
+                    <div class="footer-ornament"></div>
+
+                </footer>
+
+            </div>
+
+        </main>
+
+        {% endfor %}
+
+    {% else %}
+
+        {# Cover satu siswa — pertahankan desain yang sama #}
+
+        <main class="cover">
+
+            <div class="frame-outer"></div>
+            <div class="frame-inner"></div>
+
+            <div class="corner tl"></div>
+            <div class="corner tr"></div>
+            <div class="corner bl"></div>
+            <div class="corner br"></div>
+
+            <div class="watermark"></div>
+
+            <div class="content">
+
+                <div class="logos">
+                    <img
+                        src="{{ url_for('static', filename='img/tutwuri.png') }}"
+                        class="logo"
+                        alt="Logo Tut Wuri Handayani"
+                    >
+
+                    <img
+                        src="{{ url_for('static', filename='img/logo.png') }}"
+                        class="logo logo-school"
+                        alt="Logo SMP Unggulan Hamzanwadi"
+                    >
+                </div>
+
+                <div class="top-label">
+                    BUKU LAPORAN AKADEMIK
+                </div>
+
+                <div class="main-title">
+                    LAPORAN HASIL BELAJAR
+                </div>
+
+                <div class="english-title">
+                    STUDENT LEARNING REPORT
+                </div>
+
+                <div class="gold-divider"></div>
+
+                <section class="report-section">
+
+                    <div class="report-title">
+                        RAPOR PESERTA DIDIK
+                    </div>
+
+                    <div class="report-subtitle">
+                        STUDENT REPORT
+                    </div>
+
+                    <div class="student-label">
+                        IDENTITAS PESERTA DIDIK
+                    </div>
+
+                    <div class="student-name">
+                        {{ siswa.nama }}
+                    </div>
+
+                    <div class="student-english">
+                        FULL NAME
+                    </div>
+
+                    <div class="student-divider"></div>
+
+                    <div class="nisn">
+                        NISN: {{ siswa.nisn or '-' }}
+                    </div>
+
+                </section>
+
+                <footer class="school-footer">
+
+                    <div class="footer-line"></div>
+
+                    <div class="school-name">
+                        SMP UNGGULAN HAMZANWADI
+                    </div>
+
+                    <div class="ministry">
+                        KEMENTERIAN PENDIDIKAN DAN KEBUDAYAAN
+                        <br>
+                        REPUBLIK INDONESIA
+                    </div>
+
+                    <div class="footer-ornament"></div>
+
+                </footer>
+
+            </div>
+
+        </main>
+
+    {% endif %}
+
+</body>
+</html>

@@ -51,7 +51,10 @@ def index(page='dashboard'):
         elif jabatan == 'Kepala Sekolah':
             return redirect(url_for('dashboard_kepsek.index'))
 
-    if jabatan == 'Kepala Sekolah':
+    if jabatan == 'Kepala Sekolah' and halaman_aktif not in [
+        'pembina_ekskul',
+        'pembina_peminatan'
+    ]:
         return redirect(url_for('dashboard_kepsek.index'))
 
     active_page = page
@@ -267,8 +270,28 @@ def pindah_halaman(nama_halaman):
             session.get('user_id')):
         return redirect(url_for('login.halaman_login'))
 
-    daftar_halaman = ['utama', 'bendahara', 'admin_sistem', 'wali_kelas', 
-                      'waka_kurikulum', 'waka_kesiswaan', 'pembina_ekskul']
+    daftar_tugas = session.get('daftar_tugas', [])
+
+    akses_pembina = {
+        'pembina_ekskul': 'Pembina Ekstrakurikuler',
+        'pembina_peminatan': 'Pembina Peminatan'
+    }
+
+    tugas_diperlukan = akses_pembina.get(nama_halaman)
+
+    if tugas_diperlukan and tugas_diperlukan not in daftar_tugas:
+        return redirect(url_for('dashboard.index'))
+
+    daftar_halaman = [
+        'utama',
+        'bendahara',
+        'admin_sistem',
+        'wali_kelas',
+        'waka_kurikulum',
+        'waka_kesiswaan',
+        'pembina_ekskul',
+        'pembina_peminatan'
+    ]
     
     if nama_halaman in daftar_halaman:
         session['halaman_aktif'] = nama_halaman
@@ -281,5 +304,7 @@ def pindah_halaman(nama_halaman):
         return redirect(url_for('dashboard_admin.index'))
     elif nama_halaman == 'wali_kelas':
         return redirect(url_for('dashboard_wali.index'))
+    elif nama_halaman in ['pembina_ekskul', 'pembina_peminatan']:
+        return redirect(url_for('dashboard_ekskul.index'))
     else:
         return redirect(url_for('dashboard.index'))

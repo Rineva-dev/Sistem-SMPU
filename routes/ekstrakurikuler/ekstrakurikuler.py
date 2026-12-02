@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, sessio
 from models import db, Ekstrakurikuler, JurnalEkskul, User, Guru, Siswa, TahunPelajaran, BulanLiburEkskul, AbsensiJurnalEkskul, RiwayatKelas
 from functools import wraps
 from datetime import datetime
+from utils.sinkronisasi_tugas import sinkronisasi_tugas_tambahan
 
 data_ekskul_bp = Blueprint('data_ekskul', __name__)
 
@@ -17,6 +18,19 @@ def get_base_tahun(kode_tp):
     if ' ' in kode_tp:
         kode_tp = kode_tp.split(' ')[0]
     return kode_tp.strip()
+
+def perbarui_session_tugas_pengguna():
+    user = db.session.get(User, session.get('user_id'))
+
+    if not user:
+        return
+
+    tugas = user.tugas_tambahan or ''
+
+    session['tugas_tambahan'] = tugas
+    session['daftar_tugas'] = [
+        t.strip() for t in tugas.split(',') if t.strip()
+    ]
 
 # ==============================================
 # ✅ FUNGSI HITUNG STATUS: SAMA PERSIS DENGAN PEMINATAN
@@ -122,7 +136,7 @@ def halaman():
 @bisa_kelola_ekskul
 def tambah():
     nama = request.form.get('nama', '').strip()
-    pembina_id = request.form.get('pembina_id')
+    pembina_id = request.form.get('pembina_id') or None
     keterangan = request.form.get('keterangan', '').strip()
 
     # ✅ UBAH TEKS TANGGAL JADI OBJEK TANGGAL
@@ -177,7 +191,14 @@ def tambah():
             return redirect(url_for('data_ekskul.halaman', tahun=kode_tahun_dipilih))
         
     db.session.add(ekskul_baru)
+
+    # Pastikan data ekskul masuk ke transaksi sebelum sinkronisasi.
+    db.session.flush()
+
+    sinkronisasi_tugas_tambahan()
     db.session.commit()
+    perbarui_session_tugas_pengguna()
+
     flash('Data berhasil ditambahkan!', 'success')
     return redirect(url_for('data_ekskul.halaman', tahun=kode_tahun_dipilih))
 
@@ -189,7 +210,7 @@ def tambah():
 def ubah(id):
     ekskul = Ekstrakurikuler.query.get_or_404(id)
     nama = request.form.get('nama', '').strip()
-    pembina_id = request.form.get('pembina_id')
+    pembina_id = request.form.get('pembina_id') or None
     keterangan = request.form.get('keterangan', '').strip()
 
     # ✅ UBAH TEKS TANGGAL JADI OBJEK TANGGAL
@@ -226,6 +247,7 @@ def ubah(id):
 
     ekskul.nama = nama
     ekskul.pembina_id = pembina_id
+    ekskul.keterangan = keterangan
 
     tp_aktif = TahunPelajaran.query.filter_by(kode=kode_tahun_dipilih).first()
     if tp_aktif:
@@ -243,10 +265,14 @@ def ubah(id):
             flash('Tanggal selesai tidak boleh lebih awal dari tanggal mulai!', 'danger')
             return redirect(url_for('data_ekskul.halaman', tahun=kode_tahun_dipilih))
         
+    db.session.flush()
+
+    sinkronisasi_tugas_tambahan()
     db.session.commit()
+    perbarui_session_tugas_pengguna()
+
     flash('Data berhasil diperbarui!', 'success')
     return redirect(url_for('data_ekskul.halaman', tahun=kode_tahun_dipilih))
-
 
 # ==============================================
 # ✅ FITUR SALIN EKSKUL KE PERIODE BERIKUTNYA
@@ -268,6 +294,14 @@ def salin_ekskul():
     daftar_sumber = Ekstrakurikuler.query.filter_by(tahun_pelajaran=dari_periode).all()
     berhasil = 0
 
+    tp_tujuan = TahunPelajaran.query.filter_by(
+        kode=ke_periode
+    ).first()
+
+    if not tp_tujuan:
+        flash("Periode tujuan tidak ditemukan!", "danger")
+        return redirect(url_for('data_ekskul.halaman'))
+
     for ekskul in daftar_sumber:
         # Cek apakah sudah ada di periode tujuan
         cek_ada = Ekstrakurikuler.query.filter_by(
@@ -277,15 +311,25 @@ def salin_ekskul():
             baru = Ekstrakurikuler(
                 nama=ekskul.nama,
                 pembina_id=ekskul.pembina_id,
-                
                 keterangan=ekskul.keterangan,
+                tgl_mulai=tp_tujuan.tanggal_mulai,
+                tgl_selesai=tp_tujuan.tanggal_selesai,
                 tahun_pelajaran=ke_periode
             )
             db.session.add(baru)
             berhasil += 1
 
+    db.session.flush()
+
+    sinkronisasi_tugas_tambahan()
     db.session.commit()
-    flash(f"Berhasil menyalin {berhasil} jenis ekstrakurikuler ke periode {ke_periode}. Data periode asal tetap aman sebagai arsip!", "success")
+    perbarui_session_tugas_pengguna()
+
+    flash(
+        f"Berhasil menyalin {berhasil} jenis ekstrakurikuler "
+        f"ke periode {ke_periode}. Data periode asal tetap aman sebagai arsip!",
+        "success"
+    )
     return redirect(url_for('data_ekskul.halaman', tahun=ke_periode))
 
 @data_ekskul_bp.route('/data-ekskul/<int:id>/anggota')
@@ -342,9 +386,19 @@ def simpan_anggota(id):
 def hapus(id):
     ekskul = Ekstrakurikuler.query.get_or_404(id)
     kode_tahun = request.args.get('tahun') or session.get('tahun_pelajaran')
+    nama_ekskul = ekskul.nama
+
     db.session.delete(ekskul)
+    db.session.flush()
+
+    sinkronisasi_tugas_tambahan()
     db.session.commit()
-    flash('Data dihapus untuk periode ini saja. Arsip periode lain tidak terganggu!', 'info')
+    perbarui_session_tugas_pengguna()
+
+    flash(
+        'Data dihapus untuk periode ini saja. Arsip periode lain tidak terganggu!',
+        'info'
+    )
     return redirect(url_for('data_ekskul.halaman', tahun=kode_tahun))
 
 # ==============================================

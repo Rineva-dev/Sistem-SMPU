@@ -67,11 +67,11 @@ def proses_login():
         session['user_role'] = user.jabatan
         session['jabatan'] = user.jabatan
         session['tugas_tambahan'] = user.tugas_tambahan or ""
-        session['daftar_tugas'] = (
-            user.tugas_tambahan.split(',')
-            if user.tugas_tambahan
-            else []
-        )
+        session['daftar_tugas'] = [
+            tugas.strip()
+            for tugas in (user.tugas_tambahan or '').split(',')
+            if tugas.strip()
+        ]
         session['halaman_aktif'] = 'utama'
         session['email'] = user.guru.email if user.guru else None
         session['no_hp'] = user.guru.no_hp if user.guru else None

@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, sessio
 from models import db, Peminatan, JurnalPeminatan, User, Guru, Siswa, TahunPelajaran, BulanLiburPeminatan, AbsensiJurnalPeminatan
 from functools import wraps
 from datetime import datetime
+from utils.sinkronisasi_tugas import sinkronisasi_tugas_tambahan
 
 data_peminatan_bp = Blueprint('data_peminatan', __name__)
 
@@ -17,6 +18,19 @@ def get_base_tahun(kode_tp):
     if ' ' in kode_tp:
         kode_tp = kode_tp.split(' ')[0]
     return kode_tp.strip()
+
+def perbarui_session_tugas_pengguna():
+    user = db.session.get(User, session.get('user_id'))
+
+    if not user:
+        return
+
+    tugas = user.tugas_tambahan or ''
+
+    session['tugas_tambahan'] = tugas
+    session['daftar_tugas'] = [
+        t.strip() for t in tugas.split(',') if t.strip()
+    ]
 
 # ==============================================
 # ✅ FUNGSI HITUNG STATUS: SUDAH SESUAI HTML
@@ -157,7 +171,12 @@ def tambah():
             return redirect(url_for('data_peminatan.halaman', tahun=kode_tahun_dipilih))
 
     db.session.add(baru)
+    db.session.flush()
+
+    sinkronisasi_tugas_tambahan()
     db.session.commit()
+    perbarui_session_tugas_pengguna()
+
     flash('Data berhasil ditambahkan!', 'success')
     return redirect(url_for('data_peminatan.halaman', tahun=kode_tahun_dipilih))
 
@@ -200,6 +219,7 @@ def ubah(id):
 
     peminatan.nama = nama
     peminatan.pembina_id = pembina_id
+    peminatan.keterangan = keterangan
 
     tp_aktif = TahunPelajaran.query.filter_by(kode=kode_tahun_dipilih).first()
     if tp_aktif:
@@ -215,7 +235,12 @@ def ubah(id):
             flash('Tanggal selesai tidak boleh lebih awal dari tanggal mulai!', 'danger')
             return redirect(url_for('data_peminatan.halaman', tahun=kode_tahun_dipilih))
 
+    db.session.flush()
+
+    sinkronisasi_tugas_tambahan()
     db.session.commit()
+    perbarui_session_tugas_pengguna()
+
     flash('Data berhasil diperbarui!', 'success')
     return redirect(url_for('data_peminatan.halaman', tahun=kode_tahun_dipilih))
 
@@ -264,8 +289,16 @@ def hapus(id):
     peminatan = Peminatan.query.get_or_404(id)
     kode_tahun = request.args.get('tahun') or session.get('tahun_pelajaran')
     db.session.delete(peminatan)
+    db.session.flush()
+
+    sinkronisasi_tugas_tambahan()
     db.session.commit()
-    flash('Data dihapus untuk periode ini saja. Arsip periode lain tidak terganggu!', 'info')
+    perbarui_session_tugas_pengguna()
+
+    flash(
+        'Data dihapus untuk periode ini saja. Arsip periode lain tidak terganggu!',
+        'info'
+    )
     return redirect(url_for('data_peminatan.halaman', tahun=kode_tahun))
 
 # ==============================================

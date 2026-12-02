@@ -1,0 +1,766 @@
+
+{% extends "layout.html" %}
+
+{% block title %}Profil Sekolah | SMP Unggulan Hamzanwadi{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/jabatan/tu/profil_sekolah.css') }}"
+      data-spa-page-style>
+{% endblock %}
+
+{% block content %}
+
+{% set status = profil.status_verifikasi if profil else 'Belum Diisi' %}
+
+<div class="ps-page">
+
+    <!-- HEADER -->
+    <div class="ps-header">
+        <div class="ps-header-left">
+            <div class="ps-breadcrumb">
+                <span>Administrasi</span>
+                <i class="fas fa-chevron-right"></i>
+                <span>Master Data</span>
+                <i class="fas fa-chevron-right"></i>
+                <strong>Profil Sekolah</strong>
+            </div>
+
+            <div class="ps-heading">
+                <div class="ps-heading-icon">
+                    <i class="fas fa-school"></i>
+                </div>
+
+                <div>
+                    <h1>Profil Sekolah</h1>
+                    <p>
+                        Pusat pengelolaan identitas resmi sekolah untuk
+                        rapor, surat, dan dokumen administrasi.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="ps-header-status">
+            <span class="ps-status-label">Status Profil</span>
+
+            {% if status == 'Disetujui' %}
+                <span class="ps-status ps-status-approved">
+                    <i class="fas fa-check-circle"></i> Disetujui
+                </span>
+            {% elif status == 'Menunggu Verifikasi' %}
+                <span class="ps-status ps-status-pending">
+                    <i class="fas fa-clock"></i> Menunggu Verifikasi
+                </span>
+            {% elif status == 'Perlu Perbaikan' %}
+                <span class="ps-status ps-status-revision">
+                    <i class="fas fa-exclamation-circle"></i> Perlu Perbaikan
+                </span>
+            {% else %}
+                <span class="ps-status ps-status-empty">
+                    <i class="fas fa-circle-info"></i> Belum Diisi
+                </span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- FLASH MESSAGE -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="ps-flash-list">
+                {% for category, message in messages %}
+                    <div class="ps-flash ps-flash-{{ category }}">
+                        <i class="fas
+                            {% if category == 'success' %}fa-circle-check
+                            {% elif category == 'warning' %}fa-triangle-exclamation
+                            {% else %}fa-circle-exclamation{% endif %}">
+                        </i>
+                        <span>{{ message }}</span>
+                        <button type="button" class="ps-flash-close"
+                                aria-label="Tutup pesan">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- SUMMARY -->
+    <div class="ps-summary-grid">
+
+        <div class="ps-summary-card">
+            <div class="ps-summary-icon ps-icon-green">
+                <i class="fas fa-school"></i>
+            </div>
+            <div class="ps-summary-info">
+                <span>Nama Sekolah</span>
+                <strong>{{ profil.nama_sekolah if profil and profil.nama_sekolah else 'Belum diisi' }}</strong>
+                <small>Identitas utama institusi</small>
+            </div>
+        </div>
+
+        <div class="ps-summary-card">
+            <div class="ps-summary-icon ps-icon-blue">
+                <i class="fas fa-id-card"></i>
+            </div>
+            <div class="ps-summary-info">
+                <span>NPSN</span>
+                <strong>{{ profil.npsn if profil and profil.npsn else 'Belum diisi' }}</strong>
+                <small>Nomor Pokok Sekolah Nasional</small>
+            </div>
+        </div>
+
+        <div class="ps-summary-card">
+            <div class="ps-summary-icon ps-icon-gold">
+                <i class="fas fa-user-tie"></i>
+            </div>
+            <div class="ps-summary-info">
+                <span>Kepala Sekolah</span>
+                <strong>
+                    {{ profil.kepala_sekolah.nama if profil and profil.kepala_sekolah else 'Belum ditentukan' }}
+                </strong>
+                <small>Penanggung jawab satuan pendidikan</small>
+            </div>
+        </div>
+
+        <div class="ps-summary-card">
+            <div class="ps-summary-icon ps-icon-purple">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="ps-summary-info">
+                <span>Verifikasi</span>
+                <strong>{{ status }}</strong>
+                <small>Validasi data profil sekolah</small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="ps-layout">
+
+        <!-- SIDEBAR TAB -->
+        <aside class="ps-nav-card">
+            <div class="ps-nav-title">PENGATURAN PROFIL</div>
+
+            <button type="button" class="ps-nav-item active"
+                    data-tab="identitas">
+                <span class="ps-nav-icon"><i class="fas fa-school"></i></span>
+                <span>
+                    <strong>Identitas Sekolah</strong>
+                    <small>Informasi utama sekolah</small>
+                </span>
+                <i class="fas fa-chevron-right ps-nav-arrow"></i>
+            </button>
+
+            <button type="button" class="ps-nav-item"
+                    data-tab="alamat">
+                <span class="ps-nav-icon"><i class="fas fa-map-marker-alt"></i></span>
+                <span>
+                    <strong>Alamat & Kontak</strong>
+                    <small>Lokasi dan informasi kontak</small>
+                </span>
+                <i class="fas fa-chevron-right ps-nav-arrow"></i>
+            </button>
+
+            <button type="button" class="ps-nav-item"
+                    data-tab="yayasan">
+                <span class="ps-nav-icon"><i class="fas fa-landmark"></i></span>
+                <span>
+                    <strong>Data Yayasan</strong>
+                    <small>Identitas badan penyelenggara</small>
+                </span>
+                <i class="fas fa-chevron-right ps-nav-arrow"></i>
+            </button>
+
+            <button type="button" class="ps-nav-item"
+                    data-tab="pimpinan">
+                <span class="ps-nav-icon"><i class="fas fa-user-tie"></i></span>
+                <span>
+                    <strong>Kepala Sekolah</strong>
+                    <small>Penanggung jawab sekolah</small>
+                </span>
+                <i class="fas fa-chevron-right ps-nav-arrow"></i>
+            </button>
+
+            <button type="button" class="ps-nav-item"
+                    data-tab="visual">
+                <span class="ps-nav-icon"><i class="fas fa-image"></i></span>
+                <span>
+                    <strong>Identitas Visual</strong>
+                    <small>Logo sekolah dan yayasan</small>
+                </span>
+                <i class="fas fa-chevron-right ps-nav-arrow"></i>
+            </button>
+
+            <button type="button" class="ps-nav-item"
+                    data-tab="dokumen">
+                <span class="ps-nav-icon"><i class="fas fa-file-alt"></i></span>
+                <span>
+                    <strong>Pengaturan Dokumen</strong>
+                    <small>Konfigurasi rapor dan dokumen</small>
+                </span>
+                <i class="fas fa-chevron-right ps-nav-arrow"></i>
+            </button>
+
+            <div class="ps-nav-divider"></div>
+
+            <button type="button" class="ps-nav-item"
+                    data-tab="riwayat">
+                <span class="ps-nav-icon"><i class="fas fa-history"></i></span>
+                <span>
+                    <strong>Riwayat Perubahan</strong>
+                    <small>Aktivitas pengelolaan profil</small>
+                </span>
+                <i class="fas fa-chevron-right ps-nav-arrow"></i>
+            </button>
+
+            <div class="ps-nav-footer">
+                <i class="fas fa-lock"></i>
+                <span>Data profil digunakan sebagai referensi resmi dokumen sekolah.</span>
+            </div>
+        </aside>
+
+        <!-- FORM AREA -->
+        <main class="ps-main-card">
+
+            <form id="profilSekolahForm"
+                  method="POST"
+                  action="{{ url_for('profil_sekolah.simpan') }}">
+
+                <!-- TAB: IDENTITAS -->
+                <section class="ps-tab-panel active" id="tab-identitas">
+
+                    <div class="ps-section-heading">
+                        <div>
+                            <span class="ps-eyebrow">INFORMASI DASAR</span>
+                            <h2>Identitas Sekolah</h2>
+                            <p>Lengkapi informasi resmi satuan pendidikan.</p>
+                        </div>
+                        <span class="ps-section-number">01</span>
+                    </div>
+
+                    <div class="ps-info-banner">
+                        <i class="fas fa-info-circle"></i>
+                        <span>
+                            Pastikan nama dan nomor identitas sekolah sesuai
+                            dengan dokumen resmi yang berlaku.
+                        </span>
+                    </div>
+
+                    <div class="ps-form-grid">
+                        <div class="ps-field ps-field-full">
+                            <label>Nama Resmi Sekolah <b>*</b></label>
+                            <input type="text" name="nama_sekolah"
+                                   value="{{ profil.nama_sekolah if profil else 'SMP UNGGULAN HAMZANWADI' }}"
+                                   placeholder="Masukkan nama resmi sekolah"
+                                   required {% if not boleh_kelola %}disabled{% endif %}>
+                            <small>Nama ini akan digunakan pada kop surat, rapor, dan dokumen resmi.</small>
+                        </div>
+
+                        <div class="ps-field">
+                            <label>Nama Singkat</label>
+                            <input type="text" name="nama_singkat"
+                                   value="{{ profil.nama_singkat or '' if profil else '' }}"
+                                   placeholder="Contoh: SMPU Hamzanwadi"
+                                   {% if not boleh_kelola %}disabled{% endif %}>
+                        </div>
+
+                        <div class="ps-field">
+                            <label>Jenjang Pendidikan</label>
+                            <select name="jenjang" {% if not boleh_kelola %}disabled{% endif %}>
+                                {% for item in ['SD','SMP','SMA','SMK','MI','MTs','MA'] %}
+                                    <option value="{{ item }}"
+                                        {% if profil and profil.jenjang == item %}selected
+                                        {% elif not profil and item == 'SMP' %}selected{% endif %}>
+                                        {{ item }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="ps-field">
+                            <label>NPSN</label>
+                            <input type="text" name="npsn"
+                                   value="{{ profil.npsn or '' if profil else '' }}"
+                                   placeholder="Nomor Pokok Sekolah Nasional"
+                                   {% if not boleh_kelola %}disabled{% endif %}>
+                        </div>
+
+                        <div class="ps-field">
+                            <label>NSS</label>
+                            <input type="text" name="nss"
+                                   value="{{ profil.nss or '' if profil else '' }}"
+                                   placeholder="Nomor Statistik Sekolah"
+                                   {% if not boleh_kelola %}disabled{% endif %}>
+                        </div>
+
+                        <div class="ps-field">
+                            <label>NIS</label>
+                            <input type="text" name="nis"
+                                   value="{{ profil.nis or '' if profil else '' }}"
+                                   placeholder="Nomor Identitas Sekolah"
+                                   {% if not boleh_kelola %}disabled{% endif %}>
+                        </div>
+
+                        <div class="ps-field">
+                            <label>Status Sekolah</label>
+                            <select name="status_sekolah" {% if not boleh_kelola %}disabled{% endif %}>
+                                {% for item in ['Swasta','Negeri'] %}
+                                    <option value="{{ item }}"
+                                        {% if profil and profil.status_sekolah == item %}selected
+                                        {% elif not profil and item == 'Swasta' %}selected{% endif %}>
+                                        {{ item }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="ps-field">
+                            <label>Akreditasi</label>
+                            <select name="akreditasi" {% if not boleh_kelola %}disabled{% endif %}>
+                                <option value="">Pilih akreditasi</option>
+                                {% for item in ['A','B','C','Belum Terakreditasi'] %}
+                                    <option value="{{ item }}"
+                                        {% if profil and profil.akreditasi == item %}selected{% endif %}>
+                                        {{ item }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: ALAMAT -->
+                <section class="ps-tab-panel" id="tab-alamat">
+
+                    <div class="ps-section-heading">
+                        <div>
+                            <span class="ps-eyebrow">LOKASI & KOMUNIKASI</span>
+                            <h2>Alamat & Kontak</h2>
+                            <p>Informasi lokasi dan saluran komunikasi sekolah.</p>
+                        </div>
+                        <span class="ps-section-number">02</span>
+                    </div>
+
+                    <div class="ps-form-grid">
+                        <div class="ps-field ps-field-full">
+                            <label>Alamat Lengkap</label>
+                            <textarea name="alamat" rows="3"
+                                      placeholder="Nama jalan, dusun, atau detail alamat"
+                                      {% if not boleh_kelola %}disabled{% endif %}>{{ profil.alamat or '' if profil else '' }}</textarea>
+                        </div>
+
+                        <div class="ps-field">
+                            <label>Desa / Kelurahan</label>
+                            <input type="text" name="desa_kelurahan"
+                                   value="{{ profil.desa_kelurahan or '' if profil else '' }}"
+                                   {% if not boleh_kelola %}disabled{% endif %}>
+                        </div>
+
+                        <div class="ps-field">
+                            <label>Kecamatan</label>
+                            <input type="text" name="kecamatan"
+                                   value="{{ profil.kecamatan or '' if profil else '' }}"
+                                   {% if not boleh_kelola %}disabled{% endif %}>
+                        </div>
+
+                        <div class="ps-field">
+                            <label>Kabupaten / Kota</label>
+                            <input type="text" name="kabupaten"
+                                   value="{{ profil.kabupaten or '' if profil else '' }}"
+                                   {% if not boleh_kelola %}disabled{% endif %}>
+                        </div>
+
+                        <div class="ps-field">
+                            <label>Provinsi</label>
+                            <input type="text" name="provinsi"
+                                   value="{{ profil.provinsi or '' if profil else '' }}"
+                                   {% if not boleh_kelola %}disabled{% endif %}>
+                        </div>
+
+                        <div class="ps-field">
+                            <label>Kode Pos</label>
+                            <input type="text" name="kode_pos"
+                                   value="{{ profil.kode_pos or '' if profil else '' }}"
+                                   placeholder="Kode pos"
+                                   {% if not boleh_kelola %}disabled{% endif %}>
+                        </div>
+
+                        <div class="ps-field">
+                            <label>Nomor Telepon</label>
+                            <div class="ps-input-icon">
+                                <i class="fas fa-phone"></i>
+                                <input type="text" name="telepon"
+                                       value="{{ profil.telepon or '' if profil else '' }}"
+                                       placeholder="Nomor telepon sekolah"
+                                       {% if not boleh_kelola %}disabled{% endif %}>
+                            </div>
+                        </div>
+
+                        <div class="ps-field">
+                            <label>Email Sekolah</label>
+                            <div class="ps-input-icon">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" name="email"
+                                       value="{{ profil.email or '' if profil else '' }}"
+                                       placeholder="email@sekolah.sch.id"
+                                       {% if not boleh_kelola %}disabled{% endif %}>
+                            </div>
+                        </div>
+
+                        <div class="ps-field ps-field-full">
+                            <label>Website Sekolah</label>
+                            <div class="ps-input-icon">
+                                <i class="fas fa-globe"></i>
+                                <input type="text" name="website"
+                                       value="{{ profil.website or '' if profil else '' }}"
+                                       placeholder="https://www.nama-sekolah.sch.id"
+                                       {% if not boleh_kelola %}disabled{% endif %}>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: YAYASAN -->
+                <section class="ps-tab-panel" id="tab-yayasan">
+
+                    <div class="ps-section-heading">
+                        <div>
+                            <span class="ps-eyebrow">BADAN PENYELENGGARA</span>
+                            <h2>Data Yayasan</h2>
+                            <p>Identitas yayasan yang menaungi sekolah.</p>
+                        </div>
+                        <span class="ps-section-number">03</span>
+                    </div>
+
+                    <div class="ps-info-banner">
+                        <i class="fas fa-landmark"></i>
+                        <span>
+                            Data yayasan dapat digunakan pada kop surat,
+                            dokumen administrasi, dan identitas kelembagaan.
+                        </span>
+                    </div>
+
+                    <div class="ps-form-grid">
+                        <div class="ps-field ps-field-full">
+                            <label>Nama Yayasan</label>
+                            <input type="text" name="nama_yayasan"
+                                   value="{{ profil.nama_yayasan or '' if profil else '' }}"
+                                   placeholder="Nama resmi yayasan"
+                                   {% if not boleh_kelola %}disabled{% endif %}>
+                        </div>
+
+                        <div class="ps-field ps-field-full">
+                            <label>Alamat Yayasan</label>
+                            <textarea name="alamat_yayasan" rows="4"
+                                      placeholder="Alamat lengkap yayasan"
+                                      {% if not boleh_kelola %}disabled{% endif %}>{{ profil.alamat_yayasan or '' if profil else '' }}</textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: PIMPINAN -->
+                <section class="ps-tab-panel" id="tab-pimpinan">
+
+                    <div class="ps-section-heading">
+                        <div>
+                            <span class="ps-eyebrow">KEPEMIMPINAN</span>
+                            <h2>Kepala Sekolah</h2>
+                            <p>Tentukan guru yang menjabat sebagai kepala sekolah.</p>
+                        </div>
+                        <span class="ps-section-number">04</span>
+                    </div>
+
+                    <div class="ps-principal-card">
+                        <div class="ps-principal-avatar">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <div>
+                            <span>KEPALA SEKOLAH SAAT INI</span>
+                            <h3>
+                                {{ profil.kepala_sekolah.nama if profil and profil.kepala_sekolah else 'Belum ditentukan' }}
+                            </h3>
+                            <p>
+                                {% if profil and profil.kepala_sekolah %}
+                                    {{ profil.kepala_sekolah.nip or 'NIP belum tersedia' }}
+                                {% else %}
+                                    Pilih kepala sekolah dari daftar guru aktif.
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="ps-field ps-field-full">
+                        <label>Pilih Kepala Sekolah</label>
+                        <select name="kepala_sekolah_id"
+                                {% if not boleh_kelola %}disabled{% endif %}>
+                            <option value="">-- Pilih Guru --</option>
+                            {% for guru in daftar_kepala_sekolah %}
+                                <option value="{{ guru.id }}"
+                                    {% if profil and profil.kepala_sekolah_id|string == guru.id|string %}selected{% endif %}>
+                                    {{ guru.nama }}{% if guru.nip %} — {{ guru.nip }}{% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <small>Daftar ini mengambil guru dengan status Aktif.</small>
+                    </div>
+                </section>
+
+                <!-- TAB: VISUAL -->
+                <section class="ps-tab-panel" id="tab-visual">
+
+                    <div class="ps-section-heading">
+                        <div>
+                            <span class="ps-eyebrow">IDENTITAS VISUAL</span>
+                            <h2>Logo Sekolah & Yayasan</h2>
+                            <p>Atur referensi logo yang digunakan pada dokumen resmi.</p>
+                        </div>
+                        <span class="ps-section-number">05</span>
+                    </div>
+
+                    <div class="ps-logo-grid">
+
+                        <div class="ps-logo-card">
+                            <div class="ps-logo-preview">
+                                {% if profil and profil.logo_sekolah %}
+                                    <img src="{{ url_for('static', filename=profil.logo_sekolah) }}"
+                                         alt="Logo Sekolah"
+                                         onerror="this.style.display='none';">
+                                {% else %}
+                                    <i class="fas fa-school"></i>
+                                {% endif %}
+                            </div>
+                            <h3>Logo Sekolah</h3>
+                            <p>Logo utama yang digunakan pada kop surat dan rapor.</p>
+                            <div class="ps-field">
+                                <label>Path Logo Sekolah</label>
+                                <input type="text" name="logo_sekolah"
+                                       value="{{ profil.logo_sekolah or '' if profil else '' }}"
+                                       placeholder="Contoh: img/logo.png"
+                                       {% if not boleh_kelola %}disabled{% endif %}>
+                                <small>Untuk sementara isi path relatif terhadap folder static.</small>
+                            </div>
+                        </div>
+
+                        <div class="ps-logo-card">
+                            <div class="ps-logo-preview">
+                                {% if profil and profil.logo_yayasan %}
+                                    <img src="{{ url_for('static', filename=profil.logo_yayasan) }}"
+                                         alt="Logo Yayasan"
+                                         onerror="this.style.display='none';">
+                                {% else %}
+                                    <i class="fas fa-landmark"></i>
+                                {% endif %}
+                            </div>
+                            <h3>Logo Yayasan</h3>
+                            <p>Logo badan penyelenggara untuk kebutuhan dokumen.</p>
+                            <div class="ps-field">
+                                <label>Path Logo Yayasan</label>
+                                <input type="text" name="logo_yayasan"
+                                       value="{{ profil.logo_yayasan or '' if profil else '' }}"
+                                       placeholder="Contoh: img/logo-yayasan.png"
+                                       {% if not boleh_kelola %}disabled{% endif %}>
+                                <small>Upload logo akan kita aktifkan pada tahap berikutnya.</small>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- TAB: DOKUMEN -->
+                <section class="ps-tab-panel" id="tab-dokumen">
+
+                    <div class="ps-section-heading">
+                        <div>
+                            <span class="ps-eyebrow">KONFIGURASI DOKUMEN</span>
+                            <h2>Pengaturan Dokumen</h2>
+                            <p>Informasi yang digunakan dalam penerbitan rapor dan dokumen sekolah.</p>
+                        </div>
+                        <span class="ps-section-number">06</span>
+                    </div>
+
+                    <div class="ps-info-banner">
+                        <i class="fas fa-file-signature"></i>
+                        <span>
+                            Pengaturan ini menjadi referensi untuk lokasi
+                            dan tanggal penandatanganan dokumen.
+                        </span>
+                    </div>
+
+                    <div class="ps-form-grid">
+                        <div class="ps-field">
+                            <label>Kota Tempat Tanda Tangan</label>
+                            <input type="text" name="kota_tanda_tangan"
+                                   value="{{ profil.kota_tanda_tangan or '' if profil else '' }}"
+                                   placeholder="Contoh: Pancor"
+                                   {% if not boleh_kelola %}disabled{% endif %}>
+                        </div>
+
+                        <div class="ps-field">
+                            <label>Tanggal Rapor</label>
+                            <input type="date" name="tanggal_rapor"
+                                   value="{{ profil.tanggal_rapor.isoformat() if profil and profil.tanggal_rapor else '' }}"
+                                   {% if not boleh_kelola %}disabled{% endif %}>
+                            <small>Tanggal ini dapat digunakan sebagai tanggal penerbitan rapor.</small>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- FORM FOOTER -->
+                {% if boleh_kelola %}
+                <div class="ps-form-footer">
+                    <div class="ps-save-note">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Perubahan data akan membutuhkan verifikasi ulang.</span>
+                    </div>
+
+                    <button type="submit" class="ps-btn-save" id="psSaveButton">
+                        <i class="fas fa-save"></i>
+                        Simpan Perubahan
+                    </button>
+                </div>
+                {% endif %}
+
+            </form>
+
+            <!-- TAB: RIWAYAT -->
+            <section class="ps-tab-panel ps-history-panel" id="tab-riwayat">
+
+                <div class="ps-section-heading">
+                    <div>
+                        <span class="ps-eyebrow">AUDIT & AKTIVITAS</span>
+                        <h2>Riwayat Perubahan</h2>
+                        <p>Catatan aktivitas pengelolaan dan verifikasi profil sekolah.</p>
+                    </div>
+                    <span class="ps-section-number"><i class="fas fa-history"></i></span>
+                </div>
+
+                {% if profil and profil.riwayat_perubahan %}
+                    <div class="ps-history-list">
+                        {% for item in profil.riwayat_perubahan|sort(attribute='dibuat_pada', reverse=true) %}
+                            <div class="ps-history-item">
+                                <div class="ps-history-dot">
+                                    {% if item.aksi == 'Verifikasi' %}
+                                        <i class="fas fa-shield-alt"></i>
+                                    {% elif item.aksi == 'Pembuatan' %}
+                                        <i class="fas fa-plus"></i>
+                                    {% else %}
+                                        <i class="fas fa-pen"></i>
+                                    {% endif %}
+                                </div>
+
+                                <div class="ps-history-content">
+                                    <div class="ps-history-top">
+                                        <strong>{{ item.aksi }}</strong>
+                                        <time>
+                                            {{ item.dibuat_pada.strftime('%d %b %Y, %H:%M') if item.dibuat_pada else '-' }}
+                                        </time>
+                                    </div>
+                                    <p>{{ item.catatan or 'Tidak ada catatan.' }}</p>
+                                    <small>
+                                        Oleh:
+                                        {{ item.user.jabatan if item.user and item.user.jabatan else 'Pengguna' }}
+                                    </small>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="ps-empty-state">
+                        <div><i class="fas fa-clock-rotate-left"></i></div>
+                        <h3>Belum Ada Riwayat</h3>
+                        <p>Aktivitas perubahan profil akan tercatat di bagian ini.</p>
+                    </div>
+                {% endif %}
+            </section>
+
+        </main>
+    </div>
+
+    <!-- VERIFICATION PANEL -->
+    {% if boleh_verifikasi %}
+    <section class="ps-verification-card">
+        <div class="ps-verification-heading">
+            <div class="ps-verification-icon">
+                <i class="fas fa-clipboard-check"></i>
+            </div>
+            <div>
+                <span class="ps-eyebrow">OTORISASI PIMPINAN</span>
+                <h2>Verifikasi Profil Sekolah</h2>
+                <p>Periksa kelengkapan dan kebenaran data sebelum menyetujuinya.</p>
+            </div>
+        </div>
+
+        <div class="ps-verification-body">
+            <div class="ps-verification-status">
+                <span>Status saat ini</span>
+                <strong>{{ status }}</strong>
+                {% if profil and profil.tanggal_verifikasi %}
+                    <small>
+                        Terakhir diverifikasi:
+                        {{ profil.tanggal_verifikasi.strftime('%d %B %Y, %H:%M') }}
+                    </small>
+                {% endif %}
+            </div>
+
+            {% if profil and status == 'Menunggu Verifikasi' %}
+                <form method="POST"
+                      action="{{ url_for('profil_sekolah.verifikasi') }}"
+                      class="ps-verification-form">
+
+                    <div class="ps-field">
+                        <label>Catatan Verifikasi</label>
+                        <textarea name="catatan_verifikasi" rows="2"
+                                  placeholder="Berikan catatan jika ada hal yang perlu diperhatikan..."></textarea>
+                    </div>
+
+                    <div class="ps-verification-actions">
+                        <button type="submit" name="keputusan"
+                                value="Perlu Perbaikan"
+                                class="ps-btn-revision"
+                                onclick="return confirm('Kembalikan profil untuk diperbaiki?')">
+                            <i class="fas fa-rotate-left"></i>
+                            Perlu Perbaikan
+                        </button>
+
+                        <button type="submit" name="keputusan"
+                                value="Disetujui"
+                                class="ps-btn-approve"
+                                onclick="return confirm('Setujui dan verifikasi profil sekolah ini?')">
+                            <i class="fas fa-check"></i>
+                            Setujui Profil
+                        </button>
+                    </div>
+                </form>
+            {% elif not profil %}
+                <div class="ps-verification-notice">
+                    Profil sekolah belum dibuat oleh Tata Usaha.
+                </div>
+            {% elif status == 'Disetujui' %}
+                <div class="ps-verification-notice ps-notice-success">
+                    <i class="fas fa-check-circle"></i>
+                    Profil sekolah telah disetujui.
+                </div>
+            {% elif status == 'Perlu Perbaikan' %}
+                <div class="ps-verification-notice ps-notice-warning">
+                    <i class="fas fa-exclamation-circle"></i>
+                    Profil dikembalikan untuk diperbaiki oleh Tata Usaha.
+                    {% if profil.catatan_verifikasi %}
+                        <br><strong>Catatan:</strong> {{ profil.catatan_verifikasi }}
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </section>
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/sections/tu/profil_sekolah.js') }}"
+        data-spa-page-script></script>
+{% endblock %}

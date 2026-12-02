@@ -1,0 +1,906 @@
+
+/* =========================================================
+   INPUT NILAI — PREMIUM ACADEMIC WORKSPACE
+   DETAIL PENILAIAN TERPADU
+========================================================= */
+
+.nilai-detail-page {
+    --nilai-emerald: #047857;
+    --nilai-emerald-dark: #064e3b;
+    --nilai-emerald-soft: #ecfdf5;
+    --nilai-gold: #d6a84b;
+    --nilai-text: #172b26;
+    --nilai-muted: #71817c;
+    --nilai-border: #e7eeea;
+    --nilai-surface: #ffffff;
+
+    color: var(--nilai-text);
+}
+
+/* =========================================================
+   NAVIGATION
+========================================================= */
+
+.nilai-detail-navigation {
+    display: flex;
+    align-items: center;
+    margin: 22px 0;
+}
+
+.nilai-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #52665e;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .25s ease;
+}
+
+.nilai-back-link i {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: #edf5f0;
+    color: var(--nilai-emerald);
+    transition: .25s ease;
+}
+
+.nilai-back-link:hover {
+    color: var(--nilai-emerald);
+}
+
+.nilai-back-link:hover i {
+    background: var(--nilai-emerald);
+    color: white;
+    transform: translateX(-3px);
+}
+
+
+/* =========================================================
+   ASSIGNMENT OVERVIEW
+========================================================= */
+
+.nilai-assignment-overview {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 25px 28px;
+    margin-bottom: 25px;
+    background: linear-gradient(120deg, #ffffff, #f5faf7);
+    border: 1px solid #e2ece6;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(16, 60, 42, .045);
+    overflow: hidden;
+}
+
+.nilai-assignment-overview::after {
+    content: "";
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    right: -75px;
+    top: -100px;
+    border-radius: 50%;
+    background: rgba(16, 185, 129, .055);
+    pointer-events: none;
+}
+
+.nilai-overview-icon {
+    flex: 0 0 62px;
+    width: 62px;
+    height: 62px;
+    display: grid;
+    place-items: center;
+    border-radius: 18px;
+    color: white;
+    font-size: 24px;
+    background: linear-gradient(145deg, #059669, #064e3b);
+    box-shadow: 0 8px 18px rgba(4, 120, 87, .20);
+}
+
+.nilai-overview-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.nilai-overview-label {
+    display: block;
+    margin-bottom: 5px;
+    color: #87958f;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.nilai-overview-info h2 {
+    margin: 0;
+    color: #173c2e;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -.5px;
+}
+
+.nilai-overview-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 12px;
+}
+
+.nilai-overview-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #71817a;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.nilai-overview-meta i {
+    color: #0b9870;
+}
+
+.nilai-overview-status {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 13px;
+    border: 1px solid #d7eee2;
+    border-radius: 30px;
+    color: #08734f;
+    background: #effaf3;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    white-space: nowrap;
+}
+
+.nilai-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, .12);
+}
+
+
+/* =========================================================
+   COMPOSITION
+========================================================= */
+
+.nilai-composition {
+    padding: 25px;
+    margin-bottom: 25px;
+    background: white;
+    border: 1px solid var(--nilai-border);
+    border-radius: 20px;
+    box-shadow: 0 7px 25px rgba(16, 60, 42, .035);
+}
+
+.nilai-composition .nilai-section-header {
+    margin-bottom: 22px;
+}
+
+.nilai-composition .nilai-section-header h2,
+.nilai-table-heading h2 {
+    margin: 5px 0 7px;
+    color: #173c2e;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -.5px;
+}
+
+.nilai-composition .nilai-section-header p,
+.nilai-table-heading p {
+    margin: 0;
+    color: #84918b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.nilai-composition-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.nilai-composition-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 13px;
+    min-width: 0;
+    padding: 17px;
+    border: 1px solid #edf1ee;
+    border-radius: 15px;
+    background: #fcfdfc;
+    transition: .25s ease;
+}
+
+.nilai-composition-item:hover {
+    transform: translateY(-3px);
+    border-color: #cde9da;
+    box-shadow: 0 8px 20px rgba(16, 60, 42, .055);
+}
+
+.composition-icon {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    font-size: 15px;
+}
+
+.composition-icon.attendance {
+    color: #07845d;
+    background: #e7f8ef;
+}
+
+.composition-icon.participation {
+    color: #7654c5;
+    background: #f1ebff;
+}
+
+.composition-icon.task {
+    color: #d18a24;
+    background: #fff5df;
+}
+
+.composition-icon.uts {
+    color: #2875c7;
+    background: #eaf3ff;
+}
+
+.composition-icon.uas {
+    color: #c15d80;
+    background: #fff0f5;
+}
+
+.nilai-composition-item div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.nilai-composition-item div strong {
+    color: #29483b;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.nilai-composition-item div small {
+    color: #89958f;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.nilai-composition-item > b {
+    margin-top: auto;
+    color: #087b56;
+    font-size: 21px;
+    font-weight: 850;
+}
+
+.nilai-composition-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 18px;
+    padding: 15px 18px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #edf8f1, #f7fbf8);
+}
+
+.nilai-composition-total span {
+    color: #587066;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.nilai-composition-total strong {
+    color: #08734f;
+    font-size: 19px;
+    font-weight: 850;
+}
+
+
+/* =========================================================
+   TABLE SECTION
+========================================================= */
+
+.nilai-table-section {
+    padding: 25px;
+    margin-bottom: 25px;
+    background: white;
+    border: 1px solid var(--nilai-border);
+    border-radius: 20px;
+    box-shadow: 0 7px 25px rgba(16, 60, 42, .035);
+}
+
+.nilai-table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.nilai-table-counter {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 14px;
+    border-radius: 30px;
+    background: #eff8f2;
+    color: #08734f;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.nilai-table-counter i {
+    margin-right: 6px;
+}
+
+.nilai-table-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 14px 16px;
+    border: 1px solid #e9f0eb;
+    border-bottom: 0;
+    border-radius: 13px 13px 0 0;
+    background: #f9fbf9;
+}
+
+.nilai-table-information {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #71817a;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.nilai-info-dot {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: #d6a84b;
+}
+
+
+/* =========================================================
+   SAVE BUTTON
+========================================================= */
+
+.nilai-save-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 11px 17px;
+    border: 0;
+    border-radius: 11px;
+    color: white;
+    background: linear-gradient(135deg, #059669, #047857);
+    box-shadow: 0 5px 13px rgba(4, 120, 87, .17);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .25s ease;
+    white-space: nowrap;
+}
+
+.nilai-save-button:hover {
+    color: white;
+    background: linear-gradient(135deg, #047857, #064e3b);
+    box-shadow: 0 8px 18px rgba(4, 120, 87, .23);
+    transform: translateY(-2px);
+}
+
+.nilai-save-button:active {
+    transform: scale(.98);
+}
+
+
+/* =========================================================
+   TABLE SCROLL
+========================================================= */
+
+.nilai-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e9f0eb;
+    scrollbar-width: thin;
+    scrollbar-color: #b8cec0 #f1f5f2;
+}
+
+.nilai-table-scroll::-webkit-scrollbar {
+    height: 8px;
+}
+
+.nilai-table-scroll::-webkit-scrollbar-track {
+    background: #f1f5f2;
+}
+
+.nilai-table-scroll::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: #b8cec0;
+}
+
+.nilai-data-table {
+    width: 100%;
+    min-width: 1120px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 12px;
+}
+
+.nilai-data-table th {
+    padding: 15px 12px;
+    border-bottom: 1px solid #e4ece6;
+    color: #687d72;
+    background: #f5f9f6;
+    font-size: 10px;
+    font-weight: 850;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.nilai-data-table th span {
+    display: block;
+    color: #315b46;
+    font-size: 11px;
+}
+
+.nilai-data-table th small {
+    display: block;
+    margin-top: 4px;
+    color: #0a9267;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.nilai-data-table td {
+    height: 59px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #edf1ee;
+    color: #50635a;
+    text-align: center;
+    white-space: nowrap;
+    background: white;
+}
+
+.nilai-data-table tbody tr {
+    transition: background .2s ease;
+}
+
+.nilai-data-table tbody tr:hover td {
+    background: #f8fcf9;
+}
+
+.nilai-data-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.nilai-data-table .column-number {
+    width: 55px;
+    color: #96a39c;
+    font-weight: 700;
+}
+
+.nilai-data-table .column-identity {
+    min-width: 110px;
+    color: #718078;
+    font-size: 11px;
+}
+
+.nilai-data-table .column-name {
+    min-width: 210px;
+    text-align: left;
+}
+
+.nilai-data-table .column-name strong {
+    color: #29483b;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.nilai-data-table .column-auto {
+    min-width: 100px;
+    background: #fafcfb;
+}
+
+.nilai-data-table .column-input {
+    min-width: 105px;
+    background: #fffdf7;
+}
+
+.nilai-data-table .column-final {
+    min-width: 105px;
+    background: #f2faf5;
+}
+
+.nilai-data-table .column-status {
+    min-width: 125px;
+}
+
+
+/* =========================================================
+   AUTOMATIC VALUES
+========================================================= */
+
+.nilai-auto-value {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 49px;
+    padding: 7px 9px;
+    border: 1px solid #e6eee8;
+    border-radius: 8px;
+    color: #3c6952;
+    background: #f0f7f2;
+    font-size: 11px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.nilai-empty-value {
+    color: #bdc7c0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.nilai-final-value {
+    display: inline-block;
+    color: #08734f;
+    font-size: 15px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* =========================================================
+   INPUT UTS / UAS
+========================================================= */
+
+.nilai-input-field {
+    width: 75px;
+    height: 37px;
+    padding: 5px 8px;
+    border: 1px solid #eadfbf;
+    border-radius: 9px;
+    outline: none;
+    color: #76591f;
+    background: #fffefa;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    transition: .2s ease;
+}
+
+.nilai-input-field::placeholder {
+    color: #c9b98e;
+}
+
+.nilai-input-field:hover {
+    border-color: #d9bd79;
+}
+
+.nilai-input-field:focus {
+    border-color: #b68b35;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(214, 168, 75, .14);
+}
+
+.nilai-input-field:invalid {
+    border-color: #dc7777;
+    background: #fff8f8;
+}
+
+
+/* =========================================================
+   STATUS BADGES
+========================================================= */
+
+.nilai-status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 30px;
+    font-size: 9px;
+    font-weight: 850;
+}
+
+.nilai-status-badge.complete {
+    color: #08734f;
+    background: #e8f8ef;
+}
+
+.nilai-status-badge.incomplete {
+    color: #a57624;
+    background: #fff6e4;
+}
+
+
+/* =========================================================
+   TABLE FOOTER
+========================================================= */
+
+.nilai-table-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 15px 16px;
+    border: 1px solid #e9f0eb;
+    border-top: 0;
+    border-radius: 0 0 13px 13px;
+    background: #f9fbf9;
+}
+
+.nilai-footer-summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 17px;
+}
+
+.nilai-footer-summary span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #728179;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.nilai-footer-summary span:first-child i {
+    color: #0b9a6b;
+}
+
+.nilai-footer-summary span:last-child i {
+    color: #d6a84b;
+}
+
+
+/* =========================================================
+   SOURCE INFORMATION
+========================================================= */
+
+.nilai-source-information {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 19px 21px;
+    margin-bottom: 25px;
+    border: 1px solid #dcece2;
+    border-radius: 15px;
+    background: linear-gradient(110deg, #f1faf4, #fbfdfb);
+}
+
+.nilai-source-icon {
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    color: #07845d;
+    background: #dcf4e5;
+    font-size: 16px;
+}
+
+.nilai-source-information strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #24543c;
+    font-size: 12px;
+    font-weight: 850;
+}
+
+.nilai-source-information p {
+    margin: 0;
+    color: #71877a;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+
+/* =========================================================
+   RESPONSIVE TABLET
+========================================================= */
+
+@media (max-width: 1100px) {
+
+    .nilai-composition-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE MOBILE
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .nilai-detail-navigation {
+        margin: 16px 0;
+    }
+
+    .nilai-assignment-overview {
+        flex-wrap: wrap;
+        gap: 14px;
+        padding: 19px;
+        border-radius: 16px;
+    }
+
+    .nilai-overview-icon {
+        width: 49px;
+        height: 49px;
+        flex-basis: 49px;
+        border-radius: 14px;
+        font-size: 19px;
+    }
+
+    .nilai-overview-info h2 {
+        font-size: 18px;
+    }
+
+    .nilai-overview-meta {
+        gap: 10px 14px;
+    }
+
+    .nilai-overview-status {
+        margin-left: 63px;
+    }
+
+    .nilai-composition,
+    .nilai-table-section {
+        padding: 17px;
+        border-radius: 16px;
+    }
+
+    .nilai-composition-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .nilai-composition-item {
+        padding: 13px;
+        gap: 10px;
+    }
+
+    .nilai-composition-item > b {
+        font-size: 18px;
+    }
+
+    .nilai-table-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .nilai-table-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .nilai-table-toolbar .nilai-save-button {
+        width: 100%;
+    }
+
+    .nilai-table-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .nilai-table-footer .nilai-save-button {
+        width: 100%;
+    }
+
+    .nilai-footer-summary {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 9px;
+    }
+
+    .nilai-source-information {
+        padding: 15px;
+    }
+
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 420px) {
+
+    .nilai-composition-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .nilai-composition-item div strong {
+        font-size: 12px;
+    }
+
+    .nilai-composition-item div small {
+        font-size: 9px;
+    }
+
+    .nilai-overview-status {
+        margin-left: 0;
+    }
+
+}
+/* =====================================================
+   PEMETAAN TUJUAN PEMBELAJARAN
+===================================================== */
+
+.nilai-composition-tp {
+    align-items: flex-start;
+}
+
+.nilai-composition-tp-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    min-width: 0;
+    flex: 1;
+}
+
+.nilai-composition-tp-info strong {
+    font-size: 14px;
+    font-weight: 750;
+}
+
+.nilai-composition-tp-info small {
+    font-size: 11px;
+    color: #8491a5;
+}
+
+.nilai-tp-manage-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 5px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(37, 99, 235, 0.08);
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.nilai-tp-manage-link:hover {
+    background: #2563eb;
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.nilai-composition-tp > b {
+    flex-shrink: 0;
+}

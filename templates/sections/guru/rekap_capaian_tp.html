@@ -1,0 +1,265 @@
+
+{% extends "layout.html" %}
+
+{% block title %}Rekap Capaian TP{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/jabatan/guru/rekap_capaian_tp.css') }}">
+
+<div class="rcp-page">
+
+    <!-- HERO -->
+    <section class="rcp-hero">
+        <div class="rcp-hero-content">
+            <div class="rcp-eyebrow">
+                <i class="fas fa-chart-line"></i>
+                LEARNING OUTCOME MANAGEMENT
+            </div>
+
+            <h1>Rekap Capaian TP</h1>
+
+            <p>
+                Pantau perkembangan ketercapaian tujuan pembelajaran
+                seluruh siswa berdasarkan hasil penilaian.
+            </p>
+
+            <div class="rcp-hero-meta">
+                <span>
+                    <i class="fas fa-book"></i>
+                    {{ penugasan.mata_pelajaran.nama }}
+                </span>
+                <span>
+                    <i class="fas fa-users"></i>
+                    {{ penugasan.kelas.nama }}
+                </span>
+                <span>
+                    <i class="fas fa-calendar"></i>
+                    {{ tahun_aktif.nama if tahun_aktif.nama is defined else tahun_aktif.kode }}
+                </span>
+            </div>
+        </div>
+
+        <div class="rcp-hero-icon">
+            <i class="fas fa-bullseye"></i>
+        </div>
+    </section>
+
+    <!-- STATISTIK -->
+    
+    <section class="rcp-stats">
+
+        <div class="rcp-stat-card">
+            <div class="rcp-stat-icon blue">
+                <i class="fas fa-bullseye"></i>
+            </div>
+            <div>
+                <span>Total TP</span>
+                <strong>{{ total_tp }}</strong>
+                <small>Tujuan pembelajaran</small>
+            </div>
+        </div>
+
+        <div class="rcp-stat-card">
+            <div class="rcp-stat-icon purple">
+                <i class="fas fa-users"></i>
+            </div>
+            <div>
+                <span>Total Siswa</span>
+                <strong>{{ total_siswa }}</strong>
+                <small>Siswa dalam kelas</small>
+            </div>
+        </div>
+
+        <div class="rcp-stat-card">
+            <div class="rcp-stat-icon green">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div>
+                <span>Sudah Dinilai</span>
+                <strong>{{ total_capaian_dinilai }}</strong>
+                <small>Data capaian terisi</small>
+            </div>
+        </div>
+
+        <div class="rcp-stat-card">
+            <div class="rcp-stat-icon orange">
+                <i class="fas fa-hourglass-half"></i>
+            </div>
+            <div>
+                <span>Belum Dinilai</span>
+                <strong>{{ (total_siswa * total_tp) - total_capaian_dinilai }}</strong>
+                <small>Data capaian belum terbentuk</small>
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- DAFTAR TP -->
+    <section class="rcp-panel">
+
+        <div class="rcp-panel-heading">
+            <div>
+                <h2>Daftar Tujuan Pembelajaran</h2>
+                <p>Ringkasan hasil ketercapaian setiap TP.</p>
+            </div>
+
+            <span class="rcp-count">
+                {{ total_tp }} TP
+            </span>
+        </div>
+
+        {% if rekap_tp %}
+
+        <div class="rcp-tp-list">
+
+            {% for item in rekap_tp %}
+
+            <article class="rcp-tp-card">
+
+                <div class="rcp-tp-top">
+                    <div class="rcp-tp-number">
+                        TP {{ item.tp.urutan }}
+                    </div>
+
+                    <div class="rcp-tp-status">
+                        {% if item.total_belum_dinilai == 0 and item.total_siswa > 0 %}
+                            <span class="complete">
+                                <i class="fas fa-check-circle"></i>
+                                Lengkap
+                            </span>
+                        {% elif item.total_dinilai > 0 %}
+                            <span class="progress">
+                                <i class="fas fa-spinner"></i>
+                                Dalam Proses
+                            </span>
+                        {% else %}
+                            <span class="pending">
+                                <i class="fas fa-hourglass-half"></i>
+                                Belum Dinilai
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <h3>{{ item.tp.tujuan }}</h3>
+
+                {% if item.tp.deskripsi %}
+                <p class="rcp-tp-description">
+                    {{ item.tp.deskripsi }}
+                </p>
+                {% endif %}
+
+                <div class="rcp-progress-info">
+                    <span>Progres penilaian</span>
+                    <strong>{{ item.persentase_dinilai }}%</strong>
+                </div>
+
+                <div class="rcp-progress-track">
+                    <div class="rcp-progress-fill"
+                         style="width: {{ item.persentase_dinilai }}%">
+                    </div>
+                </div>
+
+                
+                <div class="rcp-tp-metrics">
+
+                    <div>
+                        <strong>{{ item.total_dinilai }}</strong>
+                        <span>Sudah dinilai</span>
+                    </div>
+
+                    <div>
+                        <strong>{{ item.total_belum_dinilai }}</strong>
+                        <span>Belum dinilai</span>
+                    </div>
+
+                    {% for kategori in item.statistik_kategori %}
+                    <div>
+                        <strong>{{ kategori.jumlah }}</strong>
+                        <span>{{ kategori.nama_kategori }}</span>
+                    </div>
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="rcp-tp-footer">
+                    <div class="rcp-category-summary">
+
+                        {% if item.statistik_kategori %}
+
+                            {% for kategori in item.statistik_kategori %}
+
+                            <span>
+                                <i class="fas fa-chart-pie"></i>
+                                {{ kategori.nama_kategori }}:
+                                <strong>{{ kategori.jumlah }}</strong> siswa
+                            </span>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <span>
+                                <i class="fas fa-info-circle"></i>
+                                Rentang kategori belum dikonfigurasi.
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+                    <a href="{{ url_for(
+                        'rekap_capaian_tp.detail',
+                        penugasan_id=penugasan.id,
+                        tp_id=item.tp.id
+                    ) }}" class="rcp-detail-btn">
+                        Lihat Detail
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="rcp-empty">
+            <div class="rcp-empty-icon">
+                <i class="fas fa-bullseye"></i>
+            </div>
+            <h3>Belum Ada Tujuan Pembelajaran</h3>
+            <p>
+                Tambahkan TP terlebih dahulu agar rekap capaian
+                pembelajaran dapat ditampilkan.
+            </p>
+            <a href="{{ url_for(
+                'kelola_tp.kelola_tp',
+                penugasan_id=penugasan.id
+            ) }}">
+                Kelola TP
+            </a>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+    <div class="rcp-back">
+        <a href="{{ url_for(
+            'kelola_tp.kelola_tp',
+            penugasan_id=penugasan.id
+        ) }}">
+            <i class="fas fa-arrow-left"></i>
+            Kembali ke Kelola TP
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

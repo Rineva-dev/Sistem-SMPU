@@ -1,0 +1,195 @@
+
+<div class="pk-anggota-content">
+
+    <!-- Judul halaman konten -->
+    <div class="pka-content-heading">
+        <div>
+            <span>MEMBER DIRECTORY</span>
+            <h2>Daftar Anggota</h2>
+            <p>
+                Peserta didik yang telah ditetapkan oleh Admin atau Tata Usaha.
+                Data ini hanya dapat dikelola melalui menu Data Ekskul.
+            </p>
+        </div>
+
+        <div class="pka-member-count">
+            <i class="fas fa-users"></i>
+            {{ total_anggota }} Peserta
+        </div>
+    </div>
+
+    <!-- Statistik -->
+    <section class="pka-overview">
+
+        <div class="pka-stat">
+            <div class="pka-stat-icon emerald">
+                <i class="fas fa-users"></i>
+            </div>
+            <div>
+                <small>Total Anggota</small>
+                <strong>{{ total_anggota }}</strong>
+                <span>Peserta terdaftar</span>
+            </div>
+        </div>
+
+        <div class="pka-stat">
+            <div class="pka-stat-icon gold">
+                <i class="fas fa-school"></i>
+            </div>
+            <div>
+                <small>Jumlah Kelas</small>
+                <strong>{{ total_kelas }}</strong>
+                <span>Kelas yang terwakili</span>
+            </div>
+        </div>
+
+        <div class="pka-stat">
+            <div class="pka-stat-icon blue">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div>
+                <small>Tahun Pelajaran</small>
+                <strong class="pka-stat-year">{{ kode_tahun_pelajaran }}</strong>
+                <span>{{ tahun_ajaran }} · {{ semester }}</span>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Toolbar -->
+    <section class="pka-toolbar">
+        <div class="pka-toolbar-heading">
+            <h3>Peserta Didik</h3>
+            <p>Daftar anggota berdasarkan penetapan Admin/TU.</p>
+        </div>
+
+        <div class="pka-search">
+            <i class="fas fa-search"></i>
+            <input type="search"
+                   id="pkaSearch"
+                   placeholder="Cari nama, NISN, atau kelas..."
+                   autocomplete="off">
+        </div>
+    </section>
+
+    <!-- Informasi status -->
+    <section class="pka-selection-bar">
+        <div class="pka-selection-info">
+            <span class="pka-selection-check">
+                <i class="fas fa-shield-halved"></i>
+            </span>
+            <div>
+                <strong>Data anggota resmi</strong>
+                <small>
+                    Pengaturan anggota dilakukan melalui menu Data Ekskul oleh Admin/TU.
+                </small>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tabel anggota -->
+    <section class="pka-table-card">
+
+        <div class="pka-table-wrap">
+            <table class="pka-table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Peserta Didik</th>
+                        <th>NISN</th>
+                        <th>Kelas</th>
+                        <th>Rombel</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="pkaTableBody">
+
+                    {% for siswa in daftar_anggota %}
+                    <tr class="pka-student-row"
+                        data-search="{{ (siswa.nama ~ ' ' ~ (siswa.nisn or '') ~ ' ' ~ (siswa.kelas or '') ~ ' ' ~ (siswa.rombel or '')) | lower }}">
+
+                        <td class="pka-number">{{ loop.index }}</td>
+
+                        <td>
+                            <div class="pka-student">
+                                <div class="pka-avatar">
+                                    {{ siswa.nama[:1] | upper }}
+                                </div>
+                                <strong>{{ siswa.nama }}</strong>
+                            </div>
+                        </td>
+
+                        <td class="pka-muted">{{ siswa.nisn or '-' }}</td>
+
+                        <td>
+                            <span class="pka-class">
+                                {{ siswa.kelas or '-' }}
+                            </span>
+                        </td>
+
+                        <td>{{ siswa.rombel or '-' }}</td>
+
+                        <td>
+                            <span class="pka-status selected">
+                                <i class="fas fa-check-circle"></i>
+                                Terdaftar
+                            </span>
+                        </td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="pka-empty">
+                            <i class="fas fa-user-group"></i>
+                            <strong>Belum ada anggota</strong>
+                            <span>
+                                Admin atau Tata Usaha belum menetapkan
+                                peserta untuk kegiatan ini.
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+            <div class="pka-no-result" id="pkaNoResult" hidden>
+                <i class="fas fa-magnifying-glass"></i>
+                <strong>Peserta tidak ditemukan</strong>
+                <span>Coba gunakan kata kunci pencarian lain.</span>
+            </div>
+        </div>
+
+        <footer class="pka-table-footer">
+            <span>
+                Menampilkan
+                <strong id="pkaVisibleCount">{{ total_anggota }}</strong>
+                dari {{ total_anggota }} anggota
+            </span>
+            <span>{{ tahun_ajaran }}</span>
+        </footer>
+
+    </section>
+
+    <!-- Sebaran kelas -->
+    <section class="pka-class-summary">
+        <h3>
+            <i class="fas fa-chart-pie"></i>
+            Sebaran Anggota per Kelas
+        </h3>
+
+        <div class="pka-class-grid">
+            {% for kelas, jumlah in rekap_kelas.items() %}
+            <div class="pka-class-card">
+                <span>{{ kelas }}</span>
+                <strong>{{ jumlah }}</strong>
+                <small>Peserta</small>
+            </div>
+            {% else %}
+            <p>Belum ada data sebaran kelas.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>

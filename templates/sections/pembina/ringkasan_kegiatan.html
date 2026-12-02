@@ -1,0 +1,155 @@
+
+<div class="pk-detail-section-title">
+    <div>
+        <span>ACTIVITY OVERVIEW</span>
+        <h2>Ringkasan Kegiatan</h2>
+        <p>Pantau perkembangan program ekstrakurikuler Anda.</p>
+    </div>
+
+    <div class="pk-detail-status">
+        <span></span>
+        Program binaan
+    </div>
+</div>
+
+<section class="pk-detail-stats">
+
+    <article class="pk-detail-stat">
+        <div class="pk-detail-stat-icon green">
+            <i class="fas fa-users"></i>
+        </div>
+        <span>Total Peserta</span>
+        <strong>{{ total_peserta }}</strong>
+        <small>Peserta terdaftar</small>
+    </article>
+
+    <article class="pk-detail-stat">
+        <div class="pk-detail-stat-icon gold">
+            <i class="fas fa-book-open"></i>
+        </div>
+        <span>Jurnal Kegiatan</span>
+        <strong>{{ total_jurnal }}</strong>
+        <small>Jurnal tercatat</small>
+    </article>
+
+    <article class="pk-detail-stat">
+        <div class="pk-detail-stat-icon blue">
+            <i class="fas fa-user-check"></i>
+        </div>
+        <span>Kehadiran</span>
+        <strong>{{ persentase_hadir }}%</strong>
+        <small>Dari seluruh catatan absensi</small>
+    </article>
+
+    <article class="pk-detail-stat">
+        <div class="pk-detail-stat-icon purple">
+            <i class="fas fa-award"></i>
+        </div>
+        <span>Penilaian</span>
+        <strong>{{ total_penilaian }}</strong>
+        <small>{{ penilaian_disahkan }} disahkan · {{ penilaian_draft }} draft</small>
+    </article>
+
+</section>
+
+<!-- Rekap Kehadiran -->
+<section class="pk-detail-panel">
+    <div class="pk-panel-heading">
+        <div>
+            <span>ATTENDANCE INSIGHT</span>
+            <h3>Rekap Kehadiran</h3>
+        </div>
+        <i class="fas fa-chart-pie"></i>
+    </div>
+
+    <div class="pk-attendance-grid">
+        <div class="pk-attendance-item">
+            <span class="dot hadir"></span>
+            <div>
+                <strong>{{ rekap_absensi.hadir }}</strong>
+                <small>Hadir</small>
+            </div>
+        </div>
+
+        <div class="pk-attendance-item">
+            <span class="dot sakit"></span>
+            <div>
+                <strong>{{ rekap_absensi.sakit }}</strong>
+                <small>Sakit</small>
+            </div>
+        </div>
+
+        <div class="pk-attendance-item">
+            <span class="dot izin"></span>
+            <div>
+                <strong>{{ rekap_absensi.izin }}</strong>
+                <small>Izin</small>
+            </div>
+        </div>
+
+        <div class="pk-attendance-item">
+            <span class="dot alpha"></span>
+            <div>
+                <strong>{{ rekap_absensi.alpha }}</strong>
+                <small>Alpha</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="pk-attendance-progress">
+        <div>
+            <span>Persentase kehadiran</span>
+            <strong>{{ persentase_hadir }}%</strong>
+        </div>
+        <div class="pk-progress-track">
+            <div style="width: {{ persentase_hadir }}%"></div>
+        </div>
+    </div>
+</section>
+
+<!-- Jurnal Terbaru -->
+<section class="pk-detail-panel pk-journal-panel">
+    <div class="pk-panel-heading">
+        <div>
+            <span>RECENT ACTIVITIES</span>
+            <h3>Jurnal Terbaru</h3>
+        </div>
+        <i class="fas fa-clock-rotate-left"></i>
+    </div>
+
+    {% if jurnal_terbaru %}
+        <div class="pk-journal-list">
+            {% for jurnal in jurnal_terbaru %}
+            <article class="pk-journal-row">
+                <div class="pk-journal-date">
+                    <strong>{{ jurnal.tanggal_kegiatan.strftime('%d') }}</strong>
+                    <span>{{ jurnal.tanggal_kegiatan.strftime('%b %Y') }}</span>
+                </div>
+
+                <div class="pk-journal-content">
+                    <strong>
+                        {{ jurnal.uraian_kegiatan|truncate(100, True, '...') }}
+                    </strong>
+                    <span>
+                        {{ jurnal.waktu_mulai or '--:--' }}
+                        {% if jurnal.waktu_selesai %}
+                            – {{ jurnal.waktu_selesai }}
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="pk-journal-attendance">
+                    <i class="fas fa-users"></i>
+                    {{ jurnal.jumlah_hadir or 0 }} hadir
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="pk-journal-empty">
+            <i class="fas fa-book-open"></i>
+            <strong>Belum ada jurnal kegiatan</strong>
+            <span>Jurnal kegiatan yang dicatat akan muncul di sini.</span>
+        </div>
+    {% endif %}
+</section>

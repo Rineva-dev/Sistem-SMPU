@@ -1,0 +1,154 @@
+
+{% extends "layout.html" %}
+
+{% block title %}{{ ekskul.nama }} | Ruang Pembina{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+        href="{{ url_for('static', filename='css/jabatan/pembina/detail_kegiatan.css') }}"
+        data-spa-page-style>
+
+<link rel="stylesheet"
+        href="{{ url_for('static', filename='css/jabatan/pembina/anggota_kegiatan.css') }}"
+        data-spa-page-style>
+
+<link rel="stylesheet"
+        href="{{ url_for('static', filename='css/jabatan/pembina/penilaian_ekskul.css') }}"
+        data-spa-page-style>
+
+<link rel="stylesheet"
+        href="{{ url_for('static', filename='css/jabatan/pembina/rekap_penilaian_ekskul.css') }}"
+        data-spa-page-style>
+{% endblock %}
+
+{% block content %}
+<div class="pk-detail-page">
+
+    <!-- Breadcrumb -->
+    <div class="pk-detail-breadcrumb">
+        <a href="{{ url_for('dashboard_ekskul.kegiatan_binaan') }}">
+            <i class="fas fa-arrow-left"></i>
+            Kegiatan Binaan
+        </a>
+        <i class="fas fa-chevron-right"></i>
+        <span>{{ ekskul.nama }}</span>
+    </div>
+
+    <!-- Header tetap -->
+    <header class="pk-detail-header">
+        <div class="pk-detail-heading">
+            <span class="pk-detail-eyebrow">
+                <span></span>
+                RUANG PENGELOLAAN EKSTRAKURIKULER
+            </span>
+
+            <h1>{{ ekskul.nama }}<span>.</span></h1>
+
+            <p>
+                {{ ekskul.keterangan or
+                   'Ruang pengelolaan kegiatan, peserta, jurnal, kehadiran, dan penilaian ekstrakurikuler.' }}
+            </p>
+
+            <div class="pk-detail-tags">
+                <span>
+                    <i class="fas fa-user-tie"></i>
+                    {{ nama_guru }}
+                </span>
+                <span>
+                    <i class="far fa-calendar-alt"></i>
+                    {{ tahun_ajaran }} · {{ semester }}
+                </span>
+            </div>
+        </div>
+
+        <div class="pk-detail-emblem">
+            <div class="pk-emblem-ring"></div>
+            <div class="pk-emblem-inner">
+                <i class="fas fa-futbol"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigasi tetap -->
+    <nav class="pk-local-nav" id="pkLocalNav"
+         aria-label="Navigasi kegiatan">
+
+        <a href="{{ url_for('dashboard_ekskul.detail_kegiatan', ekskul_id=ekskul.id) }}"
+            class="pk-local-nav-item active"
+            data-page="ringkasan"
+            data-no-spa
+            data-url="{{ url_for('dashboard_ekskul.detail_kegiatan', ekskul_id=ekskul.id) }}">
+            <i class="fas fa-grid-2"></i>
+            <span>Ringkasan</span>
+        </a>
+
+        <a href="{{ url_for('dashboard_ekskul.anggota_kegiatan', ekskul_id=ekskul.id) }}"
+            class="pk-local-nav-item"
+            data-page="anggota_kegiatan"
+            data-no-spa
+            data-url="{{ url_for('dashboard_ekskul.anggota_kegiatan', ekskul_id=ekskul.id) }}">
+            <i class="fas fa-users"></i>
+            <span>Anggota</span>
+        </a>
+
+        <span class="pk-nav-disabled">
+            <i class="fas fa-calendar-days"></i>
+            <span>Jadwal Kegiatan</span>
+            <small>Segera</small>
+        </span>
+
+        <span class="pk-nav-disabled">
+            <i class="fas fa-book-open"></i>
+            <span>Jurnal Kegiatan</span>
+            <small>Segera</small>
+        </span>
+
+        <span class="pk-nav-disabled">
+            <i class="fas fa-clipboard-check"></i>
+            <span>Absensi</span>
+            <small>Segera</small>
+        </span>
+
+        <a href="{{ url_for('dashboard_ekskul.penilaian_ekskul', ekskul_id=ekskul.id) }}"
+            class="pk-local-nav-item"
+            data-page="penilaian_ekskul"
+            data-no-spa
+            data-url="{{ url_for('dashboard_ekskul.penilaian_ekskul', ekskul_id=ekskul.id) }}">
+            <i class="fas fa-graduation-cap"></i>
+            <span>Penilaian</span>
+        </a>
+
+        <a href="{{ url_for('dashboard_ekskul.rekap_penilaian_ekskul', ekskul_id=ekskul.id) }}"
+            class="pk-local-nav-item"
+            data-page="rekap_penilaian_ekskul"
+            data-no-spa
+            data-url="{{ url_for('dashboard_ekskul.rekap_penilaian_ekskul', ekskul_id=ekskul.id) }}">
+            <i class="fas fa-chart-column"></i>
+            <span>Rekap Penilaian</span>
+        </a>
+
+    </nav>
+
+    <!-- Hanya bagian ini yang berganti -->
+    <main id="pkDetailContent"
+          data-default-url="{{ url_for('dashboard_ekskul.detail_kegiatan', ekskul_id=ekskul.id) }}"
+          aria-live="polite">
+
+        {% include 'sections/pembina/ringkasan_kegiatan.html' %}
+
+    </main>
+
+    <!-- Footer tetap -->
+    <footer class="pk-detail-footer">
+        <span>SMPU HAMZANWADI</span>
+        <span>Ruang Pengelolaan Ekstrakurikuler</span>
+    </footer>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/sections/pembina/navigasi_kegiatan.js') }}"
+        defer
+        data-spa-page-script></script>
+{% endblock %}

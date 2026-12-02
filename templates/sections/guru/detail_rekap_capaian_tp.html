@@ -1,0 +1,291 @@
+
+{% extends "layout.html" %}
+
+{% block title %}Detail Capaian TP{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/jabatan/guru/detail_rekap_capaian_tp.css') }}">
+
+<div class="drc-page">
+
+    <!-- HERO -->
+    <section class="drc-hero">
+        <div class="drc-hero-main">
+            <div class="drc-eyebrow">
+                <i class="fas fa-graduation-cap"></i>
+                STUDENT LEARNING OUTCOMES
+            </div>
+
+            <h1>Detail Capaian TP</h1>
+
+            <p>
+                Pantau hasil penilaian dan perkembangan ketercapaian
+                setiap siswa pada tujuan pembelajaran ini.
+            </p>
+
+            <div class="drc-meta">
+                <span><i class="fas fa-book"></i>
+                    {{ penugasan.mata_pelajaran.nama }}</span>
+                <span><i class="fas fa-users"></i>
+                    {{ penugasan.kelas.nama }}</span>
+            </div>
+        </div>
+
+        <div class="drc-hero-icon">
+            <i class="fas fa-bullseye"></i>
+        </div>
+    </section>
+
+    <!-- TP INFORMATION -->
+    <section class="drc-tp-info">
+        <div class="drc-tp-label">
+            <span>TP {{ tp.urutan }}</span>
+            <span class="drc-tp-active">
+                <i class="fas fa-circle"></i>
+                {{ 'Aktif' if tp.status == 'aktif' else 'Nonaktif' }}
+            </span>
+        </div>
+
+        <h2>{{ tp.tujuan }}</h2>
+
+        {% if tp.deskripsi %}
+        <p>{{ tp.deskripsi }}</p>
+        {% endif %}
+    </section>
+
+    <!-- STUDENT LIST -->
+    <section class="drc-panel">
+
+        <div class="drc-panel-heading">
+            <div>
+                <h2>Rekap Capaian Siswa</h2>
+                <p>
+                    Hasil perhitungan berdasarkan seluruh penilaian
+                    yang terhubung dengan TP ini.
+                </p>
+            </div>
+
+            <div class="drc-total">
+                {{ daftar_siswa|length }} Siswa
+            </div>
+        </div>
+
+        <div class="drc-student-list">
+
+            {% for siswa in daftar_siswa %}
+            {% set hasil = rekap_siswa.get(siswa.id) %}
+
+            <article class="drc-student-card">
+
+                <div class="drc-student-header">
+
+                    <div class="drc-student-identity">
+                        <div class="drc-avatar">
+                            {{ siswa.nama[:1]|upper }}
+                        </div>
+
+                        <div>
+                            <h3>{{ siswa.nama }}</h3>
+                            <span>
+                                NISN: {{ siswa.nisn or '-' }}
+                            </span>
+                        </div>
+                    </div>
+
+                    
+                    {% if hasil and hasil.capaian and hasil.capaian.nilai_rata_rata is not none %}
+                        <span class="drc-verification approved">
+                            <i class="fas fa-chart-line"></i>
+                            Rekap Otomatis
+                        </span>
+                    {% else %}
+                        <span class="drc-verification empty">
+                            <i class="fas fa-hourglass-half"></i>
+                            Belum Dinilai
+                        </span>
+                    {% endif %}
+
+
+                </div>
+
+                <div class="drc-result">
+
+                    <!-- RATA-RATA -->
+                    <div class="drc-score">
+                        <span>Rata-rata TP</span>
+
+                        <strong>
+                            {% if hasil and hasil.capaian and hasil.capaian.nilai_rata_rata is not none %}
+                                {{ "%.2f"|format(hasil.capaian.nilai_rata_rata|float) }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </strong>
+
+                        <small>
+                            {{ hasil.capaian.jumlah_penilaian if hasil and hasil.capaian else 0 }}
+                            penilaian
+                        </small>
+                    </div>
+
+                    <!-- KATEGORI -->
+                    <div class="drc-category">
+                        <span>Kategori Ketercapaian</span>
+
+                        {% if hasil and hasil.kategori_capaian %}
+                            <strong>{{ hasil.kategori_capaian }}</strong>
+                        {% else %}
+                            <strong class="muted">Belum tersedia</strong>
+                        {% endif %}
+                    </div>
+
+                    <!-- BUKTI PENILAIAN -->
+                    <div class="drc-status">
+                        <span>Bukti Penilaian</span>
+
+                        <strong>
+                            {{ hasil.total_bukti_terisi if hasil else 0 }}
+                            / {{ hasil.total_bukti if hasil else 0 }}
+                        </strong>
+
+                        <small>Penilaian sudah diisi</small>
+                    </div>
+
+                </div>
+
+                <!-- EVIDENCE -->
+                <div class="drc-evidence">
+
+                    <div class="drc-evidence-heading">
+                        <h4>
+                            <i class="fas fa-clipboard-list"></i>
+                            Bukti Penilaian
+                        </h4>
+
+                        <span>
+                            {{ hasil.total_bukti_terisi if hasil else 0 }}
+                            / {{ hasil.total_bukti if hasil else 0 }} Terisi
+                        </span>
+                    </div>
+
+                    
+                    {% if hasil and hasil.daftar_nilai %}
+
+                    <div class="drc-evidence-list">
+
+                        {% for nilai in hasil.daftar_nilai %}
+
+                        <div class="drc-evidence-item {% if not nilai.sudah_dinilai %}drc-evidence-missing{% endif %}">
+
+                            <div class="drc-evidence-icon">
+                                {% if nilai.sudah_dinilai %}
+                                    <i class="fas fa-file-alt"></i>
+                                {% else %}
+                                    <i class="fas fa-exclamation-circle"></i>
+                                {% endif %}
+                            </div>
+
+                            <div class="drc-evidence-info">
+                                <strong>{{ nilai.nama_penilaian }}</strong>
+
+                                <span>
+                                    {{ nilai.jenis_penilaian }}
+                                    {% if nilai.tanggal %}
+                                        · {{ nilai.tanggal.strftime('%d/%m/%Y') }}
+                                    {% endif %}
+                                </span>
+
+                                {% if nilai.sudah_dinilai and nilai.catatan %}
+                                    <p>{{ nilai.catatan }}</p>
+                                {% elif not nilai.sudah_dinilai %}
+                                    <p class="drc-missing-label">
+                                        {% if nilai.status_penilaian == 'ditutup' %}
+                                            Penilaian sudah ditutup, tetapi nilai siswa belum diisi.
+                                        {% else %}
+                                            Nilai siswa belum diinput.
+                                        {% endif %}
+                                    </p>
+                                {% endif %}
+                            </div>
+
+                            <div class="drc-evidence-action">
+
+                                {% if nilai.sudah_dinilai %}
+
+                                    <strong class="drc-evidence-score">
+                                        {{ "%.2f"|format(nilai.nilai|float) }}
+                                    </strong>
+
+                                {% else %}
+
+                                    <span class="drc-missing-badge">
+                                        Belum Dinilai
+                                    </span>
+
+                                    {% if nilai.bisa_input %}
+                                        <a href="{{ url_for(
+                                            'kelola_tp.input_nilai_tp',
+                                            penugasan_id=penugasan.id,
+                                            penilaian_id=nilai.penilaian_id,
+                                            tp_id=tp.id
+                                        ) }}" class="drc-input-missing-btn">
+                                            <i class="fas fa-pen"></i>
+                                            Input Nilai
+                                        </a>
+                                    {% else %}
+                                        <span class="drc-closed-label">
+                                            <i class="fas fa-lock"></i>
+                                            Sudah Ditutup
+                                        </span>
+                                    {% endif %}
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    {% else %}
+
+                    <div class="drc-no-evidence">
+                        Belum ada penilaian aktif atau ditutup yang dipetakan ke TP ini.
+                    </div>
+
+                    {% endif %}
+
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+            {% if not daftar_siswa %}
+            <div class="drc-empty">
+                Belum ada siswa pada kelas ini.
+            </div>
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    <div class="drc-back">
+        <a href="{{ url_for(
+            'rekap_capaian_tp.index',
+            penugasan_id=penugasan.id
+        ) }}">
+            <i class="fas fa-arrow-left"></i>
+            Kembali ke Rekap Capaian TP
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

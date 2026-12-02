@@ -10,7 +10,6 @@ import uuid
 # ✅ Inisialisasi database
 db = SQLAlchemy()
 
-
 class Guru(db.Model):
     __tablename__ = 'guru'
 
@@ -129,7 +128,6 @@ class PenandatanganSurat(db.Model):
     surat = db.relationship('SuratKeluar', back_populates='daftar_penandatangan')
     guru = db.relationship('Guru', backref='daftar_tanda_tangan')
 
-
 class AgendaKegiatan(db.Model):
     __tablename__ = 'agenda_kegiatan'
 
@@ -147,7 +145,6 @@ class AgendaKegiatan(db.Model):
 
     def __repr__(self):
         return f"<Agenda {self.judul}>"
-
 
 class TahunPelajaran(db.Model):
     __tablename__ = 'tahun_pelajaran'
@@ -184,6 +181,7 @@ class TahunPelajaran(db.Model):
 
         return "berlangsung"
 
+    
     @staticmethod
     def set_aktif(id):
         tp = db.session.get(TahunPelajaran, id)
@@ -193,11 +191,11 @@ class TahunPelajaran(db.Model):
 
         if tp.status_periode == "selesai":
             raise ValueError(
-                "Tahun pelajaran yang siklus akademiknya sudah selesai "
-                "tidak dapat diaktifkan kembali."
+                "Tahun pelajaran yang sudah selesai tidak dapat diaktifkan."
             )
 
         try:
+            # Nonaktifkan periode operasional sebelumnya
             TahunPelajaran.query.filter(
                 TahunPelajaran.id != tp.id
             ).update(
@@ -205,7 +203,19 @@ class TahunPelajaran(db.Model):
                 synchronize_session=False
             )
 
+            # Aktifkan periode yang dipilih
             tp.aktif = True
+
+            # Pastikan perubahan aktif sudah terlihat oleh query sinkronisasi
+            db.session.flush()
+
+            # Import lokal untuk menghindari circular import models.py
+            from utils.sinkronisasi_tugas import sinkronisasi_tugas_tambahan
+
+            # Sinkronkan seluruh tugas tambahan berdasarkan periode baru
+            sinkronisasi_tugas_tambahan()
+
+            # Simpan pergantian periode dan hasil sinkronisasi sekaligus
             db.session.commit()
 
             return tp
@@ -213,6 +223,7 @@ class TahunPelajaran(db.Model):
         except Exception:
             db.session.rollback()
             raise
+
 
     
     @staticmethod
@@ -266,6 +277,90 @@ class TahunPelajaran(db.Model):
     def __repr__(self):
         return f"<TahunPelajaran {self.kode}>"
 
+# ==========================================
+# REKAP KEHADIRAN RAPOR — KOREKSI WALI KELAS
+# ==========================================
+class RekapAbsensiRapor(db.Model):
+    __tablename__ = 'rekap_absensi_rapor'
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True,
+        autoincrement=True
+    )
+
+    siswa_id = db.Column(
+        db.Integer,
+        db.ForeignKey('siswa.id'),
+        nullable=False,
+        index=True
+    )
+
+    kelas_id = db.Column(
+        db.Integer,
+        db.ForeignKey('kelas.id'),
+        nullable=False,
+        index=True
+    )
+
+    # Contoh: 2026/2027-1
+    tahun_pelajaran = db.Column(
+        db.String(20),
+        nullable=False,
+        index=True
+    )
+
+    # Angka final hasil koreksi Wali Kelas
+    hadir = db.Column(db.Integer, nullable=False, default=0)
+    sakit = db.Column(db.Integer, nullable=False, default=0)
+    izin = db.Column(db.Integer, nullable=False, default=0)
+    alpha = db.Column(db.Integer, nullable=False, default=0)
+
+    catatan = db.Column(db.Text, nullable=True)
+
+    diperbarui_oleh = db.Column(
+        db.Integer,
+        db.ForeignKey('users.id'),
+        nullable=True
+    )
+
+    dibuat_pada = db.Column(
+        db.DateTime,
+        nullable=False,
+        default=datetime.utcnow
+    )
+
+    updated_at = db.Column(
+        db.DateTime,
+        nullable=False,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            'siswa_id',
+            'kelas_id',
+            'tahun_pelajaran',
+            name='uq_rekap_absensi_siswa_kelas_tahun'
+        ),
+        CheckConstraint(
+            'hadir >= 0 AND sakit >= 0 AND izin >= 0 AND alpha >= 0',
+            name='ck_rekap_absensi_non_negatif'
+        ),
+    )
+
+    siswa = db.relationship('Siswa')
+    kelas = db.relationship('Kelas')
+    editor = db.relationship('User')
+
+    def __repr__(self):
+        return (
+            f"<RekapAbsensiRapor "
+            f"siswa={self.siswa_id} "
+            f"kelas={self.kelas_id} "
+            f"tahun={self.tahun_pelajaran}>"
+        )
 
 class LogSiklusAkademik(db.Model):
     __tablename__ = "log_siklus_akademik"
@@ -373,7 +468,18 @@ class PengaturanMapelKelas(db.Model):
     kelas_id = db.Column(db.Integer, db.ForeignKey('kelas.id'), nullable=False)
     mata_pelajaran_id = db.Column(db.Integer, db.ForeignKey('mata_pelajaran.id'), nullable=False)
     guru_id = db.Column(db.String(6), db.ForeignKey('guru.id'), nullable=True)
+    daftar_rentang_ketercapaian = db.relationship(
+        'RentangKetercapaianTP',
+        backref='pengaturan_mapel_kelas',
+        lazy=True,
+        order_by='RentangKetercapaianTP.urutan'
+    )
     jumlah_jp = db.Column(db.Integer, nullable=False, default=0)
+    kkm = db.Column(
+        db.Numeric(5, 2),
+        nullable=False,
+        default=70.00
+    )
     tahun_pelajaran = db.Column(db.String(30), nullable=False)
 
     kelas = db.relationship('Kelas', backref='pengaturan_mapel')
@@ -408,6 +514,16 @@ class Siswa(db.Model):
     no_hp_ortu = db.Column(db.String(20), nullable=True)
     pekerjaan_ayah = db.Column(db.String(50), nullable=True)
     pekerjaan_ibu = db.Column(db.String(50), nullable=True)
+
+    # ==========================================
+    # DATA ORANG TUA DAN WALI
+    # ==========================================
+    alamat_ortu = db.Column(db.Text, nullable=True)
+
+    nama_wali = db.Column(db.String(100), nullable=True)
+    pekerjaan_wali = db.Column(db.String(100), nullable=True)
+    alamat_wali = db.Column(db.Text, nullable=True)
+    no_hp_wali = db.Column(db.String(20), nullable=True)
     
     jenis_pendaftaran = db.Column(db.String(20), nullable=True)
     tanggal_diterima = db.Column(db.Date, nullable=True)
@@ -752,7 +868,6 @@ class RiwayatPembinaanSiswa(db.Model):
             f"Kategori:{self.kategori} "
             f"Tahun:{self.tahun_pelajaran}>"
         )
-
 
 
 # ==========================================
@@ -1145,6 +1260,363 @@ class AbsensiJurnalPeminatan(db.Model):
     def __repr__(self):
         return f"<AbsensiJurnalPeminatan {self.jurnal_id} - Siswa {self.siswa_id}: {self.status}>"
 
+
+# ============================================================
+# MODEL INDIKATOR PENILAIAN EKSTRAKURIKULER & PEMINATAN
+# ============================================================
+class IndikatorPenilaianKegiatan(db.Model):
+    __tablename__ = 'indikator_penilaian_kegiatan'
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+
+    # Salah satu saja yang boleh diisi
+    ekskul_id = db.Column(
+        db.Integer,
+        db.ForeignKey('ekstrakurikuler.id'),
+        nullable=True,
+        index=True
+    )
+
+    peminatan_id = db.Column(
+        db.Integer,
+        db.ForeignKey('peminatan.id'),
+        nullable=True,
+        index=True
+    )
+
+    nama_indikator = db.Column(db.String(150), nullable=False)
+
+    bobot = db.Column(db.Numeric(5, 2), nullable=False, default=0)
+
+    urutan = db.Column(db.Integer, nullable=False, default=1)
+
+    aktif = db.Column(db.Boolean, nullable=False, default=True)
+
+    dibuat_pada = db.Column(
+        db.DateTime,
+        nullable=False,
+        default=datetime.utcnow
+    )
+
+    diperbarui_pada = db.Column(
+        db.DateTime,
+        nullable=False,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow
+    )
+
+    __table_args__ = (
+        db.CheckConstraint(
+            """
+            (
+                ekskul_id IS NOT NULL
+                AND peminatan_id IS NULL
+            )
+            OR
+            (
+                ekskul_id IS NULL
+                AND peminatan_id IS NOT NULL
+            )
+            """,
+            name='ck_indikator_satu_jenis_kegiatan'
+        ),
+
+        db.CheckConstraint(
+            'bobot >= 0 AND bobot <= 100',
+            name='ck_indikator_bobot_valid'
+        ),
+
+        db.UniqueConstraint(
+            'ekskul_id',
+            'nama_indikator',
+            name='uq_indikator_ekskul'
+        ),
+
+        db.UniqueConstraint(
+            'peminatan_id',
+            'nama_indikator',
+            name='uq_indikator_peminatan'
+        ),
+
+        db.Index(
+            'ix_indikator_ekskul_urutan',
+            'ekskul_id',
+            'urutan'
+        ),
+
+        db.Index(
+            'ix_indikator_peminatan_urutan',
+            'peminatan_id',
+            'urutan'
+        )
+    )
+
+    ekskul = db.relationship(
+        'Ekstrakurikuler',
+        backref=db.backref('indikator_penilaian', lazy=True)
+    )
+
+    peminatan = db.relationship(
+        'Peminatan',
+        backref=db.backref('indikator_penilaian', lazy=True)
+    )
+
+    def __repr__(self):
+        return f'<IndikatorPenilaianKegiatan {self.nama_indikator}>'
+
+# ============================================================
+# MODEL PENILAIAN KEGIATAN
+# ============================================================
+
+class PenilaianKegiatan(db.Model):
+    __tablename__ = 'penilaian_kegiatan'
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+
+    siswa_id = db.Column(
+        db.Integer,
+        db.ForeignKey('siswa.id'),
+        nullable=False,
+        index=True
+    )
+
+    # Salah satu saja yang boleh diisi
+    ekskul_id = db.Column(
+        db.Integer,
+        db.ForeignKey('ekstrakurikuler.id'),
+        nullable=True,
+        index=True
+    )
+
+    peminatan_id = db.Column(
+        db.Integer,
+        db.ForeignKey('peminatan.id'),
+        nullable=True,
+        index=True
+    )
+
+    # Contoh: 2026/2027-1
+    tahun_pelajaran = db.Column(
+        db.String(20),
+        nullable=False,
+        index=True
+    )
+
+    nilai_akhir = db.Column(
+        db.Numeric(5, 2),
+        nullable=True
+    )
+
+    deskripsi = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    # draft / disahkan
+    status = db.Column(
+        db.String(20),
+        nullable=False,
+        default='draft',
+        index=True
+    )
+
+    dibuat_oleh = db.Column(
+        db.Integer,
+        db.ForeignKey('users.id'),
+        nullable=True
+    )
+
+    disahkan_oleh = db.Column(
+        db.Integer,
+        db.ForeignKey('users.id'),
+        nullable=True
+    )
+
+    dibuat_pada = db.Column(
+        db.DateTime,
+        nullable=False,
+        default=datetime.utcnow
+    )
+
+    diperbarui_pada = db.Column(
+        db.DateTime,
+        nullable=False,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow
+    )
+
+    disahkan_pada = db.Column(
+        db.DateTime,
+        nullable=True
+    )
+
+    __table_args__ = (
+        db.CheckConstraint(
+            """
+            (
+                ekskul_id IS NOT NULL
+                AND peminatan_id IS NULL
+            )
+            OR
+            (
+                ekskul_id IS NULL
+                AND peminatan_id IS NOT NULL
+            )
+            """,
+            name='ck_penilaian_satu_jenis_kegiatan'
+        ),
+
+        db.CheckConstraint(
+            """
+            nilai_akhir IS NULL
+            OR (
+                nilai_akhir >= 0
+                AND nilai_akhir <= 100
+            )
+            """,
+            name='ck_penilaian_nilai_valid'
+        ),
+
+        db.UniqueConstraint(
+            'siswa_id',
+            'ekskul_id',
+            'tahun_pelajaran',
+            name='uq_penilaian_siswa_ekskul_periode'
+        ),
+
+        db.UniqueConstraint(
+            'siswa_id',
+            'peminatan_id',
+            'tahun_pelajaran',
+            name='uq_penilaian_siswa_peminatan_periode'
+        )
+    )
+
+    siswa = db.relationship(
+        'Siswa',
+        backref=db.backref('penilaian_kegiatan', lazy=True)
+    )
+
+    ekskul = db.relationship(
+        'Ekstrakurikuler',
+        backref=db.backref('penilaian_siswa', lazy=True)
+    )
+
+    peminatan = db.relationship(
+        'Peminatan',
+        backref=db.backref('penilaian_siswa', lazy=True)
+    )
+
+    pembuat = db.relationship(
+        'User',
+        foreign_keys=[dibuat_oleh]
+    )
+
+    pengesah = db.relationship(
+        'User',
+        foreign_keys=[disahkan_oleh]
+    )
+
+    detail_nilai = db.relationship(
+        'DetailPenilaianKegiatan',
+        back_populates='penilaian',
+        cascade='all, delete-orphan',
+        order_by='DetailPenilaianKegiatan.urutan'
+    )
+
+    def __repr__(self):
+        return f'<PenilaianKegiatan {self.id}>'
+
+# ============================================================
+# MODEL DETAIL NILAI INDIKATOR
+# ============================================================
+
+class DetailPenilaianKegiatan(db.Model):
+    __tablename__ = 'detail_penilaian_kegiatan'
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+
+    penilaian_id = db.Column(
+        db.Integer,
+        db.ForeignKey('penilaian_kegiatan.id', ondelete='CASCADE'),
+        nullable=False,
+        index=True
+    )
+
+    indikator_id = db.Column(
+        db.Integer,
+        db.ForeignKey(
+            'indikator_penilaian_kegiatan.id',
+            ondelete='SET NULL'
+        ),
+        nullable=True,
+        index=True
+    )
+
+    # Snapshot indikator ketika nilai dimasukkan
+    nama_indikator = db.Column(
+        db.String(150),
+        nullable=False
+    )
+
+    bobot = db.Column(
+        db.Numeric(5, 2),
+        nullable=False
+    )
+
+    nilai = db.Column(
+        db.Numeric(5, 2),
+        nullable=True
+    )
+
+    urutan = db.Column(
+        db.Integer,
+        nullable=False,
+        default=1
+    )
+
+    dibuat_pada = db.Column(
+        db.DateTime,
+        nullable=False,
+        default=datetime.utcnow
+    )
+
+    __table_args__ = (
+        db.CheckConstraint(
+            'bobot >= 0 AND bobot <= 100',
+            name='ck_detail_bobot_valid'
+        ),
+
+        db.CheckConstraint(
+            """
+            nilai IS NULL
+            OR (
+                nilai >= 0
+                AND nilai <= 100
+            )
+            """,
+            name='ck_detail_nilai_valid'
+        ),
+
+        db.Index(
+            'ix_detail_penilaian_urutan',
+            'penilaian_id',
+            'urutan'
+        )
+    )
+
+    penilaian = db.relationship(
+        'PenilaianKegiatan',
+        back_populates='detail_nilai'
+    )
+
+    indikator = db.relationship(
+        'IndikatorPenilaianKegiatan'
+    )
+
+    def __repr__(self):
+        return f'<DetailPenilaianKegiatan {self.nama_indikator}>'
+    
 # ==========================================
 # ✅ TABEL ABSENSI GURU
 # ==========================================
@@ -1651,7 +2123,6 @@ class JurnalMengajar(db.Model):
             f"{self.kelas.nama_kelas}>"
         )
 
-
 # ==========================================
 # ABSENSI SISWA PER JURNAL MENGAJAR
 # ==========================================
@@ -1987,6 +2458,576 @@ class NilaiSiswa(db.Model):
         return f"<NilaiSiswa {self.siswa_id} - Penilaian {self.penilaian_id}>"
 
 
+# ==========================================================
+# PERENCANAAN PEMBELAJARAN - TP DAN KKTP
+# KURIKULUM MERDEKA
+# ==========================================================
+
+class TujuanPembelajaran(db.Model):
+    __tablename__ = 'tujuan_pembelajaran'
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    pengaturan_mapel_kelas_id = db.Column(
+        db.Integer,
+        db.ForeignKey('pengaturan_mapel_kelas.id'),
+        nullable=False,
+        index=True
+    )
+
+    kode = db.Column(db.String(30), nullable=True)
+    urutan = db.Column(db.Integer, nullable=False, default=1)
+
+    tujuan = db.Column(db.Text, nullable=False)
+    deskripsi = db.Column(db.Text, nullable=True)
+
+    status = db.Column(
+        db.String(20),
+        nullable=False,
+        default='aktif'
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+    updated_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            'pengaturan_mapel_kelas_id',
+            'kode',
+            name='uq_tp_pengaturan_kode'
+        ),
+        db.CheckConstraint(
+            "status IN ('aktif', 'nonaktif')",
+            name='ck_tp_status'
+        ),
+    )
+
+    pengaturan_mapel_kelas = db.relationship(
+        'PengaturanMapelKelas',
+        backref=db.backref(
+            'daftar_tp',
+            cascade='all, delete-orphan'
+        )
+    )
+
+    daftar_kriteria = db.relationship(
+        'KriteriaKetercapaianTP',
+        back_populates='tujuan_pembelajaran',
+        cascade='all, delete-orphan',
+        order_by='KriteriaKetercapaianTP.urutan'
+    )
+
+    daftar_penilaian_tp = db.relationship(
+        'PenilaianTP',
+        back_populates='tujuan_pembelajaran',
+        cascade='all, delete-orphan'
+    )
+
+    daftar_capaian = db.relationship(
+        'CapaianTP',
+        back_populates='tujuan_pembelajaran',
+        cascade='all, delete-orphan'
+    )
+
+
+class KriteriaKetercapaianTP(db.Model):
+    __tablename__ = 'kriteria_ketercapaian_tp'
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    tujuan_pembelajaran_id = db.Column(
+        db.Integer,
+        db.ForeignKey('tujuan_pembelajaran.id'),
+        nullable=False,
+        index=True
+    )
+
+    urutan = db.Column(db.Integer, nullable=False, default=1)
+
+    indikator = db.Column(db.String(200), nullable=False)
+
+    deskripsi_ketercapaian = db.Column(
+        db.Text,
+        nullable=False
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+    tujuan_pembelajaran = db.relationship(
+        'TujuanPembelajaran',
+        back_populates='daftar_kriteria'
+    )
+
+
+class CapaianKriteriaTP(db.Model):
+    __tablename__ = 'capaian_kriteria_tp'
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True,
+        autoincrement=True
+    )
+
+    kriteria_id = db.Column(
+        db.Integer,
+        db.ForeignKey('kriteria_ketercapaian_tp.id'),
+        nullable=False,
+        index=True
+    )
+
+    siswa_id = db.Column(
+        db.Integer,
+        db.ForeignKey('siswa.id'),
+        nullable=False,
+        index=True
+    )
+
+    status_capaian = db.Column(
+        db.String(30),
+        nullable=False,
+        default='belum_dinilai'
+    )
+
+    catatan = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+    updated_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            'kriteria_id',
+            'siswa_id',
+            name='uq_capaian_kriteria_siswa'
+        ),
+
+        db.CheckConstraint(
+            "status_capaian IN "
+            "('belum_dinilai', 'tercapai', "
+            "'perlu_penguatan', 'belum_tercapai')",
+            name='ck_capaian_kriteria_status'
+        ),
+    )
+
+    kriteria = db.relationship(
+        'KriteriaKetercapaianTP',
+        backref=db.backref(
+            'daftar_capaian_siswa',
+            cascade='all, delete-orphan'
+        )
+    )
+
+    siswa = db.relationship(
+        'Siswa',
+        backref=db.backref(
+            'daftar_capaian_kriteria_tp'
+        )
+    )
+
+
+class PenilaianTP(db.Model):
+    __tablename__ = 'penilaian_tp'
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    penilaian_id = db.Column(
+        db.Integer,
+        db.ForeignKey('penilaian.id'),
+        nullable=False,
+        index=True
+    )
+
+    tujuan_pembelajaran_id = db.Column(
+        db.Integer,
+        db.ForeignKey('tujuan_pembelajaran.id'),
+        nullable=False,
+        index=True
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            'penilaian_id',
+            'tujuan_pembelajaran_id',
+            name='uq_penilaian_tp'
+        ),
+    )
+
+    penilaian = db.relationship(
+        'Penilaian',
+        backref=db.backref(
+            'daftar_tp',
+            cascade='all, delete-orphan'
+        )
+    )
+
+    tujuan_pembelajaran = db.relationship(
+        'TujuanPembelajaran',
+        back_populates='daftar_penilaian_tp'
+    )
+
+    daftar_nilai_tp = db.relationship(
+        'NilaiTP',
+        back_populates='penilaian_tp',
+        cascade='all, delete-orphan'
+    )
+
+
+class NilaiTP(db.Model):
+    __tablename__ = 'nilai_tp'
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    penilaian_tp_id = db.Column(
+        db.Integer,
+        db.ForeignKey('penilaian_tp.id'),
+        nullable=False,
+        index=True
+    )
+
+    siswa_id = db.Column(
+        db.Integer,
+        db.ForeignKey('siswa.id'),
+        nullable=False,
+        index=True
+    )
+
+    nilai = db.Column(db.Numeric(7, 2), nullable=True)
+
+    catatan = db.Column(db.Text, nullable=True)
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+    updated_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            'penilaian_tp_id',
+            'siswa_id',
+            name='uq_nilai_tp_siswa'
+        ),
+        db.CheckConstraint(
+            'nilai IS NULL OR (nilai >= 0 AND nilai <= 100)',
+            name='ck_nilai_tp_range'
+        ),
+    )
+
+    penilaian_tp = db.relationship(
+        'PenilaianTP',
+        back_populates='daftar_nilai_tp'
+    )
+
+    siswa = db.relationship(
+        'Siswa',
+        backref=db.backref('daftar_nilai_tp')
+    )
+
+class CapaianTP(db.Model):
+    __tablename__ = 'capaian_tp'
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    tujuan_pembelajaran_id = db.Column(
+        db.Integer,
+        db.ForeignKey('tujuan_pembelajaran.id'),
+        nullable=False,
+        index=True
+    )
+
+    siswa_id = db.Column(
+        db.Integer,
+        db.ForeignKey('siswa.id'),
+        nullable=False,
+        index=True
+    )
+
+    nilai_rata_rata = db.Column(
+        db.Numeric(7, 2),
+        nullable=True
+    )
+
+    jumlah_penilaian = db.Column(
+        db.Integer,
+        nullable=False,
+        default=0
+    )
+
+    # Kategori utama yang diambil dari RentangKetercapaianTP
+    kategori_capaian = db.Column(
+        db.String(100),
+        nullable=True
+    )
+
+    # Dipertahankan sementara untuk kompatibilitas kode lama.
+    # Nilainya akan disamakan dengan kategori_capaian.
+    status_capaian = db.Column(
+        db.String(100),
+        nullable=False,
+        default='belum_dinilai'
+    )
+
+    deskripsi = db.Column(db.Text, nullable=True)
+
+    status_verifikasi = db.Column(
+        db.String(20),
+        nullable=False,
+        default='draft'
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+    updated_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            'tujuan_pembelajaran_id',
+            'siswa_id',
+            name='uq_capaian_tp_siswa'
+        ),
+        db.CheckConstraint(
+            "status_verifikasi IN ('draft', 'disetujui')",
+            name='ck_capaian_tp_verifikasi'
+        ),
+    )
+
+    tujuan_pembelajaran = db.relationship(
+        'TujuanPembelajaran',
+        back_populates='daftar_capaian'
+    )
+
+    siswa = db.relationship(
+        'Siswa',
+        backref=db.backref('daftar_capaian_tp')
+    )
+
+
+class RentangKetercapaianTP(db.Model):
+    __tablename__ = 'rentang_ketercapaian_tp'
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True,
+        autoincrement=True
+    )
+
+    pengaturan_mapel_kelas_id = db.Column(
+        db.Integer,
+        db.ForeignKey('pengaturan_mapel_kelas.id'),
+        nullable=False,
+        index=True
+    )
+
+    nama_kategori = db.Column(
+        db.String(100),
+        nullable=False
+    )
+
+    nilai_min = db.Column(
+        db.Numeric(5, 2),
+        nullable=False
+    )
+
+    nilai_max = db.Column(
+        db.Numeric(5, 2),
+        nullable=False
+    )
+
+    urutan = db.Column(
+        db.Integer,
+        nullable=False,
+        default=1
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+    updated_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            'pengaturan_mapel_kelas_id',
+            'urutan',
+            name='uq_rentang_tp_urutan'
+        ),
+
+        db.CheckConstraint(
+            'nilai_min >= 0 AND nilai_max <= 100',
+            name='ck_rentang_tp_nilai'
+        ),
+
+        db.CheckConstraint(
+            'nilai_min <= nilai_max',
+            name='ck_rentang_tp_min_max'
+        ),
+    )
+
+
+# ==========================================
+# DESKRIPSI RAPOR PER MATA PELAJARAN
+# ==========================================
+
+class DeskripsiRaporMapel(db.Model):
+    __tablename__ = 'deskripsi_rapor_mapel'
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True,
+        autoincrement=True
+    )
+
+    pengaturan_mapel_kelas_id = db.Column(
+        db.Integer,
+        db.ForeignKey('pengaturan_mapel_kelas.id'),
+        nullable=False,
+        index=True
+    )
+
+    siswa_id = db.Column(
+        db.Integer,
+        db.ForeignKey('siswa.id'),
+        nullable=False,
+        index=True
+    )
+
+    deskripsi = db.Column(
+        db.Text,
+        nullable=False
+    )
+
+    # Hash untuk mendeteksi perubahan data nilai sumber
+    sumber_data_hash = db.Column(
+        db.String(64),
+        nullable=True
+    )
+
+    # ai = dibuat AI
+    # diedit_guru = hasil AI yang sudah diedit guru
+    # manual = dibuat sepenuhnya oleh guru
+    status_deskripsi = db.Column(
+        db.String(20),
+        nullable=False,
+        default='ai',
+        server_default='ai'
+    )
+
+    dibuat_oleh = db.Column(
+        db.Integer,
+        db.ForeignKey('users.id'),
+        nullable=True
+    )
+
+    diperbarui_oleh = db.Column(
+        db.Integer,
+        db.ForeignKey('users.id'),
+        nullable=True
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        nullable=False,
+        default=datetime.utcnow
+    )
+
+    updated_at = db.Column(
+        db.DateTime,
+        nullable=False,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow
+    )
+
+    # Relasi
+    penugasan = db.relationship(
+        'PengaturanMapelKelas',
+        backref=db.backref(
+            'daftar_deskripsi_rapor',
+            lazy=True
+        )
+    )
+
+    siswa = db.relationship(
+        'Siswa',
+        backref=db.backref(
+            'daftar_deskripsi_rapor_mapel',
+            lazy=True
+        )
+    )
+
+    pembuat = db.relationship(
+        'User',
+        foreign_keys=[dibuat_oleh]
+    )
+
+    pengubah = db.relationship(
+        'User',
+        foreign_keys=[diperbarui_oleh]
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            'pengaturan_mapel_kelas_id',
+            'siswa_id',
+            name='uq_deskripsi_rapor_mapel_siswa'
+        ),
+
+        db.CheckConstraint(
+            "status_deskripsi IN ('ai', 'diedit_guru', 'manual')",
+            name='ck_deskripsi_rapor_status'
+        ),
+    )
+
+    def __repr__(self):
+        return (
+            f"<DeskripsiRaporMapel "
+            f"Siswa:{self.siswa_id} "
+            f"Penugasan:{self.pengaturan_mapel_kelas_id}>"
+        )
+
+
 class PengajuanPembayaran(db.Model):
     __tablename__ = 'pengajuan_pembayaran'
 
@@ -2066,3 +3107,159 @@ class DetailPengajuanPembayaran(db.Model):
     )
 
     tagihan = db.relationship('TagihanSiswa')
+
+
+class ProfilSekolah(db.Model):
+    __tablename__ = 'profil_sekolah'
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    # ==========================================
+    # IDENTITAS SEKOLAH
+    # ==========================================
+    nama_sekolah = db.Column(db.String(200), nullable=False)
+    nama_singkat = db.Column(db.String(100))
+    npsn = db.Column(db.String(30))
+    nss = db.Column(db.String(50))
+    nis = db.Column(db.String(50))
+
+    jenjang = db.Column(db.String(50), default='SMP')
+    status_sekolah = db.Column(db.String(50), default='Swasta')
+    akreditasi = db.Column(db.String(20))
+
+    # ==========================================
+    # ALAMAT SEKOLAH
+    # ==========================================
+    alamat = db.Column(db.Text)
+    desa_kelurahan = db.Column(db.String(100))
+    kecamatan = db.Column(db.String(100))
+    kabupaten = db.Column(db.String(100))
+    provinsi = db.Column(db.String(100))
+    kode_pos = db.Column(db.String(10))
+
+    # ==========================================
+    # KONTAK SEKOLAH
+    # ==========================================
+    telepon = db.Column(db.String(30))
+    email = db.Column(db.String(150))
+    website = db.Column(db.String(200))
+
+    # ==========================================
+    # IDENTITAS YAYASAN
+    # ==========================================
+    nama_yayasan = db.Column(db.String(200))
+    alamat_yayasan = db.Column(db.Text)
+
+    # ==========================================
+    # KEPALA SEKOLAH
+    # Mengacu ke tabel Guru, bukan teks manual
+    # ==========================================
+    kepala_sekolah_id = db.Column(
+        db.String(6),
+        db.ForeignKey('guru.id'),
+        nullable=True
+    )
+
+    kepala_sekolah = db.relationship(
+        'Guru',
+        foreign_keys=[kepala_sekolah_id]
+    )
+
+    # ==========================================
+    # IDENTITAS VISUAL
+    # ==========================================
+    logo_sekolah = db.Column(db.String(255))
+    logo_yayasan = db.Column(db.String(255))
+
+    # ==========================================
+    # PENGATURAN DOKUMEN DAN RAPOR
+    # ==========================================
+    kota_tanda_tangan = db.Column(db.String(100))
+    tanggal_rapor = db.Column(db.Date, nullable=True)
+
+    # ==========================================
+    # VERIFIKASI PROFIL
+    # ==========================================
+    status_verifikasi = db.Column(
+        db.String(30),
+        nullable=False,
+        default='Belum Diverifikasi'
+    )
+
+    diverifikasi_oleh = db.Column(
+        db.Integer,
+        db.ForeignKey('users.id'),
+        nullable=True
+    )
+
+    tanggal_verifikasi = db.Column(db.DateTime, nullable=True)
+    catatan_verifikasi = db.Column(db.Text)
+
+    # ==========================================
+    # INFORMASI PEMBUAT DAN PERUBAHAN
+    # ==========================================
+    dibuat_oleh = db.Column(
+        db.Integer,
+        db.ForeignKey('users.id'),
+        nullable=True
+    )
+
+    diperbarui_oleh = db.Column(
+        db.Integer,
+        db.ForeignKey('users.id'),
+        nullable=True
+    )
+
+    dibuat_pada = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
+    diperbarui_pada = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow
+    )
+
+
+class RiwayatProfilSekolah(db.Model):
+    __tablename__ = 'riwayat_profil_sekolah'
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    profil_id = db.Column(
+        db.Integer,
+        db.ForeignKey('profil_sekolah.id'),
+        nullable=False
+    )
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey('users.id'),
+        nullable=True
+    )
+
+    aksi = db.Column(db.String(50), nullable=False)
+
+    data_sebelum = db.Column(db.JSON)
+    data_sesudah = db.Column(db.JSON)
+
+    catatan = db.Column(db.Text)
+
+    dibuat_pada = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
+    profil = db.relationship(
+        'ProfilSekolah',
+        backref=db.backref(
+            'riwayat_perubahan',
+            lazy=True,
+            cascade='all, delete-orphan'
+        )
+    )
+
+    user = db.relationship('User', foreign_keys=[user_id])

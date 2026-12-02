@@ -1,0 +1,150 @@
+
+{% extends "layout.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/wali_kelas/rapor/monitoring_mapel.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid rwm-page">
+
+    <div class="rwm-breadcrumb">
+        <a href="{{ url_for('rapor_wali.index') }}">Rapor Siswa</a>
+        <i class="fas fa-chevron-right"></i>
+        <span>{{ kelas.nama_kelas }} Monitoring Mapel</span>
+    </div>
+
+    <section class="rwm-hero">
+        <div class="rwm-hero-content">
+            <div class="rwm-eyebrow">ACADEMIC QUALITY CONTROL</div>
+            <h2>Monitoring Mata Pelajaran</h2>
+            <p>
+                Pantau kelengkapan nilai akhir dan deskripsi capaian
+                pembelajaran dari seluruh guru pengampu.
+            </p>
+            <div class="rwm-period">
+                <i class="fas fa-school"></i>
+                {{ kelas.nama_kelas }}
+                <span>|</span>
+                {{ tahun_pelajaran.kode }}
+                <span>|</span>
+                Semester {{ 'Ganjil' if tahun_pelajaran.semester == 1 else 'Genap' }}
+            </div>
+        </div>
+        <div class="rwm-hero-icon">
+            <i class="fas fa-book-open"></i>
+        </div>
+    </section>
+
+    <div class="rwm-stats">
+        <div class="rwm-stat">
+            <div class="rwm-stat-icon green"><i class="fas fa-book"></i></div>
+            <div>
+                <div class="rwm-stat-label">Mata Pelajaran</div>
+                <div class="rwm-stat-value">{{ total_mapel }}</div>
+            </div>
+        </div>
+
+        <div class="rwm-stat">
+            <div class="rwm-stat-icon blue"><i class="fas fa-user-graduate"></i></div>
+            <div>
+                <div class="rwm-stat-label">Peserta Didik</div>
+                <div class="rwm-stat-value">{{ total_siswa }}</div>
+            </div>
+        </div>
+
+        <div class="rwm-stat">
+            <div class="rwm-stat-icon gold"><i class="fas fa-check-circle"></i></div>
+            <div>
+                <div class="rwm-stat-label">Data Nilai Lengkap</div>
+                <div class="rwm-stat-value">{{ total_lengkap }}</div>
+            </div>
+        </div>
+
+        <div class="rwm-stat">
+            <div class="rwm-stat-icon red"><i class="fas fa-exclamation-circle"></i></div>
+            <div>
+                <div class="rwm-stat-label">Perlu Tindak Lanjut</div>
+                <div class="rwm-stat-value">{{ total_belum_lengkap }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="rwm-section-heading">
+        <div>
+            <h3>Daftar Mata Pelajaran</h3>
+            <p>Pilih mata pelajaran untuk melihat nilai seluruh peserta didik.</p>
+        </div>
+        <a class="rwm-print-button"
+            href="{{ url_for('rapor_wali.daftar_siswa', kelas_id=kelas.id) }}">
+            <i class="fas fa-print"></i>
+            Cetak Rapor
+        </a>
+    </div>
+
+    {% if daftar_mapel %}
+    <div class="rwm-grid">
+        {% for item in daftar_mapel %}
+        <a class="rwm-card"
+           href="{{ url_for('rapor_wali.monitoring_detail',
+                            kelas_id=kelas.id,
+                            penugasan_id=item.penugasan.id) }}">
+
+            <div class="rwm-card-top">
+                <div class="rwm-subject-icon">
+                    <i class="fas fa-book-open"></i>
+                </div>
+                <span class="rwm-arrow"><i class="fas fa-arrow-up-right-from-square"></i></span>
+            </div>
+
+            <div class="rwm-subject-code">
+                {{ item.mata_pelajaran.kode if item.mata_pelajaran else 'MAPEL' }}
+            </div>
+
+            <h4>
+                {{ item.mata_pelajaran.nama_pelajaran
+                   if item.mata_pelajaran else 'Mata Pelajaran' }}
+            </h4>
+
+            <div class="rwm-teacher">
+                <i class="fas fa-user-tie"></i>
+                {{ item.guru_pengampu.nama
+                   if item.guru_pengampu else 'Guru belum ditentukan' }}
+            </div>
+
+            <div class="rwm-progress-info">
+                <span>Kelengkapan nilai</span>
+                <strong>{{ item.persentase }}%</strong>
+            </div>
+
+            <div class="rwm-progress">
+                <div style="width: {{ item.persentase }}%;"></div>
+            </div>
+
+            <div class="rwm-card-footer">
+                <span class="rwm-complete">
+                    <i class="fas fa-check-circle"></i>
+                    {{ item.jumlah_lengkap }} lengkap
+                </span>
+                <span class="rwm-incomplete">
+                    <i class="fas fa-clock"></i>
+                    {{ item.jumlah_belum_lengkap }} belum lengkap
+                </span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="rwm-empty">
+        <div class="rwm-empty-icon"><i class="fas fa-book-open"></i></div>
+        <h4>Belum Ada Mata Pelajaran</h4>
+        <p>
+            Belum ditemukan penugasan mata pelajaran untuk kelas ini
+            pada semester aktif.
+        </p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

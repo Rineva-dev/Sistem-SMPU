@@ -742,6 +742,28 @@
                                     <span>WAJIB DIPILIH</span>
                                 </div>
 
+                                <div class="tjm-studio-field">
+                                    <div class="tjm-studio-label-row">
+                                        <label for="tjmTaskJenis">
+                                            Jenis penilaian
+                                            <span class="tjm-studio-required">*</span>
+                                        </label>
+                                        <span>WAJIB DIPILIH</span>
+                                    </div>
+
+                                    <div class="tjm-studio-input-icon">
+                                        <i class="fas fa-clipboard-check"></i>
+                                        <select id="tjmTaskJenis"
+                                                name="tugas_jenis"
+                                                disabled>
+                                            <option value="">Pilih jenis penilaian</option>
+                                            <option value="tugas">Tugas</option>
+                                            <option value="kuis">Kuis</option>
+                                            <option value="praktik">Praktik</option>
+                                        </select>
+                                    </div>
+                                </div>
+
                                 <div class="tjm-studio-input-icon">
                                     <i class="fas fa-users"></i>
                                     <select id="tjmTaskBentuk"
@@ -4045,6 +4067,7 @@ let tjmBootstrapAttempts = 0;
                 taskFields: document.getElementById('tjmTaskFields'),
                 taskJudul: document.getElementById('tjmTaskJudul'),
                 taskBentuk: document.getElementById('tjmTaskBentuk'),
+                taskJenis: document.getElementById('tjmTaskJenis'),
                 taskDeskripsi: document.getElementById('tjmTaskDeskripsi'),
 
                 submit: document.getElementById('tjmJournalSubmit')
@@ -4066,6 +4089,7 @@ let tjmBootstrapAttempts = 0;
                 'taskFields',
                 'taskJudul',
                 'taskBentuk',
+                'taskJenis',
                 'taskDeskripsi',
                 'submit'
             ];
@@ -4195,14 +4219,17 @@ let tjmBootstrapAttempts = 0;
 
                     el.taskJudul.disabled = !adaTugas;
                     el.taskBentuk.disabled = !adaTugas;
+                    el.taskJenis.disabled = !adaTugas;
                     el.taskDeskripsi.disabled = !adaTugas;
 
                     el.taskJudul.required = adaTugas;
                     el.taskBentuk.required = adaTugas;
+                    el.taskJenis.required = adaTugas;
 
                     if (!adaTugas) {
                         el.taskJudul.value = '';
                         el.taskBentuk.value = '';
+                        el.taskJenis.value = '';
                         el.taskDeskripsi.value = '';
                     }
                 }
@@ -4372,6 +4399,12 @@ let tjmBootstrapAttempts = 0;
                         if (!el.taskBentuk.value) {
                             event.preventDefault();
                             el.taskBentuk.focus();
+                            return;
+                        }
+
+                        if (!el.taskJenis.value) {
+                            event.preventDefault();
+                            el.taskJenis.focus();
                             return;
                         }
                     }
