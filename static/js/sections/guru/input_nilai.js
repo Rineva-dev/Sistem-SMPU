@@ -1,44 +1,61 @@
-
 (function () {
-    function initInputNilaiGuru() {
-        const input = document.getElementById('cariPenugasan');
-        const container = document.getElementById('daftarPenugasan');
-        const hasilKosong = document.getElementById('hasilKosong');
+    "use strict";
 
-        if (!input || !container || input.dataset.initialized === 'true') {
-            return;
-        }
+    function filterPenugasan(input) {
+        const container = document.getElementById("daftarPenugasan");
+        const hasilKosong = document.getElementById("hasilKosong");
 
-        input.dataset.initialized = 'true';
+        if (!container || !input) return;
 
-        input.addEventListener('input', function () {
-            const keyword = this.value.trim().toLowerCase();
-            const cards = container.querySelectorAll('.nilai-assignment-card');
+        const keyword = (input.value || "")
+            .trim()
+            .toLocaleLowerCase("id");
 
-            let jumlahTampil = 0;
+        const cards = container.querySelectorAll(".nilai-assignment-card");
+        let jumlahTampil = 0;
 
-            cards.forEach(function (card) {
-                const teks = card.dataset.search || '';
-                const cocok = teks.includes(keyword);
+        cards.forEach(function (card) {
+            const teks = (
+                card.dataset.search || card.textContent || ""
+            ).toLocaleLowerCase("id");
 
-                card.style.display = cocok ? '' : 'none';
+            const cocok = teks.includes(keyword);
 
-                if (cocok) {
-                    jumlahTampil++;
-                }
-            });
+            card.hidden = !cocok;
 
-            if (hasilKosong) {
-                hasilKosong.hidden = jumlahTampil !== 0;
+            if (cocok) {
+                jumlahTampil++;
             }
         });
+
+        if (hasilKosong) {
+            hasilKosong.hidden = jumlahTampil > 0;
+        }
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initInputNilaiGuru);
+    // Event delegation: cukup dipasang sekali.
+    document.addEventListener("input", function (event) {
+        if (event.target && event.target.id === "cariPenugasan") {
+            filterPenugasan(event.target);
+        }
+    });
+
+    // Inisialisasi halaman pertama.
+    function initPenugasan() {
+        const input = document.getElementById("cariPenugasan");
+
+        if (input) {
+            filterPenugasan(input);
+        }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initPenugasan);
     } else {
-        initInputNilaiGuru();
+        initPenugasan();
     }
 
-    document.addEventListener('spa:page-loaded', initInputNilaiGuru);
+    // Inisialisasi ulang setiap halaman diganti oleh SPA.
+    document.addEventListener("spa:page-loaded", initPenugasan);
+
 })();

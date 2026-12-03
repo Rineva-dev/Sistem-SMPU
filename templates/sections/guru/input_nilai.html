@@ -1,4 +1,3 @@
-
 {% extends "layout.html" %}
 
 {% block content %}
@@ -8,46 +7,48 @@
 
 <div class="nilai-page">
 
-    <!-- HERO -->
-    <section class="nilai-hero">
-        <div class="nilai-hero-content">
-            <div class="nilai-eyebrow">
-                <span class="nilai-eyebrow-dot"></span>
-                TEACHER ASSESSMENT WORKSPACE
+    <!-- HEADER HALAMAN -->
+    <header class="nilai-page-header">
+
+        <div class="nilai-header-main">
+            <div class="nilai-breadcrumb">
+                AKADEMIK <span>/</span> PENILAIAN
             </div>
 
             <h1>Penilaian Akademik</h1>
 
             <p>
-                Kelola penilaian, input nilai siswa, dan pantau
-                perkembangan hasil belajar dari satu tempat.
+                Kelola tujuan pembelajaran dan penilaian hasil belajar siswa
+                dari seluruh kelas yang menjadi tanggung jawab Anda.
             </p>
+        </div>
 
-            <div class="nilai-hero-meta">
-                <span>
-                    <i class="fas fa-user-tie"></i>
-                    {{ guru.nama }}
-                </span>
-
-                {% if tahun_aktif %}
-                <span>
-                    <i class="fas fa-calendar-alt"></i>
-                    {{ tahun_aktif.nama }}
-                </span>
-                {% endif %}
+        <div class="nilai-header-info">
+            <div class="nilai-info-item">
+                <i class="fas fa-user-tie"></i>
+                <span>{{ guru.nama }}</span>
             </div>
+
+            {% if tahun_aktif %}
+            <div class="nilai-info-item">
+                <i class="fas fa-calendar-alt"></i>
+                <span>{{ tahun_aktif.nama }}</span>
+            </div>
+            {% endif %}
         </div>
 
-        <div class="nilai-hero-icon">
-            <i class="fas fa-graduation-cap"></i>
-        </div>
-    </section>
+    </header>
+
 
     {% if not tahun_aktif %}
 
         <div class="nilai-empty">
-            <i class="fas fa-calendar-xmark"></i>
+            <div class="nilai-empty-icon">
+                <i class="fas fa-calendar-xmark"></i>
+            </div>
+
             <h3>Tahun Pelajaran Belum Aktif</h3>
+
             <p>
                 Silakan aktifkan tahun pelajaran terlebih dahulu
                 melalui pengaturan akademik.
@@ -56,121 +57,125 @@
 
     {% else %}
 
-        <!-- STATISTIK -->
-        <section class="nilai-stats">
-
-            <div class="nilai-stat-card">
-                <div class="nilai-stat-icon blue">
-                    <i class="fas fa-door-open"></i>
-                </div>
-                <div>
-                    <span>Total Kelas</span>
-                    <strong>{{ total_kelas }}</strong>
-                </div>
-            </div>
-
-            <div class="nilai-stat-card">
-                <div class="nilai-stat-icon purple">
-                    <i class="fas fa-book-open"></i>
-                </div>
-                <div>
-                    <span>Mata Pelajaran</span>
-                    <strong>{{ total_mapel }}</strong>
-                </div>
-            </div>
-
-            <div class="nilai-stat-card">
-                <div class="nilai-stat-icon green">
-                    <i class="fas fa-clipboard-check"></i>
-                </div>
-                <div>
-                    <span>Penugasan</span>
-                    <strong>{{ daftar_penugasan|length }}</strong>
-                </div>
-            </div>
-
-        </section>
-
         <!-- DAFTAR PENUGASAN -->
         <section class="nilai-section">
 
             <div class="nilai-section-header">
-                <div>
+
+                <div class="nilai-section-title">
                     <span class="nilai-section-eyebrow">
-                        MY TEACHING ASSIGNMENTS
+                        RUANG KERJA GURU
                     </span>
-                    <h2>Kelas dan Mata Pelajaran</h2>
+
+                    <h2>Penugasan Mengajar</h2>
+
                     <p>
-                        Pilih penugasan yang ingin dikelola penilaiannya.
+                        Pilih kelas dan mata pelajaran yang ingin Anda kelola.
                     </p>
                 </div>
 
+                {% if daftar_penugasan %}
                 <div class="nilai-search">
                     <i class="fas fa-search"></i>
+
                     <input
                         type="text"
                         id="cariPenugasan"
-                        placeholder="Cari kelas atau mapel..."
-                        autocomplete="off">
+                        placeholder="Cari kelas atau mata pelajaran..."
+                        autocomplete="off"
+                        aria-label="Cari penugasan">
+
+                    <span class="nilai-search-shortcut">
+                        <i class="fas fa-sliders"></i>
+                    </span>
                 </div>
+                {% endif %}
+
             </div>
+
 
             {% if daftar_penugasan %}
 
-                <div class="nilai-assignment-grid" id="daftarPenugasan">
+                <div class="nilai-assignment-list" id="daftarPenugasan">
 
                     {% for item in daftar_penugasan %}
 
-                    <article class="nilai-assignment-card"
-                             data-search="{{ (item.kelas.nama_kelas ~ ' ' ~ item.mata_pelajaran.nama_pelajaran)|lower }}">
+                    {% set nama_kelas = item.kelas.nama_kelas if item.kelas else 'Kelas belum ditentukan' %}
+                    {% set nama_mapel = item.mata_pelajaran.nama_pelajaran if item.mata_pelajaran else 'Mata pelajaran belum ditentukan' %}
 
-                        <div class="assignment-top">
+                    <article
+                        class="nilai-assignment-card"
+                        data-search="{{ (nama_kelas ~ ' ' ~ nama_mapel)|lower }}">
+
+                        <!-- IDENTITAS PENUGASAN -->
+                        <div class="assignment-identity">
+
                             <div class="assignment-icon">
                                 <i class="fas fa-book-open"></i>
                             </div>
 
+                            <div class="assignment-info">
+
+                                <span class="assignment-label">
+                                    MATA PELAJARAN
+                                </span>
+
+                                <h3>{{ nama_mapel }}</h3>
+
+                                <div class="assignment-details">
+                                    <span class="assignment-class">
+                                        <i class="fas fa-users"></i>
+                                        {{ nama_kelas }}
+                                    </span>
+
+                                    <span class="assignment-detail-divider"></span>
+
+                                    <span class="assignment-meta">
+                                        <i class="far fa-clock"></i>
+                                        {{ item.jumlah_jp }} JP
+                                    </span>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- STATUS DAN AKSI -->
+                        <div class="assignment-right">
+
                             <span class="assignment-status">
                                 <span></span>
-                                Aktif
-                            </span>
-                        </div>
-
-                        <div class="assignment-info">
-                            <span class="assignment-label">
-                                MATA PELAJARAN
+                                Penugasan aktif
                             </span>
 
-                            <h3>
-                                {{ item.mata_pelajaran.nama_pelajaran }}
-                            </h3>
+                            <div class="assignment-actions">
 
-                            <div class="assignment-class">
-                                <i class="fas fa-users"></i>
-                                {{ item.kelas.nama_kelas }}
+                                <a href="{{ url_for(
+                                    'kelola_tp.kelola_tp',
+                                    penugasan_id=item.id
+                                ) }}"
+                                class="assignment-action assignment-action-secondary">
+
+                                    <i class="fas fa-list-check"></i>
+                                    <span>Kelola TP & KKTP</span>
+
+                                </a>
+
+
+                                <a href="{{ url_for(
+                                    'input_nilai_guru.detail_penugasan',
+                                    penugasan_id=item.id
+                                ) }}"
+                                class="assignment-action assignment-action-primary">
+
+                                    <span>Kelola Penilaian</span>
+                                    <i class="fas fa-arrow-right"></i>
+
+                                </a>
+
                             </div>
-                        </div>
 
-                        <div class="assignment-footer">
-                            <div>
-                                <small>Alokasi</small>
-                                <strong>{{ item.jumlah_jp }} JP</strong>
-                            </div>
-
-                            <a href="{{ url_for(
-                                'kelola_tp.kelola_tp',
-                                penugasan_id=item.id
-                            ) }}" class="assignment-next">
-                                Kelola TP & KKTP
-                                <i class="fas fa-arrow-right"></i>
-                            </a>
-
-                            <a href="{{ url_for(
-                                'input_nilai_guru.detail_penugasan',
-                                penugasan_id=item.id
-                            ) }}" class="assignment-next">
-                                Kelola Penilaian
-                                <i class="fas fa-arrow-right"></i>
-                            </a>
                         </div>
 
                     </article>
@@ -179,26 +184,45 @@
 
                 </div>
 
+
+                <!-- HASIL PENCARIAN KOSONG -->
                 <div class="nilai-search-empty" id="hasilKosong" hidden>
-                    <i class="fas fa-search"></i>
+
+                    <div class="nilai-search-empty-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+
                     <strong>Penugasan tidak ditemukan</strong>
-                    <span>Coba gunakan kata kunci yang berbeda.</span>
+
+                    <span>
+                        Coba kata kunci lain menggunakan nama kelas
+                        atau mata pelajaran.
+                    </span>
+
                 </div>
+
 
             {% else %}
 
                 <div class="nilai-empty">
-                    <i class="fas fa-book-open"></i>
+
+                    <div class="nilai-empty-icon">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+
                     <h3>Belum Ada Penugasan Mengajar</h3>
+
                     <p>
                         Belum ditemukan kelas dan mata pelajaran yang
                         ditugaskan kepada Anda pada tahun pelajaran
                         {{ tahun_aktif.nama }}.
                     </p>
+
                     <span>
                         Hubungi administrator atau Waka Kurikulum
                         untuk memeriksa pengaturan guru dan mata pelajaran.
                     </span>
+
                 </div>
 
             {% endif %}
