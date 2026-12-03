@@ -802,6 +802,78 @@ def pratinjau_dokumen(kelas_id):
     # Data khusus untuk cetak massal isi rapor.
     data_rapor_massal = []
 
+
+    def siapkan_data_mapel_rapor(penugasan, siswa_id):
+        """
+        Menyiapkan nilai dan deskripsi rapor.
+        Jika komponen penilaian belum lengkap, tampilkan tanda —.
+        """
+
+        data_rapor = kumpulkan_data_rapor_mapel(
+            penugasan.id,
+            siswa_id
+        )
+
+        hasil_akhir = data_rapor.get('hasil_akhir') or {}
+
+        lengkap = bool(hasil_akhir.get('lengkap'))
+
+        # Default jika belum dinilai atau belum lengkap
+        nilai = '—'
+        kategori = '—'
+        deskripsi = '—'
+
+        if lengkap:
+            nilai_asli = hasil_akhir.get('nilai')
+            kategori_asli = hasil_akhir.get('kategori')
+
+            nilai = (
+                nilai_asli
+                if nilai_asli is not None
+                else '—'
+            )
+
+            kategori = (
+                kategori_asli
+                if kategori_asli
+                else '—'
+            )
+
+            try:
+                hasil_deskripsi = generate_deskripsi_otomatis(
+                    data_rapor
+                )
+
+                if isinstance(hasil_deskripsi, dict):
+                    deskripsi = hasil_deskripsi.get('deskripsi')
+
+                elif isinstance(hasil_deskripsi, str):
+                    deskripsi = hasil_deskripsi
+
+                if not deskripsi or not deskripsi.strip():
+                    deskripsi = '—'
+
+            except ValueError as e:
+                print(
+                    f"DESKRIPSI RAPOR TIDAK DAPAT DIBUAT "
+                    f"(penugasan={penugasan.id}, siswa={siswa_id}): {e}"
+                )
+                deskripsi = '—'
+
+        return {
+            'mata_pelajaran': penugasan.mata_pelajaran,
+            'nama_mapel': (
+                penugasan.mata_pelajaran.nama_pelajaran
+                if penugasan.mata_pelajaran
+                else '—'
+            ),
+            'nilai': nilai,
+            'kategori': kategori,
+            'deskripsi': deskripsi,
+            'lengkap': lengkap
+        }
+
+
     if jenis == 'isi_rapor':
 
         # Ambil daftar penugasan mapel satu kali saja.
@@ -833,41 +905,17 @@ def pratinjau_dokumen(kelas_id):
         # --------------------------------------------------
         # MODE SINGLE
         # --------------------------------------------------
+        
         if mode == 'single':
 
             for penugasan in daftar_penugasan:
 
-                data_rapor = kumpulkan_data_rapor_mapel(
-                    penugasan.id,
+                item_mapel = siapkan_data_mapel_rapor(
+                    penugasan,
                     siswa.id
                 )
 
-                hasil_akhir = data_rapor.get('hasil_akhir', {})
-
-                hasil_deskripsi = generate_deskripsi_otomatis(
-                    data_rapor
-                )
-
-                if isinstance(hasil_deskripsi, dict):
-                    deskripsi = hasil_deskripsi.get('deskripsi')
-                elif isinstance(hasil_deskripsi, str):
-                    deskripsi = hasil_deskripsi
-                else:
-                    deskripsi = None
-
-                daftar_mapel_rapor.append({
-                    'mata_pelajaran': penugasan.mata_pelajaran,
-                    'nama_mapel': (
-                        penugasan.mata_pelajaran.nama_pelajaran
-                        if penugasan.mata_pelajaran else '—'
-                    ),
-                    'nilai': hasil_akhir.get('nilai'),
-                    'kategori': hasil_akhir.get('kategori'),
-                    'deskripsi': (
-                        deskripsi.strip() if deskripsi else None
-                    ),
-                    'lengkap': bool(hasil_akhir.get('lengkap'))
-                })
+                daftar_mapel_rapor.append(item_mapel)
 
             rekap_final = ambil_rekap_absensi_final(
                 kelas.id,
@@ -882,6 +930,7 @@ def pratinjau_dokumen(kelas_id):
                 rekap_kehadiran_siswa
             )
 
+
         # --------------------------------------------------
         # MODE MASSAL
         # --------------------------------------------------
@@ -893,39 +942,12 @@ def pratinjau_dokumen(kelas_id):
 
                 for penugasan in daftar_penugasan:
 
-                    data_rapor = kumpulkan_data_rapor_mapel(
-                        penugasan.id,
+                    item_mapel = siapkan_data_mapel_rapor(
+                        penugasan,
                         siswa_item.id
                     )
 
-                    hasil_akhir = data_rapor.get(
-                        'hasil_akhir', {}
-                    )
-
-                    hasil_deskripsi = generate_deskripsi_otomatis(
-                        data_rapor
-                    )
-
-                    if isinstance(hasil_deskripsi, dict):
-                        deskripsi = hasil_deskripsi.get('deskripsi')
-                    elif isinstance(hasil_deskripsi, str):
-                        deskripsi = hasil_deskripsi
-                    else:
-                        deskripsi = None
-
-                    mapel_siswa.append({
-                        'mata_pelajaran': penugasan.mata_pelajaran,
-                        'nama_mapel': (
-                            penugasan.mata_pelajaran.nama_pelajaran
-                            if penugasan.mata_pelajaran else '—'
-                        ),
-                        'nilai': hasil_akhir.get('nilai'),
-                        'kategori': hasil_akhir.get('kategori'),
-                        'deskripsi': (
-                            deskripsi.strip() if deskripsi else None
-                        ),
-                        'lengkap': bool(hasil_akhir.get('lengkap'))
-                    })
+                    mapel_siswa.append(item_mapel)
 
                 rekap_final = ambil_rekap_absensi_final(
                     kelas.id,
@@ -1220,6 +1242,7 @@ def monitoring_detail(kelas_id, penugasan_id):
         .all()
     )
 
+    
     daftar_hasil = []
 
     for siswa in daftar_siswa:
@@ -1229,36 +1252,47 @@ def monitoring_detail(kelas_id, penugasan_id):
             siswa.id
         )
 
+        # Jika data rapor belum tersedia
         if not data_rapor:
             daftar_hasil.append({
                 'siswa': siswa,
                 'data': None,
                 'hasil_akhir': {},
-                'deskripsi': None,
+                'deskripsi': '—',
                 'status': 'belum_lengkap'
             })
             continue
 
-        hasil_akhir = data_rapor.get('hasil_akhir', {})
-
-        
-        hasil_deskripsi = generate_deskripsi_otomatis(data_rapor)
-
-        # Fungsi generator mengembalikan string langsung.
-        # Tetap mendukung dictionary jika formatnya berubah
-        # pada pengembangan berikutnya.
-
-        if isinstance(hasil_deskripsi, dict):
-            deskripsi = hasil_deskripsi.get('deskripsi')
-        elif isinstance(hasil_deskripsi, str):
-            deskripsi = hasil_deskripsi
-        else:
-            deskripsi = None
-
-        deskripsi = deskripsi.strip() if deskripsi else None
-
-
+        hasil_akhir = data_rapor.get('hasil_akhir') or {}
         lengkap = bool(hasil_akhir.get('lengkap'))
+
+        # Nilai awal jika komponen penilaian belum lengkap
+        deskripsi = '—'
+
+        # Deskripsi hanya dibuat jika nilai sudah lengkap
+        if lengkap:
+            try:
+                hasil_deskripsi = generate_deskripsi_otomatis(
+                    data_rapor
+                )
+
+                if isinstance(hasil_deskripsi, dict):
+                    deskripsi = hasil_deskripsi.get('deskripsi')
+                elif isinstance(hasil_deskripsi, str):
+                    deskripsi = hasil_deskripsi
+
+                deskripsi = (
+                    str(deskripsi).strip()
+                    if deskripsi and str(deskripsi).strip()
+                    else '—'
+                )
+
+            except ValueError as e:
+                print(
+                    f"DESKRIPSI MONITORING TIDAK DAPAT DIBUAT "
+                    f"(penugasan={penugasan.id}, siswa={siswa.id}): {e}"
+                )
+                deskripsi = '—'
 
         daftar_hasil.append({
             'siswa': siswa,
