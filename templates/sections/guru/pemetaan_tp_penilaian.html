@@ -6,159 +6,508 @@
 {% block content %}
 
 <style>
+/* =========================================================
+   PEMETAAN TP - INTERACTIVE WORKSPACE
+========================================================= */
+
 .ptp-page {
-    padding: 26px;
-    max-width: 1100px;
-    margin: 0 auto;
-    color: #182230;
+    --green: #087b55;
+    --green-dark: #075b41;
+    --green-soft: #eaf5ef;
+    --gold: #c69b45;
+    --ink: #243447;
+    --muted: #7d8a99;
+    --line: #e8edf0;
+    --surface: #ffffff;
+    --canvas: #f5f7f8;
+    color: var(--ink);
+    font-family: inherit;
 }
 
-.ptp-hero {
-    position: relative;
-    overflow: hidden;
-    padding: 30px;
-    border-radius: 22px;
-    color: white;
-    background: linear-gradient(120deg, #342078, #6546c7);
-    box-shadow: 0 12px 30px rgba(68, 48, 145, .18);
-    margin-bottom: 24px;
-}
+/* TOP NAVIGATION */
 
-.ptp-hero::after {
-    content: "";
-    position: absolute;
-    width: 230px;
-    height: 230px;
-    border-radius: 50%;
-    right: -65px;
-    top: -115px;
-    background: rgba(255,255,255,.09);
-}
-
-.ptp-eyebrow {
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1.8px;
-    opacity: .8;
-    margin-bottom: 10px;
-}
-
-.ptp-hero h2 {
-    font-size: clamp(22px, 3vw, 30px);
-    font-weight: 800;
-    margin: 0 0 10px;
-}
-
-.ptp-hero p {
-    max-width: 650px;
-    margin: 0;
-    color: rgba(255,255,255,.82);
-    line-height: 1.7;
-    font-size: 14px;
-}
-
-.ptp-info {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    margin-bottom: 22px;
-}
-
-.ptp-info-card {
-    background: white;
-    border: 1px solid #e9eaf1;
-    border-radius: 16px;
-    padding: 17px;
-}
-
-.ptp-info-card small {
-    display: block;
-    color: #8490a2;
-    font-size: 11px;
-    font-weight: 700;
-    margin-bottom: 7px;
-    text-transform: uppercase;
-    letter-spacing: .5px;
-}
-
-.ptp-info-card strong {
-    display: block;
-    font-size: 15px;
-    color: #273449;
-    overflow-wrap: anywhere;
-}
-
-.ptp-panel {
-    background: white;
-    border: 1px solid #e9eaf1;
-    border-radius: 20px;
-    padding: 24px;
-    box-shadow: 0 5px 20px rgba(25, 35, 60, .035);
-}
-
-.ptp-panel-head {
+.ptp-topbar {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 15px;
-    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 14px;
     margin-bottom: 20px;
 }
 
-.ptp-panel-head h3 {
-    font-size: 18px;
-    font-weight: 800;
-    margin: 0 0 5px;
-}
-
-.ptp-panel-head p {
-    color: #8993a3;
-    font-size: 13px;
-    margin: 0;
-}
-
-.ptp-counter {
-    padding: 8px 13px;
-    background: #f1edff;
-    color: #6245bd;
-    border-radius: 30px;
+.ptp-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    color: var(--muted);
     font-size: 12px;
+}
+
+.ptp-breadcrumb a {
+    color: var(--muted);
+    text-decoration: none;
+}
+
+.ptp-breadcrumb a:hover {
+    color: var(--green);
+}
+
+.ptp-breadcrumb i {
+    font-size: 9px;
+    color: #b3bdc6;
+}
+
+.ptp-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 13px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    color: #526174;
+    background: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none !important;
+    transition: .2s ease;
+}
+
+.ptp-back-link:hover {
+    color: var(--green);
+    border-color: #b9d7c7;
+    background: #f8fcf9;
+}
+
+/* PAGE INTRO */
+
+.ptp-intro {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 21px;
+}
+
+.ptp-intro-main {
+    min-width: 0;
+}
+
+.ptp-kicker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    color: var(--green);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+}
+
+.ptp-kicker span {
+    width: 20px;
+    height: 2px;
+    border-radius: 3px;
+    background: var(--gold);
+}
+
+.ptp-intro h2 {
+    margin: 0 0 7px;
+    color: #243447;
+    font-size: clamp(22px, 3vw, 28px);
+    font-weight: 800;
+    letter-spacing: -.7px;
+}
+
+.ptp-intro p {
+    max-width: 690px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.ptp-intro-mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
+    border: 1px solid #dcebe2;
+    border-radius: 16px;
+    color: var(--green);
+    background: #edf6f0;
+    font-size: 23px;
+}
+
+/* ASSESSMENT CONTEXT */
+
+.ptp-context {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(130px, .8fr) minmax(140px, .9fr);
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.ptp-context-card {
+    position: relative;
+    min-width: 0;
+    padding: 15px 17px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+}
+
+.ptp-context-card small {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 8px;
+    color: #8793a1;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+}
+
+.ptp-context-card small i {
+    color: var(--green);
+    font-size: 12px;
+}
+
+.ptp-context-card strong {
+    display: block;
+    overflow-wrap: anywhere;
+    color: #2b3b4d;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.5;
+}
+
+.ptp-context-card:last-child strong {
+    color: var(--green);
+}
+
+/* WORKSPACE GRID */
+
+.ptp-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 265px;
+    align-items: start;
+    gap: 17px;
+}
+
+/* MAIN PANEL */
+
+.ptp-main-panel {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 3px 15px rgba(25, 45, 35, .025);
+}
+
+.ptp-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 19px 21px;
+    border-bottom: 1px solid var(--line);
+}
+
+.ptp-heading-left {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+}
+
+.ptp-heading-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 10px;
+    color: var(--green);
+    background: var(--green-soft);
+    font-size: 15px;
+}
+
+.ptp-heading-left h3 {
+    margin: 0 0 4px;
+    color: #29394b;
+    font-size: 14px;
     font-weight: 800;
 }
+
+.ptp-heading-left p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.ptp-available-count {
+    flex-shrink: 0;
+    padding: 7px 10px;
+    border: 1px solid #e3eae6;
+    border-radius: 8px;
+    color: #607164;
+    background: #f8faf9;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+/* NOTICE */
+
+.ptp-notice-wrap {
+    padding: 15px 20px 0;
+}
+
+.ptp-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 12px 14px;
+    border: 1px solid #e8dfc9;
+    border-radius: 10px;
+    background: #fcf9f1;
+}
+
+.ptp-notice.manual {
+    border-color: #d9e9e0;
+    background: #f2f8f4;
+}
+
+.ptp-notice-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 29px;
+    height: 29px;
+    flex: 0 0 29px;
+    border-radius: 8px;
+    color: #98783b;
+    background: #f3ead5;
+    font-size: 12px;
+}
+
+.ptp-notice.manual .ptp-notice-icon {
+    color: var(--green);
+    background: #e2f0e7;
+}
+
+.ptp-notice strong {
+    display: block;
+    margin-bottom: 3px;
+    color: #6e5b34;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.ptp-notice.manual strong {
+    color: #176c4d;
+}
+
+.ptp-notice p {
+    margin: 0;
+    color: #78828a;
+    font-size: 10px;
+    line-height: 1.65;
+}
+
+/* TOOLBAR */
+
+.ptp-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 17px 20px 13px;
+}
+
+.ptp-search {
+    position: relative;
+    flex: 1;
+    max-width: 350px;
+}
+
+.ptp-search > i {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    z-index: 1;
+    color: #94a0ad;
+    font-size: 12px;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.ptp-search input {
+    width: 100%;
+    height: 37px;
+    padding: 0 35px 0 34px;
+    border: 1px solid #e4e9ed;
+    border-radius: 8px;
+    outline: none;
+    color: #344456;
+    background: #fbfcfc;
+    font-size: 11px;
+    transition: .2s ease;
+}
+
+.ptp-search input:focus {
+    border-color: #8bbda2;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(8, 123, 85, .08);
+}
+
+.ptp-search input::placeholder {
+    color: #a0aab5;
+}
+
+.ptp-search-clear {
+    position: absolute;
+    top: 50%;
+    right: 9px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 23px;
+    height: 23px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    color: #8793a1;
+    background: transparent;
+    cursor: pointer;
+    transform: translateY(-50%);
+}
+
+.ptp-search-clear.visible {
+    display: flex;
+}
+
+.ptp-select-all {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 8px 11px;
+    border: 1px solid #dce9e1;
+    border-radius: 8px;
+    color: var(--green);
+    background: #f5faf7;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s ease;
+    white-space: nowrap;
+}
+
+.ptp-select-all:hover {
+    border-color: #a7cdb7;
+    background: #eaf5ef;
+}
+
+/* LIST HEADER */
+
+.ptp-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 21px 10px;
+}
+
+.ptp-list-header strong {
+    color: #657386;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+}
+
+.ptp-list-header span {
+    color: #99a4af;
+    font-size: 10px;
+}
+
+/* TP LIST */
 
 .ptp-list {
     display: grid;
-    gap: 12px;
+    gap: 0;
+    padding: 0 20px 18px;
 }
 
 .ptp-item {
     display: flex;
     align-items: flex-start;
-    gap: 14px;
-    padding: 17px;
-    border: 1px solid #e9edf3;
-    border-radius: 15px;
+    gap: 12px;
+    padding: 14px 13px;
+    border: 1px solid #e9edef;
+    border-bottom: 0;
+    background: #fff;
     cursor: pointer;
-    transition: .2s ease;
+    transition: background .16s ease, border-color .16s ease;
+}
+
+.ptp-item:first-child {
+    border-radius: 10px 10px 0 0;
+}
+
+.ptp-item:last-child {
+    border-bottom: 1px solid #e9edef;
+    border-radius: 0 0 10px 10px;
+}
+
+.ptp-item:only-child {
+    border-radius: 10px;
+    border-bottom: 1px solid #e9edef;
 }
 
 .ptp-item:hover {
-    border-color: #9a85e4;
-    background: #fcfbff;
-    transform: translateY(-1px);
+    position: relative;
+    z-index: 1;
+    border-color: #b9d8c5;
+    background: #fbfdfb;
 }
 
 .ptp-item:has(input:checked) {
-    border-color: #7558ce;
-    background: #f8f6ff;
+    position: relative;
+    z-index: 1;
+    border-color: #b1d4be;
+    background: #f4faf6;
 }
 
-.ptp-item input {
-    width: 18px;
-    height: 18px;
-    margin-top: 3px;
-    accent-color: #684bc4;
-    flex-shrink: 0;
+.ptp-item:has(input:checked) + .ptp-item {
+    border-top-color: #d7e8dc;
+}
+
+.ptp-item[hidden] {
+    display: none !important;
+}
+
+.ptp-checkbox {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+    margin: 3px 0 0;
+    accent-color: var(--green);
+    cursor: pointer;
+}
+
+.ptp-checkbox:disabled {
+    cursor: not-allowed;
+    opacity: .55;
 }
 
 .ptp-item-content {
@@ -166,305 +515,1017 @@
     min-width: 0;
 }
 
-.ptp-item-top {
+.ptp-item-meta {
     display: flex;
     align-items: center;
-    gap: 9px;
     flex-wrap: wrap;
-    margin-bottom: 7px;
+    gap: 6px;
+    margin-bottom: 6px;
 }
 
 .ptp-code {
-    font-size: 11px;
+    padding: 4px 7px;
+    border-radius: 5px;
+    color: #176d4c;
+    background: #eaf5ee;
+    font-size: 9px;
     font-weight: 800;
-    color: #6548bd;
-    background: #eee9ff;
-    padding: 5px 9px;
-    border-radius: 7px;
+    letter-spacing: .3px;
 }
 
 .ptp-status {
-    font-size: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 7px;
+    border-radius: 5px;
+    color: #168052;
+    background: #eaf7ef;
+    font-size: 9px;
     font-weight: 800;
-    color: #16845c;
-    background: #e7f8f0;
-    padding: 5px 8px;
-    border-radius: 7px;
+}
+
+.ptp-status::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
 }
 
 .ptp-status.inactive {
-    color: #8b6470;
-    background: #f5edf0;
+    color: #94727a;
+    background: #f6eff1;
 }
 
 .ptp-item h4 {
-    font-size: 14px;
+    margin: 0;
+    color: #344457;
+    font-size: 12px;
     font-weight: 700;
     line-height: 1.65;
-    margin: 0;
-    color: #273449;
 }
 
 .ptp-description {
-    color: #8993a3;
-    font-size: 12px;
+    margin-top: 5px;
+    color: #8995a2;
+    font-size: 10px;
     line-height: 1.6;
-    margin-top: 6px;
 }
+
+.ptp-item-state {
+    display: flex;
+    align-items: center;
+    align-self: center;
+    flex-shrink: 0;
+    gap: 5px;
+    color: #9aa5ae;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.ptp-item:has(input:checked) .ptp-item-state {
+    color: var(--green);
+}
+
+.ptp-item-state i {
+    font-size: 11px;
+}
+
+/* SEARCH EMPTY */
+
+.ptp-search-empty {
+    display: none;
+    padding: 30px 15px;
+    border: 1px dashed #dce5df;
+    border-radius: 10px;
+    color: #8b98a3;
+    text-align: center;
+    background: #fafcfb;
+}
+
+.ptp-search-empty.visible {
+    display: block;
+}
+
+.ptp-search-empty i {
+    display: block;
+    margin-bottom: 9px;
+    color: #a8b7ae;
+    font-size: 22px;
+}
+
+.ptp-search-empty strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #526174;
+    font-size: 12px;
+}
+
+.ptp-search-empty span {
+    font-size: 10px;
+}
+
+/* EMPTY TP */
 
 .ptp-empty {
-    padding: 35px 20px;
+    margin: 20px;
+    padding: 40px 20px;
+    border: 1px dashed #dce5df;
+    border-radius: 11px;
     text-align: center;
-    color: #8993a3;
-    border: 1px dashed #dce1e9;
-    border-radius: 15px;
+    background: #fafcfb;
 }
 
-.ptp-actions {
+.ptp-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 51px;
+    height: 51px;
+    margin: 0 auto 13px;
+    border-radius: 14px;
+    color: #8ba997;
+    background: #edf5ef;
+    font-size: 21px;
+}
+
+.ptp-empty h4 {
+    margin: 0 0 7px;
+    color: #35465a;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.ptp-empty p {
+    max-width: 350px;
+    margin: 0 auto 16px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* =========================================================
+   SIDE SUMMARY
+========================================================= */
+
+.ptp-sidebar {
+    position: sticky;
+    top: 18px;
+    display: grid;
+    gap: 13px;
+    min-width: 0;
+}
+
+.ptp-summary-card {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 3px 15px rgba(25, 45, 35, .025);
+}
+
+.ptp-summary-head {
+    padding: 16px 17px 13px;
+    border-bottom: 1px solid #edf0f1;
+}
+
+.ptp-summary-head small {
+    display: block;
+    margin-bottom: 5px;
+    color: #8b97a4;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+}
+
+.ptp-summary-head strong {
+    display: block;
+    color: #2b3b4e;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.ptp-summary-body {
+    padding: 17px;
+}
+
+.ptp-progress-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 9px;
+}
+
+.ptp-progress-top span {
+    color: #82909d;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.ptp-progress-top strong {
+    color: var(--green);
+    font-size: 23px;
+    font-weight: 850;
+    line-height: 1;
+}
+
+.ptp-progress-track {
+    width: 100%;
+    height: 7px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #edf1ee;
+}
+
+.ptp-progress-bar {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #087653, #46a87a);
+    transition: width .25s ease;
+}
+
+.ptp-progress-caption {
     display: flex;
     justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-top: 23px;
-    padding-top: 20px;
-    border-top: 1px solid #edf0f4;
+    gap: 8px;
+    margin-top: 9px;
+    color: #9aa5af;
+    font-size: 9px;
 }
 
-.ptp-btn {
-    display: inline-flex;
+.ptp-summary-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-top: 17px;
+}
+
+.ptp-stat {
+    padding: 11px;
+    border: 1px solid #edf0f1;
+    border-radius: 9px;
+    background: #fbfcfc;
+}
+
+.ptp-stat span {
+    display: block;
+    margin-bottom: 5px;
+    color: #8b97a4;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.ptp-stat strong {
+    color: #344457;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.ptp-stat.selected strong {
+    color: var(--green);
+}
+
+.ptp-guide {
+    padding: 15px 16px;
+    border: 1px solid #e9e2d1;
+    border-radius: 12px;
+    background: #fcfaf5;
+}
+
+.ptp-guide-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 9px;
+    color: #806a3e;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.ptp-guide-title i {
+    color: var(--gold);
+}
+
+.ptp-guide ul {
+    padding-left: 16px;
+    margin: 0;
+    color: #7d858a;
+    font-size: 10px;
+    line-height: 1.8;
+}
+
+.ptp-guide li + li {
+    margin-top: 4px;
+}
+
+/* SAVE ACTION */
+
+.ptp-save-card {
+    padding: 15px;
+    border: 1px solid #dceae1;
+    border-radius: 12px;
+    background: #f5faf7;
+}
+
+.ptp-save-card p {
+    margin: 0 0 12px;
+    color: #738277;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.ptp-save-button {
+    display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 13px;
     border: 0;
-    border-radius: 11px;
-    padding: 11px 17px;
-    font-size: 13px;
+    border-radius: 9px;
+    color: #fff;
+    background: linear-gradient(110deg, #087653, #0b8c61);
+    box-shadow: 0 4px 12px rgba(8, 123, 85, .14);
+    font-size: 11px;
     font-weight: 800;
-    text-decoration: none;
     cursor: pointer;
     transition: .2s ease;
 }
 
-.ptp-btn-back {
-    color: #536174;
-    background: #f0f2f6;
+.ptp-save-button:hover {
+    background: var(--green-dark);
+    transform: translateY(-1px);
 }
 
-.ptp-btn-save {
-    color: white;
-    background: linear-gradient(120deg, #6244bd, #8063dc);
-    box-shadow: 0 6px 15px rgba(98, 68, 189, .2);
+.ptp-save-button:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+    transform: none;
 }
 
-.ptp-btn:hover {
-    transform: translateY(-2px);
-    color: inherit;
+.ptp-cancel-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 11px;
+    color: #718091;
+    font-size: 10px;
+    font-weight: 700;
+    text-decoration: none;
 }
 
-.ptp-btn-save:hover {
-    color: white;
+.ptp-cancel-link:hover {
+    color: var(--green);
 }
 
-@media (max-width: 700px) {
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 900px) {
+    .ptp-workspace {
+        grid-template-columns: minmax(0, 1fr) 230px;
+        gap: 12px;
+    }
+
     .ptp-page {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 720px) {
+    .ptp-workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .ptp-sidebar {
+        position: static;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .ptp-summary-card {
+        grid-row: span 2;
+    }
+
+    .ptp-save-card {
+        align-self: start;
+    }
+}
+
+@media (max-width: 540px) {
+    .ptp-page {
+        padding: 12px;
+    }
+
+    .ptp-topbar {
+        margin-bottom: 17px;
+    }
+
+    .ptp-breadcrumb {
+        font-size: 10px;
+    }
+
+    .ptp-back-link {
+        padding: 8px 10px;
+        font-size: 10px;
+    }
+
+    .ptp-intro {
+        align-items: flex-start;
+        margin-bottom: 16px;
+    }
+
+    .ptp-intro h2 {
+        font-size: 21px;
+    }
+
+    .ptp-intro p {
+        font-size: 11px;
+    }
+
+    .ptp-intro-mark {
+        width: 43px;
+        height: 43px;
+        flex-basis: 43px;
+        border-radius: 12px;
+        font-size: 17px;
+    }
+
+    .ptp-context {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .ptp-context-card:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .ptp-context-card {
+        padding: 12px;
+    }
+
+    .ptp-context-card strong {
+        font-size: 12px;
+    }
+
+    .ptp-panel-heading {
         padding: 15px;
     }
 
-    .ptp-hero {
-        padding: 23px;
-        border-radius: 17px;
+    .ptp-heading-left h3 {
+        font-size: 12px;
     }
 
-    .ptp-info {
-        grid-template-columns: 1fr;
+    .ptp-heading-left p {
+        font-size: 10px;
+    }
+
+    .ptp-available-count {
+        padding: 6px 8px;
+        font-size: 9px;
+    }
+
+    .ptp-notice-wrap {
+        padding: 12px 13px 0;
+    }
+
+    .ptp-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 13px;
+    }
+
+    .ptp-search {
+        max-width: none;
+    }
+
+    .ptp-select-all {
+        width: 100%;
+    }
+
+    .ptp-list-header {
+        padding: 0 13px 9px;
+    }
+
+    .ptp-list {
+        padding: 0 13px 14px;
+    }
+
+    .ptp-item {
+        padding: 12px 10px;
         gap: 9px;
     }
 
-    .ptp-panel {
-        padding: 17px;
+    .ptp-item-state {
+        display: none;
     }
 
-    .ptp-actions {
-        flex-direction: column-reverse;
+    .ptp-sidebar {
+        grid-template-columns: 1fr;
+        gap: 10px;
     }
 
-    .ptp-btn {
-        width: 100%;
+    .ptp-summary-card {
+        grid-row: auto;
     }
 }
 
-.ptp-auto-notice,
-.ptp-manual-notice {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 15px 17px;
-    border-radius: 13px;
-    margin-bottom: 18px;
-    line-height: 1.6;
-}
+@media (max-width: 360px) {
+    .ptp-intro-mark {
+        display: none;
+    }
 
-.ptp-auto-notice {
-    background: #f2efff;
-    border: 1px solid #ded5ff;
-    color: #6245bd;
-}
+    .ptp-context {
+        grid-template-columns: 1fr;
+    }
 
-.ptp-manual-notice {
-    background: #eff6ff;
-    border: 1px solid #d8e8ff;
-    color: #2563a8;
-}
+    .ptp-context-card:first-child {
+        grid-column: auto;
+    }
 
-.ptp-auto-notice > i,
-.ptp-manual-notice > i {
-    font-size: 17px;
-    margin-top: 3px;
-    flex-shrink: 0;
-}
+    .ptp-panel-heading {
+        align-items: flex-start;
+    }
 
-.ptp-auto-notice strong,
-.ptp-manual-notice strong {
-    display: block;
-    font-size: 13px;
-    font-weight: 800;
-}
-
-.ptp-auto-notice p,
-.ptp-manual-notice p {
-    margin: 3px 0 0;
-    font-size: 12px;
-    color: #68758a;
+    .ptp-available-count {
+        white-space: nowrap;
+    }
 }
 </style>
 
+
 <div class="ptp-page">
 
-    <section class="ptp-hero">
-        <div class="ptp-eyebrow">ASSESSMENT MANAGEMENT</div>
-        <h2>Pemetaan Tujuan Pembelajaran</h2>
-        <p>
-            Tentukan Tujuan Pembelajaran yang diukur dalam penilaian ini.
-            Pemetaan akan menjadi dasar analisis ketercapaian TP setiap siswa
-            dan penyusunan deskripsi rapor.
-        </p>
+    <!-- TOP NAVIGATION -->
+    <div class="ptp-topbar">
+
+        <div class="ptp-breadcrumb">
+            <a href="{{ url_for(
+                'input_nilai_guru.detail_penugasan',
+                penugasan_id=penugasan.id
+            ) }}">
+                Penilaian
+            </a>
+
+            <i class="fas fa-chevron-right"></i>
+
+            <span>Pemetaan TP</span>
+        </div>
+
+        <a
+            href="{{ url_for(
+                'input_nilai_guru.detail_penugasan',
+                penugasan_id=penugasan.id
+            ) }}"
+            class="ptp-back-link"
+        >
+            <i class="fas fa-arrow-left"></i>
+            Kembali
+        </a>
+
+    </div>
+
+
+    <!-- PAGE INTRO -->
+    <section class="ptp-intro">
+
+        <div class="ptp-intro-main">
+
+            <div class="ptp-kicker">
+                <span></span>
+                ASSESSMENT WORKSPACE
+            </div>
+
+            <h2>Pemetaan Tujuan Pembelajaran</h2>
+
+            <p>
+                Tentukan tujuan pembelajaran yang menjadi cakupan penilaian.
+                Pilihan ini digunakan sebagai dasar analisis ketercapaian TP
+                setiap siswa dan penyusunan deskripsi hasil belajar.
+            </p>
+
+        </div>
+
+        <div class="ptp-intro-mark">
+            <i class="fas fa-bullseye"></i>
+        </div>
+
     </section>
 
-    <div class="ptp-info">
 
-        <div class="ptp-info-card">
-            <small>Penilaian</small>
+    <!-- ASSESSMENT INFORMATION -->
+    <div class="ptp-context">
+
+        <div class="ptp-context-card">
+            <small>
+                <i class="fas fa-clipboard-list"></i>
+                Nama Penilaian
+            </small>
+
             <strong>{{ penilaian.judul }}</strong>
         </div>
 
-        <div class="ptp-info-card">
-            <small>Jenis Penilaian</small>
+        <div class="ptp-context-card">
+            <small>
+                <i class="fas fa-layer-group"></i>
+                Jenis Penilaian
+            </small>
+
             <strong>{{ penilaian.jenis|upper }}</strong>
         </div>
 
-        <div class="ptp-info-card">
-            <small>TP Terpetakan</small>
-            <strong>{{ total_tp_terpilih }} dari {{ total_tp }}</strong>
+        <div class="ptp-context-card">
+            <small>
+                <i class="fas fa-check-double"></i>
+                TP Terpetakan
+            </small>
+
+            <strong>
+                <span id="ptpContextSelected">{{ total_tp_terpilih }}</span>
+                dari {{ total_tp }}
+            </strong>
         </div>
 
     </div>
 
-    <section class="ptp-panel">
 
-        <div class="ptp-panel-head">
-            <div>
-                <h3>Pilih Tujuan Pembelajaran</h3>
-                <p>
-                    Centang semua TP yang benar-benar diukur oleh penilaian ini.
-                </p>
+    <!-- WORKSPACE -->
+    <div class="ptp-workspace">
+
+        <section class="ptp-main-panel">
+
+            <!-- PANEL HEADER -->
+            <div class="ptp-panel-heading">
+
+                <div class="ptp-heading-left">
+
+                    <div class="ptp-heading-icon">
+                        <i class="fas fa-list-check"></i>
+                    </div>
+
+                    <div>
+                        <h3>Daftar Tujuan Pembelajaran</h3>
+                        <p>Pilih TP sesuai cakupan materi penilaian.</p>
+                    </div>
+
+                </div>
+
+                <div class="ptp-available-count">
+                    {{ total_tp }} TP tersedia
+                </div>
+
             </div>
 
-            <div class="ptp-counter">
-                {{ total_tp_terpilih }} TP dipilih
-            </div>
-        </div>
 
-        <form method="POST" id="formPemetaanTP">
+            <form method="POST" id="formPemetaanTP">
 
-            {% if pemetaan_awal_otomatis %}
-                <div class="ptp-auto-notice">
-                    <i class="fas fa-magic"></i>
-                    <div>
-                        <strong>Pemetaan awal UAS</strong>
-                        <p>
-                            Semua TP yang berstatus aktif dipilih secara otomatis.
-                            Guru tetap dapat menyesuaikan pilihan sesuai materi
-                            yang benar-benar diujikan.
-                        </p>
+                <!-- NOTICE -->
+                {% if pemetaan_awal_otomatis %}
+
+                    <div class="ptp-notice-wrap">
+                        <div class="ptp-notice">
+
+                            <div class="ptp-notice-icon">
+                                <i class="fas fa-wand-magic-sparkles"></i>
+                            </div>
+
+                            <div>
+                                <strong>Pemetaan awal UAS</strong>
+                                <p>
+                                    Seluruh TP aktif telah dipilih secara otomatis.
+                                    Periksa kembali dan sesuaikan pilihan dengan
+                                    materi yang benar-benar diujikan.
+                                </p>
+                            </div>
+
+                        </div>
                     </div>
-                </div>
-            {% elif penilaian.jenis == 'uts' %}
-                <div class="ptp-manual-notice">
-                    <i class="fas fa-info-circle"></i>
-                    <div>
-                        <strong>Pemetaan UTS dilakukan secara manual</strong>
-                        <p>
-                            Pilih TP yang sudah dipelajari dan menjadi cakupan UTS.
-                        </p>
+
+                {% elif penilaian.jenis == 'uts' %}
+
+                    <div class="ptp-notice-wrap">
+                        <div class="ptp-notice manual">
+
+                            <div class="ptp-notice-icon">
+                                <i class="fas fa-info-circle"></i>
+                            </div>
+
+                            <div>
+                                <strong>Pemetaan UTS secara manual</strong>
+                                <p>
+                                    Pilih TP yang telah dipelajari dan menjadi
+                                    cakupan materi UTS. Pastikan setiap pilihan
+                                    sesuai dengan instrumen penilaian.
+                                </p>
+                            </div>
+
+                        </div>
                     </div>
-                </div>
-            {% endif %}
 
-            {% if daftar_tp %}
+                {% endif %}
 
-                <div class="ptp-list">
 
-                    {% for tp in daftar_tp %}
+                {% if daftar_tp %}
 
-                        <label class="ptp-item">
+                    <!-- SEARCH AND SELECT ALL -->
+                    <div class="ptp-toolbar">
+
+                        <div class="ptp-search">
+
+                            <i class="fas fa-search"></i>
 
                             <input
-                                type="checkbox"
-                                name="tp_ids"
-                                value="{{ tp.id }}"
-                                {% if tp.id in tp_terpilih %}checked{% endif %}
-                                {% if tp.status != 'aktif' and tp.id not in tp_terpilih %}disabled{% endif %}
+                                type="search"
+                                id="ptpSearch"
+                                placeholder="Cari kode atau tujuan pembelajaran..."
+                                autocomplete="off"
                             >
 
-                            <div class="ptp-item-content">
+                            <button
+                                type="button"
+                                class="ptp-search-clear"
+                                id="ptpSearchClear"
+                                aria-label="Hapus pencarian"
+                            >
+                                <i class="fas fa-times"></i>
+                            </button>
 
-                                <div class="ptp-item-top">
+                        </div>
 
-                                    <span class="ptp-code">
-                                        {{ tp.kode or 'TP-' ~ tp.urutan }}
-                                    </span>
+                        <button
+                            type="button"
+                            class="ptp-select-all"
+                            id="ptpSelectAll"
+                        >
+                            <i class="fas fa-check-double"></i>
+                            <span>Pilih Semua TP Aktif</span>
+                        </button>
 
-                                    {% if tp.status == 'aktif' %}
-                                        <span class="ptp-status">AKTIF</span>
-                                    {% else %}
-                                        <span class="ptp-status inactive">NONAKTIF</span>
+                    </div>
+
+
+                    <!-- LIST HEADER -->
+                    <div class="ptp-list-header">
+                        <strong>Tujuan Pembelajaran</strong>
+                        <span id="ptpVisibleCount">
+                            {{ total_tp }} TP ditampilkan
+                        </span>
+                    </div>
+
+
+                    <!-- TP LIST -->
+                    <div class="ptp-list" id="ptpList">
+
+                        {% for tp in daftar_tp %}
+
+                            <label
+                                class="ptp-item"
+                                data-search="{{ ((tp.kode or 'TP-' ~ tp.urutan) ~ ' ' ~ tp.tujuan ~ ' ' ~ (tp.deskripsi or ''))|lower|e }}"
+                            >
+
+                                <input
+                                    type="checkbox"
+                                    class="ptp-checkbox"
+                                    name="tp_ids"
+                                    value="{{ tp.id }}"
+                                    {% if tp.id in tp_terpilih %}checked{% endif %}
+                                    {% if tp.status != 'aktif' and tp.id not in tp_terpilih %}disabled{% endif %}
+                                >
+
+                                <div class="ptp-item-content">
+
+                                    <div class="ptp-item-meta">
+
+                                        <span class="ptp-code">
+                                            {{ tp.kode or 'TP-' ~ tp.urutan }}
+                                        </span>
+
+                                        {% if tp.status == 'aktif' %}
+
+                                            <span class="ptp-status">
+                                                AKTIF
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="ptp-status inactive">
+                                                NONAKTIF
+                                            </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                    <h4>{{ tp.tujuan }}</h4>
+
+                                    {% if tp.deskripsi %}
+                                        <div class="ptp-description">
+                                            {{ tp.deskripsi }}
+                                        </div>
                                     {% endif %}
 
                                 </div>
 
-                                <h4>{{ tp.tujuan }}</h4>
+                                <div class="ptp-item-state">
 
-                                {% if tp.deskripsi %}
-                                    <div class="ptp-description">
-                                        {{ tp.deskripsi }}
-                                    </div>
-                                {% endif %}
+                                    {% if tp.id in tp_terpilih %}
+                                        <i class="fas fa-check-circle"></i>
+                                        Terpilih
+                                    {% elif tp.status != 'aktif' %}
+                                        <i class="fas fa-lock"></i>
+                                        Nonaktif
+                                    {% else %}
+                                        <i class="far fa-circle"></i>
+                                        Belum dipilih
+                                    {% endif %}
 
-                            </div>
+                                </div>
 
-                        </label>
+                            </label>
 
-                    {% endfor %}
+                        {% endfor %}
+
+                    </div>
+
+
+                    <!-- SEARCH EMPTY -->
+                    <div class="ptp-search-empty" id="ptpSearchEmpty">
+
+                        <i class="fas fa-search"></i>
+
+                        <strong>TP tidak ditemukan</strong>
+
+                        <span>
+                            Coba gunakan kata kunci atau kode TP yang berbeda.
+                        </span>
+
+                    </div>
+
+                {% else %}
+
+                    <!-- EMPTY STATE -->
+                    <div class="ptp-empty">
+
+                        <div class="ptp-empty-icon">
+                            <i class="fas fa-bullseye"></i>
+                        </div>
+
+                        <h4>Belum Ada Tujuan Pembelajaran</h4>
+
+                        <p>
+                            Belum tersedia TP untuk penugasan ini.
+                            Tambahkan tujuan pembelajaran terlebih dahulu
+                            sebelum melakukan pemetaan penilaian.
+                        </p>
+
+                        <a
+                            href="{{ url_for(
+                                'kelola_tp.kelola_tp',
+                                penugasan_id=penugasan.id
+                            ) }}"
+                            class="ptp-back-link"
+                        >
+                            <i class="fas fa-plus"></i>
+                            Kelola TP
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            </form>
+
+        </section>
+
+
+        <!-- SIDEBAR SUMMARY -->
+        <aside class="ptp-sidebar">
+
+            <section class="ptp-summary-card">
+
+                <div class="ptp-summary-head">
+                    <small>RINGKASAN PEMETAAN</small>
+                    <strong>Progres Pemilihan TP</strong>
+                </div>
+
+                <div class="ptp-summary-body">
+
+                    <div class="ptp-progress-top">
+                        <span>TP terpilih</span>
+                        <strong id="ptpPercentage">0%</strong>
+                    </div>
+
+                    <div
+                        class="ptp-progress-track"
+                        role="progressbar"
+                        aria-label="Persentase TP terpilih"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        aria-valuenow="0"
+                        id="ptpProgressTrack"
+                    >
+                        <div
+                            class="ptp-progress-bar"
+                            id="ptpProgressBar"
+                        ></div>
+                    </div>
+
+                    <div class="ptp-progress-caption">
+                        <span id="ptpProgressSelected">
+                            {{ total_tp_terpilih }} dipilih
+                        </span>
+
+                        <span>{{ total_tp }} TP tersedia</span>
+                    </div>
+
+
+                    <div class="ptp-summary-stats">
+
+                        <div class="ptp-stat selected">
+                            <span>TP Terpilih</span>
+                            <strong id="ptpSelectedCount">
+                                {{ total_tp_terpilih }}
+                            </strong>
+                        </div>
+
+                        <div class="ptp-stat">
+                            <span>Belum Dipilih</span>
+                            <strong id="ptpRemainingCount">
+                                {{ total_tp - total_tp_terpilih }}
+                            </strong>
+                        </div>
+
+                    </div>
 
                 </div>
 
+            </section>
+
+
+            <!-- GUIDANCE -->
+            <section class="ptp-guide">
+
+                <div class="ptp-guide-title">
+                    <i class="fas fa-lightbulb"></i>
+                    Panduan Pemetaan
+                </div>
+
+                <ul>
+                    <li>Pilih TP yang benar-benar diukur dalam penilaian.</li>
+                    <li>TP aktif dapat dipilih atau dibatalkan.</li>
+                    <li>TP nonaktif yang sudah terpetakan tetap dipertahankan.</li>
+                    <li>Periksa kembali pilihan sebelum menyimpan.</li>
+                </ul>
+
+            </section>
+
+
+            <!-- SAVE -->
+            {% if daftar_tp %}
+
+                <section class="ptp-save-card">
+
+                    <p>
+                        Pastikan seluruh TP yang dipilih telah sesuai
+                        dengan cakupan penilaian.
+                    </p>
+
+                    <button
+                        type="submit"
+                        form="formPemetaanTP"
+                        class="ptp-save-button"
+                        id="ptpSaveButton"
+                    >
+                        <i class="fas fa-save"></i>
+                        Simpan Pemetaan
+                    </button>
+
+                    <a
+                        href="{{ url_for(
+                            'input_nilai_guru.detail_penugasan',
+                            penugasan_id=penugasan.id
+                        ) }}"
+                        class="ptp-cancel-link"
+                    >
+                        <i class="fas fa-arrow-left"></i>
+                        Kembali tanpa menyimpan
+                    </a>
+
+                </section>
+
             {% else %}
 
-                <div class="ptp-empty">
-                    <i class="fas fa-bullseye fa-2x mb-3"></i>
-                    <h5>Belum Ada Tujuan Pembelajaran</h5>
-                    <p class="mb-3">
-                        Tambahkan TP terlebih dahulu sebelum melakukan pemetaan.
+                <section class="ptp-save-card">
+                    <p>
+                        Tambahkan TP terlebih dahulu agar pemetaan
+                        dapat dilakukan.
                     </p>
 
                     <a
@@ -472,64 +1533,320 @@
                             'kelola_tp.kelola_tp',
                             penugasan_id=penugasan.id
                         ) }}"
-                        class="ptp-btn ptp-btn-back"
+                        class="ptp-save-button"
                     >
                         <i class="fas fa-plus"></i>
                         Kelola TP
                     </a>
-                </div>
+                </section>
 
             {% endif %}
 
-            <div class="ptp-actions">
+        </aside>
 
-                <a
-                    href="{{ url_for(
-                        'input_nilai_guru.detail_penugasan',
-                        penugasan_id=penugasan.id
-                    ) }}"
-                    class="ptp-btn ptp-btn-back"
-                >
-                    <i class="fas fa-arrow-left"></i>
-                    Kembali
-                </a>
-
-                {% if daftar_tp %}
-                    <button type="submit" class="ptp-btn ptp-btn-save">
-                        <i class="fas fa-save"></i>
-                        Simpan Pemetaan
-                    </button>
-                {% endif %}
-
-            </div>
-
-        </form>
-
-    </section>
+    </div>
 
 </div>
+
+
 <script>
 (function () {
+
     function initPemetaanTP() {
+
+        const page = document.querySelector('.ptp-page');
         const form = document.getElementById('formPemetaanTP');
 
-        if (!form || form.dataset.initialized === 'true') return;
+        if (!page || !form || form.dataset.initialized === 'true') {
+            return;
+        }
 
         form.dataset.initialized = 'true';
 
-        form.addEventListener('submit', function (event) {
-            const terpilih = form.querySelectorAll(
-                'input[name="tp_ids"]:checked'
-            );
+        const checkboxes = Array.from(
+            form.querySelectorAll('.ptp-checkbox')
+        );
 
-            if (terpilih.length === 0) {
-                event.preventDefault();
-                alert('Pilih minimal satu Tujuan Pembelajaran sebelum menyimpan pemetaan.');
-            }
+        const activeCheckboxes = checkboxes.filter(function (checkbox) {
+            return !checkbox.disabled;
         });
+
+        const searchInput = document.getElementById('ptpSearch');
+        const searchClear = document.getElementById('ptpSearchClear');
+        const selectAllButton = document.getElementById('ptpSelectAll');
+
+        const selectedCount = document.getElementById('ptpSelectedCount');
+        const remainingCount = document.getElementById('ptpRemainingCount');
+        const contextSelected = document.getElementById('ptpContextSelected');
+
+        const percentage = document.getElementById('ptpPercentage');
+        const progressBar = document.getElementById('ptpProgressBar');
+        const progressTrack = document.getElementById('ptpProgressTrack');
+        const progressSelected = document.getElementById('ptpProgressSelected');
+
+        const visibleCount = document.getElementById('ptpVisibleCount');
+        const searchEmpty = document.getElementById('ptpSearchEmpty');
+
+        const saveButton = document.getElementById('ptpSaveButton');
+
+        const totalTP = checkboxes.length;
+
+
+        /* =========================================
+           UPDATE SUMMARY
+        ========================================= */
+
+        function updateSummary() {
+
+            const selected = checkboxes.filter(function (checkbox) {
+                return checkbox.checked;
+            }).length;
+
+            const remaining = Math.max(0, totalTP - selected);
+
+            const percent = totalTP > 0
+                ? Math.round((selected / totalTP) * 100)
+                : 0;
+
+            if (selectedCount) {
+                selectedCount.textContent = selected;
+            }
+
+            if (remainingCount) {
+                remainingCount.textContent = remaining;
+            }
+
+            if (contextSelected) {
+                contextSelected.textContent = selected;
+            }
+
+            if (percentage) {
+                percentage.textContent = percent + '%';
+            }
+
+            if (progressBar) {
+                progressBar.style.width = percent + '%';
+            }
+
+            if (progressTrack) {
+                progressTrack.setAttribute('aria-valuenow', percent);
+            }
+
+            if (progressSelected) {
+                progressSelected.textContent = selected + ' dipilih';
+            }
+
+            if (saveButton) {
+                saveButton.disabled = selected === 0;
+            }
+
+            checkboxes.forEach(function (checkbox) {
+
+                const item = checkbox.closest('.ptp-item');
+                if (!item) return;
+
+                const state = item.querySelector('.ptp-item-state');
+
+                if (!state) return;
+
+                if (checkbox.checked) {
+                    state.innerHTML =
+                        '<i class="fas fa-check-circle"></i> Terpilih';
+                } else if (checkbox.disabled) {
+                    state.innerHTML =
+                        '<i class="fas fa-lock"></i> Nonaktif';
+                } else {
+                    state.innerHTML =
+                        '<i class="far fa-circle"></i> Belum dipilih';
+                }
+
+            });
+
+            if (selectAllButton) {
+
+                const allActiveSelected =
+                    activeCheckboxes.length > 0 &&
+                    activeCheckboxes.every(function (checkbox) {
+                        return checkbox.checked;
+                    });
+
+                const label = selectAllButton.querySelector('span');
+
+                if (label) {
+                    label.textContent = allActiveSelected
+                        ? 'Batalkan Semua TP Aktif'
+                        : 'Pilih Semua TP Aktif';
+                }
+
+                selectAllButton.disabled = activeCheckboxes.length === 0;
+
+            }
+
+        }
+
+
+        /* =========================================
+           SEARCH TP
+        ========================================= */
+
+        function filterTP() {
+
+            if (!searchInput) return;
+
+            const keyword = searchInput.value
+                .trim()
+                .toLowerCase();
+
+            let visible = 0;
+
+            checkboxes.forEach(function (checkbox) {
+
+                const item = checkbox.closest('.ptp-item');
+
+                if (!item) return;
+
+                const searchableText =
+                    item.getAttribute('data-search') || '';
+
+                const match = !keyword ||
+                    searchableText.includes(keyword);
+
+                item.hidden = !match;
+
+                if (match) {
+                    visible++;
+                }
+
+            });
+
+            if (visibleCount) {
+                visibleCount.textContent =
+                    visible + ' dari ' + totalTP + ' TP ditampilkan';
+            }
+
+            if (searchEmpty) {
+                searchEmpty.classList.toggle(
+                    'visible',
+                    visible === 0
+                );
+            }
+
+            if (searchClear) {
+                searchClear.classList.toggle(
+                    'visible',
+                    keyword.length > 0
+                );
+            }
+
+        }
+
+
+        /* =========================================
+           CHECKBOX CHANGE
+        ========================================= */
+
+        checkboxes.forEach(function (checkbox) {
+
+            checkbox.addEventListener('change', function () {
+                updateSummary();
+            });
+
+        });
+
+
+        /* =========================================
+           SELECT ALL ACTIVE TP
+        ========================================= */
+
+        if (selectAllButton) {
+
+            selectAllButton.addEventListener('click', function () {
+
+                const allSelected =
+                    activeCheckboxes.length > 0 &&
+                    activeCheckboxes.every(function (checkbox) {
+                        return checkbox.checked;
+                    });
+
+                activeCheckboxes.forEach(function (checkbox) {
+                    checkbox.checked = !allSelected;
+                });
+
+                updateSummary();
+
+            });
+
+        }
+
+
+        /* =========================================
+           SEARCH EVENTS
+        ========================================= */
+
+        if (searchInput) {
+
+            searchInput.addEventListener('input', filterTP);
+
+        }
+
+        if (searchClear) {
+
+            searchClear.addEventListener('click', function () {
+
+                searchInput.value = '';
+
+                filterTP();
+
+                searchInput.focus();
+
+            });
+
+        }
+
+
+        /* =========================================
+           VALIDATE BEFORE SUBMIT
+        ========================================= */
+
+        form.addEventListener('submit', function (event) {
+
+            const selected = checkboxes.filter(function (checkbox) {
+                return checkbox.checked;
+            });
+
+            if (selected.length === 0) {
+
+                event.preventDefault();
+
+                alert(
+                    'Pilih minimal satu Tujuan Pembelajaran sebelum menyimpan pemetaan.'
+                );
+
+                return false;
+
+            }
+
+        });
+
+
+        /* INITIAL STATE */
+
+        updateSummary();
+        filterTP();
+
     }
 
+
+    /* Support normal page load and SPA page load */
+
     initPemetaanTP();
+
+    document.addEventListener(
+        'spa:page-loaded',
+        initPemetaanTP
+    );
+
 })();
 </script>
+
 {% endblock %}

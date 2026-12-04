@@ -1,4 +1,3 @@
-
 {% extends "layout.html" %}
 
 {% block title %}Input Nilai TP{% endblock %}
@@ -10,159 +9,191 @@
 
 <div class="ntp-page">
 
-    <!-- HEADER -->
-    <section class="ntp-hero">
-        <div class="ntp-hero-content">
-            <div class="ntp-eyebrow">
-                <i class="fas fa-graduation-cap"></i>
-                ASSESSMENT MANAGEMENT
-            </div>
-
-            <h1>Input Nilai Tujuan Pembelajaran</h1>
-
-            <p>
-                Kelola nilai, catatan penilaian, dan perkembangan
-                ketercapaian setiap siswa berdasarkan TP.
-            </p>
-
-            <div class="ntp-hero-meta">
-                <span>
-                    <i class="fas fa-book"></i>
-                    {{ penugasan.mata_pelajaran.nama_pelajaran }}
-                </span>
-
-                <span>
-                    <i class="fas fa-users"></i>
-                    {{ penugasan.kelas.nama_kelas }}
-                </span>
-
-                <span>
-                    <i class="fas fa-calendar"></i>
-                    {{ tahun_aktif.kode }}
-                </span>
-            </div>
-        </div>
-    </section>
-
-    <!-- INFORMASI PENILAIAN -->
-    <section class="ntp-info-grid">
-
-        <div class="ntp-info-card">
-            <div class="ntp-info-icon">
-                <i class="fas fa-clipboard-check"></i>
-            </div>
-            <div>
-                <small>Kegiatan Penilaian</small>
-                <strong>{{ penilaian.judul }}</strong>
-            </div>
-        </div>
-
-        <div class="ntp-info-card">
-            <div class="ntp-info-icon">
-                <i class="fas fa-bullseye"></i>
-            </div>
-            <div>
-                <small>Tujuan Pembelajaran</small>
-                <strong>{{ tp.kode or ('TP ' ~ tp.urutan) }}</strong>
-            </div>
-        </div>
-
-        <div class="ntp-info-card">
-            <div class="ntp-info-icon">
-                <i class="fas fa-users"></i>
-            </div>
-            <div>
-                <small>Total Siswa</small>
-                <strong>{{ total_siswa }} Siswa</strong>
-            </div>
-        </div>
-
-        <div class="ntp-info-card">
-            <div class="ntp-info-icon">
-                <i class="fas fa-chart-line"></i>
-            </div>
-            <div>
-                <small>Sudah Memiliki Nilai</small>
-                <strong>{{ total_dinilai }} Siswa</strong>
-            </div>
-        </div>
-
-    </section>
-
-    <!-- NAVIGASI -->
-    <div class="ntp-toolbar">
+    <!-- BREADCRUMB -->
+    <nav class="ntp-breadcrumb">
         <a href="{{ url_for(
             'kelola_tp.pemetaan_tp_penilaian',
             penugasan_id=penugasan.id,
             penilaian_id=penilaian.id
-        ) }}" class="ntp-back-btn">
+        ) }}">
             <i class="fas fa-arrow-left"></i>
-            Kembali ke Pemetaan TP
+            Pemetaan TP
         </a>
-    </div>
+        <span>/</span>
+        <span>Input Nilai</span>
+    </nav>
 
-    <!-- DETAIL TP -->
-    <section class="ntp-section">
-
-        <div class="ntp-section-heading">
-            <div>
-                <span class="ntp-section-label">LEARNING OBJECTIVE</span>
-                <h2>{{ tp.kode or ('TP ' ~ tp.urutan) }}</h2>
+    <!-- PAGE HEADER -->
+    <header class="ntp-header">
+        <div class="ntp-header-main">
+            <div class="ntp-overline">
+                <span class="ntp-overline-mark"></span>
+                PENILAIAN PEMBELAJARAN
             </div>
-            <span class="ntp-status">
+
+            <h1>Input Nilai Siswa</h1>
+
+            <p>
+                Pengelolaan hasil penilaian dan perkembangan ketercapaian
+                Tujuan Pembelajaran peserta didik.
+            </p>
+        </div>
+
+        <div class="ntp-header-period">
+            <span>TAHUN PELAJARAN</span>
+            <strong>{{ tahun_aktif.kode }}</strong>
+        </div>
+    </header>
+
+    <!-- CONTEXT INFORMATION -->
+    <section class="ntp-context">
+        <div class="ntp-context-item ntp-context-subject">
+            <span class="ntp-context-label">MATA PELAJARAN</span>
+            <strong>{{ penugasan.mata_pelajaran.nama_pelajaran }}</strong>
+        </div>
+
+        <div class="ntp-context-item">
+            <span class="ntp-context-label">KELAS</span>
+            <strong>{{ penugasan.kelas.nama_kelas }}</strong>
+        </div>
+
+        <div class="ntp-context-item">
+            <span class="ntp-context-label">KEGIATAN PENILAIAN</span>
+            <strong>{{ penilaian.judul }}</strong>
+        </div>
+
+        <div class="ntp-context-item">
+            <span class="ntp-context-label">JUMLAH SISWA</span>
+            <strong>{{ total_siswa }} <small>siswa</small></strong>
+        </div>
+    </section>
+
+    <!-- TP INFORMATION -->
+    <section class="ntp-objective">
+
+        <div class="ntp-objective-heading">
+            <div class="ntp-objective-code">
+                <span class="ntp-objective-code-label">TUJUAN PEMBELAJARAN</span>
+                <strong>{{ tp.kode or ('TP ' ~ tp.urutan) }}</strong>
+            </div>
+
+            <span class="ntp-objective-status">
+                <span class="ntp-status-dot"></span>
                 {{ tp.status|capitalize }}
             </span>
         </div>
 
-        <div class="ntp-tujuan">
-            {{ tp.tujuan }}
-        </div>
+        <div class="ntp-objective-content">
+            <h2>{{ tp.tujuan }}</h2>
 
-        {% if tp.deskripsi %}
-        <div class="ntp-deskripsi">
-            {{ tp.deskripsi }}
-        </div>
-        {% endif %}
-
-        <div class="ntp-kriteria">
-            <h3>
-                <i class="fas fa-list-check"></i>
-                Kriteria Ketercapaian Tujuan Pembelajaran
-            </h3>
-
-            {% if daftar_kriteria %}
-            <div class="ntp-kriteria-list">
-                {% for kriteria in daftar_kriteria %}
-                <div class="ntp-kriteria-item">
-                    <span class="ntp-kriteria-number">
-                        {{ loop.index }}
-                    </span>
-                    <div>
-                        <strong>{{ kriteria.indikator }}</strong>
-                        <p>{{ kriteria.deskripsi_ketercapaian }}</p>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-            {% else %}
-            <div class="ntp-empty">
-                Belum ada kriteria KKTP untuk TP ini.
-            </div>
+            {% if tp.deskripsi %}
+            <p>{{ tp.deskripsi }}</p>
             {% endif %}
+        </div>
+
+        <div class="ntp-objective-footer">
+            <div class="ntp-objective-stat">
+                <span class="ntp-stat-number">{{ total_siswa }}</span>
+                <span class="ntp-stat-caption">Peserta didik</span>
+            </div>
+
+            <div class="ntp-objective-stat">
+                <span class="ntp-stat-number">{{ total_dinilai }}</span>
+                <span class="ntp-stat-caption">Sudah memiliki nilai</span>
+            </div>
+
+            <div class="ntp-objective-stat">
+                <span class="ntp-stat-number">{{ total_siswa - total_dinilai }}</span>
+                <span class="ntp-stat-caption">Belum memiliki nilai</span>
+            </div>
+
+            <div class="ntp-objective-progress">
+                {% set persentase_nilai = ((total_dinilai / total_siswa * 100) if total_siswa else 0) %}
+                <div class="ntp-objective-progress-label">
+                    <span>Kelengkapan penilaian</span>
+                    <strong>{{ persentase_nilai|round|int }}%</strong>
+                </div>
+                <div class="ntp-progress-track">
+                    <div class="ntp-progress-fill"
+                         style="width: {{ persentase_nilai }}%;"></div>
+                </div>
+            </div>
         </div>
 
     </section>
 
-    <!-- FORM INPUT NILAI -->
-    <section class="ntp-section">
+    <!-- KKTP -->
+    <section class="ntp-section ntp-kriteria-section">
 
         <div class="ntp-section-heading">
             <div>
-                <span class="ntp-section-label">STUDENT ASSESSMENT</span>
-                <h2>Input Nilai Siswa</h2>
+                <span class="ntp-section-overline">ACUAN PENILAIAN</span>
+                <h2>Kriteria Ketercapaian Tujuan Pembelajaran</h2>
                 <p>
-                    Masukkan nilai 0–100 dan catatan untuk setiap siswa.
+                    Indikator yang digunakan sebagai acuan dalam menilai
+                    ketercapaian tujuan pembelajaran.
                 </p>
+            </div>
+
+            {% if daftar_kriteria %}
+            <span class="ntp-data-count">
+                {{ daftar_kriteria|length }} indikator
+            </span>
+            {% endif %}
+        </div>
+
+        {% if daftar_kriteria %}
+        <div class="ntp-kriteria-table-wrap">
+            <table class="ntp-kriteria-table">
+                <thead>
+                    <tr>
+                        <th class="ntp-kriteria-no">NO.</th>
+                        <th>INDIKATOR KETERCAPAIAN</th>
+                        <th>DESKRIPSI KETERCAPAIAN</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for kriteria in daftar_kriteria %}
+                    <tr>
+                        <td class="ntp-kriteria-number">
+                            {{ "%02d"|format(loop.index) }}
+                        </td>
+                        <td class="ntp-kriteria-indicator">
+                            {{ kriteria.indikator }}
+                        </td>
+                        <td class="ntp-kriteria-description">
+                            {{ kriteria.deskripsi_ketercapaian or '—' }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="ntp-inline-empty">
+            <i class="fas fa-info-circle"></i>
+            Belum ada kriteria KKTP yang ditetapkan untuk tujuan pembelajaran ini.
+        </div>
+        {% endif %}
+
+    </section>
+
+    <!-- INPUT NILAI -->
+    <section class="ntp-section ntp-input-section">
+
+        <div class="ntp-section-heading ntp-input-heading">
+            <div>
+                <span class="ntp-section-overline">STUDENT ASSESSMENT</span>
+                <h2>Daftar Nilai Peserta Didik</h2>
+                <p>
+                    Isikan nilai pada rentang 0–100 dan tambahkan catatan
+                    apabila diperlukan.
+                </p>
+            </div>
+
+            <div class="ntp-input-counter">
+                <strong>{{ total_dinilai }}</strong>
+                <span>/ {{ total_siswa }} sudah dinilai</span>
             </div>
         </div>
 
@@ -176,58 +207,66 @@
                   tp_id=tp.id
               ) }}">
 
+            <div class="ntp-table-toolbar">
+                <div class="ntp-table-caption">
+                    <span class="ntp-table-caption-mark"></span>
+                    DATA PESERTA DIDIK
+                </div>
+                <span class="ntp-table-total">
+                    {{ daftar_siswa|length }} siswa
+                </span>
+            </div>
+
             <div class="ntp-table-wrap">
                 <table class="ntp-table">
-
                     <thead>
                         <tr>
-                            <th class="ntp-col-no">No.</th>
-                            <th>Nama Siswa</th>
-                            <th class="ntp-col-score">
-                                Nilai
-                            </th>
-                            <th>Catatan Penilaian</th>
-                            <th class="ntp-col-average">
-                                Rata-rata TP
-                            </th>
+                            <th class="ntp-col-number">NO.</th>
+                            <th class="ntp-col-student">NAMA PESERTA DIDIK</th>
+                            <th class="ntp-col-score">NILAI (0–100)</th>
+                            <th class="ntp-col-note">CATATAN PENILAIAN</th>
+                            <th class="ntp-col-average">RATA-RATA TP</th>
                         </tr>
                     </thead>
 
                     <tbody>
-
                         {% for siswa in daftar_siswa %}
 
                         {% set nilai = nilai_by_siswa.get(siswa.id) %}
                         {% set rekap = rekap_tp.get(siswa.id) %}
 
                         <tr>
-                            <td>{{ loop.index }}</td>
+                            <td class="ntp-row-number">
+                                {{ "%02d"|format(loop.index) }}
+                            </td>
 
                             <td>
                                 <div class="ntp-student">
                                     <div class="ntp-avatar">
                                         {{ siswa.nama[:1]|upper }}
                                     </div>
-                                    <div>
+                                    <div class="ntp-student-info">
                                         <strong>{{ siswa.nama }}</strong>
-                                        <small>
-                                            NISN: {{ siswa.nisn or '-' }}
-                                        </small>
+                                        <span>
+                                            NISN {{ siswa.nisn or '—' }}
+                                        </span>
                                     </div>
                                 </div>
                             </td>
 
                             <td>
-                                <input
-                                    type="number"
-                                    name="nilai_{{ siswa.id }}"
-                                    class="ntp-score-input"
-                                    min="0"
-                                    max="100"
-                                    step="0.01"
-                                    placeholder="0–100"
-                                    value="{{ nilai.nilai if nilai and nilai.nilai is not none else '' }}"
-                                >
+                                <div class="ntp-score-field">
+                                    <input
+                                        type="number"
+                                        name="nilai_{{ siswa.id }}"
+                                        class="ntp-score-input"
+                                        min="0"
+                                        max="100"
+                                        step="0.01"
+                                        placeholder="0–100"
+                                        value="{{ nilai.nilai if nilai and nilai.nilai is not none else '' }}"
+                                    >
+                                </div>
                             </td>
 
                             <td>
@@ -236,41 +275,35 @@
                                     class="ntp-note-input"
                                     rows="2"
                                     maxlength="5000"
-                                    placeholder="Catatan perkembangan siswa..."
+                                    placeholder="Tambahkan catatan perkembangan siswa..."
                                 >{{ nilai.catatan if nilai and nilai.catatan else '' }}</textarea>
                             </td>
 
                             <td>
                                 {% if rekap and rekap.rata_rata is not none %}
                                 <div class="ntp-average">
-                                    <strong>
-                                        {{ "%.2f"|format(rekap.rata_rata) }}
-                                    </strong>
-                                    <small>
-                                        {{ rekap.jumlah_penilaian }}
-                                        penilaian
-                                    </small>
+                                    <strong>{{ "%.2f"|format(rekap.rata_rata) }}</strong>
+                                    <span>{{ rekap.jumlah_penilaian }} penilaian</span>
                                 </div>
                                 {% else %}
-                                <span class="ntp-not-rated">
-                                    Belum dinilai
-                                </span>
+                                <span class="ntp-not-rated">Belum dinilai</span>
                                 {% endif %}
                             </td>
                         </tr>
 
                         {% endfor %}
-
                     </tbody>
-
                 </table>
             </div>
 
             <div class="ntp-form-footer">
-                <span>
+                <div class="ntp-save-information">
                     <i class="fas fa-info-circle"></i>
-                    Nilai yang dikosongkan tidak menghapus nilai sebelumnya.
-                </span>
+                    <span>
+                        Kolom nilai yang dikosongkan tidak akan menghapus
+                        nilai yang telah tersimpan sebelumnya.
+                    </span>
+                </div>
 
                 <button type="submit" class="ntp-save-btn">
                     <i class="fas fa-save"></i>
@@ -282,7 +315,8 @@
 
         {% else %}
 
-        <div class="ntp-empty">
+        <div class="ntp-inline-empty ntp-no-student">
+            <i class="fas fa-users"></i>
             Belum ada siswa pada kelas dan tahun pelajaran ini.
         </div>
 
@@ -291,103 +325,125 @@
     </section>
 
     <!-- RIWAYAT PENILAIAN -->
-    <section class="ntp-section">
+    <section class="ntp-section ntp-history-section">
 
         <div class="ntp-section-heading">
             <div>
-                <span class="ntp-section-label">ASSESSMENT HISTORY</span>
-                <h2>Riwayat Penilaian TP</h2>
+                <span class="ntp-section-overline">ASSESSMENT HISTORY</span>
+                <h2>Riwayat Penilaian</h2>
                 <p>
-                    Seluruh bukti penilaian yang sudah tersimpan
-                    untuk TP ini.
+                    Rekam jejak nilai dan catatan penilaian setiap peserta
+                    didik pada tujuan pembelajaran ini.
                 </p>
             </div>
         </div>
 
-        {% for siswa in daftar_siswa %}
+        <div class="ntp-history-list">
 
-        {% set riwayat_siswa = riwayat_tp
-            |selectattr('siswa_id', 'equalto', siswa.id)
-            |list %}
+            {% for siswa in daftar_siswa %}
 
-        <details class="ntp-history-card">
+            {% set riwayat_siswa = riwayat_tp
+                |selectattr('siswa_id', 'equalto', siswa.id)
+                |list %}
 
-            <summary>
-                <div class="ntp-history-student">
-                    <div class="ntp-avatar">
-                        {{ siswa.nama[:1]|upper }}
+            {% set rekap = rekap_tp.get(siswa.id) %}
+
+            <details class="ntp-history-item">
+
+                <summary>
+                    <div class="ntp-history-identity">
+                        <span class="ntp-history-index">
+                            {{ "%02d"|format(loop.index) }}
+                        </span>
+
+                        <div class="ntp-history-student">
+                            <strong>{{ siswa.nama }}</strong>
+                            <span>
+                                {{ riwayat_siswa|length }} catatan penilaian
+                            </span>
+                        </div>
                     </div>
-                    <div>
-                        <strong>{{ siswa.nama }}</strong>
-                        <small>
-                            {{ riwayat_siswa|length }}
-                            catatan penilaian
-                        </small>
-                    </div>
-                </div>
 
-                {% set rekap = rekap_tp.get(siswa.id) %}
-
-                <div class="ntp-history-summary">
-                    {% if rekap and rekap.rata_rata is not none %}
-                    <strong>
-                        {{ "%.2f"|format(rekap.rata_rata) }}
-                    </strong>
-                    {% else %}
-                    <span>Belum dinilai</span>
-                    {% endif %}
-                    <i class="fas fa-chevron-down"></i>
-                </div>
-            </summary>
-
-            <div class="ntp-history-content">
-
-                {% if riwayat_siswa %}
-
-                <div class="ntp-history-list">
-
-                    {% for item in riwayat_siswa %}
-
-                    <div class="ntp-history-item">
-
-                        <div>
-                            <strong>
-                                {{ item.penilaian_tp.penilaian.judul }}
-                            </strong>
-                            <small>
-                                {{ item.penilaian_tp.penilaian.jenis|upper }}
-                            </small>
-
-                            {% if item.catatan %}
-                            <p>{{ item.catatan }}</p>
+                    <div class="ntp-history-right">
+                        <div class="ntp-history-average">
+                            {% if rekap and rekap.rata_rata is not none %}
+                            <strong>{{ "%.2f"|format(rekap.rata_rata) }}</strong>
+                            <span>Rata-rata</span>
+                            {% else %}
+                            <span class="ntp-history-unrated">Belum dinilai</span>
                             {% endif %}
                         </div>
 
-                        <strong class="ntp-history-score">
-                            {{ "%.2f"|format(item.nilai) if item.nilai is not none else '-' }}
-                        </strong>
+                        <span class="ntp-history-toggle">
+                            <i class="fas fa-chevron-down"></i>
+                        </span>
+                    </div>
+                </summary>
 
+                <div class="ntp-history-content">
+
+                    {% if riwayat_siswa %}
+
+                    <div class="ntp-history-records">
+                        {% for item in riwayat_siswa %}
+                        <div class="ntp-history-record">
+
+                            <div class="ntp-history-record-main">
+                                <strong>
+                                    {{ item.penilaian_tp.penilaian.judul }}
+                                </strong>
+                                <span>
+                                    {{ item.penilaian_tp.penilaian.jenis|upper }}
+                                </span>
+
+                                {% if item.catatan %}
+                                <p>{{ item.catatan }}</p>
+                                {% endif %}
+                            </div>
+
+                            <div class="ntp-history-record-score">
+                                {{ "%.2f"|format(item.nilai) if item.nilai is not none else '—' }}
+                            </div>
+
+                        </div>
+                        {% endfor %}
                     </div>
 
-                    {% endfor %}
+                    {% else %}
+
+                    <div class="ntp-history-empty">
+                        Belum ada riwayat penilaian untuk peserta didik ini.
+                    </div>
+
+                    {% endif %}
 
                 </div>
 
-                {% else %}
+            </details>
 
-                <div class="ntp-empty">
-                    Belum ada riwayat nilai untuk siswa ini.
-                </div>
+            {% endfor %}
 
-                {% endif %}
-
+            {% if not daftar_siswa %}
+            <div class="ntp-inline-empty">
+                Belum tersedia data peserta didik untuk menampilkan riwayat.
             </div>
+            {% endif %}
 
-        </details>
-
-        {% endfor %}
+        </div>
 
     </section>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="ntp-bottom">
+        <a href="{{ url_for(
+            'kelola_tp.pemetaan_tp_penilaian',
+            penugasan_id=penugasan.id,
+            penilaian_id=penilaian.id
+        ) }}">
+            <i class="fas fa-arrow-left"></i>
+            Kembali ke Pemetaan TP
+        </a>
+    </div>
 
 </div>
 

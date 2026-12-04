@@ -33,6 +33,8 @@ from models import (
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from routes.sections.guru.capaian_tp import hitung_dan_simpan_capaian_tp
 
+from flask import current_app
+
 # =========================================================
 # BLUEPRINT KELOLA TP
 # =========================================================
@@ -1266,8 +1268,19 @@ def input_nilai_tp(penugasan_id, penilaian_id, tp_id):
             except Exception:
                 db.session.rollback()
 
+                current_app.logger.exception(
+                    "GAGAL MENYIMPAN NILAI TP | "
+                    "Penugasan ID: %s | "
+                    "Penilaian ID: %s | "
+                    "TP ID: %s",
+                    penugasan.id,
+                    penilaian.id,
+                    tp.id
+                )
+
                 flash(
-                    'Terjadi kesalahan saat menyimpan nilai TP.',
+                    'Terjadi kesalahan saat menyimpan nilai TP. '
+                    'Silakan periksa log sistem.',
                     'danger'
                 )
 

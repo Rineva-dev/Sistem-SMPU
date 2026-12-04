@@ -11,191 +11,78 @@
 
 <div class="nilai-page daftar-tugas-page">
 
-    <!-- HERO -->
-    <section class="nilai-hero">
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
 
-        <div class="nilai-hero-content">
+    <header class="task-header">
 
-            <div class="nilai-eyebrow">
-                <span class="nilai-eyebrow-dot"></span>
-                TASK MANAGEMENT WORKSPACE
-            </div>
+        <div class="task-header-main">
 
-            <h1>Daftar Tugas & Penilaian</h1>
+            <a href="{{ url_for(
+                'input_nilai_guru.detail_penugasan',
+                penugasan_id=penugasan.id
+            ) }}" class="task-back-link">
+
+                <i class="fas fa-arrow-left"></i>
+                Kembali ke Rekap Nilai
+
+            </a>
+
+            <h1>Daftar Tugas</h1>
 
             <p>
-                Kelola tugas, kuis, dan praktik serta pantau
-                kelengkapan nilai siswa dalam satu tempat.
+                Kelola tugas, kuis, praktik, dan penilaian siswa.
             </p>
 
-            <div class="nilai-hero-meta">
+        </div>
 
-                <span>
-                    <i class="fas fa-user-tie"></i>
-                    {{ guru.nama }}
-                </span>
+        <div class="task-header-meta">
 
-                <span>
-                    <i class="fas fa-calendar-alt"></i>
-                    {{ tahun_aktif.nama }}
-                </span>
-
-            </div>
+            <span>{{ guru.nama }}</span>
+            <span>{{ tahun_aktif.nama }}</span>
 
         </div>
 
-        <div class="nilai-hero-icon">
-            <i class="fas fa-clipboard-list"></i>
+    </header>
+
+
+    <!-- =====================================================
+         INFORMASI MATA PELAJARAN
+    ====================================================== -->
+
+    <section class="task-subject">
+
+        <div class="task-subject-name">
+            {{ penugasan.mata_pelajaran.nama_pelajaran }}
         </div>
 
-    </section>
+        <div class="task-subject-meta">
 
+            <span>{{ penugasan.kelas.nama_kelas }}</span>
 
-    <!-- NAVIGASI -->
-    <div class="nilai-detail-navigation">
+            <span>{{ penugasan.jumlah_jp }} JP</span>
 
-        <a href="{{ url_for(
-            'input_nilai_guru.detail_penugasan',
-            penugasan_id=penugasan.id
-        ) }}"
-           class="nilai-back-link">
-
-            <i class="fas fa-arrow-left"></i>
-            Kembali ke Rekap Nilai
-
-        </a>
-
-    </div>
-
-
-    <!-- INFORMASI PENUGASAN -->
-    <section class="nilai-assignment-overview">
-
-        <div class="nilai-overview-icon">
-            <i class="fas fa-book-open"></i>
-        </div>
-
-        <div class="nilai-overview-info">
-
-            <span class="nilai-overview-label">
-                MATA PELAJARAN
-            </span>
-
-            <h2>
-                {{ penugasan.mata_pelajaran.nama_pelajaran }}
-            </h2>
-
-            <div class="nilai-overview-meta">
-
-                <span>
-                    <i class="fas fa-users"></i>
-                    {{ penugasan.kelas.nama_kelas }}
-                </span>
-
-                <span>
-                    <i class="fas fa-clock"></i>
-                    {{ penugasan.jumlah_jp }} JP
-                </span>
-
-                <span>
-                    <i class="fas fa-user-graduate"></i>
-                    {{ total_siswa }} Siswa
-                </span>
-
-            </div>
-
-        </div>
-
-        <div class="nilai-overview-status">
-            <span class="nilai-status-dot"></span>
-            TASK MANAGEMENT
-        </div>
-
-    </section>
-
-
-    <!-- STATISTIK -->
-    <section class="nilai-stats">
-
-        <div class="nilai-stat-card">
-
-            <div class="nilai-stat-icon blue">
-                <i class="fas fa-tasks"></i>
-            </div>
-
-            <div>
-                <span>Total Tugas</span>
-                <strong>{{ total_tugas }}</strong>
-            </div>
-
-        </div>
-
-
-        <div class="nilai-stat-card">
-
-            <div class="nilai-stat-icon green">
-                <i class="fas fa-check-circle"></i>
-            </div>
-
-            <div>
-                <span>Nilai Lengkap</span>
-                <strong>{{ jumlah_lengkap }}</strong>
-            </div>
-
-        </div>
-
-
-        <div class="nilai-stat-card">
-
-            <div class="nilai-stat-icon orange">
-                <i class="fas fa-clock"></i>
-            </div>
-
-            <div>
-                <span>Belum Lengkap</span>
-                <strong>{{ jumlah_belum_lengkap }}</strong>
-            </div>
-
-        </div>
-
-
-        <div class="nilai-stat-card">
-
-            <div class="nilai-stat-icon purple">
-                <i class="fas fa-users"></i>
-            </div>
-
-            <div>
-                <span>Total Siswa</span>
-                <strong>{{ total_siswa }}</strong>
-            </div>
+            <span>{{ total_siswa }} Siswa</span>
 
         </div>
 
     </section>
 
 
-    <!-- DAFTAR TUGAS -->
-    <section class="daftar-tugas-section">
+    <!-- =====================================================
+         DAFTAR TUGAS
+    ====================================================== -->
 
-        <div class="daftar-tugas-heading">
+    <section class="task-list-section">
+
+        <div class="task-section-heading">
 
             <div>
-                <span class="nilai-section-eyebrow">
-                    JOURNAL-BASED ASSESSMENT
-                </span>
-
                 <h2>Seluruh Tugas</h2>
-
                 <p>
-                    Tugas yang dibuat melalui Jurnal Mengajar
-                    akan muncul otomatis pada daftar ini.
+                    {{ total_tugas }} penilaian terdaftar
                 </p>
-            </div>
-
-            <div class="daftar-tugas-total">
-                <i class="fas fa-layer-group"></i>
-                {{ total_tugas }} Penilaian
             </div>
 
         </div>
@@ -203,263 +90,245 @@
 
         {% if daftar_tugas %}
 
-        <div class="daftar-tugas-grid">
+        <div class="task-table-container">
 
-            {% for item in daftar_tugas %}
+            <table class="task-table">
 
-            <article class="daftar-tugas-card">
+                <thead>
+                    <tr>
+                        <th class="col-number">No.</th>
+                        <th class="col-name">Penilaian</th>
+                        <th class="col-type">Jenis</th>
+                        <th class="col-date">Tanggal</th>
+                        <th class="col-tp">Pemetaan TP</th>
+                        <th class="col-progress">Progres</th>
+                        <th class="col-status">Status</th>
+                        <th class="col-action">Aksi</th>
+                    </tr>
+                </thead>
 
-                <div class="daftar-tugas-card-top">
+                <tbody>
 
-                    <div class="daftar-tugas-type">
+                    {% for item in daftar_tugas %}
 
-                        {% set jenis = (item.tugas.jenis or 'tugas')|lower %}
+                    {% set jenis = (item.tugas.jenis or 'tugas')|lower %}
 
-                        {% if jenis == 'kuis' %}
+                    <tr>
 
-                            <span class="daftar-tugas-type-icon quiz">
-                                <i class="fas fa-question-circle"></i>
+                        <!-- NOMOR -->
+                        <td class="task-number">
+                            {{ loop.index }}
+                        </td>
+
+
+                        <!-- NAMA PENILAIAN -->
+                        <td class="task-name">
+
+                            <strong>
+                                {{ item.tugas.judul }}
+                            </strong>
+
+                            <span>
+                                Pertemuan {{ item.nomor_pertemuan or '-' }}
                             </span>
 
-                            <span class="daftar-tugas-type-label">
-                                KUIS
-                            </span>
-
-                        {% elif jenis == 'praktik' %}
-
-                            <span class="daftar-tugas-type-icon practice">
-                                <i class="fas fa-flask"></i>
-                            </span>
-
-                            <span class="daftar-tugas-type-label">
-                                PRAKTIK
-                            </span>
-
-                        {% else %}
-
-                            <span class="daftar-tugas-type-icon task">
-                                <i class="fas fa-clipboard-list"></i>
-                            </span>
-
-                            <span class="daftar-tugas-type-label">
-                                TUGAS
-                            </span>
-
-                        {% endif %}
-
-                    </div>
+                        </td>
 
 
-                    {% if not item.sudah_dipetakan %}
+                        <!-- JENIS -->
+                        <td>
 
-                        <span class="daftar-tugas-status incomplete">
-                            <i class="fas fa-exclamation-circle"></i>
-                            Belum Dipetakan
-                        </span>
+                            {% if jenis == 'kuis' %}
 
-                    {% elif item.lengkap %}
+                                <span class="task-type type-quiz">
+                                    Kuis
+                                </span>
 
-                        <span class="daftar-tugas-status complete">
-                            <i class="fas fa-check-circle"></i>
-                            Lengkap
-                        </span>
+                            {% elif jenis == 'praktik' %}
 
-                    {% else %}
+                                <span class="task-type type-practice">
+                                    Praktik
+                                </span>
 
-                        <span class="daftar-tugas-status incomplete">
-                            <i class="fas fa-clock"></i>
-                            Belum Lengkap
-                        </span>
+                            {% else %}
 
-                    {% endif %}
+                                <span class="task-type type-task">
+                                    Tugas
+                                </span>
 
-                </div>
+                            {% endif %}
 
-
-                <div class="daftar-tugas-card-content">
-
-                    <span class="daftar-tugas-meeting">
-                        PERTEMUAN {{ item.nomor_pertemuan or '-' }}
-                    </span>
-
-                    <h3>
-                        {{ item.tugas.judul }}
-                    </h3>
-
-                    <p class="daftar-tugas-description">
-
-                        {{ item.tugas.deskripsi
-                           or 'Tidak ada deskripsi tugas.' }}
-
-                    </p>
+                        </td>
 
 
-                    <div class="daftar-tugas-meta">
-
-                        <span>
-                            <i class="fas fa-calendar-alt"></i>
+                        <!-- TANGGAL -->
+                        <td class="task-date">
 
                             {% if item.tugas.tanggal %}
-                                {{ item.tugas.tanggal.strftime('%d %B %Y') }}
+
+                                {{ item.tugas.tanggal.strftime('%d/%m/%Y') }}
+
                             {% else %}
-                                Tanggal belum tersedia
-                            {% endif %}
-                        </span>
 
-                        <span>
-                            <i class="fas fa-star"></i>
-                            Maksimal 100
-                        </span>
-                        
-                        <span>
-                            <i class="fas fa-bullseye"></i>
-                            {{ item.jumlah_tp }} TP Dipetakan
-                        </span>
-                    </div>
+                                <span class="text-muted">—</span>
 
-
-                    {% if item.jurnal %}
-
-                    <div class="daftar-tugas-journal">
-
-                        <div class="daftar-tugas-journal-heading">
-                            <i class="fas fa-book"></i>
-                            Materi Jurnal
-                        </div>
-
-                        <p>
-                            {{ item.jurnal.materi
-                               or 'Materi belum diisi.' }}
-                        </p>
-
-                    </div>
-
-                    {% endif %}
-
-                </div>
-
-
-                <div class="daftar-tugas-progress">
-
-                    <div class="daftar-tugas-progress-info">
-
-                        <span>Progres Input Nilai</span>
-
-                        <strong>
-                            {{ item.jumlah_dinilai }}/{{ item.total_siswa }}
-                            Siswa
-                        </strong>
-
-                    </div>
-
-                    <div class="daftar-tugas-progress-track">
-
-                        <div class="daftar-tugas-progress-bar"
-                             style="width: {{ item.persentase }}%;">
-                        </div>
-
-                    </div>
-
-                    <div class="daftar-tugas-progress-percent">
-                        {{ item.persentase }}% selesai
-                    </div>
-
-                </div>
-
-
-                <div class="daftar-tugas-card-actions">
-
-                    <!-- EDIT TUGAS -->
-                    <button type="button"
-                            class="daftar-tugas-action secondary btn-edit-tugas"
-                            data-bs-toggle="modal"
-                            data-bs-target="#modalEditTugas"
-                            data-url="{{ url_for(
-                                'input_nilai_guru.edit_tugas',
-                                penugasan_id=penugasan.id,
-                                penilaian_id=item.tugas.id
-                            ) }}"
-                            data-judul="{{ item.tugas.judul|e }}"
-                            data-jenis="{{ item.tugas.jenis or 'tugas' }}"
-                            data-bentuk="{{ item.tugas.bentuk_tugas or 'individu' }}"
-                            data-tanggal="{{ item.tugas.tanggal.isoformat() if item.tugas.tanggal else '' }}"
-                            data-deskripsi="{{ (item.tugas.deskripsi or '')|e }}">
-
-                        <i class="fas fa-edit"></i>
-                        Edit Tugas
-
-                    </button>
-
-
-                    <!-- PETAKAN / UBAH PEMETAAN TP -->
-                    <a href="{{ url_for(
-                        'kelola_tp.pemetaan_tp_penilaian',
-                        penugasan_id=penugasan.id,
-                        penilaian_id=item.tugas.id
-                    ) }}"
-                    class="task-action-button secondary">
-
-                        {% if item.sudah_dipetakan %}
-                            <i class="fas fa-edit"></i>
-                            Ubah Pemetaan TP
-                        {% else %}
-                            <i class="fas fa-link"></i>
-                            Petakan TP
-                        {% endif %}
-
-                    </a>
-
-
-                    <!-- INPUT NILAI -->
-                    {% if item.sudah_dipetakan %}
-
-                        <a href="{{ url_for(
-                            'kelola_tp.daftar_input_nilai_tp',
-                            penugasan_id=penugasan.id,
-                            penilaian_id=item.tugas.id
-                        ) }}"
-                        class="task-action-button primary">
-
-                            {% if item.jumlah_dinilai > 0 %}
-                                <i class="fas fa-pen"></i>
-                                Lanjutkan Input
-                            {% else %}
-                                <i class="fas fa-clipboard-check"></i>
-                                Input Nilai
                             {% endif %}
 
-                        </a>
+                        </td>
 
-                    {% endif %}
 
-                </div>
+                        <!-- PEMETAAN TP -->
+                        <td>
 
-            </article>
+                            <span class="task-tp">
+                                {{ item.jumlah_tp }} TP
+                            </span>
 
-            {% endfor %}
+                        </td>
+
+
+                        <!-- PROGRES -->
+                        <td class="task-progress">
+
+                            <div class="task-progress-info">
+
+                                <strong>
+                                    {{ item.jumlah_dinilai }}/{{ item.total_siswa }}
+                                </strong>
+
+                                <span>
+                                    {{ item.persentase }}%
+                                </span>
+
+                            </div>
+
+                            <div class="task-progress-track">
+
+                                <div class="task-progress-bar"
+                                     style="width: {{ item.persentase }}%;">
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- STATUS -->
+                        <td>
+
+                            {% if not item.sudah_dipetakan %}
+
+                                <span class="task-status status-unmapped">
+                                    Belum dipetakan
+                                </span>
+
+                            {% elif item.lengkap %}
+
+                                <span class="task-status status-complete">
+                                    Lengkap
+                                </span>
+
+                            {% else %}
+
+                                <span class="task-status status-incomplete">
+                                    Belum lengkap
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- AKSI -->
+                        <td>
+
+                            <div class="task-actions">
+
+                                <!-- EDIT -->
+                                <button type="button"
+                                        class="task-action-btn btn-edit-tugas"
+                                        title="Edit tugas"
+                                        aria-label="Edit tugas"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalEditTugas"
+                                        data-url="{{ url_for(
+                                            'input_nilai_guru.edit_tugas',
+                                            penugasan_id=penugasan.id,
+                                            penilaian_id=item.tugas.id
+                                        ) }}"
+                                        data-judul="{{ item.tugas.judul|e }}"
+                                        data-jenis="{{ item.tugas.jenis or 'tugas' }}"
+                                        data-bentuk="{{ item.tugas.bentuk_tugas or 'individu' }}"
+                                        data-tanggal="{{ item.tugas.tanggal.isoformat() if item.tugas.tanggal else '' }}"
+                                        data-deskripsi="{{ (item.tugas.deskripsi or '')|e }}">
+
+                                    <i class="fas fa-pen"></i>
+
+                                </button>
+
+
+                                <!-- PEMETAAN TP -->
+                                <a href="{{ url_for(
+                                    'kelola_tp.pemetaan_tp_penilaian',
+                                    penugasan_id=penugasan.id,
+                                    penilaian_id=item.tugas.id
+                                ) }}"
+                                   class="task-action-btn"
+                                   title="{% if item.sudah_dipetakan %}Ubah pemetaan TP{% else %}Petakan TP{% endif %}">
+
+                                    <i class="fas fa-link"></i>
+
+                                </a>
+
+
+                                <!-- INPUT NILAI -->
+                                {% if item.sudah_dipetakan %}
+
+                                    <a href="{{ url_for(
+                                        'kelola_tp.daftar_input_nilai_tp',
+                                        penugasan_id=penugasan.id,
+                                        penilaian_id=item.tugas.id
+                                    ) }}"
+                                       class="task-action-btn task-action-primary"
+                                       title="Input nilai">
+
+                                        <i class="fas fa-clipboard-check"></i>
+
+                                    </a>
+
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
 
         </div>
 
+
         {% else %}
 
-        <div class="daftar-tugas-empty">
+        <!-- EMPTY STATE -->
 
-            <div class="daftar-tugas-empty-icon">
+        <div class="task-empty">
+
+            <div class="task-empty-icon">
                 <i class="fas fa-clipboard-list"></i>
             </div>
 
             <h3>Belum Ada Tugas</h3>
 
             <p>
-                Belum ada tugas, kuis, atau praktik yang dibuat
-                melalui Jurnal Mengajar untuk kelas dan mata
-                pelajaran ini.
+                Tugas, kuis, atau praktik yang dibuat melalui
+                Jurnal Mengajar akan muncul pada halaman ini.
             </p>
-
-            <span>
-                <i class="fas fa-info-circle"></i>
-                Buat tugas melalui Jurnal Mengajar agar muncul di sini.
-            </span>
 
         </div>
 
@@ -467,138 +336,259 @@
 
     </section>
 
-    <!-- MODAL EDIT TUGAS -->
-    <div class="modal fade" id="modalEditTugas" tabindex="-1"
-        aria-labelledby="modalEditTugasLabel" aria-hidden="true">
 
-        <div class="modal-dialog modal-dialog-centered">
+    <!-- =====================================================
+         INFORMASI
+    ====================================================== -->
+
+    <div class="task-information">
+
+        <i class="fas fa-info-circle"></i>
+
+        <p>
+            Tugas dapat dipetakan ke satu atau beberapa Tujuan
+            Pembelajaran (TP). Nilai TP digunakan dalam perhitungan
+            komponen Tugas pada rekap nilai semester.
+        </p>
+
+    </div>
+
+
+    <!-- =====================================================
+        MODAL EDIT TUGAS — MODERN FORM
+    ====================================================== -->
+
+    <div class="modal fade task-edit-modal"
+        id="modalEditTugas"
+        tabindex="-1"
+        aria-labelledby="modalEditTugasLabel"
+        aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
 
             <div class="modal-content">
 
                 <form id="formEditTugas" method="POST">
 
-                    <div class="modal-header">
+                    <!-- HEADER: TETAP -->
+                    <div class="modal-header task-edit-header">
 
-                        <div>
-                            <h5 class="modal-title" id="modalEditTugasLabel">
-                                <i class="fas fa-edit me-2"></i>
-                                Edit Data Penilaian
-                            </h5>
+                        <div class="task-edit-heading">
 
-                            <small class="text-muted">
-                                Perbarui informasi tugas atau penilaian.
-                            </small>
+                            <div class="task-edit-icon">
+                                <i class="fas fa-pen-to-square"></i>
+                            </div>
+
+                            <div class="task-edit-heading-text">
+                                <span class="task-edit-eyebrow">
+                                    PENGELOLAAN PENILAIAN
+                                </span>
+
+                                <h5 class="modal-title" id="modalEditTugasLabel">
+                                    Edit Data Penilaian
+                                </h5>
+
+                                <p>
+                                    Perbarui informasi kegiatan penilaian.
+                                </p>
+                            </div>
+
                         </div>
 
                         <button type="button"
-                                class="btn-close"
+                                class="task-edit-close"
                                 data-bs-dismiss="modal"
                                 aria-label="Tutup">
+                            <i class="fas fa-times"></i>
                         </button>
 
                     </div>
 
 
-                    <div class="modal-body">
+                    <!-- BODY: HANYA BAGIAN INI YANG SCROLL -->
+                    <div class="modal-body task-edit-body">
 
-                        <div class="mb-3">
-                            <label for="editJudulTugas" class="form-label">
+                        <div class="task-edit-section-title">
+                            <span class="task-edit-section-number">01</span>
+                            <div>
+                                <strong>Informasi Penilaian</strong>
+                                <small>Lengkapi identitas kegiatan penilaian.</small>
+                            </div>
+                        </div>
+
+                        <!-- JUDUL -->
+                        <div class="task-edit-field task-edit-field-full">
+
+                            <label for="editJudulTugas">
                                 Judul Penilaian
+                                <span class="task-edit-required">*</span>
                             </label>
 
-                            <input type="text"
-                                class="form-control"
-                                id="editJudulTugas"
-                                name="judul"
-                                maxlength="150"
-                                required>
-                        </div>
+                            <div class="task-edit-input-wrap">
+                                <i class="fas fa-heading"></i>
 
-                        <!-- JENIS PENILAIAN -->
-                        <div class="mb-3">
-                            <label for="editJenisPenilaian" class="form-label">
-                                Jenis Penilaian
-                            </label>
-
-                            <select class="form-select"
-                                    id="editJenisPenilaian"
-                                    name="jenis"
+                                <input type="text"
+                                    id="editJudulTugas"
+                                    name="judul"
+                                    maxlength="150"
+                                    placeholder="Contoh: Penilaian Bab 1"
                                     required>
+                            </div>
 
-                                <option value="tugas">Tugas</option>
-                                <option value="kuis">Kuis</option>
-                                <option value="praktik">Praktik</option>
-
-                            </select>
                         </div>
 
 
-                        <!-- BENTUK PENGERJAAN -->
-                        <div class="mb-3">
-                            <label for="editBentukTugas" class="form-label">
-                                Bentuk Pengerjaan
-                            </label>
+                        <!-- JENIS + BENTUK -->
+                        <div class="task-edit-grid">
 
-                            <select class="form-select"
-                                    id="editBentukTugas"
-                                    name="bentuk_tugas"
-                                    required>
+                            <div class="task-edit-field">
 
-                                <option value="individu">Individu</option>
-                                <option value="kelompok">Kelompok</option>
+                                <label for="editJenisPenilaian">
+                                    Jenis Penilaian
+                                    <span class="task-edit-required">*</span>
+                                </label>
 
-                            </select>
+                                <div class="task-edit-input-wrap">
+                                    <i class="fas fa-list-check"></i>
+
+                                    <select id="editJenisPenilaian"
+                                            name="jenis"
+                                            required>
+
+                                        <option value="tugas">Tugas</option>
+                                        <option value="kuis">Kuis</option>
+                                        <option value="praktik">Praktik</option>
+
+                                    </select>
+
+                                    <i class="fas fa-chevron-down task-edit-select-arrow"></i>
+                                </div>
+
+                            </div>
+
+
+                            <div class="task-edit-field">
+
+                                <label for="editBentukTugas">
+                                    Bentuk Pengerjaan
+                                    <span class="task-edit-required">*</span>
+                                </label>
+
+                                <div class="task-edit-input-wrap">
+                                    <i class="fas fa-users"></i>
+
+                                    <select id="editBentukTugas"
+                                            name="bentuk_tugas"
+                                            required>
+
+                                        <option value="individu">Individu</option>
+                                        <option value="kelompok">Kelompok</option>
+
+                                    </select>
+
+                                    <i class="fas fa-chevron-down task-edit-select-arrow"></i>
+                                </div>
+
+                            </div>
+
                         </div>
 
 
-                        <div class="mb-3">
-                            <label for="editTanggalTugas" class="form-label">
+                        <!-- TANGGAL -->
+                        <div class="task-edit-field task-edit-field-full">
+
+                            <label for="editTanggalTugas">
                                 Tanggal Penilaian
+                                <span class="task-edit-required">*</span>
                             </label>
 
-                            <input type="date"
-                                class="form-control"
-                                id="editTanggalTugas"
-                                name="tanggal"
-                                required>
+                            <div class="task-edit-input-wrap">
+                                <i class="fas fa-calendar-days"></i>
+
+                                <input type="date"
+                                    id="editTanggalTugas"
+                                    name="tanggal"
+                                    required>
+                            </div>
+
                         </div>
 
 
-                        <div class="mb-3">
-                            <label for="editDeskripsiTugas" class="form-label">
-                                Deskripsi / Keterangan
+                        <!-- DESKRIPSI -->
+                        <div class="task-edit-divider"></div>
+
+                        <div class="task-edit-section-title">
+                            <span class="task-edit-section-number">02</span>
+                            <div>
+                                <strong>Deskripsi dan Keterangan</strong>
+                                <small>Tambahkan petunjuk atau informasi pendukung.</small>
+                            </div>
+                        </div>
+
+                        <div class="task-edit-field task-edit-field-full">
+
+                            <label for="editDeskripsiTugas">
+                                Deskripsi Penilaian
+                                <span class="task-edit-optional">Opsional</span>
                             </label>
 
-                            <textarea class="form-control"
-                                    id="editDeskripsiTugas"
+                            <textarea id="editDeskripsiTugas"
                                     name="deskripsi"
-                                    rows="4"
-                                    placeholder="Masukkan deskripsi penilaian..."></textarea>
+                                    rows="5"
+                                    placeholder="Tuliskan deskripsi, petunjuk pengerjaan, atau keterangan penilaian..."></textarea>
+
+                            <div class="task-edit-field-hint">
+                                <i class="fas fa-lightbulb"></i>
+                                Gunakan deskripsi yang jelas agar informasi penilaian
+                                mudah dipahami.
+                            </div>
+
                         </div>
 
 
-                        <div class="alert alert-info mb-0">
-                            <i class="fas fa-info-circle me-2"></i>
-                            Nilai maksimal ditetapkan permanen sebesar
-                            <strong>100</strong> untuk seluruh penilaian.
+                        <!-- NILAI MAKSIMAL -->
+                        <div class="task-edit-score-info">
+                            <div class="task-edit-score-icon">
+                                <i class="fas fa-award"></i>
+                            </div>
+
+                            <div>
+                                <strong>Standar Nilai Maksimal</strong>
+                                <p>
+                                    Nilai maksimal untuk setiap kegiatan penilaian
+                                    ditetapkan sebesar <b>100</b>.
+                                </p>
+                            </div>
+
+                            <span class="task-edit-score-value">100</span>
                         </div>
 
                     </div>
 
 
-                    <div class="modal-footer">
+                    <!-- FOOTER: TETAP -->
+                    <div class="modal-footer task-edit-footer">
 
-                        <button type="button"
-                                class="btn btn-light"
-                                data-bs-dismiss="modal">
-                            Batal
-                        </button>
+                        <span class="task-edit-footer-note">
+                            <i class="fas fa-shield-alt"></i>
+                            Pastikan data sudah benar sebelum menyimpan.
+                        </span>
 
-                        <button type="submit"
-                                class="btn btn-success">
-                            <i class="fas fa-save me-1"></i>
-                            Simpan Perubahan
-                        </button>
+                        <div class="task-edit-footer-actions">
+
+                            <button type="button"
+                                    class="task-edit-cancel"
+                                    data-bs-dismiss="modal">
+                                Batal
+                            </button>
+
+                            <button type="submit"
+                                    class="task-edit-submit">
+                                <i class="fas fa-save"></i>
+                                Simpan Perubahan
+                            </button>
+
+                        </div>
 
                     </div>
 
@@ -610,30 +600,12 @@
 
     </div>
 
-
-    <!-- INFORMASI -->
-    <section class="nilai-source-information">
-
-        <div class="nilai-source-icon">
-            <i class="fas fa-info-circle"></i>
-        </div>
-
-        <div>
-
-            <strong>Terintegrasi dengan Jurnal Mengajar dan Tujuan Pembelajaran</strong>
-
-            <p>
-                Tugas, kuis, dan praktik yang dibuat melalui Jurnal Mengajar
-                dapat dipetakan ke satu atau beberapa Tujuan Pembelajaran (TP).
-                Nilai setiap TP diinput secara terpisah untuk masing-masing siswa
-                dan digunakan dalam perhitungan komponen Tugas pada rekap nilai semester.
-            </p>
-
-        </div>
-
-    </section>
-
 </div>
+
+
+<!-- =========================================================
+     SCRIPT MODAL EDIT
+========================================================= -->
 
 <script>
 (function () {
@@ -656,30 +628,49 @@
         const tanggal = document.getElementById('editTanggalTugas');
         const deskripsi = document.getElementById('editDeskripsiTugas');
 
-        document.querySelectorAll('.btn-edit-tugas').forEach(button => {
+        modal.addEventListener('show.bs.modal', function (event) {
 
-            button.addEventListener('click', function () {
+            const button = event.relatedTarget;
 
-                form.action = this.dataset.url || '';
+            if (!button || !form) return;
 
-                judul.value = this.dataset.judul || '';
+            form.action = button.dataset.url || '';
 
-                jenis.value = this.dataset.jenis || 'tugas';
+            judul.value = button.dataset.judul || '';
 
-                bentuk.value = this.dataset.bentuk || 'individu';
+            jenis.value = button.dataset.jenis || 'tugas';
 
-                tanggal.value = this.dataset.tanggal || '';
+            bentuk.value = button.dataset.bentuk || 'individu';
 
-                deskripsi.value = this.dataset.deskripsi || '';
+            tanggal.value = button.dataset.tanggal || '';
 
-            });
+            deskripsi.value = button.dataset.deskripsi || '';
 
         });
 
     }
 
-    initModalEditTugas();
+
+    if (document.readyState === 'loading') {
+
+        document.addEventListener(
+            'DOMContentLoaded',
+            initModalEditTugas
+        );
+
+    } else {
+
+        initModalEditTugas();
+
+    }
+
+
+    document.addEventListener(
+        'spa:page-loaded',
+        initModalEditTugas
+    );
 
 })();
 </script>
+
 {% endblock %}
