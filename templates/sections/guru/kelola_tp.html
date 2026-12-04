@@ -1,7 +1,4 @@
-
 {% extends "layout.html" %}
-
-{% block title %}Kelola TP & KKTP{% endblock %}
 
 {% block content %}
 
@@ -10,382 +7,317 @@
 
 <div class="ktp-page">
 
-    <div class="ktp-hero">
-        <div class="ktp-hero-content">
-            <a href="{{ url_for('input_nilai_guru.index') }}"
-               class="ktp-back">
+    <!-- EDITORIAL HEADER -->
+    <header class="ktp-header">
+
+        <div class="ktp-header-top">
+            <a href="{{ url_for('input_nilai_guru.index') }}" class="ktp-back">
                 <i class="fas fa-arrow-left"></i>
-                Kembali ke Input Nilai
+                <span>Kembali ke Input Nilai</span>
             </a>
 
-            <div class="ktp-eyebrow">
-                <span></span>
-                CURRICULUM MANAGEMENT
+            <a href="{{ url_for('rekap_capaian_tp.index', penugasan_id=penugasan.id) }}"
+               class="ktp-rekap-link">
+                <span class="ktp-rekap-icon">
+                    <i class="fas fa-chart-column"></i>
+                </span>
+                <span>Rekap Capaian TP</span>
+                <i class="fas fa-arrow-up-right-from-square ktp-rekap-arrow"></i>
+            </a>
+        </div>
+
+        <div class="ktp-heading">
+            <div class="ktp-heading-main">
+                <div class="ktp-eyebrow">
+                    <span class="ktp-eyebrow-line"></span>
+                    PENGELOLAAN PEMBELAJARAN
+                </div>
+
+                <h1>Kelola TP <span>&amp;</span> KKTP</h1>
+
+                <p class="ktp-heading-description">
+                    Kelola tujuan pembelajaran dan kriteria ketercapaian
+                    sebagai dasar pemantauan hasil belajar peserta didik.
+                </p>
             </div>
 
-            <h1>Kelola TP <span>& KKTP</span></h1>
+            <div class="ktp-heading-mark" aria-hidden="true">
+                <span class="ktp-mark-top">TP</span>
+                <span class="ktp-mark-bottom">KKTP</span>
+            </div>
+        </div>
 
-            <p>
-                Susun Tujuan Pembelajaran dan Kriteria Ketercapaian
-                Tujuan Pembelajaran sebagai dasar penilaian peserta didik.
-            </p>
+        <div class="ktp-metadata">
+            <div class="ktp-meta-item">
+                <span class="ktp-meta-icon">
+                    <i class="fas fa-book-open"></i>
+                </span>
+                <span class="ktp-meta-label">Mata Pelajaran</span>
+                <strong>{{ penugasan.mata_pelajaran.nama_pelajaran }}</strong>
+            </div>
 
-            <div class="ktp-hero-meta">
-                <div>
-                    <i class="fas fa-calendar-alt"></i>
-                    {{ tahun_aktif.nama if tahun_aktif.nama is defined else tahun_aktif.kode }}
-                </div>
-                <div>
-                    <i class="fas fa-book"></i>
-                    {{ penugasan.mata_pelajaran.nama_pelajaran }}
-                </div>
-                <div>
+            <span class="ktp-meta-separator"></span>
+
+            <div class="ktp-meta-item">
+                <span class="ktp-meta-icon">
                     <i class="fas fa-users"></i>
-                    {{ penugasan.kelas.nama_kelas }}
+                </span>
+                <span class="ktp-meta-label">Kelas</span>
+                <strong>
+                    {{ penugasan.kelas.jenjang }} {{ penugasan.kelas.nama_kelas }}
+                </strong>
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- AREA DAFTAR TP -->
+    <main class="ktp-section">
+
+        <div class="ktp-toolbar">
+            <div class="ktp-toolbar-heading">
+                <div class="ktp-section-index">01</div>
+
+                <div>
+                    <div class="ktp-section-kicker">DATA PEMBELAJARAN</div>
+                    <h2>Daftar Tujuan Pembelajaran</h2>
+                    <p>Daftar TP yang digunakan dalam penilaian pembelajaran.</p>
                 </div>
             </div>
 
-            <div class="ktp-hero-actions">
-
-                <a href="{{ url_for(
-                    'rekap_capaian_tp.index',
-                    penugasan_id=penugasan.id
-                ) }}"
-                class="ktp-rekap-btn">
-
-                    <i class="fas fa-chart-line"></i>
-
-                    <span>
-                        <strong>Rekap Capaian TP</strong>
-                        <small>Lihat perkembangan ketercapaian siswa</small>
-                    </span>
-
-                    <i class="fas fa-arrow-right"></i>
-
+            <div class="ktp-toolbar-actions">
+                <a href="{{ url_for('kelola_tp.pengaturan_rentang_ketercapaian', penugasan_id=penugasan.id) }}"
+                   class="ktp-btn ktp-btn-outline">
+                    <i class="fas fa-sliders-h"></i>
+                    Pengaturan Rentang
                 </a>
 
+                <button type="button"
+                        class="ktp-btn ktp-btn-primary"
+                        onclick="ktpOpenModal()">
+                    <i class="fas fa-plus"></i>
+                    Tambah TP
+                </button>
             </div>
         </div>
 
-        <div class="ktp-hero-art">
-            <div class="ktp-art-circle">
-                <i class="fas fa-graduation-cap"></i>
-            </div>
-            <div class="ktp-art-small ktp-art-one">
-                <i class="fas fa-bullseye"></i>
-            </div>
-            <div class="ktp-art-small ktp-art-two">
-                <i class="fas fa-chart-line"></i>
-            </div>
-        </div>
-    </div>
 
-    <div class="ktp-stats">
-        <div class="ktp-stat-card">
-            <div class="ktp-stat-icon purple">
-                <i class="fas fa-bullseye"></i>
-            </div>
-            <div>
-                <span>Total Tujuan Pembelajaran</span>
-                <strong>{{ total_tp }}</strong>
-                <small>TP pada penugasan ini</small>
-            </div>
-        </div>
+        {% if daftar_tp %}
 
-        <div class="ktp-stat-card">
-            <div class="ktp-stat-icon green">
-                <i class="fas fa-check-double"></i>
-            </div>
-            <div>
-                <span>TP Aktif</span>
-                <strong>{{ daftar_tp | selectattr('status', 'equalto', 'aktif') | list | length }}</strong>
-                <small>Siap digunakan</small>
-            </div>
-        </div>
+        <div class="ktp-table-wrap">
+            <table class="ktp-table">
+                <thead>
+                    <tr>
+                        <th class="ktp-col-no">No.</th>
+                        <th class="ktp-col-kode">Kode</th>
+                        <th class="ktp-col-tujuan">Tujuan Pembelajaran</th>
+                        <th class="ktp-col-kriteria">Kriteria</th>
+                        <th class="ktp-col-status">Status</th>
+                        <th class="ktp-col-aksi">Tindakan</th>
+                    </tr>
+                </thead>
 
-        <div class="ktp-stat-card">
-            <div class="ktp-stat-icon orange">
-                <i class="fas fa-list-check"></i>
-            </div>
-            <div>
-                <span>Total Kriteria</span>
-                <strong>{{ daftar_tp | map(attribute='daftar_kriteria') | map('length') | sum }}</strong>
-                <small>Indikator ketercapaian</small>
-            </div>
-        </div>
-    </div>
-
-    <div class="ktp-workspace">
-
-        <section class="ktp-main-card">
-
-            
-            <div class="ktp-section-heading">
-                <div>
-                    <div class="ktp-section-eyebrow">LEARNING OBJECTIVES</div>
-                    <h2>Daftar Tujuan Pembelajaran</h2>
-                    <p>Kelola urutan dan rumusan TP untuk mata pelajaran ini.</p>
-                </div>
-
-                <div class="ktp-heading-actions">
-
-                    <a href="{{ url_for(
-                        'kelola_tp.pengaturan_rentang_ketercapaian',
-                        penugasan_id=penugasan.id
-                    ) }}"
-                    class="ktp-secondary-btn ktp-rentang-btn">
-                        <i class="fas fa-sliders-h"></i>
-                        Pengaturan Rentang
-                    </a>
-
-                    <button type="button"
-                            class="ktp-primary-btn"
-                            onclick="ktpOpenModal()">
-                        <i class="fas fa-plus"></i>
-                        Tambah TP
-                    </button>
-
-                </div>
-            </div>
-
-
-            {% if daftar_tp %}
-
-                <div class="ktp-tp-list">
+                <tbody>
                     {% for tp in daftar_tp %}
-                    <article class="ktp-tp-item">
+                    <tr>
+                        <td class="ktp-no">
+                            <span>{{ "%02d"|format(loop.index) }}</span>
+                        </td>
 
-                        <div class="ktp-tp-number">
-                            {{ "%02d"|format(tp.urutan) }}
-                        </div>
+                        <td>
+                            <span class="ktp-code">
+                                <span class="ktp-code-symbol">#</span>
+                                {{ tp.kode or 'TP-' ~ tp.urutan }}
+                            </span>
+                        </td>
 
-                        <div class="ktp-tp-content">
-                            <div class="ktp-tp-topline">
-                                <div class="ktp-tp-code">
-                                    {{ tp.kode or 'TP-' ~ tp.urutan }}
-                                </div>
-
-                                <span class="ktp-status {{ 'active' if tp.status == 'aktif' else 'inactive' }}">
-                                    {{ 'Aktif' if tp.status == 'aktif' else 'Nonaktif' }}
-                                </span>
+                        <td class="ktp-tujuan-cell">
+                            <div class="ktp-tujuan">
+                                {{ tp.tujuan }}
                             </div>
-
-                            <h3>{{ tp.tujuan }}</h3>
 
                             {% if tp.deskripsi %}
-                            <p>{{ tp.deskripsi }}</p>
-                            {% endif %}
-
-                            <div class="ktp-tp-footer">
-                                <span>
-                                    <i class="fas fa-list-check"></i>
-                                    {{ tp.daftar_kriteria | length }} kriteria KKTP
-                                </span>
-                                <span>
-                                    <i class="fas fa-calendar-check"></i>
-                                    Urutan {{ tp.urutan }}
-                                </span>
+                            <div class="ktp-deskripsi">
+                                {{ tp.deskripsi }}
                             </div>
-                        </div>
+                            {% endif %}
+                        </td>
 
-                        
-                        <div class="ktp-tp-actions">
+                        <td>
+                            <div class="ktp-count-wrap">
+                                <strong class="ktp-count-number">
+                                    {{ tp.daftar_kriteria | length }}
+                                </strong>
+                                <span class="ktp-count-label">kriteria</span>
+                            </div>
+                        </td>
 
-                            <a href="{{ url_for(
-                                'kelola_tp.kelola_kktp',
-                                penugasan_id=penugasan.id,
-                                tp_id=tp.id
-                            ) }}"
-                            class="ktp-icon-btn"
-                            title="Kelola KKTP"
-                            style="text-decoration:none;">
-                                <i class="fas fa-sliders"></i>
-                            </a>
+                        <td>
+                            {% if tp.status == 'aktif' %}
+                            <span class="ktp-status ktp-status-active">
+                                <span class="ktp-status-dot"></span>
+                                Aktif
+                            </span>
+                            {% else %}
+                            <span class="ktp-status ktp-status-inactive">
+                                <span class="ktp-status-dot"></span>
+                                Nonaktif
+                            </span>
+                            {% endif %}
+                        </td>
 
-                            <button type="button"
-                                    class="ktp-icon-btn"
-                                    title="Edit TP"
-                                    data-kode="{{ tp.kode or '' }}"
-                                    data-tujuan="{{ tp.tujuan|e }}"
-                                    data-deskripsi="{{ (tp.deskripsi or '')|e }}"
-                                    data-edit-url="{{ url_for(
-                                        'kelola_tp.edit_tp',
-                                        penugasan_id=penugasan.id,
-                                        tp_id=tp.id
-                                    ) }}"
-                                    onclick="ktpOpenEdit(this)">
-                                <i class="fas fa-pen"></i>
-                            </button>
+                        <td>
+                            <div class="ktp-actions">
 
-                            <form method="POST"
-                                action="{{ url_for(
-                                    'kelola_tp.ubah_status_tp',
-                                    penugasan_id=penugasan.id,
-                                    tp_id=tp.id
-                                ) }}"
-                                onsubmit="return confirm('Yakin ingin mengubah status TP ini?')">
+                                <a href="{{ url_for('kelola_tp.kelola_kktp', penugasan_id=penugasan.id, tp_id=tp.id) }}"
+                                   class="ktp-action ktp-action-kktp"
+                                   title="Kelola KKTP"
+                                   aria-label="Kelola KKTP">
+                                    <i class="fas fa-list-check"></i>
+                                </a>
 
-                                <button type="submit"
-                                        class="ktp-icon-btn"
-                                        title="{{ 'Nonaktifkan TP' if tp.status == 'aktif' else 'Aktifkan TP' }}">
-                                    <i class="fas {{ 'fa-toggle-on' if tp.status == 'aktif' else 'fa-toggle-off' }}"></i>
+                                <button type="button"
+                                        class="ktp-action ktp-action-edit"
+                                        title="Edit TP"
+                                        aria-label="Edit TP"
+                                        data-kode="{{ tp.kode or '' }}"
+                                        data-tujuan="{{ tp.tujuan or '' }}"
+                                        data-deskripsi="{{ tp.deskripsi or '' }}"
+                                        data-edit-url="{{ url_for('kelola_tp.kelola_tp', penugasan_id=penugasan.id, tp_id=tp.id) }}"
+                                        onclick="ktpOpenEdit(this)">
+                                    <i class="fas fa-pen"></i>
                                 </button>
-                            </form>
 
-                        </div>
+                                <form method="POST"
+                                      action="{{ url_for('kelola_tp.ubah_status_tp', penugasan_id=penugasan.id, tp_id=tp.id) }}"
+                                      onsubmit="return confirm('Apakah Anda yakin ingin mengubah status TP ini?')">
 
+                                    <button type="submit"
+                                            class="ktp-action ktp-action-status"
+                                            title="{{ 'Nonaktifkan TP' if tp.status == 'aktif' else 'Aktifkan TP' }}"
+                                            aria-label="Ubah status TP">
+                                        {% if tp.status == 'aktif' %}
+                                        <i class="fas fa-toggle-on"></i>
+                                        {% else %}
+                                        <i class="fas fa-toggle-off"></i>
+                                        {% endif %}
+                                    </button>
+                                </form>
 
-                    </article>
+                            </div>
+                        </td>
+                    </tr>
                     {% endfor %}
-                </div>
+                </tbody>
+            </table>
+        </div>
 
-            {% else %}
+        <div class="ktp-table-footer">
+            <span>
+                <i class="fas fa-circle-info"></i>
+                Data tujuan pembelajaran untuk penugasan ini.
+            </span>
+            <span class="ktp-footer-label">AKADEMIK</span>
+        </div>
 
-                <div class="ktp-empty">
-                    <div class="ktp-empty-icon">
-                        <i class="fas fa-bullseye"></i>
-                    </div>
-                    <h3>Belum Ada Tujuan Pembelajaran</h3>
-                    <p>
-                        Mulai susun TP untuk mata pelajaran
-                        {{ penugasan.mata_pelajaran.nama_pelajaran }}.
-                    </p>
-                    <button type="button"
-                            class="ktp-primary-btn"
-                            onclick="ktpOpenModal()">
-                        <i class="fas fa-plus"></i>
-                        Buat Tujuan Pembelajaran
-                    </button>
-                </div>
+        {% else %}
 
-            {% endif %}
-
-        </section>
-
-        <aside class="ktp-side-card">
-            <div class="ktp-side-icon">
-                <i class="fas fa-lightbulb"></i>
+        <div class="ktp-empty">
+            <div class="ktp-empty-art">
+                <i class="fas fa-book-open"></i>
+                <span class="ktp-empty-plus">+</span>
             </div>
 
-            <h3>Alur Pengelolaan Kurikulum</h3>
+            <div class="ktp-empty-kicker">BELUM ADA DATA</div>
+            <h3>Belum Ada Tujuan Pembelajaran</h3>
             <p>
-                Pastikan setiap TP memiliki kriteria ketercapaian
-                yang jelas sebelum digunakan dalam penilaian.
+                Tujuan pembelajaran belum ditambahkan untuk mata pelajaran ini.
+                Silakan tambahkan TP untuk mulai mengelola KKTP.
             </p>
 
-            <div class="ktp-flow">
-                <div class="ktp-flow-item completed">
-                    <span>1</span>
-                    <div>
-                        <strong>Susun TP</strong>
-                        <small>Rumusan tujuan pembelajaran</small>
-                    </div>
-                </div>
+            <button type="button"
+                    class="ktp-btn ktp-btn-primary"
+                    onclick="ktpOpenModal()">
+                <i class="fas fa-plus"></i>
+                Tambah Tujuan Pembelajaran
+            </button>
+        </div>
 
-                <div class="ktp-flow-line"></div>
+        {% endif %}
 
-                <div class="ktp-flow-item">
-                    <span>2</span>
-                    <div>
-                        <strong>Tentukan KKTP</strong>
-                        <small>Indikator ketercapaian TP</small>
-                    </div>
-                </div>
-
-                <div class="ktp-flow-line"></div>
-
-                <div class="ktp-flow-item">
-                    <span>3</span>
-                    <div>
-                        <strong>Lakukan Penilaian</strong>
-                        <small>Rekam bukti belajar siswa</small>
-                    </div>
-                </div>
-
-                <div class="ktp-flow-line"></div>
-
-                <div class="ktp-flow-item">
-                    <span>4</span>
-                    <div>
-                        <strong>Deskripsi Rapor</strong>
-                        <small>Rangkuman capaian pembelajaran</small>
-                    </div>
-                </div>
-            </div>
-
-            <div class="ktp-side-note">
-                <i class="fas fa-info-circle"></i>
-                KKTP digunakan untuk menggambarkan kriteria
-                ketercapaian tujuan pembelajaran, bukan sekadar
-                mengganti nama KKM.
-            </div>
-        </aside>
-
-    </div>
+    </main>
 </div>
+
 
 <!-- MODAL TAMBAH TP -->
 <div class="ktp-modal" id="ktpModal">
     <div class="ktp-modal-backdrop" onclick="ktpCloseModal()"></div>
 
     <div class="ktp-modal-dialog">
-        <div class="ktp-modal-header">
-            <div>
-                <span>LEARNING OBJECTIVES</span>
-                <h3>Tambah Tujuan Pembelajaran</h3>
-                <p>Masukkan rumusan TP sesuai alur pembelajaran.</p>
-            </div>
-
-            <button type="button"
-                    class="ktp-modal-close"
-                    onclick="ktpCloseModal()">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-
         <form method="POST"
-              action="{{ url_for('kelola_tp.kelola_tp', penugasan_id=penugasan.id) }}">
+              action="{{ url_for('kelola_tp.kelola_tp', penugasan_id=penugasan.id) }}"
+              class="ktp-modal-form">
 
-            <div class="ktp-form-group">
-                <label for="kode">Kode TP <small>(Opsional)</small></label>
-                <input type="text"
-                       id="kode"
-                       name="kode"
-                       maxlength="30"
-                       placeholder="Contoh: TP-01">
+            <div class="ktp-modal-header">
+                <div class="ktp-modal-heading">
+                    <span class="ktp-modal-kicker">DATA PEMBELAJARAN</span>
+                    <h3>Tambah Tujuan Pembelajaran</h3>
+                    <p>Lengkapi informasi tujuan pembelajaran berikut.</p>
+                </div>
+
+                <button type="button"
+                        class="ktp-modal-close"
+                        onclick="ktpCloseModal()"
+                        aria-label="Tutup">
+                    <i class="fas fa-times"></i>
+                </button>
             </div>
 
-            <div class="ktp-form-group">
-                <label for="tujuan">Rumusan Tujuan Pembelajaran <b>*</b></label>
-                <textarea id="tujuan"
-                          name="tujuan"
-                          rows="4"
-                          maxlength="10000"
-                          required
-                          placeholder="Peserta didik mampu ..."></textarea>
-            </div>
+            <div class="ktp-modal-body">
+                <div class="ktp-form-group">
+                    <label for="kode">Kode TP</label>
+                    <input type="text"
+                           id="kode"
+                           name="kode"
+                           placeholder="Contoh: TP-01">
+                </div>
 
-            <div class="ktp-form-group">
-                <label for="deskripsi">Catatan / Deskripsi <small>(Opsional)</small></label>
-                <textarea id="deskripsi"
-                          name="deskripsi"
-                          rows="3"
-                          maxlength="10000"
-                          placeholder="Catatan tambahan untuk TP ini..."></textarea>
+                <div class="ktp-form-group">
+                    <label for="tujuan">
+                        Tujuan Pembelajaran
+                        <span class="ktp-required">*</span>
+                    </label>
+                    <textarea id="tujuan"
+                              name="tujuan"
+                              rows="4"
+                              required
+                              placeholder="Tuliskan tujuan pembelajaran..."></textarea>
+                </div>
+
+                <div class="ktp-form-group">
+                    <label for="deskripsi">Deskripsi <span>(Opsional)</span></label>
+                    <textarea id="deskripsi"
+                              name="deskripsi"
+                              rows="3"
+                              placeholder="Tambahkan keterangan jika diperlukan..."></textarea>
+                </div>
             </div>
 
             <div class="ktp-modal-footer">
                 <button type="button"
-                        class="ktp-secondary-btn"
+                        class="ktp-btn ktp-btn-light"
                         onclick="ktpCloseModal()">
                     Batal
                 </button>
 
-                <button type="submit" class="ktp-primary-btn">
+                <button type="submit" class="ktp-btn ktp-btn-primary">
                     <i class="fas fa-save"></i>
                     Simpan TP
                 </button>
             </div>
+
         </form>
     </div>
 </div>
@@ -393,70 +325,64 @@
 
 <!-- MODAL EDIT TP -->
 <div class="ktp-modal" id="ktpEditModal">
-
     <div class="ktp-modal-backdrop" onclick="ktpCloseEdit()"></div>
 
     <div class="ktp-modal-dialog">
+        <form method="POST"
+              id="ktpEditForm"
+              class="ktp-modal-form">
 
-        <div class="ktp-modal-header">
-            <div>
-                <span>UPDATE LEARNING OBJECTIVE</span>
-                <h3>Edit Tujuan Pembelajaran</h3>
-                <p>Perbarui rumusan Tujuan Pembelajaran.</p>
+            <div class="ktp-modal-header">
+                <div class="ktp-modal-heading">
+                    <span class="ktp-modal-kicker">PEMUTAKHIRAN DATA</span>
+                    <h3>Edit Tujuan Pembelajaran</h3>
+                    <p>Perbarui informasi tujuan pembelajaran.</p>
+                </div>
+
+                <button type="button"
+                        class="ktp-modal-close"
+                        onclick="ktpCloseEdit()"
+                        aria-label="Tutup">
+                    <i class="fas fa-times"></i>
+                </button>
             </div>
 
-            <button type="button"
-                    class="ktp-modal-close"
-                    onclick="ktpCloseEdit()">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
+            <div class="ktp-modal-body">
+                <div class="ktp-form-group">
+                    <label for="ktpEditKode">Kode TP</label>
+                    <input type="text"
+                           id="ktpEditKode"
+                           name="kode"
+                           placeholder="Contoh: TP-01">
+                </div>
 
-        <form id="ktpEditForm" method="POST">
+                <div class="ktp-form-group">
+                    <label for="ktpEditTujuan">
+                        Tujuan Pembelajaran
+                        <span class="ktp-required">*</span>
+                    </label>
+                    <textarea id="ktpEditTujuan"
+                              name="tujuan"
+                              rows="4"
+                              required></textarea>
+                </div>
 
-            <div class="ktp-form-group">
-                <label for="ktpEditKode">
-                    Kode TP <small>(Opsional)</small>
-                </label>
-
-                <input type="text"
-                       id="ktpEditKode"
-                       name="kode"
-                       maxlength="30"
-                       placeholder="Contoh: TP-01">
-            </div>
-
-            <div class="ktp-form-group">
-                <label for="ktpEditTujuan">
-                    Rumusan Tujuan Pembelajaran <b>*</b>
-                </label>
-
-                <textarea id="ktpEditTujuan"
-                          name="tujuan"
-                          rows="4"
-                          maxlength="10000"
-                          required></textarea>
-            </div>
-
-            <div class="ktp-form-group">
-                <label for="ktpEditDeskripsi">
-                    Catatan / Deskripsi <small>(Opsional)</small>
-                </label>
-
-                <textarea id="ktpEditDeskripsi"
-                          name="deskripsi"
-                          rows="3"
-                          maxlength="10000"></textarea>
+                <div class="ktp-form-group">
+                    <label for="ktpEditDeskripsi">Deskripsi <span>(Opsional)</span></label>
+                    <textarea id="ktpEditDeskripsi"
+                              name="deskripsi"
+                              rows="3"></textarea>
+                </div>
             </div>
 
             <div class="ktp-modal-footer">
                 <button type="button"
-                        class="ktp-secondary-btn"
+                        class="ktp-btn ktp-btn-light"
                         onclick="ktpCloseEdit()">
                     Batal
                 </button>
 
-                <button type="submit" class="ktp-primary-btn">
+                <button type="submit" class="ktp-btn ktp-btn-primary">
                     <i class="fas fa-save"></i>
                     Simpan Perubahan
                 </button>
@@ -468,7 +394,6 @@
 
 
 <script>
-
 (function () {
     function initKelolaTP() {
         const addModal = document.getElementById('ktpModal');
@@ -476,12 +401,11 @@
 
         if (!addModal || !editModal) return;
 
-        if (addModal.dataset.initialized === 'true') return;
-
-        addModal.dataset.initialized = 'true';
-
         window.ktpOpenModal = function () {
-            addModal.classList.add('show');
+            const modal = document.getElementById('ktpModal');
+            if (!modal) return;
+
+            modal.classList.add('show');
             document.body.classList.add('ktp-modal-open');
 
             setTimeout(() => {
@@ -490,9 +414,12 @@
         };
 
         window.ktpCloseModal = function () {
-            addModal.classList.remove('show');
+            const modal = document.getElementById('ktpModal');
+            const edit = document.getElementById('ktpEditModal');
 
-            if (!editModal.classList.contains('show')) {
+            modal?.classList.remove('show');
+
+            if (!edit?.classList.contains('show')) {
                 document.body.classList.remove('ktp-modal-open');
             }
         };
@@ -500,11 +427,12 @@
         window.ktpOpenEdit = function (button) {
             if (!button) return;
 
+            const modal = document.getElementById('ktpEditModal');
             const form = document.getElementById('ktpEditForm');
 
-            if (!form) return;
+            if (!modal || !form) return;
 
-            form.action = button.dataset.editUrl;
+            form.action = button.dataset.editUrl || '';
 
             document.getElementById('ktpEditKode').value =
                 button.dataset.kode || '';
@@ -515,27 +443,39 @@
             document.getElementById('ktpEditDeskripsi').value =
                 button.dataset.deskripsi || '';
 
-            editModal.classList.add('show');
+            modal.classList.add('show');
             document.body.classList.add('ktp-modal-open');
         };
 
         window.ktpCloseEdit = function () {
-            editModal.classList.remove('show');
+            const modal = document.getElementById('ktpEditModal');
+            const add = document.getElementById('ktpModal');
 
-            if (!addModal.classList.contains('show')) {
+            modal?.classList.remove('show');
+
+            if (!add?.classList.contains('show')) {
                 document.body.classList.remove('ktp-modal-open');
             }
         };
 
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape') {
-                window.ktpCloseModal();
-                window.ktpCloseEdit();
-            }
-        });
+        if (!window.__ktpEscapeListenerBound) {
+            window.__ktpEscapeListenerBound = true;
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    window.ktpCloseModal?.();
+                    window.ktpCloseEdit?.();
+                }
+            });
+        }
     }
 
     initKelolaTP();
+
+    if (!window.__ktpSpaListenerBound) {
+        window.__ktpSpaListenerBound = true;
+        document.addEventListener('spa:page-loaded', initKelolaTP);
+    }
 })();
 </script>
 
