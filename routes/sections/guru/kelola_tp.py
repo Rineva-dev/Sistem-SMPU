@@ -25,6 +25,7 @@ from models import (
     Penilaian,
     PenilaianTP,
     NilaiTP,
+    NilaiSiswa,
     CapaianTP,
     Siswa,
     RiwayatKelas,
@@ -785,6 +786,22 @@ def pemetaan_tp_penilaian(penugasan_id, penilaian_id):
         return redirect(url_for(
             'kelola_tp.kelola_tp',
             penugasan_id=penugasan.id
+        ))
+
+    # UAS tidak lagi menggunakan pemetaan TP.
+    if penilaian.jenis in ('uts', 'uas'):
+        jenis_label = penilaian.jenis.upper()
+
+        flash(
+            f'{jenis_label} menggunakan input nilai langsung 0–100, '
+            'tanpa pemetaan TP.',
+            'info'
+        )
+
+        return redirect(url_for(
+            f'kelola_tp.input_nilai_{penilaian.jenis}',
+            penugasan_id=penugasan.id,
+            penilaian_id=penilaian.id
         ))
 
     # -----------------------------------------------------
@@ -2091,6 +2108,637 @@ def pengaturan_rentang_ketercapaian(penugasan_id):
         penugasan=penugasan,
         daftar_rentang=daftar_rentang,
         kkm=kkm_form,
+
+        active_page='nilai_guru',
+        halaman_aktif='utama'
+    )
+
+
+# =========================================================
+# INPUT NILAI UAS LANGSUNG (TANPA PEMETAAN TP)
+# =========================================================
+
+@kelola_tp_bp.route(
+    '/penugasan/<int:penugasan_id>/penilaian/<int:penilaian_id>/uas',
+    methods=['GET', 'POST']
+)
+def input_nilai_uas(penugasan_id, penilaian_id):
+
+    # -----------------------------------------------------
+    # 1. VALIDASI AKUN GURU
+    # -----------------------------------------------------
+
+    user, guru, tahun_aktif, response = get_guru_tp_context()
+
+    if response:
+        return response
+
+    if not tahun_aktif:
+        flash(
+            'Tahun pelajaran aktif belum tersedia.',
+            'warning'
+        )
+        return redirect(url_for('input_nilai_guru.index'))
+
+    # -----------------------------------------------------
+    # 2. VALIDASI PENUGASAN
+    # -----------------------------------------------------
+
+    penugasan = get_penugasan_tp_valid(
+        penugasan_id,
+        guru,
+        tahun_aktif
+    )
+
+    if not penugasan:
+        flash(
+            'Penugasan tidak ditemukan atau bukan hak akses Anda.',
+            'danger'
+        )
+        return redirect(url_for('input_nilai_guru.index'))
+
+    # -----------------------------------------------------
+    # 3. VALIDASI PENILAIAN UAS
+    # -----------------------------------------------------
+
+    penilaian = Penilaian.query.filter_by(
+        id=penilaian_id,
+        pengaturan_mapel_kelas_id=penugasan.id,
+        guru_id=guru.id,
+        tahun_pelajaran=tahun_aktif.kode,
+        jenis='uas',
+        jurnal_id=None
+    ).first()
+
+    if not penilaian:
+        flash(
+            'Data UAS tidak ditemukan atau bukan milik penugasan Anda.',
+            'danger'
+        )
+        return redirect(url_for(
+            'input_nilai_guru.detail_penugasan',
+            penugasan_id=penugasan.id
+        ))
+
+    # -----------------------------------------------------
+    # 4. AMBIL DAFTAR SISWA KELAS
+    # -----------------------------------------------------
+
+    daftar_siswa = (
+        db.session.query(Siswa)
+        .join(
+            RiwayatKelas,
+            RiwayatKelas.siswa_id == Siswa.id
+        )
+        .filter(
+            RiwayatKelas.kelas_id == penugasan.kelas_id,
+            RiwayatKelas.tahun_pelajaran == tahun_aktif.kode
+        )
+        .distinct()
+        .order_by(Siswa.nama.asc())
+        .all()
+    )
+
+    siswa_ids = [
+        siswa.id for siswa in daftar_siswa
+    ]
+
+    # -----------------------------------------------------
+    # 5. AMBIL NILAI UAS YANG SUDAH TERSIMPAN
+    # -----------------------------------------------------
+
+    nilai_lama = {}
+
+    if siswa_ids:
+
+        nilai_lama = {
+            item.siswa_id: item
+            for item in NilaiSiswa.query.filter(
+                NilaiSiswa.penilaian_id == penilaian.id,
+                NilaiSiswa.siswa_id.in_(siswa_ids)
+            ).all()
+        }
+
+    # -----------------------------------------------------
+    # 6. PROSES PENYIMPANAN NILAI
+    # -----------------------------------------------------
+
+    if request.method == 'POST':
+
+        perubahan = []
+        kesalahan = []
+
+        for siswa in daftar_siswa:
+
+            raw_nilai = request.form.get(
+                f'nilai_{siswa.id}',
+                ''
+            ).strip().replace(',', '.')
+
+            keterangan = request.form.get(
+                f'keterangan_{siswa.id}',
+                ''
+            ).strip()
+
+            if len(keterangan) > 5000:
+                kesalahan.append(
+                    f'Keterangan {siswa.nama} maksimal 5.000 karakter.'
+                )
+                continue
+
+            data_lama = nilai_lama.get(siswa.id)
+
+            # Kolom nilai kosong tidak menghapus nilai lama.
+            # Keterangan tetap boleh diperbarui.
+            if not raw_nilai:
+
+                if data_lama and (
+                    keterangan != (data_lama.keterangan or '')
+                ):
+                    perubahan.append({
+                        'siswa_id': siswa.id,
+                        'nilai': data_lama.nilai,
+                        'keterangan': keterangan or None,
+                        'hanya_keterangan': True
+                    })
+
+                continue
+
+            # Validasi angka.
+            try:
+                nilai = Decimal(raw_nilai)
+
+                if not nilai.is_finite():
+                    raise InvalidOperation
+
+            except (InvalidOperation, ValueError):
+                kesalahan.append(
+                    f'Nilai UAS {siswa.nama} bukan angka yang valid.'
+                )
+                continue
+
+            # Validasi batas nilai.
+            if nilai < 0 or nilai > 100:
+                kesalahan.append(
+                    f'Nilai UAS {siswa.nama} harus antara 0 sampai 100.'
+                )
+                continue
+
+            # Simpan dengan ketelitian dua angka desimal.
+            nilai = nilai.quantize(
+                Decimal('0.01'),
+                rounding=ROUND_HALF_UP
+            )
+
+            perubahan.append({
+                'siswa_id': siswa.id,
+                'nilai': nilai,
+                'keterangan': keterangan or None,
+                'hanya_keterangan': False
+            })
+
+        # -------------------------------------------------
+        # 7. VALIDASI SELURUH INPUT
+        # -------------------------------------------------
+
+        if kesalahan:
+
+            for pesan in kesalahan:
+                flash(pesan, 'danger')
+
+        elif not perubahan:
+
+            flash(
+                'Belum ada perubahan nilai UAS yang disimpan.',
+                'warning'
+            )
+
+        else:
+
+            # -------------------------------------------------
+            # 8. SIMPAN KE TABEL NILAI_SISWA
+            # -------------------------------------------------
+
+            try:
+
+                for item in perubahan:
+
+                    siswa_id = item['siswa_id']
+                    data_nilai = nilai_lama.get(siswa_id)
+
+                    if data_nilai:
+
+                        if not item['hanya_keterangan']:
+                            data_nilai.nilai = item['nilai']
+
+                        data_nilai.keterangan = item['keterangan']
+
+                    else:
+
+                        db.session.add(
+                            NilaiSiswa(
+                                penilaian_id=penilaian.id,
+                                siswa_id=siswa_id,
+                                nilai=item['nilai'],
+                                keterangan=item['keterangan']
+                            )
+                        )
+
+                db.session.commit()
+
+                jumlah_bernilai = NilaiSiswa.query.filter(
+                    NilaiSiswa.penilaian_id == penilaian.id,
+                    NilaiSiswa.siswa_id.in_(siswa_ids),
+                    NilaiSiswa.nilai.isnot(None)
+                ).count() if siswa_ids else 0
+
+                flash(
+                    f'Nilai UAS berhasil disimpan. '
+                    f'{jumlah_bernilai} dari {len(daftar_siswa)} '
+                    f'siswa sudah memiliki nilai.',
+                    'success'
+                )
+
+                return redirect(url_for(
+                    'kelola_tp.input_nilai_uas',
+                    penugasan_id=penugasan.id,
+                    penilaian_id=penilaian.id
+                ))
+
+            except Exception:
+
+                db.session.rollback()
+
+                current_app.logger.exception(
+                    'GAGAL MENYIMPAN NILAI UAS LANGSUNG | '
+                    'Penugasan ID: %s | '
+                    'Penilaian ID: %s',
+                    penugasan.id,
+                    penilaian.id
+                )
+
+                flash(
+                    'Terjadi kesalahan saat menyimpan nilai UAS. '
+                    'Silakan periksa log sistem.',
+                    'danger'
+                )
+
+    # -----------------------------------------------------
+    # 9. AMBIL ULANG NILAI TERBARU
+    # -----------------------------------------------------
+
+    nilai_sekarang = (
+        NilaiSiswa.query
+        .filter(
+            NilaiSiswa.penilaian_id == penilaian.id,
+            NilaiSiswa.siswa_id.in_(siswa_ids)
+        )
+        .all()
+        if siswa_ids else []
+    )
+
+    nilai_by_siswa = {
+        item.siswa_id: item
+        for item in nilai_sekarang
+    }
+
+    total_dinilai = sum(
+        1
+        for item in nilai_by_siswa.values()
+        if item.nilai is not None
+    )
+
+    # -----------------------------------------------------
+    # 10. TAMPILKAN HALAMAN INPUT UAS
+    # -----------------------------------------------------
+
+    return render_template(
+        'sections/guru/input_nilai_uas.html',
+
+        user=user,
+        guru=guru,
+        tahun_aktif=tahun_aktif,
+
+        penugasan=penugasan,
+        penilaian=penilaian,
+
+        daftar_siswa=daftar_siswa,
+        nilai_by_siswa=nilai_by_siswa,
+
+        total_siswa=len(daftar_siswa),
+        total_dinilai=total_dinilai,
+        total_belum_dinilai=(
+            len(daftar_siswa) - total_dinilai
+        ),
+
+        jenis_ujian='UAS',
+        nama_ujian='Ujian Akhir Semester',
+
+        active_page='nilai_guru',
+        halaman_aktif='utama'
+    )
+
+@kelola_tp_bp.route(
+    '/penugasan/<int:penugasan_id>/penilaian/<int:penilaian_id>/uts',
+    methods=['GET', 'POST']
+)
+def input_nilai_uts(penugasan_id, penilaian_id):
+
+    # -----------------------------------------------------
+    # 1. VALIDASI AKUN GURU
+    # -----------------------------------------------------
+
+    user, guru, tahun_aktif, response = get_guru_tp_context()
+
+    if response:
+        return response
+
+    if not tahun_aktif:
+        flash('Tahun pelajaran aktif belum tersedia.', 'warning')
+        return redirect(url_for('input_nilai_guru.index'))
+
+    # -----------------------------------------------------
+    # 2. VALIDASI PENUGASAN
+    # -----------------------------------------------------
+
+    penugasan = get_penugasan_tp_valid(
+        penugasan_id,
+        guru,
+        tahun_aktif
+    )
+
+    if not penugasan:
+        flash(
+            'Penugasan tidak ditemukan atau bukan hak akses Anda.',
+            'danger'
+        )
+        return redirect(url_for('input_nilai_guru.index'))
+
+    # -----------------------------------------------------
+    # 3. VALIDASI PENILAIAN UTS
+    # -----------------------------------------------------
+
+    penilaian = Penilaian.query.filter_by(
+        id=penilaian_id,
+        pengaturan_mapel_kelas_id=penugasan.id,
+        guru_id=guru.id,
+        tahun_pelajaran=tahun_aktif.kode,
+        jenis='uts',
+        jurnal_id=None
+    ).first()
+
+    if not penilaian:
+        flash(
+            'Data UTS tidak ditemukan atau bukan milik penugasan Anda.',
+            'danger'
+        )
+        return redirect(url_for(
+            'input_nilai_guru.detail_penugasan',
+            penugasan_id=penugasan.id
+        ))
+
+    # -----------------------------------------------------
+    # 4. AMBIL DAFTAR SISWA KELAS
+    # -----------------------------------------------------
+
+    daftar_siswa = (
+        db.session.query(Siswa)
+        .join(
+            RiwayatKelas,
+            RiwayatKelas.siswa_id == Siswa.id
+        )
+        .filter(
+            RiwayatKelas.kelas_id == penugasan.kelas_id,
+            RiwayatKelas.tahun_pelajaran == tahun_aktif.kode
+        )
+        .distinct()
+        .order_by(Siswa.nama.asc())
+        .all()
+    )
+
+    siswa_ids = [siswa.id for siswa in daftar_siswa]
+
+    # -----------------------------------------------------
+    # 5. AMBIL NILAI UTS YANG SUDAH TERSIMPAN
+    # -----------------------------------------------------
+
+    nilai_lama = {}
+
+    if siswa_ids:
+        nilai_lama = {
+            item.siswa_id: item
+            for item in NilaiSiswa.query.filter(
+                NilaiSiswa.penilaian_id == penilaian.id,
+                NilaiSiswa.siswa_id.in_(siswa_ids)
+            ).all()
+        }
+
+    # -----------------------------------------------------
+    # 6. PROSES PENYIMPANAN NILAI
+    # -----------------------------------------------------
+
+    if request.method == 'POST':
+
+        perubahan = []
+        kesalahan = []
+
+        for siswa in daftar_siswa:
+
+            raw_nilai = request.form.get(
+                f'nilai_{siswa.id}',
+                ''
+            ).strip().replace(',', '.')
+
+            keterangan = request.form.get(
+                f'keterangan_{siswa.id}',
+                ''
+            ).strip()
+
+            if len(keterangan) > 5000:
+                kesalahan.append(
+                    f'Keterangan {siswa.nama} maksimal 5.000 karakter.'
+                )
+                continue
+
+            data_lama = nilai_lama.get(siswa.id)
+
+            if not raw_nilai:
+
+                if data_lama and (
+                    keterangan != (data_lama.keterangan or '')
+                ):
+                    perubahan.append({
+                        'siswa_id': siswa.id,
+                        'nilai': data_lama.nilai,
+                        'keterangan': keterangan or None,
+                        'hanya_keterangan': True
+                    })
+
+                continue
+
+            try:
+                nilai = Decimal(raw_nilai)
+
+                if not nilai.is_finite():
+                    raise InvalidOperation
+
+            except (InvalidOperation, ValueError):
+                kesalahan.append(
+                    f'Nilai UTS {siswa.nama} bukan angka yang valid.'
+                )
+                continue
+
+            if nilai < 0 or nilai > 100:
+                kesalahan.append(
+                    f'Nilai UTS {siswa.nama} harus antara 0 sampai 100.'
+                )
+                continue
+
+            nilai = nilai.quantize(
+                Decimal('0.01'),
+                rounding=ROUND_HALF_UP
+            )
+
+            perubahan.append({
+                'siswa_id': siswa.id,
+                'nilai': nilai,
+                'keterangan': keterangan or None,
+                'hanya_keterangan': False
+            })
+
+        # -------------------------------------------------
+        # 7. VALIDASI SELURUH INPUT
+        # -------------------------------------------------
+
+        if kesalahan:
+
+            for pesan in kesalahan:
+                flash(pesan, 'danger')
+
+        elif not perubahan:
+
+            flash(
+                'Belum ada perubahan nilai UTS yang disimpan.',
+                'warning'
+            )
+
+        else:
+
+            # -------------------------------------------------
+            # 8. SIMPAN KE TABEL NILAI_SISWA
+            # -------------------------------------------------
+
+            try:
+
+                for item in perubahan:
+
+                    siswa_id = item['siswa_id']
+                    data_nilai = nilai_lama.get(siswa_id)
+
+                    if data_nilai:
+
+                        if not item['hanya_keterangan']:
+                            data_nilai.nilai = item['nilai']
+
+                        data_nilai.keterangan = item['keterangan']
+
+                    else:
+
+                        db.session.add(
+                            NilaiSiswa(
+                                penilaian_id=penilaian.id,
+                                siswa_id=siswa_id,
+                                nilai=item['nilai'],
+                                keterangan=item['keterangan']
+                            )
+                        )
+
+                db.session.commit()
+
+                jumlah_bernilai = NilaiSiswa.query.filter(
+                    NilaiSiswa.penilaian_id == penilaian.id,
+                    NilaiSiswa.siswa_id.in_(siswa_ids),
+                    NilaiSiswa.nilai.isnot(None)
+                ).count() if siswa_ids else 0
+
+                flash(
+                    f'Nilai UTS berhasil disimpan. '
+                    f'{jumlah_bernilai} dari {len(daftar_siswa)} '
+                    f'siswa sudah memiliki nilai.',
+                    'success'
+                )
+
+                return redirect(url_for(
+                    'kelola_tp.input_nilai_uts',
+                    penugasan_id=penugasan.id,
+                    penilaian_id=penilaian.id
+                ))
+
+            except Exception:
+
+                db.session.rollback()
+
+                current_app.logger.exception(
+                    'GAGAL MENYIMPAN NILAI UTS LANGSUNG | '
+                    'Penugasan ID: %s | Penilaian ID: %s',
+                    penugasan.id,
+                    penilaian.id
+                )
+
+                flash(
+                    'Terjadi kesalahan saat menyimpan nilai UTS. '
+                    'Silakan periksa log sistem.',
+                    'danger'
+                )
+
+    # -----------------------------------------------------
+    # 9. AMBIL ULANG NILAI TERBARU
+    # -----------------------------------------------------
+
+    nilai_sekarang = (
+        NilaiSiswa.query
+        .filter(
+            NilaiSiswa.penilaian_id == penilaian.id,
+            NilaiSiswa.siswa_id.in_(siswa_ids)
+        )
+        .all()
+        if siswa_ids else []
+    )
+
+    nilai_by_siswa = {
+        item.siswa_id: item
+        for item in nilai_sekarang
+    }
+
+    total_dinilai = sum(
+        1
+        for item in nilai_by_siswa.values()
+        if item.nilai is not None
+    )
+
+    # -----------------------------------------------------
+    # 10. TAMPILKAN HALAMAN INPUT UTS
+    # -----------------------------------------------------
+
+    return render_template(
+        'sections/guru/input_nilai_uas.html',
+
+        user=user,
+        guru=guru,
+        tahun_aktif=tahun_aktif,
+
+        penugasan=penugasan,
+        penilaian=penilaian,
+
+        daftar_siswa=daftar_siswa,
+        nilai_by_siswa=nilai_by_siswa,
+
+        total_siswa=len(daftar_siswa),
+        total_dinilai=total_dinilai,
+        total_belum_dinilai=len(daftar_siswa) - total_dinilai,
+
+        jenis_ujian='UTS',
+        nama_ujian='Ujian Tengah Semester',
 
         active_page='nilai_guru',
         halaman_aktif='utama'

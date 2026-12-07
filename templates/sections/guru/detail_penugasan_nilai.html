@@ -116,19 +116,20 @@
                 </div>
                 <div class="nd-composition-bottom nd-composition-links">
                     <a href="{{ url_for(
-                        'kelola_tp.pemetaan_tp_penilaian',
-                        penugasan_id=penugasan.id,
-                        penilaian_id=penilaian_uts.id
-                    ) }}" class="nd-action-link">
-                        Petakan TP
-                    </a>
-                    <a href="{{ url_for(
-                        'kelola_tp.daftar_input_nilai_tp',
+                        'kelola_tp.input_nilai_uts',
                         penugasan_id=penugasan.id,
                         penilaian_id=penilaian_uts.id
                     ) }}" class="nd-action-link nd-action-primary">
-                        Input nilai
+                        Input nilai UTS
+                        <i class="fas fa-arrow-right"></i>
                     </a>
+                </div>
+
+                <div class="nd-composition-bottom">
+                    <span class="nd-composition-description">
+                        {{ jumlah_uts_dinilai }} / {{ total_siswa }} siswa
+                        siswa sudah dinilai
+                    </span>
                 </div>
             </div>
 
@@ -138,21 +139,23 @@
                     <span class="nd-composition-name">UAS</span>
                     <span class="nd-composition-weight">30%</span>
                 </div>
+
                 <div class="nd-composition-bottom nd-composition-links">
                     <a href="{{ url_for(
-                        'kelola_tp.pemetaan_tp_penilaian',
-                        penugasan_id=penugasan.id,
-                        penilaian_id=penilaian_uas.id
-                    ) }}" class="nd-action-link">
-                        Petakan TP
-                    </a>
-                    <a href="{{ url_for(
-                        'kelola_tp.daftar_input_nilai_tp',
+                        'kelola_tp.input_nilai_uas',
                         penugasan_id=penugasan.id,
                         penilaian_id=penilaian_uas.id
                     ) }}" class="nd-action-link nd-action-primary">
-                        Input nilai
+                        Input nilai UAS
+                        <i class="fas fa-arrow-right"></i>
                     </a>
+                </div>
+
+                <div class="nd-composition-bottom">
+                    <span class="nd-composition-description">
+                        {{ uas_jumlah_dinilai|default(0) }} dari {{ total_siswa }}
+                        siswa sudah dinilai
+                    </span>
                 </div>
             </div>
 
@@ -180,7 +183,8 @@
             <div class="nd-table-note">
                 <i class="fas fa-info-circle"></i>
                 Kehadiran, keaktifan, dan tugas bersumber dari Jurnal Mengajar.
-                UTS dan UAS dikelola melalui pemetaan serta input nilai TP.
+                UTS menggunakan pemetaan TP, sedangkan UAS menggunakan input
+                nilai langsung dengan rentang 0–100.
             </div>
 
             <div class="nd-table-scroll">

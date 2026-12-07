@@ -25,6 +25,7 @@ from models import (
     RiwayatKelas,
     Siswa,
     Penilaian,
+    NilaiSiswa,
     JurnalMengajar,
     AbsensiJurnalMengajar,
     PenilaianTP,
@@ -33,6 +34,7 @@ from models import (
     TujuanPembelajaran,
     CapaianTP,
 )
+
 import os, json, hashlib
 from openai import OpenAI
 
@@ -613,6 +615,7 @@ def kumpulkan_data_rapor_mapel(penugasan_id, siswa_id):
                 Penilaian.pengaturan_mapel_kelas_id == penugasan.id,
                 Penilaian.tahun_pelajaran == tahun_pelajaran,
                 Penilaian.status.in_(['aktif', 'ditutup']),
+                Penilaian.jenis.notin_(['uts', 'uas']),
                 NilaiTP.siswa_id == siswa.id,
                 NilaiTP.nilai.isnot(None)
             )
@@ -897,17 +900,12 @@ def kumpulkan_data_rapor_mapel(penugasan_id, siswa_id):
         .first()
     )
 
+    
     # -----------------------------------------------------
-    # 11. AMBIL PEMETAAN TUGAS, UTS, DAN UAS
+    # 11. AMBIL PEMETAAN TUGAS SAJA
     # -----------------------------------------------------
 
     seluruh_penilaian = list(daftar_tugas)
-
-    if penilaian_uts:
-        seluruh_penilaian.append(penilaian_uts)
-
-    if penilaian_uas:
-        seluruh_penilaian.append(penilaian_uas)
 
     seluruh_penilaian_ids = [
         item.id for item in seluruh_penilaian
@@ -916,7 +914,6 @@ def kumpulkan_data_rapor_mapel(penugasan_id, siswa_id):
     daftar_pemetaan = []
 
     if seluruh_penilaian_ids:
-
         daftar_pemetaan = (
             PenilaianTP.query
             .filter(
@@ -927,32 +924,15 @@ def kumpulkan_data_rapor_mapel(penugasan_id, siswa_id):
             .all()
         )
 
-    pemetaan_map = {}
+    pemetaan_tugas_map = {}
 
     for pemetaan in daftar_pemetaan:
-
-        pemetaan_map.setdefault(
-            pemetaan.penilaian_id,
-            []
+        pemetaan_tugas_map.setdefault(
+            pemetaan.penilaian_id, []
         ).append(pemetaan)
 
-    pemetaan_tugas_map = {
-        tugas.id: pemetaan_map.get(tugas.id, [])
-        for tugas in daftar_tugas
-    }
-
-    pemetaan_uts = (
-        pemetaan_map.get(penilaian_uts.id, [])
-        if penilaian_uts else []
-    )
-
-    pemetaan_uas = (
-        pemetaan_map.get(penilaian_uas.id, [])
-        if penilaian_uas else []
-    )
-
     # -----------------------------------------------------
-    # 12. AMBIL NILAI TP UNTUK KOMPONEN NILAI AKHIR
+    # 12. AMBIL NILAI TP TUGAS
     # -----------------------------------------------------
 
     pemetaan_ids = [
@@ -962,7 +942,6 @@ def kumpulkan_data_rapor_mapel(penugasan_id, siswa_id):
     nilai_tp_map = {}
 
     if pemetaan_ids:
-
         daftar_nilai_tp = (
             NilaiTP.query
             .filter(
@@ -973,13 +952,57 @@ def kumpulkan_data_rapor_mapel(penugasan_id, siswa_id):
         )
 
         for item in daftar_nilai_tp:
-
             nilai_tp_map[
                 (item.penilaian_tp_id, siswa.id)
             ] = item.nilai
 
     # -----------------------------------------------------
-    # 13. HITUNG KOMPONEN TUGAS, UTS, DAN UAS
+    # 13. AMBIL NILAI UTS DAN UAS LANGSUNG
+    # -----------------------------------------------------
+
+    nilai_siswa_uts = None
+    nilai_siswa_uas = None
+
+    if penilaian_uts:
+        nilai_siswa_uts = (
+            NilaiSiswa.query
+            .filter_by(
+                penilaian_id=penilaian_uts.id,
+                siswa_id=siswa.id
+            )
+            .first()
+        )
+
+    if penilaian_uas:
+        nilai_siswa_uas = (
+            NilaiSiswa.query
+            .filter_by(
+                penilaian_id=penilaian_uas.id,
+                siswa_id=siswa.id
+            )
+            .first()
+        )
+
+    nilai_uts = (
+        decimal_value(nilai_siswa_uts.nilai)
+        if (
+            nilai_siswa_uts
+            and nilai_siswa_uts.nilai is not None
+        )
+        else None
+    )
+
+    nilai_uas = (
+        decimal_value(nilai_siswa_uas.nilai)
+        if (
+            nilai_siswa_uas
+            and nilai_siswa_uas.nilai is not None
+        )
+        else None
+    )
+
+    # -----------------------------------------------------
+    # 14. HITUNG NILAI KOMPONEN TUGAS
     # -----------------------------------------------------
 
     nilai_tugas = hitung_tugas(
@@ -989,17 +1012,6 @@ def kumpulkan_data_rapor_mapel(penugasan_id, siswa_id):
         nilai_tp_map
     )
 
-    nilai_uts = hitung_rata_rata_pemetaan_tp(
-        pemetaan_uts,
-        siswa.id,
-        nilai_tp_map
-    )
-
-    nilai_uas = hitung_rata_rata_pemetaan_tp(
-        pemetaan_uas,
-        siswa.id,
-        nilai_tp_map
-    )
 
     # -----------------------------------------------------
     # 14. HITUNG NILAI AKHIR DAN KATEGORI
@@ -2581,20 +2593,17 @@ def detail_penugasan(penugasan_id):
             )[absensi.jurnal_id] = absensi
 
     # -----------------------------------------------------
-    # GABUNGKAN ID SELURUH PENILAIAN
+    # GABUNGKAN ID PENILAIAN TUGAS SAJA
+    #
+    # UTS DAN UAS TIDAK LAGI MENGGUNAKAN PEMETAAN TP.
     # -----------------------------------------------------
 
     seluruh_penilaian_ids = [
         tugas.id for tugas in daftar_tugas
     ]
 
-    seluruh_penilaian_ids.extend([
-        penilaian_uts.id,
-        penilaian_uas.id
-    ])
-
     # -----------------------------------------------------
-    # AMBIL SELURUH PEMETAAN TP
+    # AMBIL PEMETAAN TP TUGAS SAJA
     # -----------------------------------------------------
 
     daftar_pemetaan = []
@@ -2611,36 +2620,17 @@ def detail_penugasan(penugasan_id):
             .all()
         )
 
-    # -----------------------------------------------------
-    # KELOMPOKKAN PEMETAAN BERDASARKAN PENILAIAN
-    # -----------------------------------------------------
-
-    pemetaan_map = {}
+    pemetaan_tugas_map = {}
 
     for pemetaan in daftar_pemetaan:
 
-        pemetaan_map.setdefault(
+        pemetaan_tugas_map.setdefault(
             pemetaan.penilaian_id,
             []
         ).append(pemetaan)
 
-    pemetaan_tugas_map = {
-        tugas.id: pemetaan_map.get(tugas.id, [])
-        for tugas in daftar_tugas
-    }
-
-    pemetaan_uts = pemetaan_map.get(
-        penilaian_uts.id,
-        []
-    )
-
-    pemetaan_uas = pemetaan_map.get(
-        penilaian_uas.id,
-        []
-    )
-
     # -----------------------------------------------------
-    # AMBIL SELURUH NILAI TP
+    # AMBIL NILAI TP TUGAS
     # -----------------------------------------------------
 
     pemetaan_ids = [
@@ -2666,6 +2656,75 @@ def detail_penugasan(penugasan_id):
             nilai_tp_map[
                 (item.penilaian_tp_id, item.siswa_id)
             ] = item.nilai
+
+    # -----------------------------------------------------
+    # AMBIL NILAI UTS DAN UAS LANGSUNG
+    # DARI TABEL NILAI_SISWA
+    # -----------------------------------------------------
+
+    daftar_nilai_ujian = []
+
+    if siswa_ids:
+
+        daftar_nilai_ujian = (
+            NilaiSiswa.query
+            .filter(
+                NilaiSiswa.penilaian_id.in_([
+                    penilaian_uts.id,
+                    penilaian_uas.id
+                ]),
+                NilaiSiswa.siswa_id.in_(siswa_ids),
+                NilaiSiswa.nilai.isnot(None)
+            )
+            .all()
+        )
+
+    nilai_uts_map = {}
+    nilai_uas_map = {}
+
+    for item in daftar_nilai_ujian:
+
+        if item.penilaian_id == penilaian_uts.id:
+            nilai_uts_map[item.siswa_id] = item.nilai
+
+        elif item.penilaian_id == penilaian_uas.id:
+            nilai_uas_map[item.siswa_id] = item.nilai
+
+    # -----------------------------------------------------
+    # REKAP KELENGKAPAN NILAI UTS
+    # -----------------------------------------------------
+
+    jumlah_uts_dinilai = len(nilai_uts_map)
+
+    total_siswa = len(siswa_list)
+
+    uts_sudah_diinput = (
+        total_siswa > 0
+        and jumlah_uts_dinilai == total_siswa
+    )
+
+    uts_persentase = (
+        round(jumlah_uts_dinilai / total_siswa * 100)
+        if total_siswa > 0
+        else 0
+    )
+
+    # -----------------------------------------------------
+    # REKAP KELENGKAPAN NILAI UAS
+    # -----------------------------------------------------
+
+    jumlah_uas_dinilai = len(nilai_uas_map)
+
+    uas_sudah_diinput = (
+        total_siswa > 0
+        and jumlah_uas_dinilai == total_siswa
+    )
+
+    uas_persentase = (
+        round(jumlah_uas_dinilai / total_siswa * 100)
+        if total_siswa > 0
+        else 0
+    )
 
     # -----------------------------------------------------
     # PERHITUNGAN NILAI SETIAP SISWA
@@ -2715,24 +2774,18 @@ def detail_penugasan(penugasan_id):
             nilai_tp_map
         )
 
-        # .................................................
-        # UTS
-        # .................................................
+        # UTS - INPUT NILAI LANGSUNG
 
-        nilai_uts = hitung_rata_rata_pemetaan_tp(
-            pemetaan_uts,
-            siswa.id,
-            nilai_tp_map
+        nilai_uts = decimal_value(
+            nilai_uts_map.get(siswa.id)
         )
 
         # .................................................
-        # UAS
+        # UAS - MENGGUNAKAN NILAI LANGSUNG
         # .................................................
 
-        nilai_uas = hitung_rata_rata_pemetaan_tp(
-            pemetaan_uas,
-            siswa.id,
-            nilai_tp_map
+        nilai_uas = decimal_value(
+            nilai_uas_map.get(siswa.id)
         )
 
         # .................................................
@@ -2751,8 +2804,6 @@ def detail_penugasan(penugasan_id):
             komponen
         )
 
-        # Kategori mengikuti rentang ketercapaian TP
-        # pada penugasan yang sedang dibuka.
         kategori_capaian = cari_kategori_nilai(
             nilai_akhir,
             daftar_rentang
@@ -2802,7 +2853,7 @@ def detail_penugasan(penugasan_id):
         })
 
     # -----------------------------------------------------
-    # INFORMASI KELENGKAPAN PEMETAAN
+    # INFORMASI KELENGKAPAN PEMETAAN TUGAS DAN UTS
     # -----------------------------------------------------
 
     jumlah_tugas_belum_dipetakan = sum(
@@ -2811,11 +2862,17 @@ def detail_penugasan(penugasan_id):
         if not pemetaan_tugas_map.get(tugas.id)
     )
 
-    uts_sudah_dipetakan = bool(pemetaan_uts)
-    uas_sudah_dipetakan = bool(pemetaan_uas)
+    # Status UTS dan UAS berdasarkan input nilai langsung.
+    uts_jumlah_belum_dinilai = (
+        total_siswa - jumlah_uts_dinilai
+    )
 
-    # -----------------------------------------------------
-    # TAMPILKAN HALAMAN
+    uas_jumlah_belum_dinilai = (
+        total_siswa - jumlah_uas_dinilai
+    )
+
+    # UAS tidak lagi memiliki status pemetaan TP.
+    # Status kelengkapannya dihitung berdasarkan nilai langsung.
     # -----------------------------------------------------
 
     return render_template(
@@ -2840,7 +2897,7 @@ def detail_penugasan(penugasan_id):
         daftar_nilai_siswa=daftar_nilai_siswa,
         daftar_rentang=daftar_rentang,
 
-        total_siswa=len(siswa_list),
+        total_siswa=total_siswa,
         total_pertemuan=len(daftar_jurnal),
         total_tugas=len(daftar_tugas),
 
@@ -2848,13 +2905,20 @@ def detail_penugasan(penugasan_id):
         jumlah_belum_lengkap=jumlah_belum_lengkap,
 
         jumlah_tugas_belum_dipetakan=jumlah_tugas_belum_dipetakan,
-        uts_sudah_dipetakan=uts_sudah_dipetakan,
-        uas_sudah_dipetakan=uas_sudah_dipetakan,
+
+        jumlah_uts_dinilai=jumlah_uts_dinilai,
+        uts_sudah_diinput=uts_sudah_diinput,
+        uts_persentase=uts_persentase,
+        uts_jumlah_belum_dinilai=uts_jumlah_belum_dinilai,
+
+        jumlah_uas_dinilai=jumlah_uas_dinilai,
+        uas_sudah_diinput=uas_sudah_diinput,
+        uas_persentase=uas_persentase,
+        uas_jumlah_belum_dinilai=uas_jumlah_belum_dinilai,
 
         active_page='nilai_guru',
         halaman_aktif='utama'
     )
-
 
 # =========================================================
 # UJI DATA DESKRIPSI RAPOR PER SISWA PER MAPEL

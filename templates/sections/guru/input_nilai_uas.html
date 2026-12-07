@@ -1,0 +1,1063 @@
+
+{% extends "layout.html" %}
+
+{% block content %}
+
+<style>
+/* =====================================================
+   UAS INPUT — MODERN MINIMALIST
+===================================================== */
+
+.uas-page {
+    --uas-primary: #087a53;
+    --uas-primary-dark: #075c40;
+    --uas-primary-soft: #eaf7f1;
+    --uas-text: #172b24;
+    --uas-muted: #82918a;
+    --uas-border: #e9efeb;
+    --uas-surface: #ffffff;
+
+    color: var(--uas-text);
+}
+
+/* HEADER */
+
+.uas-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.uas-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.uas-heading-icon {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    background: linear-gradient(145deg, #e6f7ee, #d5f0e2);
+    color: var(--uas-primary);
+    font-size: 19px;
+}
+
+.uas-title {
+    font-size: 25px;
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -.8px;
+    color: #173c2e;
+    margin: 0 0 6px;
+}
+
+.uas-subtitle {
+    font-size: 12px;
+    color: var(--uas-muted);
+    margin: 0;
+}
+
+.uas-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 15px;
+    border: 1px solid var(--uas-border);
+    border-radius: 11px;
+    background: #fff;
+    color: #496456;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s ease;
+}
+
+.uas-back:hover {
+    border-color: #b8dfca;
+    background: #f5fbf7;
+    color: var(--uas-primary);
+    transform: translateX(-2px);
+}
+
+/* SUMMARY */
+
+.uas-info-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 21px;
+}
+
+.uas-info-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--uas-surface);
+    border: 1px solid var(--uas-border);
+    border-radius: 16px;
+    padding: 17px 19px;
+    box-shadow: 0 3px 14px rgba(25, 65, 45, .025);
+    transition: .2s ease;
+}
+
+.uas-info-card:hover {
+    border-color: #cfe7d8;
+    transform: translateY(-2px);
+}
+
+.uas-info-card.course-card {
+    background: linear-gradient(120deg, #ffffff 55%, #f1faf5);
+}
+
+.uas-info-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #87958d;
+    font-size: 11px;
+    font-weight: 650;
+    margin-bottom: 9px;
+}
+
+.uas-info-label i {
+    color: #6a9c80;
+}
+
+.uas-info-value {
+    color: #194b37;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -.8px;
+    line-height: 1.15;
+}
+
+.uas-info-value.course-name {
+    font-size: 17px;
+    letter-spacing: -.3px;
+}
+
+.uas-info-value small {
+    color: #9aa79f;
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: 0;
+}
+
+.uas-info-note {
+    margin-top: 6px;
+    color: #9aa69f;
+    font-size: 10px;
+}
+
+.uas-stat-icon {
+    position: absolute;
+    right: 17px;
+    top: 18px;
+    width: 33px;
+    height: 33px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: #edf8f1;
+    color: #398663;
+    font-size: 13px;
+}
+
+.uas-stat-icon.warning {
+    background: #fff5e9;
+    color: #c58a3e;
+}
+
+/* PROGRESS */
+
+.uas-progress-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 21px;
+    padding: 15px 19px;
+    border: 1px solid #e4eee7;
+    border-radius: 14px;
+    background: #f9fcfa;
+}
+
+.uas-progress-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.uas-progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.uas-progress-title {
+    font-size: 12px;
+    font-weight: 750;
+    color: #345a46;
+}
+
+.uas-progress-caption {
+    color: #89988f;
+    font-size: 11px;
+}
+
+.uas-progress-track {
+    width: 100%;
+    height: 7px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #e7eee9;
+}
+
+.uas-progress-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #15976b, #50bd85);
+    transition: width .35s ease;
+}
+
+.uas-progress-percent {
+    color: #17805a;
+    font-size: 20px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* PANEL */
+
+.uas-panel {
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--uas-border);
+    border-radius: 17px;
+    box-shadow: 0 5px 22px rgba(24, 61, 42, .035);
+}
+
+.uas-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 19px 21px;
+    border-bottom: 1px solid #edf1ee;
+}
+
+.uas-panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.uas-panel-icon {
+    width: 37px;
+    height: 37px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: #edf8f2;
+    color: var(--uas-primary);
+    font-size: 15px;
+}
+
+.uas-panel-title {
+    margin: 0;
+    color: #234b38;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.uas-panel-description {
+    margin: 4px 0 0;
+    color: #91a097;
+    font-size: 11px;
+}
+
+.uas-mode-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    border-radius: 30px;
+    background: #eaf7f0;
+    color: #25815a;
+    font-size: 10px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.uas-mode-badge i {
+    font-size: 11px;
+}
+
+/* TABLE */
+
+.uas-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.uas-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    min-width: 760px;
+}
+
+.uas-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 13px 16px;
+    background: #f8faf9;
+    color: #89978f;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .055em;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.uas-table tbody td {
+    padding: 12px 16px;
+    border-top: 1px solid #f0f3f1;
+    vertical-align: middle;
+    font-size: 12px;
+    transition: background .15s ease;
+}
+
+.uas-table tbody tr:hover td {
+    background: #fbfefc;
+}
+
+.uas-number {
+    width: 48px;
+    color: #a0aca4;
+    font-size: 11px !important;
+    font-weight: 700;
+}
+
+.uas-student {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 190px;
+}
+
+.uas-avatar {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: #edf6f0;
+    color: #39815c;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.uas-student-name {
+    color: #294b39;
+    font-size: 12px;
+    font-weight: 750;
+    line-height: 1.4;
+}
+
+.uas-student-id {
+    margin-top: 3px;
+    color: #a0aaa3;
+    font-size: 10px;
+}
+
+/* SCORE INPUT */
+
+.uas-score-cell {
+    min-width: 125px;
+}
+
+.uas-score-input {
+    width: 100px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #dfe9e2;
+    border-radius: 11px;
+    outline: none;
+    background: #fbfdfb;
+    color: #176344;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    transition: .2s ease;
+}
+
+.uas-score-input:hover {
+    border-color: #a9d4bb;
+    background: #fff;
+}
+
+.uas-score-input:focus {
+    border-color: #29956a;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(41, 149, 106, .10);
+}
+
+.uas-score-input::placeholder {
+    color: #c1ccc4;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.uas-note-input {
+    width: 100%;
+    min-width: 180px;
+    height: 38px;
+    padding: 0 11px;
+    border: 1px solid #e7ede9;
+    border-radius: 10px;
+    outline: none;
+    background: #fff;
+    color: #425b4b;
+    font-family: inherit;
+    font-size: 11px;
+    transition: .2s ease;
+}
+
+.uas-note-input:focus {
+    border-color: #8ec5a5;
+    box-shadow: 0 0 0 3px rgba(41, 149, 106, .07);
+}
+
+.uas-note-input::placeholder {
+    color: #b4beb7;
+}
+
+/* STATUS */
+
+.uas-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 9px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.uas-status.done {
+    background: #eaf7ef;
+    color: #278153;
+}
+
+.uas-status.empty {
+    background: #fff5e9;
+    color: #b47a2e;
+}
+
+.uas-status i {
+    font-size: 10px;
+}
+
+/* FOOTER */
+
+.uas-panel-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 17px 21px;
+    border-top: 1px solid #edf1ee;
+    background: #fcfdfc;
+}
+
+.uas-footer-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    color: #89968e;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+.uas-footer-note i {
+    margin-top: 2px;
+    color: #5b9b77;
+}
+
+.uas-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.uas-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 17px;
+    border: 0;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.uas-btn-secondary {
+    border: 1px solid #e5ece7;
+    background: #fff;
+    color: #65766c;
+}
+
+.uas-btn-secondary:hover {
+    background: #f4f8f5;
+    color: #315c43;
+}
+
+.uas-btn-primary {
+    background: linear-gradient(135deg, #087a53, #159669);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(8, 122, 83, .16);
+}
+
+.uas-btn-primary:hover {
+    background: linear-gradient(135deg, #076342, #087a53);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(8, 122, 83, .22);
+}
+
+.uas-btn-primary:active {
+    transform: translateY(0);
+}
+
+.uas-btn-primary:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* EMPTY */
+
+.uas-empty {
+    padding: 55px 20px;
+    text-align: center;
+}
+
+.uas-empty-icon {
+    width: 55px;
+    height: 55px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 14px;
+    border-radius: 17px;
+    background: #f0f5f2;
+    color: #8ba195;
+    font-size: 21px;
+}
+
+.uas-empty h4 {
+    margin: 0 0 6px;
+    color: #45604f;
+    font-size: 14px;
+    font-weight: 750;
+}
+
+.uas-empty p {
+    margin: 0;
+    color: #98a49c;
+    font-size: 11px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+    .uas-page {
+        padding: 18px;
+    }
+
+    .uas-info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .uas-info-card:first-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .uas-page {
+        padding: 13px;
+    }
+
+    .uas-header {
+        align-items: flex-start;
+        margin-bottom: 18px;
+    }
+
+    .uas-heading {
+        gap: 10px;
+    }
+
+    .uas-heading-icon {
+        width: 39px;
+        height: 39px;
+        flex-basis: 39px;
+        border-radius: 12px;
+        font-size: 16px;
+    }
+
+    .uas-title {
+        font-size: 21px;
+    }
+
+    .uas-subtitle {
+        font-size: 10px;
+    }
+
+    .uas-back {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .uas-info-grid {
+        gap: 9px;
+        margin-bottom: 14px;
+    }
+
+    .uas-info-card {
+        padding: 13px;
+        border-radius: 13px;
+    }
+
+    .uas-info-value {
+        font-size: 21px;
+    }
+
+    .uas-info-value.course-name {
+        font-size: 15px;
+    }
+
+    .uas-progress-section {
+        padding: 13px;
+        gap: 10px;
+    }
+
+    .uas-progress-percent {
+        font-size: 17px;
+    }
+
+    .uas-panel {
+        border-radius: 14px;
+    }
+
+    .uas-panel-header {
+        align-items: flex-start;
+        padding: 15px;
+    }
+
+    .uas-panel-icon {
+        width: 33px;
+        height: 33px;
+        flex: 0 0 33px;
+    }
+
+    .uas-panel-title {
+        font-size: 12px;
+    }
+
+    .uas-panel-description {
+        font-size: 10px;
+        line-height: 1.5;
+    }
+
+    .uas-mode-badge {
+        padding: 6px 8px;
+        font-size: 9px;
+    }
+
+    .uas-table thead th,
+    .uas-table tbody td {
+        padding: 11px 12px;
+    }
+
+    .uas-panel-footer {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 15px;
+    }
+
+    .uas-actions {
+        width: 100%;
+    }
+
+    .uas-actions .uas-btn {
+        flex: 1;
+    }
+}
+
+@media (max-width: 380px) {
+    .uas-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .uas-info-card:first-child {
+        grid-column: auto;
+    }
+}
+</style>
+
+<div class="uas-page">
+
+    <!-- HEADER -->
+    <header class="uas-header">
+
+        <div class="uas-heading">
+            <div class="uas-heading-icon">
+                <i class="fas fa-pen-nib"></i>
+            </div>
+
+            <div>
+                <h2 class="uas-title">Input Nilai {{ jenis_ujian }}</h2>
+                <p class="uas-subtitle">
+                    {{ nama_ujian }}
+                    <span style="margin:0 5px;color:#c5d0c8;">/</span>
+                    {{ tahun_aktif.kode }}
+                </p>
+            </div>
+        </div>
+
+        <a
+            href="{{ url_for(
+                'input_nilai_guru.detail_penugasan',
+                penugasan_id=penugasan.id
+            ) }}"
+            class="uas-back"
+        >
+            <i class="fas fa-arrow-left"></i>
+            Kembali ke Penugasan
+        </a>
+
+    </header>
+
+    <!-- SUMMARY -->
+    <section class="uas-info-grid">
+
+        <div class="uas-info-card course-card">
+            <div class="uas-info-label">
+                <i class="fas fa-book-open"></i>
+                Mata Pelajaran
+            </div>
+
+            <div class="uas-info-value course-name">
+                {{ penugasan.mata_pelajaran.nama_pelajaran }}
+            </div>
+
+            <div class="uas-info-note">
+                {{ penugasan.kelas.nama_kelas }}
+                · Tahun Pelajaran {{ tahun_aktif.kode }}
+            </div>
+        </div>
+
+        <div class="uas-info-card">
+            <div class="uas-info-label">
+                <i class="fas fa-check-circle"></i>
+                Sudah Dinilai
+            </div>
+
+            <div class="uas-info-value">
+                {{ total_dinilai }}
+                <small>/ {{ total_siswa }}</small>
+            </div>
+
+            <div class="uas-info-note">
+                Siswa dengan nilai UAS tersimpan
+            </div>
+
+            <div class="uas-stat-icon">
+                <i class="fas fa-check"></i>
+            </div>
+        </div>
+
+        <div class="uas-info-card">
+            <div class="uas-info-label">
+                <i class="fas fa-hourglass-half"></i>
+                Belum Dinilai
+            </div>
+
+            <div class="uas-info-value">
+                {{ total_belum_dinilai }}
+            </div>
+
+            <div class="uas-info-note">
+                Siswa yang belum memiliki nilai
+            </div>
+
+            <div class="uas-stat-icon warning">
+                <i class="fas fa-clock"></i>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- PROGRESS -->
+    {% set progress_uas = (
+        (total_dinilai / total_siswa * 100)|round|int
+        if total_siswa > 0 else 0
+    ) %}
+
+    <section class="uas-progress-section">
+
+        <div class="uas-progress-main">
+
+            <div class="uas-progress-top">
+                <span class="uas-progress-title">
+                    Progres Penilaian
+                </span>
+
+                <span class="uas-progress-caption">
+                    {{ total_dinilai }} dari {{ total_siswa }} siswa
+                </span>
+            </div>
+
+            <div
+                class="uas-progress-track"
+                role="progressbar"
+                aria-valuenow="{{ progress_uas }}"
+                aria-valuemin="0"
+                aria-valuemax="100"
+            >
+                <div
+                    class="uas-progress-fill"
+                    style="width: {{ progress_uas }}%;"
+                ></div>
+            </div>
+
+        </div>
+
+        <div class="uas-progress-percent">
+            {{ progress_uas }}%
+        </div>
+
+    </section>
+
+    <!-- FORM INPUT -->
+    <form method="POST">
+
+        <section class="uas-panel">
+
+            <div class="uas-panel-header">
+
+                <div class="uas-panel-heading">
+                    <div class="uas-panel-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+
+                    <div>
+                        <h3 class="uas-panel-title">
+                            Daftar Nilai Peserta Didik
+                        </h3>
+
+                        <p class="uas-panel-description">
+                            Masukkan nilai setiap siswa dengan rentang 0–100.
+                        </p>
+                    </div>
+                </div>
+
+                <span class="uas-mode-badge">
+                    <i class="fas fa-bolt"></i>
+                    Input langsung
+                </span>
+
+            </div>
+
+            {% if daftar_siswa %}
+
+                <div class="uas-table-wrap">
+
+                    <table class="uas-table">
+
+                        <thead>
+                            <tr>
+                                <th style="width:50px;">No.</th>
+                                <th>Peserta Didik</th>
+                                <th>Nilai UAS</th>
+                                <th>Keterangan</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for siswa in daftar_siswa %}
+
+                                {% set data_nilai = nilai_by_siswa.get(siswa.id) %}
+
+                                <tr>
+
+                                    <td class="uas-number">
+                                        {{ loop.index }}
+                                    </td>
+
+                                    <td>
+                                        <div class="uas-student">
+
+                                            <div class="uas-avatar">
+                                                {{ siswa.nama[:1]|upper }}
+                                            </div>
+
+                                            <div>
+                                                <div class="uas-student-name">
+                                                    {{ siswa.nama }}
+                                                </div>
+
+                                                <div class="uas-student-id">
+                                                    ID: {{ siswa.id }}
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </td>
+
+                                    <td class="uas-score-cell">
+
+                                        <input
+                                            type="number"
+                                            class="uas-score-input"
+                                            name="nilai_{{ siswa.id }}"
+                                            min="0"
+                                            max="100"
+                                            step="0.01"
+                                            inputmode="decimal"
+                                            placeholder="0–100"
+                                            value="{% if data_nilai and data_nilai.nilai is not none %}{{ data_nilai.nilai }}{% endif %}"
+                                            aria-label="Nilai UAS {{ siswa.nama }}"
+                                        >
+
+                                    </td>
+
+                                    <td>
+
+                                        <input
+                                            type="text"
+                                            class="uas-note-input"
+                                            name="keterangan_{{ siswa.id }}"
+                                            maxlength="5000"
+                                            placeholder="Keterangan opsional"
+                                            value="{{ data_nilai.keterangan if data_nilai else '' }}"
+                                            aria-label="Keterangan {{ siswa.nama }}"
+                                        >
+
+                                    </td>
+
+                                    <td>
+
+                                        {% if data_nilai and data_nilai.nilai is not none %}
+
+                                            <span class="uas-status done">
+                                                <i class="fas fa-check-circle"></i>
+                                                Sudah dinilai
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="uas-status empty">
+                                                <i class="fas fa-clock"></i>
+                                                Belum dinilai
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="uas-empty">
+
+                    <div class="uas-empty-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+
+                    <h4>Belum Ada Peserta Didik</h4>
+
+                    <p>
+                        Belum ditemukan siswa yang terdaftar pada kelas ini.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+            <!-- FOOTER -->
+            <div class="uas-panel-footer">
+
+                <div class="uas-footer-note">
+                    <i class="fas fa-info-circle"></i>
+
+                    <span>
+                        Nilai kosong tidak menghapus nilai yang sudah tersimpan.
+                        Nilai 0 tetap dihitung sebagai nilai yang sah.
+                        <br>
+                        Bobot UAS dalam nilai akhir adalah <strong>30%</strong>.
+                    </span>
+                </div>
+
+                <div class="uas-actions">
+
+                    <a
+                        href="{{ url_for(
+                            'input_nilai_guru.detail_penugasan',
+                            penugasan_id=penugasan.id
+                        ) }}"
+                        class="uas-btn uas-btn-secondary"
+                    >
+                        Batal
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="uas-btn uas-btn-primary"
+                        {% if not daftar_siswa %}disabled{% endif %}
+                    >
+                        <i class="fas fa-save"></i>
+                        Simpan Nilai
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </form>
+
+</div>
+
+{% endblock %}

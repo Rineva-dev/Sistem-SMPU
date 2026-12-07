@@ -920,94 +920,1043 @@
     line-height: 1.8;
 }
 
+
+
 /* =========================================================
-   DETAIL MODAL
+   JOURNAL DETAIL MODAL
+   Editorial Academic Record
 ========================================================= */
 
-.jh-modal .modal-content {
-    border: 1px solid rgba(255,255,255,.5);
-    border-radius: 17px;
-    overflow: hidden;
-    box-shadow: 0 25px 80px rgba(18,53,36,.18);
+.jh-modal {
+    z-index: 1060;
 }
+
+.jh-modal .modal-dialog {
+    width: calc(100% - 32px);
+    max-width: 790px;
+    margin: 16px auto;
+}
+
+.jh-modal .modal-dialog-centered {
+    min-height: calc(100% - 32px);
+}
+
+.jh-modal .modal-content {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: calc(100dvh - 32px);
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.7);
+    border-radius: 19px;
+    background: #fff;
+    box-shadow: 0 28px 85px rgba(17,52,36,.22);
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
 
 .jh-modal-header {
     position: relative;
+    flex: 0 0 auto;
+    padding: 23px 27px 19px;
     overflow: hidden;
-    padding: 23px 25px;
-    background: linear-gradient(115deg,#103e32,#087b58);
-    color: white;
+    color: #fff;
+    background:
+        radial-gradient(circle at 88% 12%,
+            rgba(114,205,157,.23), transparent 32%),
+        linear-gradient(120deg,#103a2e 0%,#086d4d 65%,#087e59 100%);
 }
 
-.jh-modal-header::after {
-    content: "";
-    position: absolute;
-    width: 160px;
-    height: 160px;
-    right: -50px;
-    top: -100px;
-    border: 1px solid rgba(255,255,255,.15);
-    border-radius: 50%;
-    box-shadow: 0 0 0 22px rgba(255,255,255,.035);
+.jh-modal-brand {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.jh-modal-brand-icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    color: #d8f4e3;
+    font-size: 17px;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 13px;
+    background: rgba(255,255,255,.12);
+}
+
+.jh-modal-eyebrow {
+    display: block;
+    margin-bottom: 4px;
+    color: #a9ddbf;
+    font-size: 8px;
+    font-weight: 850;
+    letter-spacing: 1.8px;
 }
 
 .jh-modal-header h5 {
-    position: relative;
-    z-index: 1;
-    color: white;
-    font-size: 15px;
-    font-weight: 850;
     margin: 0;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -.4px;
 }
 
-.jh-modal-header p {
-    position: relative;
-    z-index: 1;
-    color: rgba(255,255,255,.7);
-    font-size: 10px;
-    margin: 7px 0 0;
+.jh-modal-close {
+    position: absolute;
+    z-index: 3;
+    top: 23px;
+    right: 25px;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 10px;
+    color: white;
+    background: rgba(255,255,255,.1);
+    font-size: 12px;
+    transition: .2s ease;
 }
+
+.jh-modal-close:hover {
+    background: rgba(255,255,255,.23);
+    transform: rotate(90deg);
+}
+
+.jh-modal-header-bottom {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 11px;
+    margin-top: 19px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255,255,255,.15);
+    color: rgba(255,255,255,.8);
+    font-size: 10px;
+    font-weight: 650;
+}
+
+.jh-modal-header-bottom span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.jh-modal-header-bottom i {
+    color: #a9ddbf;
+    font-size: 10px;
+}
+
+.jh-header-divider {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.5);
+}
+
+.jh-header-decoration {
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    right: -70px;
+    bottom: -145px;
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 22px rgba(255,255,255,.035),
+        0 0 0 45px rgba(255,255,255,.025);
+    pointer-events: none;
+}
+
+/* =========================================================
+   BODY / SCROLL
+========================================================= */
 
 .jh-modal-body {
-    padding: 24px;
-    background: white;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 23px 27px 26px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #fbfcfb;
+    scrollbar-width: thin;
+    scrollbar-color: #cbded2 #f1f5f2;
 }
 
-.jh-detail-block {
-    padding: 14px 15px;
-    margin-bottom: 12px;
-    border: 1px solid #edf1ee;
+.jh-modal-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.jh-modal-body::-webkit-scrollbar-track {
+    background: #f1f5f2;
+}
+
+.jh-modal-body::-webkit-scrollbar-thumb {
     border-radius: 10px;
-    background: #fafcfb;
+    background: #cbded2;
 }
 
-.jh-detail-label {
+/* =========================================================
+   OVERVIEW
+========================================================= */
+
+.jh-modal-overview {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 27px;
+}
+
+.jh-overview-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid #e8efea;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgba(24,66,43,.025);
+}
+
+.jh-overview-icon {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 10px;
+    color: #14845d;
+    background: #edf7f0;
+    font-size: 13px;
+}
+
+.jh-overview-item > div {
+    min-width: 0;
+}
+
+.jh-overview-label {
+    display: block;
+    margin-bottom: 5px;
     color: #94a198;
-    font-size: 9px;
+    font-size: 8px;
     font-weight: 850;
     letter-spacing: .8px;
     text-transform: uppercase;
-    margin-bottom: 7px;
 }
 
-.jh-detail-value {
-    color: #304b3d;
+.jh-overview-item strong {
+    display: block;
+    color: #2c4939;
     font-size: 11px;
-    line-height: 1.8;
+    font-weight: 800;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   SECTION HEADING
+========================================================= */
+
+.jh-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.jh-section-index {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border: 1px solid #dcebe1;
+    border-radius: 10px;
+    color: #16815b;
+    background: #f0f7f2;
+    font-size: 10px;
+    font-weight: 850;
+}
+
+.jh-section-caption {
+    display: block;
+    margin-bottom: 4px;
+    color: #9aa79f;
+    font-size: 8px;
+    font-weight: 850;
+    letter-spacing: 1.25px;
+}
+
+.jh-section-heading h6 {
+    margin: 0;
+    color: #263e31;
+    font-size: 13px;
+    font-weight: 850;
+    letter-spacing: -.2px;
+}
+
+/* =========================================================
+   MAIN MATERIAL
+========================================================= */
+
+.jh-material-section {
+    position: relative;
+    padding: 0 0 23px;
+    margin-bottom: 23px;
+    border-bottom: 1px solid #e9efeb;
+}
+
+.jh-material-content {
+    position: relative;
+    padding: 19px 21px;
+    border: 1px solid #dcebe1;
+    border-left: 3px solid #16845d;
+    border-radius: 4px 12px 12px 4px;
+    color: #2d493a;
+    background:
+        linear-gradient(110deg,#f1f8f3,#fff 75%);
+    font-size: 13px;
+    line-height: 1.9;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+/* =========================================================
+   LEARNING DETAILS
+========================================================= */
+
+.jh-learning-details {
+    margin-bottom: 26px;
+}
+
+.jh-learning-details .jh-section-heading {
+    margin-bottom: 9px;
+}
+
+.jh-info-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 15px 3px;
+    border-bottom: 1px solid #eaf0ec;
+}
+
+.jh-info-row:last-child {
+    border-bottom: 0;
+}
+
+.jh-info-icon {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 9px;
+    color: #388b68;
+    background: #edf6f0;
+    font-size: 12px;
+}
+
+.jh-info-content {
+    min-width: 0;
+    flex: 1;
+}
+
+.jh-info-label {
+    display: block;
+    margin-bottom: 5px;
+    color: #7d8e83;
+    font-size: 9px;
+    font-weight: 850;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+}
+
+.jh-info-content p {
+    margin: 0;
+    color: #405649;
+    font-size: 11px;
+    line-height: 1.85;
     white-space: pre-line;
     overflow-wrap: anywhere;
 }
 
-.jh-detail-number {
-    color: #087b58;
-    font-size: 20px;
+/* =========================================================
+   ATTENDANCE
+========================================================= */
+
+.jh-attendance-section {
+    padding: 19px;
+    border: 1px solid #e5ede7;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 4px 17px rgba(24,66,43,.03);
+}
+
+.jh-attendance-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.jh-attendance-heading .jh-section-heading {
+    margin: 0;
+}
+
+.jh-attendance-total {
+    padding: 7px 10px;
+    border-radius: 7px;
+    color: #14805a;
+    background: #edf7f0;
+    font-size: 9px;
+    font-weight: 850;
+    white-space: nowrap;
+}
+
+.jh-attendance-grid {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 10px;
+}
+
+.jh-attendance-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    padding: 14px 8px 12px;
+    border: 1px solid #edf1ee;
+    border-radius: 11px;
+    background: #fcfdfc;
+    transition: .2s ease;
+}
+
+.jh-attendance-stat:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(26,65,44,.06);
+}
+
+.jh-stat-icon {
+    width: 29px;
+    height: 29px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 8px;
+    border-radius: 9px;
+    font-size: 10px;
+}
+
+.jh-attendance-stat strong {
+    font-size: 21px;
+    line-height: 1.2;
+    font-weight: 850;
+    letter-spacing: -.7px;
+}
+
+.jh-attendance-stat > span:last-child {
+    margin-top: 4px;
+    font-size: 9px;
+    font-weight: 750;
+}
+
+/* Attendance colors */
+.jh-attendance-stat.hadir .jh-stat-icon {
+    color: #138453;
+    background: #e9f6ee;
+}
+
+.jh-attendance-stat.hadir strong,
+.jh-attendance-stat.hadir > span:last-child {
+    color: #138453;
+}
+
+.jh-attendance-stat.sakit .jh-stat-icon {
+    color: #4383bd;
+    background: #edf4fb;
+}
+
+.jh-attendance-stat.sakit strong,
+.jh-attendance-stat.sakit > span:last-child {
+    color: #4383bd;
+}
+
+.jh-attendance-stat.izin .jh-stat-icon {
+    color: #b7832e;
+    background: #fff6e8;
+}
+
+.jh-attendance-stat.izin strong,
+.jh-attendance-stat.izin > span:last-child {
+    color: #b7832e;
+}
+
+.jh-attendance-stat.alpha .jh-stat-icon {
+    color: #c66d60;
+    background: #fff0ed;
+}
+
+.jh-attendance-stat.alpha strong,
+.jh-attendance-stat.alpha > span:last-child {
+    color: #c66d60;
+}
+
+/* COMPLETION */
+.jh-attendance-completion {
+    margin-top: 19px;
+    padding-top: 16px;
+    border-top: 1px solid #edf1ee;
+}
+
+.jh-completion-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 9px;
+}
+
+.jh-completion-info span {
+    color: #78897e;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.jh-completion-info strong {
+    color: #13835c;
+    font-size: 12px;
     font-weight: 850;
 }
 
-.jh-modal-footer {
-    padding: 15px 23px;
-    border-top: 1px solid #edf1ee;
+.jh-modal-progress {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #edf2ee;
+}
+
+.jh-modal-progress-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg,#087b58,#65c28e);
+    transition: width .8s ease;
+}
+
+.jh-completion-caption {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 9px;
+    color: #97a39b;
+    font-size: 9px;
+}
+
+.jh-completion-caption i {
+    color: #39966d;
+}
+
+/* =====================================================
+   MODAL BODY — CLEAN EDITORIAL
+===================================================== */
+
+.jh-modal-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 27px 30px 30px;
     background: #fff;
+    color: #26372f;
+}
+
+.jh-modal-body::-webkit-scrollbar {
+    width: 5px;
+}
+
+.jh-modal-body::-webkit-scrollbar-thumb {
+    background: #dce5df;
+    border-radius: 10px;
+}
+
+/* OVERVIEW */
+
+.jh-modal-overview {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 0 0 23px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #e9eeea;
+}
+
+.jh-overview-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.jh-overview-label {
+    color: #89968e;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+}
+
+.jh-overview-item strong {
+    color: #263b30;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.jh-overview-divider {
+    width: 1px;
+    height: 30px;
+    background: #e8ede9;
+    flex-shrink: 0;
+}
+
+/* CONTENT SECTIONS */
+
+.jh-content-section {
+    margin-bottom: 25px;
+}
+
+.jh-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 11px;
+}
+
+.jh-section-index {
+    color: #0b805c;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+
+.jh-section-heading h6 {
+    margin: 0;
+    color: #263a30;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.jh-material-content {
+    padding: 15px 18px;
+    background: #f5f8f5;
+    border-left: 3px solid #13845f;
+    border-radius: 0 8px 8px 0;
+    color: #30443a;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.8;
+    white-space: pre-line;
+}
+
+.jh-description {
+    color: #647269;
+    font-size: 12.5px;
+    line-height: 1.85;
+    white-space: pre-line;
+}
+
+/* TWO COLUMNS */
+
+.jh-content-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    padding-top: 3px;
+}
+
+.jh-content-columns .jh-content-section {
+    min-width: 0;
+}
+
+/* ATTENDANCE */
+
+.jh-attendance-section {
+    padding: 19px 20px 16px;
+    margin-top: 5px;
+    background: #f8faf8;
+    border: 1px solid #e9efea;
+    border-radius: 10px;
+}
+
+.jh-attendance-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.jh-attendance-heading h6 {
+    margin: 5px 0 0;
+    color: #263a30;
+    font-size: 14px;
+    font-weight: 750;
+}
+
+.jh-attendance-percent {
+    padding: 6px 10px;
+    color: #087653;
+    background: #e8f3ed;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.jh-attendance-table {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+}
+
+.jh-attendance-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 2px 15px;
+    border-right: 1px solid #e5ebe6;
+}
+
+.jh-attendance-cell:first-child {
+    padding-left: 0;
+}
+
+.jh-attendance-cell:last-child {
+    padding-right: 0;
+    border-right: 0;
+}
+
+.jh-attendance-cell strong {
+    color: #263b30;
+    font-size: 23px;
+    font-weight: 750;
+    line-height: 1.2;
+}
+
+.jh-attendance-cell span {
+    color: #849087;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.jh-attendance-progress {
+    height: 5px;
+    margin-top: 19px;
+    overflow: hidden;
+    background: #e6ece7;
+    border-radius: 10px;
+}
+
+.jh-attendance-progress div {
+    height: 100%;
+    background: linear-gradient(90deg, #087653, #64a987);
+    border-radius: inherit;
+}
+
+.jh-attendance-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 10px;
+    color: #89958d;
+    font-size: 10px;
+}
+
+.jh-attendance-summary strong {
+    color: #53675b;
+    font-size: 10px;
+    font-weight: 750;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 576px) {
+    .jh-modal-body {
+        padding: 21px 18px 24px;
+    }
+
+    .jh-modal-overview {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 17px 12px;
+    }
+
+    .jh-overview-divider {
+        display: none;
+    }
+
+    .jh-content-columns {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .jh-attendance-section {
+        padding: 16px 13px;
+    }
+
+    .jh-attendance-cell {
+        padding: 2px 9px;
+    }
+
+    .jh-attendance-cell strong {
+        font-size: 20px;
+    }
+
+    .jh-attendance-cell span {
+        font-size: 10px;
+    }
+
+    .jh-attendance-summary {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 4px;
+    }
+}
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+.jh-modal-footer {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 14px 25px;
+    border-top: 1px solid #e9efeb;
+    background: #fff;
+}
+
+.jh-footer-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #9aa69e;
+    font-size: 9px;
+    font-weight: 650;
+}
+
+.jh-footer-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #35a477;
+    box-shadow: 0 0 0 4px #edf7f0;
+}
+
+.jh-footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.jh-footer-close {
+    min-height: 37px;
+    padding: 8px 15px;
+    border: 1px solid #e5ebe7;
+    border-radius: 9px;
+    color: #718078;
+    background: #fff;
+    font-size: 10px;
+    font-weight: 750;
+    transition: .2s;
+}
+
+.jh-footer-close:hover {
+    color: #087b58;
+    border-color: #c8dfd0;
+    background: #f5faf6;
+}
+
+.jh-footer-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 37px;
+    padding: 9px 14px;
+    border: 1px solid #087b58;
+    border-radius: 9px;
+    color: #fff !important;
+    background: linear-gradient(110deg,#087b58,#11956a);
+    font-size: 10px;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 4px 11px rgba(8,123,88,.13);
+    transition: .2s ease;
+}
+
+.jh-footer-primary:hover {
+    color: #fff !important;
+    background: #075b42;
+    border-color: #075b42;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 15px rgba(8,123,88,.2);
+}
+
+.jh-footer-arrow {
+    margin-left: 3px;
+    font-size: 9px;
+    transition: transform .2s;
+}
+
+.jh-footer-primary:hover .jh-footer-arrow {
+    transform: translateX(3px);
+}
+
+/* =========================================================
+   ANIMATION
+========================================================= */
+
+.jh-modal.fade .modal-dialog {
+    transform: translateY(12px) scale(.99);
+    transition: transform .25s ease-out;
+}
+
+.jh-modal.show .modal-dialog {
+    transform: translateY(0) scale(1);
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media(max-width:600px) {
+
+    .jh-modal .modal-dialog {
+        width: calc(100% - 18px);
+        max-width: none;
+        margin: 9px auto;
+    }
+
+    .jh-modal .modal-dialog-centered {
+        min-height: calc(100% - 18px);
+    }
+
+    .jh-modal .modal-content {
+        max-height: calc(100dvh - 18px);
+        border-radius: 15px;
+    }
+
+    .jh-modal-header {
+        padding: 19px 17px 16px;
+    }
+
+    .jh-modal-brand-icon {
+        width: 39px;
+        height: 39px;
+    }
+
+    .jh-modal-header h5 {
+        font-size: 15px;
+    }
+
+    .jh-modal-close {
+        top: 18px;
+        right: 16px;
+    }
+
+    .jh-modal-header-bottom {
+        margin-top: 15px;
+        padding-top: 12px;
+        gap: 8px;
+        font-size: 9px;
+    }
+
+    .jh-modal-body {
+        padding: 17px 15px 20px;
+    }
+
+    .jh-modal-overview {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin-bottom: 23px;
+    }
+
+    .jh-overview-item {
+        padding: 12px;
+    }
+
+    .jh-material-content {
+        padding: 15px;
+        font-size: 12px;
+    }
+
+    .jh-attendance-section {
+        padding: 14px 11px;
+    }
+
+    .jh-attendance-heading {
+        align-items: flex-start;
+    }
+
+    .jh-attendance-heading .jh-section-heading {
+        gap: 8px;
+    }
+
+    .jh-attendance-total {
+        padding: 6px 8px;
+        font-size: 8px;
+    }
+
+    .jh-attendance-grid {
+        gap: 6px;
+    }
+
+    .jh-attendance-stat {
+        padding: 11px 4px;
+    }
+
+    .jh-attendance-stat strong {
+        font-size: 19px;
+    }
+
+    .jh-attendance-stat > span:last-child {
+        font-size: 8px;
+    }
+
+    .jh-modal-footer {
+        padding: 12px 14px;
+    }
+
+    .jh-footer-note {
+        display: none;
+    }
+
+    .jh-footer-actions {
+        width: 100%;
+    }
+
+    .jh-footer-close {
+        flex: 0 0 auto;
+    }
+
+    .jh-footer-primary {
+        flex: 1;
+    }
 }
 
 /* =========================================================
@@ -1617,185 +2566,231 @@
 
     </section>
 
-    <!-- DETAIL MODALS -->
-    {% for item in riwayat_data %}
-    {% set j = item.jurnal %}
+</div>
 
-    <div class="modal fade jh-modal"
-         id="jhDetail{{ j.id }}"
-         tabindex="-1"
-         aria-hidden="true">
 
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content">
+<!-- =====================================================
+     JOURNAL DETAIL MODALS
+===================================================== -->
 
-                <div class="jh-modal-header d-flex justify-content-between align-items-start">
+{% for item in riwayat_data %}
+{% set j = item.jurnal %}
+
+<div class="modal fade jh-modal"
+     id="jhDetail{{ j.id }}"
+     tabindex="-1"
+     aria-labelledby="jhDetailTitle{{ j.id }}"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+
+        <div class="modal-content">
+
+            <!-- HEADER -->
+            <div class="jh-modal-header">
+
+                <div class="jh-modal-brand">
+                    <div class="jh-modal-brand-icon">
+                        <i class="fas fa-book-open"></i>
+                    </div>
 
                     <div>
-                        <h5>
-                            <i class="fas fa-book-open me-2"></i>
+                        <span class="jh-modal-eyebrow">
+                            TEACHING JOURNAL
+                        </span>
+                        <h5 id="jhDetailTitle{{ j.id }}">
                             Detail Pertemuan
                         </h5>
-
-                        <p>
-                            {{ j.tanggal.strftime('%d/%m/%Y') }}
-                            · {{ item.nama_kelas }}
-                        </p>
                     </div>
-
-                    <button type="button"
-                            class="btn-close btn-close-white"
-                            data-bs-dismiss="modal"
-                            aria-label="Tutup"></button>
-
                 </div>
 
-                <div class="jh-modal-body">
+                <button type="button"
+                        class="jh-modal-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Tutup">
+                    <i class="fas fa-times"></i>
+                </button>
 
-                    <div class="row g-3 mb-3">
+                <div class="jh-modal-header-bottom">
+                    <span>
+                        <i class="far fa-calendar-alt"></i>
+                        {{ j.tanggal.strftime('%d %B %Y') }}
+                    </span>
 
-                        <div class="col-md-6">
-                            <div class="jh-detail-block mb-0">
-                                <div class="jh-detail-label">
-                                    Mata Pelajaran
-                                </div>
-                                <div class="jh-detail-value">
-                                    {{ mapel.nama_pelajaran }}
-                                </div>
-                            </div>
-                        </div>
+                    <span class="jh-header-divider"></span>
 
-                        <div class="col-md-6">
-                            <div class="jh-detail-block mb-0">
-                                <div class="jh-detail-label">
-                                    Kelas dan Waktu
-                                </div>
-                                <div class="jh-detail-value">
-                                    {{ item.nama_kelas }}<br>
-                                    {{ j.jam_mulai }} – {{ j.jam_selesai }}
-                                </div>
-                            </div>
-                        </div>
+                    <span>
+                        <i class="fas fa-users"></i>
+                        {{ item.nama_kelas }}
+                    </span>
+                </div>
 
+                <div class="jh-header-decoration"></div>
+
+            </div>
+
+
+            <!-- BODY -->
+            <div class="jh-modal-body">
+
+                <!-- INFORMASI PERTEMUAN -->
+                <div class="jh-modal-overview">
+                    <div class="jh-overview-item">
+                        <span class="jh-overview-label">MATA PELAJARAN</span>
+                        <strong>{{ mapel.nama_pelajaran }}</strong>
                     </div>
 
-                    <div class="jh-detail-block">
-                        <div class="jh-detail-label">
-                            Materi Pembelajaran
-                        </div>
-                        <div class="jh-detail-value">{{ j.materi }}</div>
+                    <div class="jh-overview-divider"></div>
+
+                    <div class="jh-overview-item">
+                        <span class="jh-overview-label">KELAS</span>
+                        <strong>{{ item.nama_kelas }}</strong>
                     </div>
 
-                    <div class="jh-detail-block">
-                        <div class="jh-detail-label">
-                            Kegiatan Pembelajaran
-                        </div>
-                        <div class="jh-detail-value">
-                            {{ j.kegiatan or 'Tidak ada keterangan kegiatan.' }}
-                        </div>
+                    <div class="jh-overview-divider"></div>
+
+                    <div class="jh-overview-item">
+                        <span class="jh-overview-label">WAKTU</span>
+                        <strong>{{ j.jam_mulai }} – {{ j.jam_selesai }}</strong>
+                    </div>
+                </div>
+
+                <!-- MATERI -->
+                <section class="jh-content-section">
+                    <div class="jh-section-heading">
+                        <span class="jh-section-index">01</span>
+                        <h6>Materi Pembelajaran</h6>
                     </div>
 
-                    <div class="jh-detail-block">
-                        <div class="jh-detail-label">
-                            Metode Pembelajaran
+                    <div class="jh-material-content">
+                        {{ j.materi }}
+                    </div>
+                </section>
+
+                <!-- KEGIATAN -->
+                <section class="jh-content-section">
+                    <div class="jh-section-heading">
+                        <span class="jh-section-index">02</span>
+                        <h6>Kegiatan Pembelajaran</h6>
+                    </div>
+
+                    <div class="jh-description">
+                        {{ j.kegiatan or 'Tidak ada keterangan kegiatan.' }}
+                    </div>
+                </section>
+
+                <!-- METODE DAN CATATAN -->
+                <div class="jh-content-columns">
+
+                    <section class="jh-content-section">
+                        <div class="jh-section-heading">
+                            <span class="jh-section-index">03</span>
+                            <h6>Metode Pembelajaran</h6>
                         </div>
-                        <div class="jh-detail-value">
+
+                        <div class="jh-description">
                             {{ j.metode or 'Tidak dicantumkan.' }}
                         </div>
-                    </div>
+                    </section>
 
-                    <div class="jh-detail-block">
-                        <div class="jh-detail-label">
-                            Catatan Tambahan
+                    <section class="jh-content-section">
+                        <div class="jh-section-heading">
+                            <span class="jh-section-index">04</span>
+                            <h6>Catatan Tambahan</h6>
                         </div>
-                        <div class="jh-detail-value">
+
+                        <div class="jh-description">
                             {{ j.catatan or 'Tidak ada catatan tambahan.' }}
                         </div>
-                    </div>
-
-                    <div class="jh-detail-block mb-0">
-
-                        <div class="jh-detail-label mb-3">
-                            Ringkasan Kehadiran
-                        </div>
-
-                        <div class="row g-3 text-center">
-
-                            <div class="col-3">
-                                <div class="jh-detail-number">
-                                    {{ item.jumlah_hadir }}
-                                </div>
-                                <small class="text-muted">Hadir</small>
-                            </div>
-
-                            <div class="col-3">
-                                <div class="jh-detail-number"
-                                     style="color:#4784c5">
-                                    {{ item.jumlah_sakit }}
-                                </div>
-                                <small class="text-muted">Sakit</small>
-                            </div>
-
-                            <div class="col-3">
-                                <div class="jh-detail-number"
-                                     style="color:#bd8b32">
-                                    {{ item.jumlah_izin }}
-                                </div>
-                                <small class="text-muted">Izin</small>
-                            </div>
-
-                            <div class="col-3">
-                                <div class="jh-detail-number"
-                                     style="color:#d46c5d">
-                                    {{ item.jumlah_alpha }}
-                                </div>
-                                <small class="text-muted">Alpha</small>
-                            </div>
-
-                        </div>
-
-                        <div class="mt-3 pt-3 border-top d-flex justify-content-between flex-wrap gap-2">
-                            <small class="text-muted">
-                                Kelengkapan absensi
-                            </small>
-
-                            <strong style="color:#087b58;font-size:11px;">
-                                {{ item.jumlah_terisi }}
-                                / {{ item.jumlah_siswa }} siswa
-                                ({{ item.persentase }}%)
-                            </strong>
-                        </div>
-
-                    </div>
+                    </section>
 
                 </div>
 
-                <div class="jh-modal-footer d-flex justify-content-between align-items-center">
+                <!-- KEHADIRAN -->
+                <section class="jh-attendance-section">
+
+                    <div class="jh-attendance-heading">
+                        <div>
+                            <span class="jh-overview-label">REKAPITULASI</span>
+                            <h6>Ringkasan Kehadiran</h6>
+                        </div>
+
+                        <span class="jh-attendance-percent">
+                            {{ item.persentase }}% terisi
+                        </span>
+                    </div>
+
+                    <div class="jh-attendance-table">
+                        <div class="jh-attendance-cell">
+                            <strong>{{ item.jumlah_hadir }}</strong>
+                            <span>Hadir</span>
+                        </div>
+
+                        <div class="jh-attendance-cell">
+                            <strong>{{ item.jumlah_sakit }}</strong>
+                            <span>Sakit</span>
+                        </div>
+
+                        <div class="jh-attendance-cell">
+                            <strong>{{ item.jumlah_izin }}</strong>
+                            <span>Izin</span>
+                        </div>
+
+                        <div class="jh-attendance-cell">
+                            <strong>{{ item.jumlah_alpha }}</strong>
+                            <span>Alpa</span>
+                        </div>
+                    </div>
+
+                    <div class="jh-attendance-progress">
+                        <div style="width: {{ item.persentase }}%;"></div>
+                    </div>
+
+                    <div class="jh-attendance-summary">
+                        <span>Data kehadiran telah diisi</span>
+                        <strong>{{ item.jumlah_terisi }} dari {{ item.jumlah_siswa }} siswa</strong>
+                    </div>
+
+                </section>
+
+            </div>
+
+            <!-- FOOTER -->
+            <div class="jh-modal-footer">
+
+                <div class="jh-footer-note">
+                    <span class="jh-footer-dot"></span>
+                    Arsip jurnal pembelajaran
+                </div>
+
+                <div class="jh-footer-actions">
+
+                    <button type="button"
+                            class="jh-footer-close"
+                            data-bs-dismiss="modal">
+                        Tutup
+                    </button>
 
                     <a href="{{ url_for(
                         'absensi_siswa.halaman_absensi',
                         jurnal_id=j.id
                     ) }}"
-                        class="jh-action-primary">
+                       class="jh-footer-primary">
                         <i class="fas fa-user-check"></i>
-                        Buka Absensi Siswa
+                        Buka Absensi
+                        <i class="fas fa-arrow-right jh-footer-arrow"></i>
                     </a>
-
-                    <button type="button"
-                            class="btn btn-sm btn-outline-secondary"
-                            data-bs-dismiss="modal">
-                        Tutup
-                    </button>
 
                 </div>
 
             </div>
+
         </div>
     </div>
-
-    {% endfor %}
-
 </div>
+
+{% endfor %}
+
 
 <script>
 (function () {
