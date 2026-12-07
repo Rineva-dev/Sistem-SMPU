@@ -378,49 +378,73 @@
      // SIDEBAR ACTIVE MENU
      // ==========================================
 
-     function updateSidebarActive(url) {
+    function updateSidebarActive(url) {
 
-         const sidebar = document.querySelector(
-             "#mainSidebar .sidebar-menu-wrapper"
-         );
+        const sidebar = document.querySelector(
+            "#mainSidebar .sidebar-menu-wrapper"
+        );
 
-         const posisiScroll = sidebar
-             ? sidebar.scrollTop
-             : 0;
+        const posisiScroll = sidebar
+            ? sidebar.scrollTop
+            : 0;
 
-         const currentPath = normalizePath(
-             getPageUrl(url).pathname
-         );
+        const currentPath = normalizePath(
+            getPageUrl(url).pathname
+        );
 
-         document.querySelectorAll(
-             "#mainSidebar .sidebar-menu .menu-link"
-         ).forEach(link => {
+        const menuLinks = Array.from(
+            document.querySelectorAll(
+                "#mainSidebar .sidebar-menu .menu-link"
+            )
+        );
 
-             try {
+        // Bersihkan status aktif sebelumnya.
+        menuLinks.forEach(link => {
+            link.classList.remove("active");
+        });
 
-                 const linkPath = normalizePath(
-                     getPageUrl(link.href).pathname
-                 );
+        // Cari menu dengan URL paling sesuai.
+        const kandidat = menuLinks
+            .map(link => {
+                try {
+                    const linkPath = normalizePath(
+                        getPageUrl(link.href).pathname
+                    );
 
-                 link.classList.toggle(
-                     "active",
-                     linkPath === currentPath
-                 );
+                    const cocok =
+                        currentPath === linkPath ||
+                        (
+                            linkPath !== "/" &&
+                            currentPath.startsWith(linkPath + "/")
+                        );
 
-             } catch (error) {
-                 console.warn(
-                     "Gagal menentukan menu aktif:",
-                     error
-                 );
-             }
+                    return cocok
+                        ? { link, path: linkPath }
+                        : null;
 
-         });
+                } catch (error) {
+                    console.warn(
+                        "Gagal menentukan menu aktif:",
+                        error
+                    );
 
-         if (sidebar) {
-             sidebar.scrollTop = posisiScroll;
-         }
+                    return null;
+                }
+            })
+            .filter(Boolean)
+            .sort((a, b) => b.path.length - a.path.length);
 
-     }
+        // Aktifkan menu dengan kecocokan URL terpanjang.
+        if (kandidat.length > 0) {
+            kandidat[0].link.classList.add("active");
+        }
+
+        // Pertahankan posisi scroll sidebar.
+        if (sidebar) {
+            sidebar.scrollTop = posisiScroll;
+        }
+    }
+
 
      // ==========================================
      // SIDEBAR SCROLL PERSISTENCE

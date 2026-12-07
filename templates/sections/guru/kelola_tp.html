@@ -186,10 +186,23 @@
                                         data-kode="{{ tp.kode or '' }}"
                                         data-tujuan="{{ tp.tujuan or '' }}"
                                         data-deskripsi="{{ tp.deskripsi or '' }}"
-                                        data-edit-url="{{ url_for('kelola_tp.kelola_tp', penugasan_id=penugasan.id, tp_id=tp.id) }}"
+                                        data-edit-url="{{ url_for('kelola_tp.edit_tp', penugasan_id=penugasan.id, tp_id=tp.id) }}"
                                         onclick="ktpOpenEdit(this)">
                                     <i class="fas fa-pen"></i>
                                 </button>
+
+                                <form method="POST"
+                                    action="{{ url_for('kelola_tp.hapus_tp', penugasan_id=penugasan.id, tp_id=tp.id) }}"
+                                    onsubmit="return confirm('Yakin ingin menghapus TP ini? TP yang sudah memiliki riwayat penilaian atau capaian tidak dapat dihapus.')">
+
+                                    <button type="submit"
+                                            class="ktp-action ktp-action-delete"
+                                            title="Hapus TP"
+                                            aria-label="Hapus TP">
+                                        <i class="fas fa-trash-can"></i>
+                                    </button>
+
+                                </form>
 
                                 <form method="POST"
                                       action="{{ url_for('kelola_tp.ubah_status_tp', penugasan_id=penugasan.id, tp_id=tp.id) }}"

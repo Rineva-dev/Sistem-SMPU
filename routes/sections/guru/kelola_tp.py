@@ -24,6 +24,7 @@ from models import (
     TujuanPembelajaran,
     KriteriaKetercapaianTP,
     RentangKetercapaianTP,
+    CapaianKriteriaTP,
     Penilaian,
     PenilaianTP,
     NilaiTP,
@@ -602,6 +603,104 @@ def ubah_status_tp(penugasan_id, tp_id):
         'kelola_tp.kelola_tp',
         penugasan_id=penugasan.id
     ))
+
+
+@kelola_tp_bp.route(
+    '/penugasan/<int:penugasan_id>/tp/<int:tp_id>/hapus',
+    methods=['POST']
+)
+def hapus_tp(penugasan_id, tp_id):
+    user, guru, tahun_aktif, response = get_guru_tp_context()
+
+    if response:
+        return response
+
+    if not tahun_aktif:
+        flash('Tahun pelajaran aktif belum tersedia.', 'warning')
+        return redirect(url_for('input_nilai_guru.index'))
+
+    penugasan = get_penugasan_tp_valid(
+        penugasan_id, guru, tahun_aktif
+    )
+
+    if not penugasan:
+        flash('Penugasan tidak ditemukan.', 'danger')
+        return redirect(url_for('input_nilai_guru.index'))
+
+    tp = TujuanPembelajaran.query.filter_by(
+        id=tp_id,
+        pengaturan_mapel_kelas_id=penugasan.id
+    ).first()
+
+    if not tp:
+        flash('Tujuan Pembelajaran tidak ditemukan.', 'danger')
+        return redirect(url_for(
+            'kelola_tp.kelola_tp',
+            penugasan_id=penugasan.id
+        ))
+
+    # Lindungi TP yang sudah digunakan dalam penilaian.
+    ada_penilaian = PenilaianTP.query.filter_by(
+        tujuan_pembelajaran_id=tp.id
+    ).first()
+
+    # Lindungi rekap capaian TP peserta didik.
+    ada_capaian = CapaianTP.query.filter_by(
+        tujuan_pembelajaran_id=tp.id
+    ).first()
+
+    # Lindungi capaian kriteria KKTP peserta didik.
+    ada_capaian_kriteria = (
+        CapaianKriteriaTP.query
+        .join(
+            KriteriaKetercapaianTP,
+            CapaianKriteriaTP.kriteria_id ==
+            KriteriaKetercapaianTP.id
+        )
+        .filter(
+            KriteriaKetercapaianTP.tujuan_pembelajaran_id == tp.id
+        )
+        .first()
+    )
+
+    if ada_penilaian or ada_capaian or ada_capaian_kriteria:
+        flash(
+            'TP tidak dapat dihapus karena sudah memiliki '
+            'riwayat penilaian atau capaian peserta didik. '
+            'Gunakan fitur nonaktifkan TP jika tidak lagi digunakan.',
+            'warning'
+        )
+
+        return redirect(url_for(
+            'kelola_tp.kelola_tp',
+            penugasan_id=penugasan.id
+        ))
+
+    try:
+        kode_tp = tp.kode or f'TP-{tp.urutan}'
+
+        # Kriteria KKTP yang belum memiliki capaian ikut terhapus
+        # melalui relasi cascade pada model TujuanPembelajaran.
+        db.session.delete(tp)
+        db.session.commit()
+
+        flash(
+            f'{kode_tp} berhasil dihapus.',
+            'success'
+        )
+
+    except Exception:
+        db.session.rollback()
+        flash(
+            'TP gagal dihapus. Silakan coba kembali.',
+            'danger'
+        )
+
+    return redirect(url_for(
+        'kelola_tp.kelola_tp',
+        penugasan_id=penugasan.id
+    ))
+
 
 @kelola_tp_bp.route(
     '/template-tp-excel',
