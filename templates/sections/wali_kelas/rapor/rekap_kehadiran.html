@@ -5,26 +5,29 @@
 
 {% block extra_css %}
 <style>
-/* =====================================================
-   REKAP KEHADIRAN RAPOR — PREMIUM WORKSPACE
-===================================================== */
+/* =========================================================
+   REKAP KEHADIRAN — KELola TP DESIGN SYSTEM
+========================================================= */
 
 .rka-page {
     --rka-green: #087653;
-    --rka-dark: #064e3b;
-    --rka-gold: #b58a32;
-    --rka-text: #20352b;
-    --rka-muted: #829087;
-    --rka-border: #e8eee9;
-    --rka-bg: #f5f8f6;
+    --rka-green-dark: #064c38;
+    --rka-green-deep: #123d2e;
+    --rka-green-soft: #edf6f0;
+    --rka-gold: #b89552;
+    --rka-text: #293a30;
+    --rka-muted: #849087;
+    --rka-line: #e6ece7;
+    --rka-bg: #f7f9f7;
 
     color: var(--rka-text);
-    padding: 24px;
-    min-height: 100%;
-    position: relative;
+    font-family: inherit;
+    box-sizing: border-box;
 }
 
-.rka-page * {
+.rka-page *,
+.rka-page *::before,
+.rka-page *::after {
     box-sizing: border-box;
 }
 
@@ -32,198 +35,331 @@
 
 .rka-header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
     gap: 20px;
-    margin-bottom: 25px;
+    margin-bottom: 22px;
     flex-wrap: wrap;
 }
 
 .rka-heading {
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 14px;
 }
 
-.rka-heading-icon {
-    width: 54px;
-    height: 54px;
-    border-radius: 17px;
-    background: linear-gradient(145deg, #087653, #034c38);
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 21px;
-    box-shadow: 0 8px 20px rgba(8,118,83,.18);
+.rka-heading-mark {
+    width: 5px;
+    height: 48px;
+    border-radius: 5px;
+    background: linear-gradient(
+        180deg,
+        var(--rka-green),
+        var(--rka-gold)
+    );
+    flex-shrink: 0;
+}
+
+.rka-eyebrow {
+    color: var(--rka-green);
+    font-size: 9px;
+    font-weight: 850;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
 }
 
 .rka-heading h2 {
-    margin: 0 0 5px;
+    margin: 0;
+    color: var(--rka-green-deep);
     font-size: 23px;
+    line-height: 1.25;
     font-weight: 850;
-    letter-spacing: -.6px;
-    color: var(--rka-dark);
+    letter-spacing: -.65px;
 }
 
 .rka-heading p {
-    margin: 0;
-    font-size: 12px;
+    margin: 5px 0 0;
     color: var(--rka-muted);
+    font-size: 11px;
+    line-height: 1.6;
 }
 
 .rka-back {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
-    padding: 11px 16px;
-    border: 1px solid var(--rka-border);
-    border-radius: 11px;
-    background: white;
+    padding: 10px 14px;
+    border: 1px solid var(--rka-line);
+    border-radius: 9px;
+    background: #fff;
     color: #52645a;
     text-decoration: none;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 750;
-    transition: .2s;
+    transition: .2s ease;
 }
 
 .rka-back:hover {
     border-color: var(--rka-green);
     color: var(--rka-green);
-    transform: translateY(-2px);
+    transform: translateY(-1px);
 }
 
-/* CLASS INFO */
+/* METADATA */
 
-.rka-class-info {
+.rka-metadata {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 15px;
     flex-wrap: wrap;
-    padding: 17px 20px;
-    border-radius: 15px;
-    background: linear-gradient(110deg, #064e3b, #087653);
-    color: white;
+    gap: 9px;
+    padding: 13px 0 19px;
     margin-bottom: 20px;
-    position: relative;
-    overflow: hidden;
+    border-top: 1px solid var(--rka-line);
+    border-bottom: 1px solid var(--rka-line);
 }
 
-.rka-class-info::after {
-    content: "";
-    position: absolute;
-    width: 180px;
-    height: 180px;
-    border: 1px solid rgba(255,255,255,.12);
-    border-radius: 50%;
-    right: 8%;
-    top: -100px;
-}
-
-.rka-class-label {
+.rka-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #637268;
     font-size: 10px;
     font-weight: 700;
-    letter-spacing: 1.2px;
-    color: rgba(255,255,255,.65);
-    text-transform: uppercase;
-    margin-bottom: 5px;
 }
 
-.rka-class-name {
-    font-size: 19px;
-    font-weight: 850;
+.rka-meta-item i {
+    color: var(--rka-green);
+    font-size: 11px;
 }
 
-.rka-class-meta {
-    display: flex;
-    gap: 9px;
-    flex-wrap: wrap;
-    position: relative;
-    z-index: 1;
+.rka-meta-divider {
+    width: 1px;
+    height: 14px;
+    background: var(--rka-line);
+    margin: 0 5px;
 }
 
-.rka-class-meta span {
-    background: rgba(255,255,255,.12);
-    border: 1px solid rgba(255,255,255,.15);
-    padding: 8px 12px;
+.rka-meta-label {
+    color: var(--rka-muted);
+    font-weight: 600;
+}
+
+/* FLASH */
+
+.rka-flash {
+    padding: 12px 15px;
     border-radius: 9px;
+    margin-bottom: 17px;
     font-size: 11px;
     font-weight: 700;
 }
 
-/* SUMMARY */
-
-.rka-summary {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0,1fr));
-    gap: 14px;
-    margin-bottom: 22px;
+.rka-flash-success {
+    color: #087653;
+    background: #edf8f1;
+    border: 1px solid #d5ecdd;
 }
 
-.rka-stat {
-    background: white;
-    border: 1px solid var(--rka-border);
-    border-radius: 15px;
-    padding: 17px;
+.rka-flash-danger {
+    color: #b42332;
+    background: #fff1f1;
+    border: 1px solid #f2dada;
+}
+
+.rka-flash-warning {
+    color: #946414;
+    background: #fff8e9;
+    border: 1px solid #f1e5c4;
+}
+
+/* SECTION HEADING */
+
+.rka-section-heading {
     display: flex;
     align-items: center;
-    gap: 13px;
-    min-width: 0;
-    box-shadow: 0 3px 12px rgba(22,50,35,.025);
-    transition: .2s;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 13px;
+    flex-wrap: wrap;
 }
 
-.rka-stat:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 9px 22px rgba(22,50,35,.07);
+.rka-section-title {
+    display: flex;
+    align-items: center;
+    gap: 11px;
 }
 
-.rka-stat-icon {
-    width: 43px;
-    height: 43px;
-    border-radius: 13px;
+.rka-section-number {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 17px;
+    width: 29px;
+    height: 29px;
+    border-radius: 8px;
+    color: var(--rka-green);
+    background: var(--rka-green-soft);
+    font-size: 10px;
+    font-weight: 850;
+}
+
+.rka-section-title h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 850;
+    color: var(--rka-green-deep);
+}
+
+.rka-section-title p {
+    margin: 3px 0 0;
+    color: var(--rka-muted);
+    font-size: 10px;
+}
+
+
+/* =========================================================
+   SUMMARY — COMPOSITION STYLE
+========================================================= */
+
+.rka-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    overflow: hidden;
+    margin-bottom: 23px;
+    border: 1px solid var(--rka-line);
+    border-radius: 9px;
+    background: #fff;
+}
+
+.rka-stat {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 13px;
+    min-width: 0;
+    min-height: 100px;
+    padding: 15px 17px 13px;
+    border: 0;
+    border-right: 1px solid var(--rka-line);
+    border-radius: 0;
+    background: #fff;
+    transition: background .2s ease;
+}
+
+.rka-stat:last-child {
+    border-right: 0;
+}
+
+.rka-stat:hover {
+    background: #fbfdfb;
+    transform: none;
+    box-shadow: none;
+}
+
+.rka-stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.rka-stat-label {
+    color: #506157;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.rka-stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    height: auto;
     flex-shrink: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: 12px;
+}
+
+.rka-stat-bottom {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.rka-stat strong {
+    display: block;
+    color: var(--rka-green-deep);
+    font-size: 23px;
+    line-height: 1;
+    font-weight: 850;
+    letter-spacing: -.5px;
+    font-variant-numeric: tabular-nums;
 }
 
 .rka-stat small {
     display: block;
-    font-size: 10px;
-    font-weight: 750;
-    color: var(--rka-muted);
-    margin-bottom: 5px;
-}
-
-.rka-stat strong {
-    font-size: 23px;
-    font-weight: 850;
-    line-height: 1;
-    color: var(--rka-text);
+    margin: 0;
+    color: #a0aaa3;
+    font-size: 9px;
+    font-weight: 600;
 }
 
 .rka-stat-hadir .rka-stat-icon {
-    color: #087653;
-    background: #e9f6ef;
+    color: #279568;
 }
 
 .rka-stat-sakit .rka-stat-icon {
-    color: #2563a6;
-    background: #edf5ff;
+    color: #6689b2;
 }
 
 .rka-stat-izin .rka-stat-icon {
-    color: #a16b13;
-    background: #fff6e6;
+    color: var(--rka-gold);
 }
 
 .rka-stat-alpha .rka-stat-icon {
-    color: #b42332;
-    background: #fff0f0;
+    color: #c17b7b;
 }
+
+/* RESPONSIVE SUMMARY */
+
+@media (max-width: 900px) {
+    .rka-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .rka-stat:nth-child(2) {
+        border-right: 0;
+    }
+
+    .rka-stat:nth-child(n+3) {
+        border-top: 1px solid var(--rka-line);
+    }
+}
+
+@media (max-width: 600px) {
+    .rka-summary {
+        gap: 0;
+    }
+
+    .rka-stat {
+        min-height: 88px;
+        padding: 12px;
+    }
+
+    .rka-stat strong {
+        font-size: 20px;
+    }
+
+    .rka-stat-label {
+        font-size: 10px;
+    }
+}
+
 
 /* INFORMATION */
 
@@ -231,76 +367,108 @@
     display: flex;
     align-items: flex-start;
     gap: 11px;
-    padding: 14px 16px;
-    border-radius: 12px;
-    background: #f0f7f3;
+    padding: 13px 15px;
+    margin-bottom: 23px;
     border: 1px solid #dcece2;
-    margin-bottom: 20px;
-    color: #426452;
-    font-size: 11px;
-    line-height: 1.7;
+    border-left: 3px solid var(--rka-green);
+    border-radius: 8px;
+    background: #f3f8f4;
+    color: #526b5b;
+    font-size: 10px;
+    line-height: 1.8;
 }
 
 .rka-info i {
     color: var(--rka-green);
-    font-size: 15px;
+    font-size: 14px;
     margin-top: 2px;
 }
 
 /* TABLE CARD */
 
 .rka-card {
-    background: white;
-    border: 1px solid var(--rka-border);
-    border-radius: 16px;
+    background: #fff;
+    border: 1px solid var(--rka-line);
+    border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 4px 18px rgba(22,50,35,.035);
 }
 
 .rka-card-header {
-    padding: 19px 21px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 15px;
     flex-wrap: wrap;
-    border-bottom: 1px solid var(--rka-border);
+    padding: 17px 19px;
+    border-bottom: 1px solid var(--rka-line);
 }
 
 .rka-card-title {
-    font-size: 15px;
+    color: var(--rka-green-deep);
+    font-size: 13px;
     font-weight: 850;
-    color: var(--rka-dark);
 }
 
 .rka-card-subtitle {
-    font-size: 10px;
-    color: var(--rka-muted);
     margin-top: 4px;
+    color: var(--rka-muted);
+    font-size: 10px;
 }
 
 .rka-table-tools {
     display: flex;
     align-items: center;
     gap: 9px;
-    flex-wrap: wrap;
+}
+
+.rka-search-wrap {
+    position: relative;
+}
+
+.rka-search-wrap i {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9aa69e;
+    font-size: 11px;
+    pointer-events: none;
 }
 
 .rka-search {
-    height: 36px;
-    width: 210px;
-    border: 1px solid var(--rka-border);
-    border-radius: 9px;
-    padding: 0 11px;
-    font-size: 11px;
-    outline: none;
+    width: 230px;
+    height: 35px;
+    padding: 0 12px 0 32px;
+    border: 1px solid var(--rka-line);
+    border-radius: 8px;
+    background: #fff;
     color: var(--rka-text);
+    outline: none;
+    font-family: inherit;
+    font-size: 10px;
+    transition: .2s;
 }
 
 .rka-search:focus {
     border-color: var(--rka-green);
-    box-shadow: 0 0 0 3px rgba(8,118,83,.08);
+    box-shadow: 0 0 0 3px rgba(8, 118, 83, .07);
 }
+
+.rka-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 27px;
+    height: 25px;
+    padding: 0 8px;
+    border-radius: 7px;
+    background: var(--rka-green-soft);
+    color: var(--rka-green);
+    font-size: 10px;
+    font-weight: 850;
+}
+
+/* TABLE */
 
 .rka-table-wrap {
     width: 100%;
@@ -309,104 +477,114 @@
 
 .rka-table {
     width: 100%;
-    min-width: 1030px;
+    min-width: 1050px;
     border-collapse: collapse;
 }
 
 .rka-table thead th {
-    background: #f8faf8;
-    color: #77867c;
+    padding: 12px 11px;
+    background: var(--rka-green-deep);
+    color: #fff;
+    border-bottom: 1px solid #245341;
     font-size: 9px;
-    font-weight: 850;
-    letter-spacing: .6px;
-    text-transform: uppercase;
-    padding: 14px 12px;
+    font-weight: 800;
+    letter-spacing: .45px;
     text-align: center;
-    border-bottom: 1px solid var(--rka-border);
+    text-transform: uppercase;
     white-space: nowrap;
 }
 
+.rka-table thead th:first-child {
+    border-radius: 0;
+}
+
 .rka-table tbody td {
-    padding: 13px 12px;
+    padding: 11px;
     border-bottom: 1px solid #edf1ee;
-    font-size: 11px;
+    color: #536359;
+    font-size: 10px;
     text-align: center;
     vertical-align: middle;
 }
 
-.rka-table tbody tr {
-    transition: background .15s;
+.rka-table tbody tr:nth-child(even) {
+    background: #fafcfb;
 }
 
 .rka-table tbody tr:hover {
-    background: #fbfdfb;
+    background: #f0f7f2;
 }
 
 .rka-table tbody tr.rka-selected {
-    background: #f0f8f3;
+    background: #edf7f0;
 }
 
 .rka-number {
-    color: #9aa69e;
+    color: #9aa69e !important;
     font-weight: 750;
+    width: 40px;
 }
 
 .rka-student {
+    min-width: 210px;
     text-align: left !important;
-    min-width: 200px;
 }
 
 .rka-student-name {
-    font-weight: 800;
     color: #30463a;
-    font-size: 12px;
+    font-size: 11px;
+    font-weight: 800;
 }
 
 .rka-student-nisn {
     display: block;
-    font-size: 9px;
-    color: #9aa69e;
     margin-top: 4px;
+    color: #9aa69e;
+    font-size: 9px;
 }
 
 .rka-input {
-    width: 67px;
-    height: 36px;
-    text-align: center;
+    width: 65px;
+    height: 34px;
+    padding: 0 5px;
     border: 1px solid #e4ebe5;
+    border-radius: 7px;
     background: #fbfdfb;
-    border-radius: 9px;
-    font-size: 12px;
-    font-weight: 800;
     color: #30463a;
     outline: none;
-    transition: .2s;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    text-align: center;
     font-variant-numeric: tabular-nums;
+    transition: .2s;
 }
 
 .rka-input:focus {
     border-color: var(--rka-green);
-    background: white;
-    box-shadow: 0 0 0 3px rgba(8,118,83,.09);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(8, 118, 83, .08);
 }
 
 .rka-input:disabled {
-    opacity: .55;
+    opacity: .5;
     cursor: not-allowed;
+    background: #f4f6f4;
 }
 
 .rka-total {
+    color: var(--rka-green-deep);
+    font-size: 11px;
     font-weight: 850;
-    color: var(--rka-dark);
-    font-size: 12px;
 }
 
 .rka-source {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
     padding: 6px 8px;
-    border-radius: 7px;
+    border-radius: 6px;
     font-size: 9px;
     font-weight: 800;
     white-space: nowrap;
@@ -423,28 +601,34 @@
 }
 
 .rka-check {
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
     accent-color: var(--rka-green);
     cursor: pointer;
 }
 
 .rka-reset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 9px;
     border: 1px solid #f0dddd;
+    border-radius: 7px;
     background: #fff7f7;
     color: #b42332;
-    border-radius: 8px;
-    padding: 7px 9px;
-    font-size: 10px;
+    font-family: inherit;
+    font-size: 9px;
     font-weight: 750;
     cursor: pointer;
     transition: .2s;
     white-space: nowrap;
 }
 
-.rka-reset:hover {
+.rka-reset:hover:not(:disabled) {
     background: #b42332;
-    color: white;
+    border-color: #b42332;
+    color: #fff;
 }
 
 .rka-reset:disabled {
@@ -452,109 +636,128 @@
     cursor: not-allowed;
 }
 
+/* CATATAN */
+
+.rka-note-input {
+    width: 150px;
+    height: 33px;
+    padding: 0 9px;
+    border: 1px solid #e4ebe5;
+    border-radius: 7px;
+    outline: none;
+    background: #fbfdfb;
+    color: var(--rka-text);
+    font-family: inherit;
+    font-size: 10px;
+}
+
+.rka-note-input:focus {
+    border-color: var(--rka-green);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(8, 118, 83, .07);
+}
+
+.rka-note-input:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
 /* FOOTER */
 
 .rka-footer {
-    padding: 17px 20px;
-    background: #fbfdfb;
-    border-top: 1px solid var(--rka-border);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 13px;
     flex-wrap: wrap;
+    padding: 15px 19px;
+    border-top: 1px solid var(--rka-line);
+    background: #fbfdfb;
 }
 
 .rka-footer-note {
-    font-size: 10px;
     color: var(--rka-muted);
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+.rka-footer-note i {
+    color: var(--rka-green);
+    margin-right: 5px;
 }
 
 .rka-save {
-    border: 0;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #087653, #034c38);
-    color: white;
-    padding: 12px 19px;
-    font-size: 11px;
-    font-weight: 850;
-    cursor: pointer;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
-    box-shadow: 0 5px 13px rgba(8,118,83,.17);
+    padding: 11px 17px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--rka-green);
+    color: #fff;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 850;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(8, 118, 83, .13);
     transition: .2s;
 }
 
-.rka-save:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 18px rgba(8,118,83,.24);
+.rka-save:hover:not(:disabled) {
+    background: var(--rka-green-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 7px 15px rgba(8, 118, 83, .2);
 }
 
 .rka-save:disabled {
-    opacity: .5;
+    opacity: .55;
     cursor: not-allowed;
-    transform: none;
-}
-
-/* FLASH */
-
-.rka-flash {
-    padding: 12px 15px;
-    border-radius: 10px;
-    margin-bottom: 15px;
-    font-size: 11px;
-    font-weight: 700;
-}
-
-.rka-flash-success {
-    color: #087653;
-    background: #eaf6ef;
-    border: 1px solid #d2eadb;
-}
-
-.rka-flash-danger {
-    color: #b42332;
-    background: #fff0f0;
-    border: 1px solid #f4d7d7;
-}
-
-.rka-flash-warning {
-    color: #946414;
-    background: #fff8e9;
-    border: 1px solid #f1e5c4;
 }
 
 /* EMPTY */
 
 .rka-empty {
-    padding: 45px 20px;
+    padding: 42px 20px;
     text-align: center;
     color: var(--rka-muted);
 }
 
-.rka-empty i {
-    font-size: 30px;
-    color: #b7c6bc;
-    margin-bottom: 12px;
+.rka-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 13px;
+    border-radius: 15px;
+    background: var(--rka-green-soft);
+    color: #7d9c88;
+    font-size: 21px;
 }
 
 .rka-empty strong {
     display: block;
-    color: #52645a;
     margin-bottom: 5px;
-    font-size: 13px;
+    color: #52645a;
+    font-size: 12px;
+}
+
+.rka-empty p {
+    margin: 0;
+    font-size: 10px;
+    line-height: 1.7;
 }
 
 /* RESPONSIVE */
 
-@media(max-width: 900px) {
+@media (max-width: 900px) {
     .rka-summary {
-        grid-template-columns: repeat(2, minmax(0,1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-@media(max-width: 600px) {
+@media (max-width: 600px) {
     .rka-page {
         padding: 15px;
     }
@@ -563,36 +766,57 @@
         font-size: 19px;
     }
 
-    .rka-heading-icon {
-        width: 45px;
-        height: 45px;
+    .rka-heading p {
+        font-size: 10px;
+    }
+
+    .rka-back {
+        width: 100%;
+    }
+
+    .rka-header {
+        align-items: flex-start;
     }
 
     .rka-summary {
-        gap: 9px;
+        gap: 8px;
     }
 
     .rka-stat {
-        padding: 12px;
-        gap: 9px;
+        padding: 11px;
+        gap: 8px;
     }
 
     .rka-stat-icon {
-        width: 36px;
-        height: 36px;
-        font-size: 14px;
+        width: 33px;
+        height: 33px;
+        font-size: 13px;
     }
 
     .rka-stat strong {
-        font-size: 19px;
+        font-size: 18px;
     }
 
+    .rka-card-header {
+        align-items: flex-start;
+    }
+
+    .rka-table-tools,
+    .rka-search-wrap,
     .rka-search {
         width: 100%;
     }
 
-    .rka-table-tools {
+    .rka-footer {
+        align-items: stretch;
+    }
+
+    .rka-save {
         width: 100%;
+    }
+
+    .rka-meta-divider {
+        display: none;
     }
 }
 </style>
@@ -614,16 +838,22 @@
 <div class="rka-page">
 
     <!-- HEADER -->
-    <div class="rka-header">
+    <header class="rka-header">
 
         <div class="rka-heading">
-            <div class="rka-heading-icon">
-                <i class="fas fa-calendar-check"></i>
-            </div>
+            <div class="rka-heading-mark"></div>
 
             <div>
+                <div class="rka-eyebrow">
+                    WALI KELAS / PENGELOLAAN RAPOR
+                </div>
+
                 <h2>Rekap Kehadiran</h2>
-                <p>Pengelolaan kehadiran peserta didik untuk rapor semester</p>
+
+                <p>
+                    Pengelolaan dan pemeriksaan rekap kehadiran peserta didik
+                    untuk rapor semester.
+                </p>
             </div>
         </div>
 
@@ -635,34 +865,39 @@
             Kembali ke Daftar Siswa
         </a>
 
-    </div>
+    </header>
 
 
-    <!-- CLASS INFORMATION -->
-    <div class="rka-class-info">
+    <!-- METADATA -->
+    <div class="rka-metadata">
 
-        <div>
-            <div class="rka-class-label">Kelas yang dikelola</div>
-            <div class="rka-class-name">
-                {{ kelas.nama_kelas }}
-            </div>
+        <div class="rka-meta-item">
+            <i class="fas fa-school"></i>
+            <span class="rka-meta-label">Kelas</span>
+            <strong>{{ kelas.nama_kelas }}</strong>
         </div>
 
-        <div class="rka-class-meta">
-            <span>
-                <i class="fas fa-users"></i>
-                {{ total_siswa }} Peserta Didik
-            </span>
+        <span class="rka-meta-divider"></span>
 
-            <span>
-                <i class="fas fa-calendar-alt"></i>
-                Semester {{ tahun_pelajaran.semester }}
-            </span>
+        <div class="rka-meta-item">
+            <i class="fas fa-users"></i>
+            <strong>{{ total_siswa }}</strong>
+            <span>Peserta Didik</span>
+        </div>
 
-            <span>
-                <i class="fas fa-graduation-cap"></i>
-                {{ tahun_pelajaran.kode }}
-            </span>
+        <span class="rka-meta-divider"></span>
+
+        <div class="rka-meta-item">
+            <i class="fas fa-calendar-alt"></i>
+            <span class="rka-meta-label">Semester</span>
+            <strong>{{ tahun_pelajaran.semester }}</strong>
+        </div>
+
+        <span class="rka-meta-divider"></span>
+
+        <div class="rka-meta-item">
+            <i class="fas fa-graduation-cap"></i>
+            <strong>{{ tahun_pelajaran.kode }}</strong>
         </div>
 
     </div>
@@ -673,6 +908,13 @@
         {% if messages %}
             {% for category, message in messages %}
                 <div class="rka-flash rka-flash-{{ category }}">
+                    {% if category == 'success' %}
+                        <i class="fas fa-check-circle"></i>
+                    {% elif category == 'danger' %}
+                        <i class="fas fa-exclamation-circle"></i>
+                    {% else %}
+                        <i class="fas fa-info-circle"></i>
+                    {% endif %}
                     {{ message }}
                 </div>
             {% endfor %}
@@ -680,50 +922,86 @@
     {% endwith %}
 
 
-    <!-- SUMMARY -->
-    <div class="rka-summary">
+    <!-- SECTION 01: SUMMARY -->
+    <section>
 
-        <div class="rka-stat rka-stat-hadir">
-            <div class="rka-stat-icon">
-                <i class="fas fa-check-circle"></i>
-            </div>
-            <div>
-                <small>Total Hadir</small>
-                <strong>{{ ns.hadir }}</strong>
+        <div class="rka-section-heading">
+            <div class="rka-section-title">
+                <span class="rka-section-number">01</span>
+
+                <div>
+                    <h3>Ringkasan Kehadiran</h3>
+                    <p>Akumulasi data kehadiran seluruh peserta didik</p>
+                </div>
             </div>
         </div>
 
-        <div class="rka-stat rka-stat-sakit">
-            <div class="rka-stat-icon">
-                <i class="fas fa-heartbeat"></i>
+        <div class="rka-summary">
+
+            <!-- HADIR -->
+            <div class="rka-stat rka-stat-hadir">
+                <div class="rka-stat-top">
+                    <span class="rka-stat-label">Hadir</span>
+                    <span class="rka-stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </span>
+                </div>
+
+                <div class="rka-stat-bottom">
+                    <strong>{{ ns.hadir }}</strong>
+                    <small>Jumlah kehadiran</small>
+                </div>
             </div>
-            <div>
-                <small>Total Sakit</small>
-                <strong>{{ ns.sakit }}</strong>
+
+            <!-- SAKIT -->
+            <div class="rka-stat rka-stat-sakit">
+                <div class="rka-stat-top">
+                    <span class="rka-stat-label">Sakit</span>
+                    <span class="rka-stat-icon">
+                        <i class="fas fa-heartbeat"></i>
+                    </span>
+                </div>
+
+                <div class="rka-stat-bottom">
+                    <strong>{{ ns.sakit }}</strong>
+                    <small>Jumlah ketidakhadiran</small>
+                </div>
             </div>
+
+            <!-- IZIN -->
+            <div class="rka-stat rka-stat-izin">
+                <div class="rka-stat-top">
+                    <span class="rka-stat-label">Izin</span>
+                    <span class="rka-stat-icon">
+                        <i class="fas fa-envelope"></i>
+                    </span>
+                </div>
+
+                <div class="rka-stat-bottom">
+                    <strong>{{ ns.izin }}</strong>
+                    <small>Jumlah ketidakhadiran</small>
+                </div>
+            </div>
+
+            <!-- ALPHA -->
+            <div class="rka-stat rka-stat-alpha">
+                <div class="rka-stat-top">
+                    <span class="rka-stat-label">Alpha</span>
+                    <span class="rka-stat-icon">
+                        <i class="fas fa-times-circle"></i>
+                    </span>
+                </div>
+
+                <div class="rka-stat-bottom">
+                    <strong>{{ ns.alpha }}</strong>
+                    <small>Tanpa keterangan</small>
+                </div>
+            </div>
+
         </div>
 
-        <div class="rka-stat rka-stat-izin">
-            <div class="rka-stat-icon">
-                <i class="fas fa-envelope"></i>
-            </div>
-            <div>
-                <small>Total Izin</small>
-                <strong>{{ ns.izin }}</strong>
-            </div>
-        </div>
 
-        <div class="rka-stat rka-stat-alpha">
-            <div class="rka-stat-icon">
-                <i class="fas fa-times-circle"></i>
-            </div>
-            <div>
-                <small>Total Alpha</small>
-                <strong>{{ ns.alpha }}</strong>
-            </div>
-        </div>
-
-    </div>
+    </section>
 
 
     <!-- INFORMATION -->
@@ -732,268 +1010,328 @@
 
         <div>
             Angka awal diambil otomatis dari jurnal mengajar berdasarkan
-            catatan absensi pertama yang tersedia untuk setiap siswa
-            pada setiap tanggal. Jika Wali Kelas melakukan koreksi,
-            angka koreksi akan digunakan sebagai rekap final rapor.
-            Koreksi tidak mengubah data asli jurnal mengajar.
+            catatan absensi pertama yang tersedia untuk setiap siswa pada
+            setiap tanggal. Jika Wali Kelas melakukan koreksi, angka koreksi
+            akan digunakan sebagai rekap final rapor. Koreksi tidak mengubah
+            data asli jurnal mengajar.
         </div>
     </div>
 
 
-    <!-- TABLE -->
-    <div class="rka-card">
+    <!-- SECTION 02: STUDENT RECAP -->
+    <section>
 
-        <div class="rka-card-header">
+        <div class="rka-section-heading">
+            <div class="rka-section-title">
+                <span class="rka-section-number">02</span>
 
-            <div>
-                <div class="rka-card-title">
-                    Daftar Kehadiran Peserta Didik
-                </div>
-
-                <div class="rka-card-subtitle">
-                    Centang siswa yang ingin disimpan koreksinya.
+                <div>
+                    <h3>Rekap Kehadiran Peserta Didik</h3>
+                    <p>
+                        Periksa data otomatis atau lakukan koreksi kehadiran
+                        sebelum rapor ditetapkan.
+                    </p>
                 </div>
             </div>
 
-            <div class="rka-table-tools">
-                <input
-                    type="search"
-                    class="rka-search"
-                    id="rkaSearch"
-                    placeholder="Cari nama atau NISN..."
-                >
-            </div>
-
+            <span class="rka-count">{{ total_siswa }} Siswa</span>
         </div>
 
 
-        {% if daftar_siswa %}
+        <div class="rka-card">
 
-        <form
-            method="POST"
-            action="{{ url_for(
-                'rapor_wali.rekap_kehadiran',
-                kelas_id=kelas.id
-            ) }}"
-            id="rkaForm"
-        >
+            <div class="rka-card-header">
 
-            <div class="rka-table-wrap">
+                <div>
+                    <div class="rka-card-title">
+                        Daftar Kehadiran Peserta Didik
+                    </div>
 
-                <table class="rka-table">
-
-                    <thead>
-                        <tr>
-                            <th>
-                                <input
-                                    type="checkbox"
-                                    id="rkaCheckAll"
-                                    class="rka-check"
-                                    title="Pilih semua siswa"
-                                >
-                            </th>
-                            <th>No.</th>
-                            <th>Peserta Didik</th>
-                            <th>Hadir</th>
-                            <th>Sakit</th>
-                            <th>Izin</th>
-                            <th>Alpha</th>
-                            <th>Total</th>
-                            <th>Sumber Data</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="rkaTableBody">
-
-                    {% for siswa in daftar_siswa %}
-
-                        {% set data = rekap_absensi.get(siswa.id, {}) %}
-                        {% set sumber = data.get('sumber', 'otomatis') %}
-
-                        <tr class="rka-row">
-
-                            <td>
-                                <input
-                                    type="checkbox"
-                                    class="rka-check rka-student-check"
-                                    name="koreksi_ids"
-                                    value="{{ siswa.id }}"
-                                    aria-label="Pilih {{ siswa.nama }}"
-                                >
-                            </td>
-
-                            <td class="rka-number">
-                                {{ loop.index }}
-                            </td>
-
-                            <td class="rka-student">
-                                <div class="rka-student-name">
-                                    {{ siswa.nama }}
-                                </div>
-
-                                <span class="rka-student-nisn">
-                                    NISN: {{ siswa.nisn or 'Belum tersedia' }}
-                                </span>
-                            </td>
-
-                            <td>
-                                <input
-                                    type="number"
-                                    min="0"
-                                    step="1"
-                                    class="rka-input"
-                                    name="hadir_{{ siswa.id }}"
-                                    value="{{ data.get('hadir', 0) }}"
-                                    disabled
-                                    required
-                                >
-                            </td>
-
-                            <td>
-                                <input
-                                    type="number"
-                                    min="0"
-                                    step="1"
-                                    class="rka-input"
-                                    name="sakit_{{ siswa.id }}"
-                                    value="{{ data.get('sakit', 0) }}"
-                                    disabled
-                                    required
-                                >
-                            </td>
-
-                            <td>
-                                <input
-                                    type="number"
-                                    min="0"
-                                    step="1"
-                                    class="rka-input"
-                                    name="izin_{{ siswa.id }}"
-                                    value="{{ data.get('izin', 0) }}"
-                                    disabled
-                                    required
-                                >
-                            </td>
-
-                            <td>
-                                <input
-                                    type="number"
-                                    min="0"
-                                    step="1"
-                                    class="rka-input"
-                                    name="alpha_{{ siswa.id }}"
-                                    value="{{ data.get('alpha', 0) }}"
-                                    disabled
-                                    required
-                                >
-                            </td>
-
-                            <td>
-                                <span class="rka-total">
-                                    {{ data.get('total_terhitung', 0) }}
-                                </span>
-                            </td>
-
-                            <td>
-                                {% if sumber == 'koreksi' %}
-                                    <span class="rka-source rka-source-edit">
-                                        <i class="fas fa-pen"></i>
-                                        Dikoreksi
-                                    </span>
-                                {% else %}
-                                    <span class="rka-source rka-source-auto">
-                                        <i class="fas fa-sync-alt"></i>
-                                        Otomatis
-                                    </span>
-                                {% endif %}
-                            </td>
-
-                            <td>
-                                <button
-                                    type="submit"
-                                    class="rka-reset"
-                                    formaction="{{ url_for(
-                                        'rapor_wali.reset_rekap_kehadiran',
-                                        kelas_id=kelas.id,
-                                        siswa_id=siswa.id
-                                    ) }}"
-                                    formmethod="POST"
-                                    onclick="return confirm(
-                                        'Kembalikan rekap {{ siswa.nama }} ke data jurnal?'
-                                    );"
-                                    {% if sumber != 'koreksi' %}disabled{% endif %}
-                                    title="Kembalikan ke data jurnal"
-                                >
-                                    <i class="fas fa-undo"></i>
-                                    Reset
-                                </button>
-                            </td>
-
-                        </tr>
-
-                    {% endfor %}
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-
-            <div class="rka-footer">
-
-                <div class="rka-footer-note">
-                    <i class="fas fa-shield-alt"></i>
-                    Hanya siswa yang dicentang yang akan disimpan.
-                    Siswa lainnya tidak akan berubah.
+                    <div class="rka-card-subtitle">
+                        Centang siswa untuk mengaktifkan kolom koreksi.
+                    </div>
                 </div>
 
-                <button
-                    type="submit"
-                    class="rka-save"
-                    id="rkaSaveButton"
+                <div class="rka-table-tools">
+                    <div class="rka-search-wrap">
+                        <i class="fas fa-search"></i>
+                        <input
+                            type="search"
+                            class="rka-search"
+                            id="rkaSearch"
+                            placeholder="Cari nama atau NISN..."
+                            autocomplete="off"
+                        >
+                    </div>
+                </div>
+
+            </div>
+
+
+            {% if daftar_siswa %}
+
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'rapor_wali.rekap_kehadiran',
+                        kelas_id=kelas.id
+                    ) }}"
+                    id="rkaForm"
                 >
-                    <i class="fas fa-save"></i>
-                    Simpan Koreksi
-                </button>
 
-            </div>
+                    <div class="rka-table-wrap">
 
-        </form>
+                        <table class="rka-table">
 
-        {% else %}
+                            <thead>
+                                <tr>
+                                    <th>
+                                        <input
+                                            type="checkbox"
+                                            id="rkaCheckAll"
+                                            class="rka-check"
+                                            title="Pilih semua siswa"
+                                        >
+                                    </th>
+                                    <th>No.</th>
+                                    <th>Peserta Didik</th>
+                                    <th>Hadir</th>
+                                    <th>Sakit</th>
+                                    <th>Izin</th>
+                                    <th>Alpha</th>
+                                    <th>Total</th>
+                                    <th>Catatan</th>
+                                    <th>Sumber Data</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
 
-            <div class="rka-empty">
-                <i class="fas fa-users-slash"></i>
-                <strong>Belum Ada Peserta Didik</strong>
-                Belum ada siswa yang terdaftar dalam kelas ini pada semester aktif.
-            </div>
+                            <tbody id="rkaTableBody">
 
-        {% endif %}
+                                {% for siswa in daftar_siswa %}
 
-    </div>
+                                    {% set data = rekap_absensi.get(siswa.id, {}) %}
+                                    {% set sumber = data.get('sumber', 'otomatis') %}
+
+                                    <tr class="rka-row">
+
+                                        <td>
+                                            <input
+                                                type="checkbox"
+                                                class="rka-check rka-student-check"
+                                                name="koreksi_ids"
+                                                value="{{ siswa.id }}"
+                                                aria-label="Pilih {{ siswa.nama }}"
+                                            >
+                                        </td>
+
+                                        <td class="rka-number">
+                                            {{ loop.index }}
+                                        </td>
+
+                                        <td class="rka-student">
+                                            <div class="rka-student-name">
+                                                {{ siswa.nama }}
+                                            </div>
+
+                                            <span class="rka-student-nisn">
+                                                NISN: {{ siswa.nisn or 'Belum tersedia' }}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                step="1"
+                                                class="rka-input"
+                                                name="hadir_{{ siswa.id }}"
+                                                value="{{ data.get('hadir', 0) }}"
+                                                disabled
+                                                required
+                                            >
+                                        </td>
+
+                                        <td>
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                step="1"
+                                                class="rka-input"
+                                                name="sakit_{{ siswa.id }}"
+                                                value="{{ data.get('sakit', 0) }}"
+                                                disabled
+                                                required
+                                            >
+                                        </td>
+
+                                        <td>
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                step="1"
+                                                class="rka-input"
+                                                name="izin_{{ siswa.id }}"
+                                                value="{{ data.get('izin', 0) }}"
+                                                disabled
+                                                required
+                                            >
+                                        </td>
+
+                                        <td>
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                step="1"
+                                                class="rka-input"
+                                                name="alpha_{{ siswa.id }}"
+                                                value="{{ data.get('alpha', 0) }}"
+                                                disabled
+                                                required
+                                            >
+                                        </td>
+
+                                        <td>
+                                            <span class="rka-total">
+                                                {{ data.get('total_terhitung', 0) }}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <input
+                                                type="text"
+                                                class="rka-note-input"
+                                                name="catatan_{{ siswa.id }}"
+                                                value="{{ data.get('catatan', '') or '' }}"
+                                                placeholder="Catatan opsional"
+                                                maxlength="500"
+                                                disabled
+                                            >
+                                        </td>
+
+                                        <td>
+                                            {% if sumber == 'koreksi' %}
+                                                <span class="rka-source rka-source-edit">
+                                                    <i class="fas fa-pen"></i>
+                                                    Dikoreksi
+                                                </span>
+                                            {% else %}
+                                                <span class="rka-source rka-source-auto">
+                                                    <i class="fas fa-sync-alt"></i>
+                                                    Otomatis
+                                                </span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            <button
+                                                type="submit"
+                                                class="rka-reset"
+                                                formaction="{{ url_for(
+                                                    'rapor_wali.reset_rekap_kehadiran',
+                                                    kelas_id=kelas.id,
+                                                    siswa_id=siswa.id
+                                                ) }}"
+                                                formmethod="POST"
+                                                onclick="return confirm(
+                                                    'Kembalikan rekap {{ siswa.nama }} ke data jurnal?'
+                                                );"
+                                                {% if sumber != 'koreksi' %}disabled{% endif %}
+                                                title="Kembalikan ke data jurnal"
+                                            >
+                                                <i class="fas fa-undo"></i>
+                                                Reset
+                                            </button>
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+
+                    <div class="rka-footer">
+
+                        <div class="rka-footer-note">
+                            <i class="fas fa-shield-alt"></i>
+                            Hanya siswa yang dicentang yang akan disimpan.
+                            Siswa lainnya tidak akan berubah.
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="rka-save"
+                            id="rkaSaveButton"
+                        >
+                            <i class="fas fa-save"></i>
+                            Simpan Koreksi
+                        </button>
+
+                    </div>
+
+                </form>
+
+            {% else %}
+
+                <div class="rka-empty">
+                    <div class="rka-empty-icon">
+                        <i class="fas fa-users-slash"></i>
+                    </div>
+
+                    <strong>Belum Ada Peserta Didik</strong>
+
+                    <p>
+                        Belum ada siswa yang terdaftar dalam kelas ini
+                        pada semester aktif.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
 
 </div>
 
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+(function () {
 
-    const form = document.getElementById('rkaForm');
-    const checkAll = document.getElementById('rkaCheckAll');
-    const search = document.getElementById('rkaSearch');
-    const saveButton = document.getElementById('rkaSaveButton');
+    /*
+     * Event delegation digunakan agar tetap bekerja
+     * ketika halaman dibuka ulang melalui SPA.
+     */
+    if (window.__rkaAttendanceEventsBound) return;
+    window.__rkaAttendanceEventsBound = true;
 
-    if (!form) return;
 
-    const checkboxes = Array.from(
-        form.querySelectorAll('.rka-student-check')
-    );
+    function getForm() {
+        return document.getElementById('rkaForm');
+    }
+
+
+    function getCheckboxes(form) {
+        return Array.from(
+            form.querySelectorAll('.rka-student-check')
+        );
+    }
+
 
     function updateRow(row) {
+        if (!row) return;
+
         const checkbox = row.querySelector('.rka-student-check');
-        const inputs = row.querySelectorAll('.rka-input');
+        if (!checkbox) return;
+
+        const inputs = row.querySelectorAll(
+            '.rka-input, .rka-note-input'
+        );
 
         inputs.forEach(input => {
             input.disabled = !checkbox.checked;
@@ -1005,19 +1343,12 @@ document.addEventListener('DOMContentLoaded', function () {
         );
     }
 
-    checkboxes.forEach(checkbox => {
 
-        checkbox.addEventListener('change', function () {
-            updateRow(this.closest('tr'));
-            updateCheckAll();
-        });
-
-    });
-
-    function updateCheckAll() {
+    function updateCheckAll(form) {
+        const checkAll = form.querySelector('#rkaCheckAll');
         if (!checkAll) return;
 
-        const visibleChecks = checkboxes.filter(
+        const visibleChecks = getCheckboxes(form).filter(
             checkbox => !checkbox.closest('tr').hidden
         );
 
@@ -1036,42 +1367,72 @@ document.addEventListener('DOMContentLoaded', function () {
         );
     }
 
-    if (checkAll) {
-        checkAll.addEventListener('change', function () {
 
-            checkboxes.forEach(checkbox => {
+    function filterRows(search) {
+        const form = getForm();
+        if (!form) return;
+
+        const keyword = search.value.toLowerCase().trim();
+
+        form.querySelectorAll('.rka-row').forEach(row => {
+            row.hidden = !row.textContent
+                .toLowerCase()
+                .includes(keyword);
+        });
+
+        updateCheckAll(form);
+    }
+
+
+    document.addEventListener('change', function (event) {
+
+        const target = event.target;
+
+        if (target.matches('.rka-student-check')) {
+            const form = target.closest('form');
+            updateRow(target.closest('tr'));
+
+            if (form) updateCheckAll(form);
+        }
+
+        if (target.matches('#rkaCheckAll')) {
+            const form = target.closest('form');
+            if (!form) return;
+
+            getCheckboxes(form).forEach(checkbox => {
                 const row = checkbox.closest('tr');
 
                 if (!row.hidden) {
-                    checkbox.checked = this.checked;
+                    checkbox.checked = target.checked;
                     updateRow(row);
                 }
             });
 
-            updateCheckAll();
-        });
-    }
+            updateCheckAll(form);
+        }
 
-    if (search) {
-        search.addEventListener('input', function () {
+    });
 
-            const keyword = this.value
-                .toLowerCase()
-                .trim();
 
-            document.querySelectorAll('.rka-row').forEach(row => {
-                row.hidden = !row.textContent
-                    .toLowerCase()
-                    .includes(keyword);
-            });
+    document.addEventListener('input', function (event) {
 
-            updateCheckAll();
-        });
-    }
+        if (event.target.matches('#rkaSearch')) {
+            filterRows(event.target);
+        }
 
-    form.addEventListener('submit', function (event) {
+    });
 
-        // Tombol reset menggunakan formaction sendiri.
+
+    document.addEventListener('submit', function (event) {
+
+        const form = event.target;
+
+        if (!form.matches('#rkaForm')) return;
+
+        /*
+         * Tombol Reset memiliki formaction sendiri.
+         * Biarkan proses reset berjalan seperti semula.
+         */
         if (
             event.submitter &&
             event.submitter.classList.contains('rka-reset')
@@ -1079,13 +1440,49 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        const selected = checkboxes.filter(
+        const selected = getCheckboxes(form).filter(
             checkbox => checkbox.checked
         );
 
         if (selected.length === 0) {
             event.preventDefault();
-            alert('Pilih minimal satu siswa yang ingin dikoreksi.');
+
+            alert(
+                'Pilih minimal satu siswa yang ingin dikoreksi.'
+            );
+
+            return;
+        }
+
+        /*
+         * Validasi angka sebelum dikirim.
+         */
+        let nilaiValid = true;
+
+        selected.forEach(checkbox => {
+            const row = checkbox.closest('tr');
+
+            row.querySelectorAll('.rka-input').forEach(input => {
+                const value = Number(input.value);
+
+                if (
+                    input.value.trim() === '' ||
+                    !Number.isInteger(value) ||
+                    value < 0
+                ) {
+                    nilaiValid = false;
+                    input.focus();
+                }
+            });
+        });
+
+        if (!nilaiValid) {
+            event.preventDefault();
+
+            alert(
+                'Pastikan seluruh nilai kehadiran diisi dengan angka bulat dan tidak negatif.'
+            );
+
             return;
         }
 
@@ -1098,13 +1495,17 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        saveButton.disabled = true;
-        saveButton.innerHTML =
-            '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+        const saveButton = form.querySelector('#rkaSaveButton');
+
+        if (saveButton) {
+            saveButton.disabled = true;
+            saveButton.innerHTML =
+                '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+        }
 
     });
 
-});
+})();
 </script>
 
 {% endblock %}

@@ -489,7 +489,6 @@ def rekap_kehadiran(kelas_id):
         halaman_aktif='wali_kelas'
     )
 
-
 # =====================================================
 # KEMBALIKAN REKAP SISWA KE DATA JURNAL
 # =====================================================
