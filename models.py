@@ -2537,7 +2537,6 @@ class TujuanPembelajaran(db.Model):
         cascade='all, delete-orphan'
     )
 
-
 class KriteriaKetercapaianTP(db.Model):
     __tablename__ = 'kriteria_ketercapaian_tp'
 

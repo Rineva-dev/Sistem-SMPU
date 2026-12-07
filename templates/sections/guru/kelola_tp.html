@@ -1,3 +1,4 @@
+
 {% extends "layout.html" %}
 
 {% block content %}
@@ -67,11 +68,9 @@
                     {{ penugasan.kelas.jenjang }} {{ penugasan.kelas.nama_kelas }}
                 </strong>
             </div>
-
         </div>
 
     </header>
-
 
     <!-- AREA DAFTAR TP -->
     <main class="ktp-section">
@@ -88,15 +87,23 @@
             </div>
 
             <div class="ktp-toolbar-actions">
+
+                <button type="button"
+                        class="ktp-btn ktp-btn-light"
+                        onclick="ktpOpenImportModal()">
+                    <i class="fas fa-file-excel"></i>
+                    Import / Unggah TP
+                </button>
+
                 <button type="button"
                         class="ktp-btn ktp-btn-primary"
                         onclick="ktpOpenModal()">
                     <i class="fas fa-plus"></i>
                     Tambah TP
                 </button>
+
             </div>
         </div>
-
 
         {% if daftar_tp %}
 
@@ -245,11 +252,15 @@
 </div>
 
 
-<!-- MODAL TAMBAH TP -->
+<!-- =========================================
+     MODAL TAMBAH TP MANUAL
+========================================= -->
 <div class="ktp-modal" id="ktpModal">
+
     <div class="ktp-modal-backdrop" onclick="ktpCloseModal()"></div>
 
     <div class="ktp-modal-dialog">
+
         <form method="POST"
               action="{{ url_for('kelola_tp.kelola_tp', penugasan_id=penugasan.id) }}"
               class="ktp-modal-form">
@@ -270,11 +281,13 @@
             </div>
 
             <div class="ktp-modal-body">
+
                 <div class="ktp-form-group">
                     <label for="kode">Kode TP</label>
                     <input type="text"
                            id="kode"
                            name="kode"
+                           maxlength="30"
                            placeholder="Contoh: TP-01">
                 </div>
 
@@ -287,16 +300,21 @@
                               name="tujuan"
                               rows="4"
                               required
+                              maxlength="10000"
                               placeholder="Tuliskan tujuan pembelajaran..."></textarea>
                 </div>
 
                 <div class="ktp-form-group">
-                    <label for="deskripsi">Deskripsi <span>(Opsional)</span></label>
+                    <label for="deskripsi">
+                        Deskripsi <span>(Opsional)</span>
+                    </label>
                     <textarea id="deskripsi"
                               name="deskripsi"
                               rows="3"
+                              maxlength="10000"
                               placeholder="Tambahkan keterangan jika diperlukan..."></textarea>
                 </div>
+
             </div>
 
             <div class="ktp-modal-footer">
@@ -313,15 +331,20 @@
             </div>
 
         </form>
+
     </div>
 </div>
 
 
-<!-- MODAL EDIT TP -->
+<!-- =========================================
+     MODAL EDIT TP
+========================================= -->
 <div class="ktp-modal" id="ktpEditModal">
+
     <div class="ktp-modal-backdrop" onclick="ktpCloseEdit()"></div>
 
     <div class="ktp-modal-dialog">
+
         <form method="POST"
               id="ktpEditForm"
               class="ktp-modal-form">
@@ -342,11 +365,13 @@
             </div>
 
             <div class="ktp-modal-body">
+
                 <div class="ktp-form-group">
                     <label for="ktpEditKode">Kode TP</label>
                     <input type="text"
                            id="ktpEditKode"
                            name="kode"
+                           maxlength="30"
                            placeholder="Contoh: TP-01">
                 </div>
 
@@ -358,15 +383,20 @@
                     <textarea id="ktpEditTujuan"
                               name="tujuan"
                               rows="4"
+                              maxlength="10000"
                               required></textarea>
                 </div>
 
                 <div class="ktp-form-group">
-                    <label for="ktpEditDeskripsi">Deskripsi <span>(Opsional)</span></label>
+                    <label for="ktpEditDeskripsi">
+                        Deskripsi <span>(Opsional)</span>
+                    </label>
                     <textarea id="ktpEditDeskripsi"
                               name="deskripsi"
-                              rows="3"></textarea>
+                              rows="3"
+                              maxlength="10000"></textarea>
                 </div>
+
             </div>
 
             <div class="ktp-modal-footer">
@@ -383,93 +413,700 @@
             </div>
 
         </form>
+
     </div>
 </div>
 
 
-<script>
-(function () {
-    function initKelolaTP() {
-        const addModal = document.getElementById('ktpModal');
-        const editModal = document.getElementById('ktpEditModal');
 
-        if (!addModal || !editModal) return;
+<!-- =========================================
+     MODAL IMPORT TP
+========================================= -->
+<div class="ktp-modal" id="ktpImportModal">
+
+    <div class="ktp-modal-backdrop"
+         onclick="ktpCloseImportModal()"></div>
+
+    <div class="ktp-modal-dialog ktp-import-dialog"
+         data-confirm-url="{{ url_for('kelola_tp.confirm_import_tp', penugasan_id=penugasan.id) }}">
+
+        <div class="ktp-modal-header">
+
+            <div class="ktp-modal-heading">
+                <span class="ktp-modal-kicker">
+                    IMPORT DATA PEMBELAJARAN
+                </span>
+
+                <h3>Import Tujuan Pembelajaran</h3>
+
+                <p>
+                    Tambahkan beberapa TP sekaligus menggunakan
+                    template Excel.
+                </p>
+            </div>
+
+            <button type="button"
+                    class="ktp-modal-close"
+                    onclick="ktpCloseImportModal()"
+                    aria-label="Tutup">
+                <i class="fas fa-times"></i>
+            </button>
+
+        </div>
+
+        <div class="ktp-modal-body">
+
+            <div class="ktp-import-guide">
+
+                <div class="ktp-import-guide-icon">
+                    <i class="fas fa-file-excel"></i>
+                </div>
+
+                <div class="ktp-import-guide-content">
+                    <strong>Gunakan template resmi SMPU</strong>
+
+                    <p>
+                        Unduh template, masukkan daftar TP pada
+                        setiap baris, kemudian unggah kembali.
+                    </p>
+
+                    <a href="{{ url_for('kelola_tp.download_template_tp') }}"
+                       class="ktp-template-link"
+                       download
+                       data-no-spa>
+                        <i class="fas fa-download"></i>
+                        Unduh Template Excel
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- FORM UNGGAH EXCEL -->
+            <form method="POST"
+                  enctype="multipart/form-data"
+                  action="{{ url_for('kelola_tp.preview_import_tp', penugasan_id=penugasan.id) }}"
+                  class="ktp-import-form"
+                  id="ktpImportForm">
+
+                <label class="ktp-import-label" for="ktpFileExcel">
+                    Pilih File Excel
+                </label>
+
+                <label class="ktp-upload-area" for="ktpFileExcel">
+
+                    <span class="ktp-upload-icon">
+                        <i class="fas fa-cloud-arrow-up"></i>
+                    </span>
+
+                    <strong>Pilih file Excel untuk diunggah</strong>
+
+                    <span>
+                        Format .xlsx · Maksimal 5 MB
+                    </span>
+
+                    <span class="ktp-upload-filename"
+                          id="ktpUploadFilename">
+                        Belum ada file dipilih
+                    </span>
+
+                </label>
+
+                <input type="file"
+                       id="ktpFileExcel"
+                       name="file_excel"
+                       accept=".xlsx"
+                       required
+                       hidden>
+
+                <div class="ktp-import-note">
+                    <i class="fas fa-circle-info"></i>
+                    <span>
+                        Data akan diperiksa dan ditampilkan
+                        terlebih dahulu sebelum disimpan.
+                    </span>
+                </div>
+
+                <div class="ktp-modal-footer">
+
+                    <button type="button"
+                            class="ktp-btn ktp-btn-light"
+                            onclick="ktpCloseImportModal()">
+                        Batal
+                    </button>
+
+                    <button type="submit"
+                            class="ktp-btn ktp-btn-primary"
+                            id="ktpPreviewButton">
+                        <i class="fas fa-eye"></i>
+                        Periksa Data Excel
+                    </button>
+
+                </div>
+
+            </form>
+
+            <!-- HASIL PEMERIKSAAN DIISI OLEH AJAX -->
+            <div class="ktp-import-preview"
+                 id="ktpImportPreview"
+                 hidden>
+            </div>
+
+            <!-- PESAN PROSES -->
+            <div id="ktpImportMessage"
+                 role="status"
+                 aria-live="polite"
+                 hidden>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- =========================================
+     JAVASCRIPT KELola TP
+========================================= -->
+<script>
+
+(function () {
+    "use strict";
+
+    function initKelolaTP() {
+        const addModal = document.getElementById("ktpModal");
+        const editModal = document.getElementById("ktpEditModal");
+        const importModal = document.getElementById("ktpImportModal");
+
+        if (!addModal || !editModal || !importModal) return;
+
+        // Hindari binding berulang pada halaman yang sama.
+        if (importModal.dataset.initialized === "true") return;
+        importModal.dataset.initialized = "true";
+
+        const importDialog = importModal.querySelector(".ktp-import-dialog");
+        const importForm = document.getElementById("ktpImportForm");
+        const fileInput = document.getElementById("ktpFileExcel");
+        const fileName = document.getElementById("ktpUploadFilename");
+        const previewButton = document.getElementById("ktpPreviewButton");
+        const previewContainer = document.getElementById("ktpImportPreview");
+        const messageContainer = document.getElementById("ktpImportMessage");
+
+        let importProcessing = false;
+
+        // -------------------------------------
+        // HELPER MODAL
+        // -------------------------------------
+
+        function perbaruiStatusBody() {
+            const adaModalTerbuka = [
+                addModal,
+                editModal,
+                importModal
+            ].some(modal => modal.classList.contains("show"));
+
+            document.body.classList.toggle(
+                "ktp-modal-open",
+                adaModalTerbuka
+            );
+        }
+
+        function setButtonLoading(button, loading, label) {
+            if (!button) return;
+
+            if (loading) {
+                button.dataset.originalHtml = button.innerHTML;
+                button.disabled = true;
+                button.innerHTML =
+                    '<i class="fas fa-spinner fa-spin"></i> ' + label;
+            } else {
+                button.disabled = false;
+
+                if (button.dataset.originalHtml) {
+                    button.innerHTML = button.dataset.originalHtml;
+                    delete button.dataset.originalHtml;
+                }
+            }
+        }
+
+        function tampilkanPesan(pesan, tipe = "error") {
+            if (!messageContainer) return;
+
+            messageContainer.hidden = false;
+            messageContainer.className =
+                "ktp-import-message ktp-import-message-" + tipe;
+
+            messageContainer.textContent = pesan;
+        }
+
+        function sembunyikanPesan() {
+            if (!messageContainer) return;
+
+            messageContainer.hidden = true;
+            messageContainer.textContent = "";
+            messageContainer.className = "";
+        }
+
+        function bersihkanPreview() {
+            if (!previewContainer) return;
+
+            previewContainer.innerHTML = "";
+            previewContainer.hidden = true;
+        }
+
+        // -------------------------------------
+        // MODAL TAMBAH
+        // -------------------------------------
 
         window.ktpOpenModal = function () {
-            const modal = document.getElementById('ktpModal');
-            if (!modal) return;
-
-            modal.classList.add('show');
-            document.body.classList.add('ktp-modal-open');
+            addModal.classList.add("show");
+            perbaruiStatusBody();
 
             setTimeout(() => {
-                document.getElementById('kode')?.focus();
+                document.getElementById("kode")?.focus();
             }, 100);
         };
 
         window.ktpCloseModal = function () {
-            const modal = document.getElementById('ktpModal');
-            const edit = document.getElementById('ktpEditModal');
-
-            modal?.classList.remove('show');
-
-            if (!edit?.classList.contains('show')) {
-                document.body.classList.remove('ktp-modal-open');
-            }
+            addModal.classList.remove("show");
+            perbaruiStatusBody();
         };
+
+        // -------------------------------------
+        // MODAL EDIT
+        // -------------------------------------
 
         window.ktpOpenEdit = function (button) {
             if (!button) return;
 
-            const modal = document.getElementById('ktpEditModal');
-            const form = document.getElementById('ktpEditForm');
+            const form = document.getElementById("ktpEditForm");
+            if (!form) return;
 
-            if (!modal || !form) return;
+            form.action = button.dataset.editUrl || "";
 
-            form.action = button.dataset.editUrl || '';
+            document.getElementById("ktpEditKode").value =
+                button.dataset.kode || "";
 
-            document.getElementById('ktpEditKode').value =
-                button.dataset.kode || '';
+            document.getElementById("ktpEditTujuan").value =
+                button.dataset.tujuan || "";
 
-            document.getElementById('ktpEditTujuan').value =
-                button.dataset.tujuan || '';
+            document.getElementById("ktpEditDeskripsi").value =
+                button.dataset.deskripsi || "";
 
-            document.getElementById('ktpEditDeskripsi').value =
-                button.dataset.deskripsi || '';
-
-            modal.classList.add('show');
-            document.body.classList.add('ktp-modal-open');
+            editModal.classList.add("show");
+            perbaruiStatusBody();
         };
 
         window.ktpCloseEdit = function () {
-            const modal = document.getElementById('ktpEditModal');
-            const add = document.getElementById('ktpModal');
-
-            modal?.classList.remove('show');
-
-            if (!add?.classList.contains('show')) {
-                document.body.classList.remove('ktp-modal-open');
-            }
+            editModal.classList.remove("show");
+            perbaruiStatusBody();
         };
+
+        // -------------------------------------
+        // MODAL IMPORT
+        // -------------------------------------
+
+        window.ktpOpenImportModal = function () {
+            importModal.classList.add("show");
+            perbaruiStatusBody();
+        };
+
+        window.ktpCloseImportModal = function () {
+            importModal.classList.remove("show");
+            perbaruiStatusBody();
+        };
+
+        // -------------------------------------
+        // NAMA FILE
+        // -------------------------------------
+
+        if (fileInput && fileName) {
+            fileInput.addEventListener("change", function () {
+                fileName.textContent = this.files.length
+                    ? this.files[0].name
+                    : "Belum ada file dipilih";
+
+                bersihkanPreview();
+                sembunyikanPesan();
+            });
+        }
+
+        // -------------------------------------
+        // MEMBUAT ELEMEN HTML AMAN
+        // -------------------------------------
+
+        function buatElemen(tag, className, text) {
+            const el = document.createElement(tag);
+
+            if (className) el.className = className;
+            if (text !== undefined && text !== null) {
+                el.textContent = String(text);
+            }
+
+            return el;
+        }
+
+        // -------------------------------------
+        // RENDER HASIL PEMERIKSAAN
+        // -------------------------------------
+
+        function tampilkanPreview(data) {
+            bersihkanPreview();
+            sembunyikanPesan();
+
+            const daftarTP = Array.isArray(data.preview_tp)
+                ? data.preview_tp
+                : [];
+
+            const daftarError = Array.isArray(data.error_import_tp)
+                ? data.error_import_tp
+                : [];
+
+            const heading = buatElemen("div", "ktp-preview-heading");
+
+            const headingText = buatElemen("div");
+            headingText.appendChild(
+                buatElemen("span", "ktp-modal-kicker", "PEMERIKSAAN DATA")
+            );
+            headingText.appendChild(
+                buatElemen("h4", "", "Pratinjau Tujuan Pembelajaran")
+            );
+
+            heading.appendChild(headingText);
+            heading.appendChild(
+                buatElemen(
+                    "span",
+                    "ktp-preview-total",
+                    daftarTP.length + " TP ditemukan"
+                )
+            );
+
+            previewContainer.appendChild(heading);
+
+            if (daftarError.length) {
+                const errorBox = buatElemen("div", "ktp-import-errors");
+
+                errorBox.appendChild(
+                    buatElemen("strong", "", "⚠ Ditemukan kesalahan")
+                );
+
+                const list = document.createElement("ul");
+
+                daftarError.forEach(error => {
+                    list.appendChild(
+                        buatElemen("li", "", error)
+                    );
+                });
+
+                errorBox.appendChild(list);
+                errorBox.appendChild(
+                    buatElemen(
+                        "p",
+                        "",
+                        "Perbaiki file Excel terlebih dahulu, kemudian unggah kembali."
+                    )
+                );
+
+                previewContainer.appendChild(errorBox);
+            }
+
+            if (daftarTP.length) {
+                const tableWrap = buatElemen(
+                    "div",
+                    "ktp-preview-table-wrap"
+                );
+
+                const table = buatElemen("table", "ktp-preview-table");
+                const thead = document.createElement("thead");
+                const headerRow = document.createElement("tr");
+
+                ["No.", "Kode TP", "Tujuan Pembelajaran", "Deskripsi"]
+                    .forEach(label => {
+                        headerRow.appendChild(
+                            buatElemen("th", "", label)
+                        );
+                    });
+
+                thead.appendChild(headerRow);
+                table.appendChild(thead);
+
+                const tbody = document.createElement("tbody");
+
+                daftarTP.forEach((tp, index) => {
+                    const row = document.createElement("tr");
+
+                    [
+                        index + 1,
+                        tp.kode || "—",
+                        tp.tujuan || "",
+                        tp.deskripsi || "—"
+                    ].forEach(value => {
+                        row.appendChild(
+                            buatElemen("td", "", value)
+                        );
+                    });
+
+                    tbody.appendChild(row);
+                });
+
+                table.appendChild(tbody);
+                tableWrap.appendChild(table);
+                previewContainer.appendChild(tableWrap);
+            }
+
+            if (daftarTP.length && !daftarError.length) {
+                const confirmArea = buatElemen("div", "ktp-import-confirm");
+
+                const confirmText = buatElemen("div");
+                confirmText.appendChild(
+                    buatElemen("strong", "", "Data siap diimpor")
+                );
+                confirmText.appendChild(
+                    buatElemen(
+                        "p",
+                        "",
+                        daftarTP.length + " TP akan ditambahkan ke penugasan ini."
+                    )
+                );
+
+                const confirmButton = buatElemen(
+                    "button",
+                    "ktp-btn ktp-btn-primary"
+                );
+
+                confirmButton.type = "button";
+                confirmButton.innerHTML =
+                    '<i class="fas fa-check"></i> Import ' +
+                    daftarTP.length + " TP";
+
+                confirmButton.addEventListener("click", function () {
+                    konfirmasiImport(daftarTP, confirmButton);
+                });
+
+                confirmArea.appendChild(confirmText);
+                confirmArea.appendChild(confirmButton);
+                previewContainer.appendChild(confirmArea);
+            }
+
+            previewContainer.hidden = false;
+        }
+
+        // -------------------------------------
+        // PERIKSA EXCEL VIA AJAX
+        // -------------------------------------
+
+        if (importForm) {
+            importForm.addEventListener("submit", async function (event) {
+                event.preventDefault();
+
+                if (importProcessing) return;
+
+                if (!fileInput.files.length) {
+                    tampilkanPesan(
+                        "Silakan pilih file Excel terlebih dahulu."
+                    );
+                    return;
+                }
+
+                const file = fileInput.files[0];
+
+                if (!file.name.toLowerCase().endsWith(".xlsx")) {
+                    tampilkanPesan("File harus menggunakan format .xlsx.");
+                    return;
+                }
+
+                if (file.size > 5 * 1024 * 1024) {
+                    tampilkanPesan("Ukuran file maksimal 5 MB.");
+                    return;
+                }
+
+                importProcessing = true;
+                bersihkanPreview();
+                sembunyikanPesan();
+
+                setButtonLoading(
+                    previewButton,
+                    true,
+                    "Memeriksa Excel..."
+                );
+
+                try {
+                    const formData = new FormData(importForm);
+
+                    const response = await fetch(importForm.action, {
+                        method: "POST",
+                        body: formData,
+                        credentials: "same-origin",
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest",
+                            "Accept": "application/json"
+                        }
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok || !data.success) {
+                        throw new Error(
+                            data.message || "Pemeriksaan Excel gagal."
+                        );
+                    }
+
+                    tampilkanPreview(data);
+
+                } catch (error) {
+                    console.error("[KELola TP] Preview error:", error);
+
+                    tampilkanPesan(
+                        error.message || "Terjadi kesalahan saat memeriksa file Excel."
+                    );
+
+                } finally {
+                    importProcessing = false;
+                    setButtonLoading(previewButton, false);
+                }
+            });
+        }
+
+        // -------------------------------------
+        // KONFIRMASI IMPOR VIA AJAX
+        // -------------------------------------
+
+        async function konfirmasiImport(daftarTP, button) {
+            if (importProcessing) return;
+
+            if (!window.confirm(
+                "Impor seluruh " + daftarTP.length +
+                " TP yang ditampilkan?"
+            )) {
+                return;
+            }
+
+            importProcessing = true;
+
+            setButtonLoading(
+                button,
+                true,
+                "Menyimpan TP..."
+            );
+
+            try {
+                const formData = new FormData();
+
+                formData.append(
+                    "data_tp",
+                    JSON.stringify(daftarTP)
+                );
+
+                const response = await fetch(
+                    importDialog.dataset.confirmUrl,
+                    {
+                        method: "POST",
+                        body: formData,
+                        credentials: "same-origin",
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest",
+                            "Accept": "application/json"
+                        }
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.message || "Impor TP gagal."
+                    );
+                }
+
+                tampilkanPesan(
+                    data.message || "TP berhasil diimpor.",
+                    "success"
+                );
+
+                // Perbarui daftar TP tanpa reload dan tanpa SPA loader.
+                await perbaruiDaftarTP();
+
+                bersihkanPreview();
+
+                if (fileInput) fileInput.value = "";
+                if (fileName) {
+                    fileName.textContent = "Belum ada file dipilih";
+                }
+
+            } catch (error) {
+                console.error("[KELola TP] Confirm error:", error);
+
+                tampilkanPesan(
+                    error.message || "Terjadi kesalahan saat menyimpan TP."
+                );
+
+                setButtonLoading(button, false);
+
+            } finally {
+                importProcessing = false;
+            }
+        }
+
+        // -------------------------------------
+        // REFRESH DAFTAR TP TANPA NAVIGASI SPA
+        // -------------------------------------
+
+        async function perbaruiDaftarTP() {
+            const response = await fetch(window.location.href, {
+                method: "GET",
+                credentials: "same-origin",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error("Daftar TP gagal diperbarui.");
+            }
+
+            const html = await response.text();
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, "text/html");
+
+            const halamanBaru = doc.querySelector(".ktp-page");
+            const halamanLama = document.querySelector(".ktp-page");
+
+            if (!halamanBaru || !halamanLama) {
+                throw new Error("Konten daftar TP tidak ditemukan.");
+            }
+
+            halamanLama.replaceWith(halamanBaru);
+        }
+
+        // -------------------------------------
+        // ESCAPE KEY
+        // -------------------------------------
 
         if (!window.__ktpEscapeListenerBound) {
             window.__ktpEscapeListenerBound = true;
 
-            document.addEventListener('keydown', function (event) {
-                if (event.key === 'Escape') {
-                    window.ktpCloseModal?.();
-                    window.ktpCloseEdit?.();
-                }
+            document.addEventListener("keydown", function (event) {
+                if (event.key !== "Escape") return;
+
+                window.ktpCloseModal?.();
+                window.ktpCloseEdit?.();
+                window.ktpCloseImportModal?.();
             });
         }
     }
+
+    // -------------------------------------
+    // INIT
+    // -------------------------------------
 
     initKelolaTP();
 
     if (!window.__ktpSpaListenerBound) {
         window.__ktpSpaListenerBound = true;
-        document.addEventListener('spa:page-loaded', initKelolaTP);
+
+        document.addEventListener(
+            "spa:page-loaded",
+            initKelolaTP
+        );
     }
+
 })();
 </script>
 

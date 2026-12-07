@@ -6,7 +6,9 @@ from flask import (
     redirect,
     url_for,
     flash,
-    request
+    request,
+    send_file,
+    jsonify
 )
 
 from sqlalchemy.orm import joinedload
@@ -36,6 +38,13 @@ from routes.sections.guru.capaian_tp import hitung_dan_simpan_capaian_tp
 
 from flask import current_app
 
+import io
+import json
+
+from openpyxl import Workbook, load_workbook
+from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from openpyxl.utils import get_column_letter
+
 # =========================================================
 # BLUEPRINT KELOLA TP
 # =========================================================
@@ -46,6 +55,107 @@ kelola_tp_bp = Blueprint(
     url_prefix='/nilai/guru'
 )
 
+
+def buat_template_tp_excel():
+
+    wb = Workbook()
+
+    ws = wb.active
+    ws.title = 'Daftar TP'
+
+    # Header
+    headers = [
+        'Kode TP',
+        'Tujuan Pembelajaran',
+        'Deskripsi'
+    ]
+
+    ws.append(headers)
+
+    # Contoh pengisian
+    ws.append([
+        'TP-01',
+        'Peserta didik mampu memahami konsep dasar materi pembelajaran.',
+        'Memahami konsep dan menjelaskan kembali dengan bahasa sendiri.'
+    ])
+
+    ws.append([
+        'TP-02',
+        'Peserta didik mampu menerapkan konsep dalam menyelesaikan permasalahan.',
+        ''
+    ])
+
+    # Styling header
+    for cell in ws[1]:
+        cell.font = Font(
+            bold=True,
+            color='FFFFFF'
+        )
+        cell.fill = PatternFill(
+            fill_type='solid',
+            fgColor='145A45'
+        )
+        cell.alignment = Alignment(
+            horizontal='center',
+            vertical='center'
+        )
+
+    ws.row_dimensions[1].height = 25
+
+    ws.column_dimensions['A'].width = 18
+    ws.column_dimensions['B'].width = 65
+    ws.column_dimensions['C'].width = 65
+
+    for row in ws.iter_rows(min_row=2):
+        for cell in row:
+            cell.alignment = Alignment(
+                vertical='top',
+                wrap_text=True
+            )
+
+    ws.freeze_panes = 'A2'
+    ws.auto_filter.ref = 'A1:C3'
+
+    # Sheet petunjuk
+    petunjuk = wb.create_sheet('Petunjuk')
+
+    isi_petunjuk = [
+        ['PETUNJUK PENGISIAN TEMPLATE TP'],
+        [''],
+        ['1. Satu baris digunakan untuk satu Tujuan Pembelajaran.'],
+        ['2. Kolom Kode TP bersifat opsional.'],
+        ['3. Kolom Tujuan Pembelajaran wajib diisi.'],
+        ['4. Kolom Deskripsi bersifat opsional.'],
+        ['5. Kode TP tidak boleh sama dalam satu penugasan.'],
+        ['6. Baris contoh dapat diubah atau dihapus.'],
+        ['7. Jangan mengubah nama kolom pada sheet Daftar TP.'],
+        ['8. Simpan file dalam format Excel (.xlsx).'],
+    ]
+
+    for row in isi_petunjuk:
+        petunjuk.append(row)
+
+    petunjuk['A1'].font = Font(
+        bold=True,
+        color='145A45',
+        size=14
+    )
+
+    petunjuk.column_dimensions['A'].width = 85
+
+    for row in petunjuk.iter_rows():
+        for cell in row:
+            cell.alignment = Alignment(
+                vertical='center',
+                wrap_text=True
+            )
+
+    output = io.BytesIO()
+
+    wb.save(output)
+    output.seek(0)
+
+    return output
 
 # =========================================================
 # KONTEKS GURU DAN TAHUN PELAJARAN
@@ -492,6 +602,374 @@ def ubah_status_tp(penugasan_id, tp_id):
         'kelola_tp.kelola_tp',
         penugasan_id=penugasan.id
     ))
+
+@kelola_tp_bp.route(
+    '/template-tp-excel',
+    methods=['GET']
+)
+def download_template_tp():
+
+    file_excel = buat_template_tp_excel()
+
+    return send_file(
+        file_excel,
+        as_attachment=True,
+        download_name='Template_Tujuan_Pembelajaran.xlsx',
+        mimetype=(
+            'application/vnd.openxmlformats-officedocument.'
+            'spreadsheetml.sheet'
+        )
+    )
+
+def baca_excel_tp(file, penugasan_id):
+
+    daftar_data = []
+    daftar_error = []
+
+    try:
+        wb = load_workbook(
+            file,
+            read_only=True,
+            data_only=True
+        )
+
+        if 'Daftar TP' not in wb.sheetnames:
+            return [], [
+                'Sheet "Daftar TP" tidak ditemukan.'
+            ]
+
+        ws = wb['Daftar TP']
+
+        header = [
+            str(cell.value or '').strip().lower()
+            for cell in ws[1]
+        ]
+
+        kolom_wajib = [
+            'kode tp',
+            'tujuan pembelajaran',
+            'deskripsi'
+        ]
+
+        if header[:3] != kolom_wajib:
+            return [], [
+                'Format kolom tidak sesuai template. '
+                'Gunakan template resmi dan jangan ubah nama kolom.'
+            ]
+
+        kode_dalam_file = set()
+
+        kode_database = {
+            str(kode).strip().casefold()
+            for (kode,) in (
+                db.session.query(TujuanPembelajaran.kode)
+                .filter(
+                    TujuanPembelajaran.pengaturan_mapel_kelas_id
+                    == penugasan_id,
+                    TujuanPembelajaran.kode.isnot(None)
+                )
+                .all()
+            )
+            if kode
+        }
+
+        for nomor_baris, row in enumerate(
+            ws.iter_rows(min_row=2, max_col=3, values_only=True),
+            start=2
+        ):
+
+            kode = str(row[0] or '').strip()
+            tujuan = str(row[1] or '').strip()
+            deskripsi = str(row[2] or '').strip()
+
+            # Lewati baris kosong
+            if not kode and not tujuan and not deskripsi:
+                continue
+
+            if not tujuan:
+                daftar_error.append(
+                    f'Baris {nomor_baris}: Tujuan Pembelajaran wajib diisi.'
+                )
+                continue
+
+            if len(kode) > 30:
+                daftar_error.append(
+                    f'Baris {nomor_baris}: Kode TP maksimal 30 karakter.'
+                )
+                continue
+
+            if len(tujuan) > 10000:
+                daftar_error.append(
+                    f'Baris {nomor_baris}: Tujuan Pembelajaran terlalu panjang.'
+                )
+                continue
+
+            if len(deskripsi) > 10000:
+                daftar_error.append(
+                    f'Baris {nomor_baris}: Deskripsi terlalu panjang.'
+                )
+                continue
+
+            kode_key = kode.casefold()
+
+            if kode and kode_key in kode_database:
+                daftar_error.append(
+                    f'Baris {nomor_baris}: Kode TP "{kode}" sudah digunakan.'
+                )
+                continue
+
+            if kode and kode_key in kode_dalam_file:
+                daftar_error.append(
+                    f'Baris {nomor_baris}: Kode TP "{kode}" '
+                    'terduplikasi dalam file.'
+                )
+                continue
+
+            if kode:
+                kode_dalam_file.add(kode_key)
+
+            daftar_data.append({
+                'kode': kode or None,
+                'tujuan': tujuan,
+                'deskripsi': deskripsi or None
+            })
+
+        wb.close()
+
+    except Exception:
+        return [], [
+            'File Excel tidak dapat dibaca. '
+            'Pastikan file menggunakan format .xlsx.'
+        ]
+
+    if not daftar_data and not daftar_error:
+        daftar_error.append(
+            'Tidak ada data Tujuan Pembelajaran yang ditemukan.'
+        )
+
+    return daftar_data, daftar_error
+
+
+@kelola_tp_bp.route(
+    '/penugasan/<int:penugasan_id>/tp/import-preview',
+    methods=['POST']
+)
+def preview_import_tp(penugasan_id):
+
+    user, guru, tahun_aktif, response = get_guru_tp_context()
+
+    if response:
+        return response
+
+    if not tahun_aktif:
+        return jsonify({
+            'success': False,
+            'message': 'Tahun pelajaran aktif belum tersedia.'
+        }), 400
+
+    penugasan = get_penugasan_tp_valid(
+        penugasan_id,
+        guru,
+        tahun_aktif
+    )
+
+    if not penugasan:
+        return jsonify({
+            'success': False,
+            'message': 'Penugasan tidak ditemukan atau bukan hak akses Anda.'
+        }), 403
+
+    file = request.files.get('file_excel')
+
+    if not file or not file.filename:
+        return jsonify({
+            'success': False,
+            'message': 'Silakan pilih file Excel terlebih dahulu.'
+        }), 400
+
+    if not file.filename.lower().endswith('.xlsx'):
+        return jsonify({
+            'success': False,
+            'message': 'File harus menggunakan format .xlsx.'
+        }), 400
+
+    isi_file = file.read()
+
+    if len(isi_file) > 5 * 1024 * 1024:
+        return jsonify({
+            'success': False,
+            'message': 'Ukuran file maksimal 5 MB.'
+        }), 400
+
+    file.seek(0)
+
+    try:
+        daftar_data, daftar_error = baca_excel_tp(
+            file,
+            penugasan.id
+        )
+
+        return jsonify({
+            'success': True,
+            'preview_tp': daftar_data,
+            'error_import_tp': daftar_error
+        })
+
+    except Exception as e:
+        current_app.logger.exception(
+            'Gagal memeriksa file Excel TP'
+        )
+
+        return jsonify({
+            'success': False,
+            'message': f'Gagal membaca file Excel: {str(e)}'
+        }), 400
+
+
+@kelola_tp_bp.route(
+    '/penugasan/<int:penugasan_id>/tp/import-confirm',
+    methods=['POST']
+)
+def confirm_import_tp(penugasan_id):
+
+    user, guru, tahun_aktif, response = get_guru_tp_context()
+
+    if response:
+        return response
+
+    if not tahun_aktif:
+        return jsonify({
+            'success': False,
+            'message': 'Tahun pelajaran aktif belum tersedia.'
+        }), 400
+
+    penugasan = get_penugasan_tp_valid(
+        penugasan_id,
+        guru,
+        tahun_aktif
+    )
+
+    if not penugasan:
+        return jsonify({
+            'success': False,
+            'message': 'Penugasan tidak ditemukan atau bukan hak akses Anda.'
+        }), 403
+
+    try:
+        data_tp = json.loads(
+            request.form.get('data_tp', '[]')
+        )
+
+        if not isinstance(data_tp, list) or not data_tp:
+            raise ValueError('Data TP tidak ditemukan.')
+
+        kode_terpakai = set()
+
+        kode_database = {
+            str(kode).strip().casefold()
+            for (kode,) in (
+                db.session.query(TujuanPembelajaran.kode)
+                .filter(
+                    TujuanPembelajaran.pengaturan_mapel_kelas_id
+                    == penugasan.id,
+                    TujuanPembelajaran.kode.isnot(None)
+                )
+                .all()
+            )
+            if kode
+        }
+
+        data_bersih = []
+
+        for item in data_tp:
+
+            if not isinstance(item, dict):
+                raise ValueError('Format data TP tidak valid.')
+
+            kode = str(item.get('kode') or '').strip()
+            tujuan = str(item.get('tujuan') or '').strip()
+            deskripsi = str(item.get('deskripsi') or '').strip()
+
+            if not tujuan:
+                raise ValueError(
+                    'Ada Tujuan Pembelajaran yang kosong.'
+                )
+
+            if len(kode) > 30:
+                raise ValueError(
+                    'Kode TP maksimal 30 karakter.'
+                )
+
+            if len(tujuan) > 10000 or len(deskripsi) > 10000:
+                raise ValueError(
+                    'Terdapat data TP yang terlalu panjang.'
+                )
+
+            kode_key = kode.casefold()
+
+            if kode and (
+                kode_key in kode_database
+                or kode_key in kode_terpakai
+            ):
+                raise ValueError(
+                    f'Kode TP "{kode}" sudah digunakan atau terduplikasi.'
+                )
+
+            if kode:
+                kode_terpakai.add(kode_key)
+
+            data_bersih.append({
+                'kode': kode or None,
+                'tujuan': tujuan,
+                'deskripsi': deskripsi or None
+            })
+
+        urutan_terakhir = (
+            db.session.query(
+                db.func.max(TujuanPembelajaran.urutan)
+            )
+            .filter_by(
+                pengaturan_mapel_kelas_id=penugasan.id
+            )
+            .scalar()
+        ) or 0
+
+        for index, item in enumerate(data_bersih, start=1):
+
+            tp = TujuanPembelajaran(
+                pengaturan_mapel_kelas_id=penugasan.id,
+                kode=item['kode'],
+                urutan=urutan_terakhir + index,
+                tujuan=item['tujuan'],
+                deskripsi=item['deskripsi'],
+                status='aktif'
+            )
+
+            db.session.add(tp)
+
+        db.session.commit()
+
+        return jsonify({
+            'success': True,
+            'message': (
+                f'{len(data_bersih)} Tujuan Pembelajaran '
+                'berhasil diimpor.'
+            ),
+            'total': len(data_bersih)
+        })
+
+    except Exception as e:
+        db.session.rollback()
+
+        current_app.logger.exception(
+            'Gagal mengimpor TP dari Excel'
+        )
+
+        return jsonify({
+            'success': False,
+            'message': f'Impor TP gagal: {str(e)}'
+        }), 400
+
 
 @kelola_tp_bp.route(
     '/penugasan/<int:penugasan_id>/tp/<int:tp_id>/kktp',
