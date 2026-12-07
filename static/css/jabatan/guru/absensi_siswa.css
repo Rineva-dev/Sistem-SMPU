@@ -3,7 +3,9 @@
    ABSENSI SISWA — EMERALD CLASSROOM WORKSPACE
    Premium SaaS UI
 ========================================================= */
-
+.content-wrapper {
+    padding: 0 !important;
+}
 .as-page {
     --as-green: #08775b;
     --as-green-dark: #064e3b;
@@ -18,7 +20,7 @@
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    padding: 28px 30px 35px;
+    padding: 2rem;
     color: var(--as-text);
     font-family: 'Inter', sans-serif;
     min-height: 100%;
@@ -199,7 +201,7 @@
     position: relative;
     padding: 21px 23px;
     margin-bottom: 19px;
-    border: 1px solid rgba(8,119,91,.12);
+    border: none;
     border-radius: 19px;
     background:
         radial-gradient(circle at 95% 0%, rgba(255,255,255,.12), transparent 25%),
@@ -1341,5 +1343,251 @@
 
     .as-table {
         min-width: 1050px;
+    }
+}
+
+
+/* =========================================================
+   REFINEMENT — ABSENSI SISWA
+   Layout polish, accessibility & responsive details
+   Modal Edit Jurnal tidak disentuh
+========================================================= */
+
+/* SESSION HEADER */
+
+.as-session-top-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    position: relative;
+    z-index: 2;
+}
+
+.btn-edit-jurnal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 34px;
+    padding: 0 13px;
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 9px;
+    color: #fff;
+    background: rgba(255,255,255,.13);
+    font: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease,
+                transform .2s ease;
+}
+
+.btn-edit-jurnal:hover {
+    color: #fff;
+    border-color: rgba(255,255,255,.55);
+    background: rgba(255,255,255,.23);
+    transform: translateY(-1px);
+}
+
+.btn-edit-jurnal i {
+    font-size: 11px;
+}
+
+/* SESSION CONTENT */
+
+.as-session-content {
+    align-items: stretch;
+}
+
+.as-session-subject {
+    align-items: center;
+}
+
+.as-session-subject > div {
+    min-width: 0;
+}
+
+.as-session-material {
+    position: relative;
+    z-index: 1;
+}
+
+.as-session-material p {
+    overflow-wrap: anywhere;
+}
+
+/* STAT CARD REFINEMENT */
+
+.as-stat-card {
+    min-height: 76px;
+}
+
+.as-stat-info strong {
+    font-variant-numeric: tabular-nums;
+}
+
+/* WORKSPACE HEADER */
+
+.as-workspace-header > div:first-child {
+    min-width: 0;
+}
+
+.as-roster-total {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/* TABLE REFINEMENT */
+
+.as-table {
+    table-layout: auto;
+}
+
+.as-table td {
+    height: auto;
+    min-height: 68px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+.as-student-detail strong {
+    line-height: 1.45;
+}
+
+.as-student-detail span {
+    line-height: 1.4;
+}
+
+/* INPUT PARTISIPASI */
+
+.as-participation-input {
+    height: 38px;
+    min-height: 38px;
+    padding: 0 9px;
+    border-radius: 8px;
+    font-size: 11px;
+    text-align: center;
+}
+
+.as-participation-note {
+    min-height: 38px;
+    height: 38px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 10px;
+}
+
+/* TOOLBAR & BUTTON INTERACTION */
+
+.as-filter,
+.as-btn-all-present,
+.as-btn-back,
+.as-btn-save {
+    transition: border-color .2s ease, background .2s ease,
+                color .2s ease, box-shadow .2s ease,
+                transform .2s ease;
+}
+
+.as-btn-all-present:active,
+.as-btn-back:active,
+.as-btn-save:active,
+.btn-edit-jurnal:active {
+    transform: translateY(0);
+}
+
+.as-search input:focus-visible,
+.as-filter select:focus-visible,
+.as-status-select:focus-visible,
+.as-note-input:focus-visible,
+.as-participation-input:focus-visible,
+.as-participation-note:focus-visible,
+.as-btn-all-present:focus-visible,
+.as-btn-back:focus-visible,
+.as-btn-save:focus-visible,
+.btn-edit-jurnal:focus-visible {
+    outline: 3px solid rgba(21,150,107,.22);
+    outline-offset: 2px;
+}
+
+/* RESPONSIVE SESSION HEADER */
+
+@media (max-width: 700px) {
+    .as-session-top {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .as-session-top-right {
+        align-items: flex-end;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .as-session-id {
+        font-size: 8px;
+    }
+
+    .btn-edit-jurnal {
+        min-height: 32px;
+        padding: 0 10px;
+        font-size: 9px;
+    }
+
+    .as-session-content {
+        align-items: flex-start;
+    }
+
+    .as-session-material {
+        padding: 11px 12px;
+    }
+
+    .as-session-material p {
+        font-size: 11px;
+    }
+
+    .as-workspace-header {
+        align-items: flex-start;
+    }
+
+    .as-roster-total {
+        padding: 7px 9px;
+        font-size: 9px;
+    }
+}
+
+@media (max-width: 480px) {
+    .as-session-top {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .as-session-top-right {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .as-session-content {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .as-session-subject {
+        flex-basis: 100%;
+        width: 100%;
+    }
+
+    .as-workspace-header {
+        flex-direction: column;
+    }
+
+    .as-roster-total {
+        align-self: flex-start;
+    }
+
+    .as-footer-actions {
+        grid-template-columns: 1fr 1.5fr;
     }
 }

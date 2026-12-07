@@ -514,6 +514,248 @@ def simpan_jurnal():
             or url_for('jurnal_mengajar.halaman_jurnal')
         )
 
+
+@jurnal_mengajar_bp.route('/edit/<int:jurnal_id>', methods=['POST'])
+@guru_wajib
+def edit_jurnal(jurnal_id):
+    try:
+        # ==========================================
+        # 1. VALIDASI IDENTITAS GURU DAN JURNAL
+        # ==========================================
+        user_id = session.get('user_id')
+        user_db = User.query.get(user_id) if user_id else None
+        guru_data = user_db.guru if user_db else None
+
+        if not guru_data:
+            flash('Data guru tidak ditemukan.', 'danger')
+            return redirect(url_for('jurnal_mengajar.halaman_jurnal'))
+
+        jurnal = JurnalMengajar.query.filter_by(
+            id=jurnal_id,
+            guru_id=guru_data.id
+        ).first()
+
+        if not jurnal:
+            flash('Jurnal tidak ditemukan atau bukan milik Anda.', 'danger')
+            return redirect(url_for('jurnal_mengajar.halaman_jurnal'))
+
+        url_kembali = url_for(
+            'absensi_siswa.halaman_absensi',
+            jurnal_id=jurnal.id
+        )
+
+        # ==========================================
+        # 2. AMBIL DAN VALIDASI FORM
+        # ==========================================
+        tanggal_input = (request.form.get('tanggal') or '').strip()
+        jam_mulai_input = (request.form.get('jam_mulai') or '').strip()
+        jam_selesai_input = (request.form.get('jam_selesai') or '').strip()
+
+        materi = (request.form.get('materi') or '').strip()
+        kegiatan = (request.form.get('kegiatan') or '').strip()
+        metode = (request.form.get('metode') or '').strip()
+        catatan = (request.form.get('catatan') or '').strip()
+
+        ada_tugas = (
+            request.form.get('ada_tugas', 'tidak') or ''
+        ).strip().lower()
+
+        tugas_judul = (request.form.get('tugas_judul') or '').strip()
+        tugas_bentuk = (request.form.get('tugas_bentuk') or '').strip().lower()
+        tugas_jenis = (request.form.get('tugas_jenis') or '').strip().lower()
+        tugas_deskripsi = (request.form.get('tugas_deskripsi') or '').strip()
+
+        if not tanggal_input:
+            raise ValueError('Tanggal jurnal wajib diisi.')
+
+        if not jam_mulai_input or not jam_selesai_input:
+            raise ValueError('Jam mulai dan jam selesai wajib diisi.')
+
+        if not materi:
+            raise ValueError('Materi pembelajaran wajib diisi.')
+
+        if len(materi) > 5000:
+            raise ValueError('Materi maksimal 5.000 karakter.')
+
+        if len(kegiatan) > 5000:
+            raise ValueError('Kegiatan maksimal 5.000 karakter.')
+
+        if len(metode) > 255:
+            raise ValueError('Metode pembelajaran maksimal 255 karakter.')
+
+        if len(catatan) > 3000:
+            raise ValueError('Catatan tambahan maksimal 3.000 karakter.')
+
+        if ada_tugas not in ('ya', 'tidak'):
+            raise ValueError('Pilihan tugas tidak valid.')
+
+        if ada_tugas == 'ya':
+            if not tugas_judul:
+                raise ValueError('Judul tugas wajib diisi.')
+
+            if len(tugas_judul) > 150:
+                raise ValueError('Judul tugas maksimal 150 karakter.')
+
+            if tugas_bentuk not in ('individu', 'kelompok'):
+                raise ValueError('Bentuk tugas tidak valid.')
+
+            if tugas_jenis not in ('tugas', 'kuis', 'praktik'):
+                raise ValueError('Jenis penilaian tidak valid.')
+
+            if len(tugas_deskripsi) > 3000:
+                raise ValueError('Deskripsi tugas maksimal 3.000 karakter.')
+
+        # ==========================================
+        # 3. VALIDASI TANGGAL DAN WAKTU
+        # ==========================================
+        try:
+            tanggal_jurnal = datetime.strptime(
+                tanggal_input, '%Y-%m-%d'
+            ).date()
+
+            jam_mulai = datetime.strptime(
+                jam_mulai_input, '%H:%M'
+            ).strftime('%H:%M')
+
+            jam_selesai = datetime.strptime(
+                jam_selesai_input, '%H:%M'
+            ).strftime('%H:%M')
+
+        except (ValueError, TypeError):
+            raise ValueError('Format tanggal atau waktu tidak valid.')
+
+        if jam_selesai <= jam_mulai:
+            raise ValueError('Jam selesai harus lebih besar dari jam mulai.')
+
+        # ==========================================
+        # 4. CEK JURNAL GANDA
+        # ==========================================
+        jurnal_ganda = JurnalMengajar.query.filter(
+            JurnalMengajar.jadwal_id == jurnal.jadwal_id,
+            JurnalMengajar.tanggal == tanggal_jurnal,
+            JurnalMengajar.id != jurnal.id
+        ).first()
+
+        if jurnal_ganda:
+            raise ValueError(
+                'Sudah ada jurnal lain pada jadwal ini '
+                'dengan tanggal yang dipilih.'
+            )
+
+        # ==========================================
+        # 5. AMBIL PENILAIAN YANG SUDAH TERHUBUNG
+        # ==========================================
+        penilaian = Penilaian.query.filter_by(
+            jurnal_id=jurnal.id
+        ).first()
+
+        # ==========================================
+        # 6. LINDUNGI NILAI SISWA
+        # ==========================================
+        if ada_tugas == 'tidak' and penilaian:
+            sudah_ada_nilai = bool(penilaian.daftar_nilai)
+
+            if sudah_ada_nilai:
+                raise ValueError(
+                    'Tugas ini sudah memiliki data nilai siswa. '
+                    'Pilihan tugas tidak dapat dihapus agar nilai '
+                    'yang sudah diinput tetap aman.'
+                )
+
+        # ==========================================
+        # 7. PERBARUI DATA JURNAL
+        # ==========================================
+        jurnal.tanggal = tanggal_jurnal
+        jurnal.jam_mulai = jam_mulai
+        jurnal.jam_selesai = jam_selesai
+        jurnal.materi = materi
+        jurnal.kegiatan = kegiatan or None
+        jurnal.metode = metode or None
+        jurnal.catatan = catatan or None
+
+        # ==========================================
+        # 8. PERBARUI / BUAT / HAPUS PENILAIAN
+        # ==========================================
+        if ada_tugas == 'ya':
+
+            if not penilaian:
+                penugasan = PengaturanMapelKelas.query.filter_by(
+                    guru_id=guru_data.id,
+                    mata_pelajaran_id=jurnal.mata_pelajaran_id,
+                    kelas_id=jurnal.kelas_id,
+                    tahun_pelajaran=jurnal.tahun_pelajaran
+                ).first()
+
+                if not penugasan:
+                    raise ValueError(
+                        'Penugasan mata pelajaran tidak ditemukan. '
+                        'Tugas tidak dapat dibuat.'
+                    )
+
+                penilaian = Penilaian(
+                    jurnal_id=jurnal.id,
+                    pengaturan_mapel_kelas_id=penugasan.id,
+                    guru_id=guru_data.id,
+                    tahun_pelajaran=jurnal.tahun_pelajaran,
+                    nilai_maksimal=100,
+                    bobot=0,
+                    status='aktif'
+                )
+
+                db.session.add(penilaian)
+
+            # Pertahankan ID Penilaian agar relasi nilai siswa aman.
+            penilaian.jenis = tugas_jenis
+            penilaian.judul = tugas_judul
+            penilaian.deskripsi = tugas_deskripsi or None
+            penilaian.tanggal = tanggal_jurnal
+            penilaian.bentuk_tugas = tugas_bentuk
+
+        elif penilaian:
+            # Hanya boleh dihapus jika belum ada nilai siswa.
+            db.session.delete(penilaian)
+
+        # ==========================================
+        # 9. SIMPAN DALAM SATU TRANSAKSI
+        # ==========================================
+        db.session.commit()
+
+        current_app.logger.info(
+            'Jurnal berhasil diperbarui. ID jurnal: %s, Guru: %s',
+            jurnal.id,
+            guru_data.id
+        )
+
+        flash('Jurnal mengajar berhasil diperbarui.', 'success')
+
+        return redirect(url_kembali)
+
+    except ValueError as e:
+        db.session.rollback()
+        flash(str(e), 'warning')
+
+    except Exception:
+        db.session.rollback()
+
+        current_app.logger.exception(
+            'Gagal memperbarui jurnal ID %s',
+            jurnal_id
+        )
+
+        flash(
+            'Terjadi kesalahan saat memperbarui jurnal. '
+            'Silakan coba kembali.',
+            'danger'
+        )
+
+    return redirect(
+        url_for(
+            'absensi_siswa.halaman_absensi',
+            jurnal_id=jurnal_id
+        )
+    )
+
+
 @jurnal_mengajar_bp.route('/riwayat/<int:mapel_id>')
 @guru_wajib
 def daftar_jurnal(mapel_id):

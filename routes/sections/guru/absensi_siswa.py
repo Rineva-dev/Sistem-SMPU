@@ -1,8 +1,11 @@
+
 from flask import (
     Blueprint, render_template, request, redirect,
     url_for, session, flash, current_app
 )
 from functools import wraps
+from decimal import Decimal, InvalidOperation
+from datetime import date, time
 
 from models import (
     db,
@@ -12,10 +15,11 @@ from models import (
     Siswa,
     AbsensiJurnalMengajar,
     MataPelajaran,
-    Kelas
+    Kelas,
+    Penilaian,
+    PengaturanMapelKelas
 )
 
-from decimal import Decimal, InvalidOperation
 
 absensi_siswa_bp = Blueprint(
     'absensi_siswa',
@@ -87,6 +91,19 @@ def ambil_daftar_siswa(jurnal):
 
 
 # =========================================================
+# HELPER: CEK NILAI SISWA PADA PENILAIAN
+# =========================================================
+def penilaian_memiliki_nilai(penilaian):
+    if not penilaian:
+        return False
+
+    try:
+        return len(penilaian.daftar_nilai) > 0
+    except (AttributeError, TypeError):
+        return False
+
+
+# =========================================================
 # HALAMAN ABSENSI SISWA
 # =========================================================
 @absensi_siswa_bp.route('/<int:jurnal_id>')
@@ -100,7 +117,10 @@ def halaman_absensi(jurnal_id):
         return redirect(url_for('jurnal_mengajar.halaman_jurnal'))
 
     if not jurnal:
-        flash('Jurnal tidak ditemukan atau bukan milik Anda.', 'danger')
+        flash(
+            'Jurnal tidak ditemukan atau bukan milik Anda.',
+            'danger'
+        )
         return redirect(url_for('jurnal_mengajar.halaman_jurnal'))
 
     daftar_siswa = ambil_daftar_siswa(jurnal)
@@ -126,15 +146,20 @@ def halaman_absensi(jurnal_id):
             'jenis_kelamin': siswa.jenis_kelamin,
             'status_absensi': absensi.status if absensi else None,
             'keterangan': absensi.keterangan if absensi else '',
-
             'nilai_partisipasi': (
                 absensi.nilai_partisipasi if absensi else None
             ),
-
             'catatan_partisipasi': (
                 absensi.catatan_partisipasi if absensi else ''
             )
         })
+
+    # Ambil penilaian yang terhubung dengan jurnal.
+    penilaian = Penilaian.query.filter_by(
+        jurnal_id=jurnal.id
+    ).first()
+
+    ada_nilai_tugas = penilaian_memiliki_nilai(penilaian)
 
     user = {
         'nama': session.get('user_name', 'Guru'),
@@ -146,10 +171,22 @@ def halaman_absensi(jurnal_id):
     }
 
     jumlah_status = {
-        'hadir': sum(1 for s in data_siswa if s['status_absensi'] == 'hadir'),
-        'izin': sum(1 for s in data_siswa if s['status_absensi'] == 'izin'),
-        'sakit': sum(1 for s in data_siswa if s['status_absensi'] == 'sakit'),
-        'alpha': sum(1 for s in data_siswa if s['status_absensi'] == 'alpha')
+        'hadir': sum(
+            1 for s in data_siswa
+            if s['status_absensi'] == 'hadir'
+        ),
+        'izin': sum(
+            1 for s in data_siswa
+            if s['status_absensi'] == 'izin'
+        ),
+        'sakit': sum(
+            1 for s in data_siswa
+            if s['status_absensi'] == 'sakit'
+        ),
+        'alpha': sum(
+            1 for s in data_siswa
+            if s['status_absensi'] == 'alpha'
+        )
     }
 
     return render_template(
@@ -164,7 +201,248 @@ def halaman_absensi(jurnal_id):
         total_siswa=len(data_siswa),
         total_absen=len(absensi_list),
         jumlah_status=jumlah_status,
-        tahun_ajaran=jurnal.tahun_pelajaran
+        tahun_ajaran=jurnal.tahun_pelajaran,
+        penilaian=penilaian,
+        ada_nilai_tugas=ada_nilai_tugas
+    )
+
+
+# =========================================================
+# EDIT JURNAL MENGAJAR DARI HALAMAN ABSENSI
+# =========================================================
+@absensi_siswa_bp.route(
+    '/<int:jurnal_id>/edit-jurnal',
+    methods=['POST']
+)
+@guru_wajib
+def edit_jurnal(jurnal_id):
+
+    guru_data, jurnal = ambil_jurnal_guru(jurnal_id)
+
+    if not guru_data:
+        flash('Data guru tidak ditemukan.', 'danger')
+        return redirect(url_for('jurnal_mengajar.halaman_jurnal'))
+
+    if not jurnal:
+        flash(
+            'Jurnal tidak ditemukan atau bukan milik Anda.',
+            'danger'
+        )
+        return redirect(url_for('jurnal_mengajar.halaman_jurnal'))
+
+    try:
+        # -------------------------------------------------
+        # 1. AMBIL DAN VALIDASI DATA JURNAL
+        # -------------------------------------------------
+        tanggal_raw = (request.form.get('tanggal') or '').strip()
+        jam_mulai_raw = (request.form.get('jam_mulai') or '').strip()
+        jam_selesai_raw = (request.form.get('jam_selesai') or '').strip()
+
+        materi = (request.form.get('materi') or '').strip()
+        kegiatan = (request.form.get('kegiatan') or '').strip()
+        metode = (request.form.get('metode') or '').strip()
+        catatan = (request.form.get('catatan') or '').strip()
+
+        if not all([
+            tanggal_raw,
+            jam_mulai_raw,
+            jam_selesai_raw,
+            materi,
+            kegiatan
+        ]):
+            raise ValueError(
+                'Tanggal, waktu, materi, dan kegiatan wajib diisi.'
+            )
+
+        tanggal_baru = date.fromisoformat(tanggal_raw)
+
+        # Validasi format waktu.
+        jam_mulai_obj = time.fromisoformat(jam_mulai_raw)
+        jam_selesai_obj = time.fromisoformat(jam_selesai_raw)
+
+        if jam_selesai_obj <= jam_mulai_obj:
+            raise ValueError(
+                'Jam selesai harus lebih besar daripada jam mulai.'
+            )
+
+        # Simpan sebagai STRING sesuai tipe kolom database.
+        jam_mulai_baru = jam_mulai_obj.strftime('%H:%M')
+        jam_selesai_baru = jam_selesai_obj.strftime('%H:%M')
+
+        # -------------------------------------------------
+        # 2. CEK JURNAL GANDA
+        # -------------------------------------------------
+        jurnal_ganda = JurnalMengajar.query.filter(
+            JurnalMengajar.jadwal_id == jurnal.jadwal_id,
+            JurnalMengajar.tanggal == tanggal_baru,
+            JurnalMengajar.id != jurnal.id
+        ).first()
+
+        if jurnal_ganda:
+            raise ValueError(
+                'Sudah ada jurnal lain pada jadwal dan tanggal tersebut.'
+            )
+
+        # -------------------------------------------------
+        # 3. AMBIL PENILAIAN LAMA
+        # -------------------------------------------------
+        penilaian = Penilaian.query.filter_by(
+            jurnal_id=jurnal.id
+        ).first()
+
+        ada_nilai_lama = penilaian_memiliki_nilai(penilaian)
+
+        pilihan_tugas = (
+            request.form.get('ada_tugas') or 'tidak'
+        ).strip().lower()
+
+        if pilihan_tugas not in {'ya', 'tidak'}:
+            raise ValueError('Pilihan penugasan tidak valid.')
+
+        # -------------------------------------------------
+        # 4. VALIDASI DATA TUGAS
+        # -------------------------------------------------
+        tugas_judul = (
+            request.form.get('tugas_judul') or ''
+        ).strip()
+
+        tugas_jenis = (
+            request.form.get('tugas_jenis') or 'tugas'
+        ).strip().lower()
+
+        tugas_bentuk = (
+            request.form.get('tugas_bentuk') or 'individu'
+        ).strip().lower()
+
+        tugas_deskripsi = (
+            request.form.get('tugas_deskripsi') or ''
+        ).strip()
+
+        if pilihan_tugas == 'ya':
+
+            if not tugas_judul:
+                raise ValueError('Judul tugas wajib diisi.')
+
+            if len(tugas_judul) > 150:
+                raise ValueError(
+                    'Judul tugas maksimal 150 karakter.'
+                )
+
+            if tugas_jenis not in {'tugas', 'kuis', 'praktik'}:
+                raise ValueError('Jenis tugas tidak valid.')
+
+            if tugas_bentuk not in {'individu', 'kelompok'}:
+                raise ValueError('Bentuk tugas tidak valid.')
+
+        # -------------------------------------------------
+        # 5. LINDUNGI TUGAS YANG SUDAH MEMILIKI NILAI
+        # -------------------------------------------------
+        if pilihan_tugas == 'tidak' and ada_nilai_lama:
+            raise ValueError(
+                'Tugas tidak dapat dihapus karena sudah memiliki '
+                'nilai siswa.'
+            )
+
+        # -------------------------------------------------
+        # 6. PERBARUI JURNAL
+        # -------------------------------------------------
+        jurnal.tanggal = tanggal_baru
+        jurnal.jam_mulai = jam_mulai_baru
+        jurnal.jam_selesai = jam_selesai_baru
+        jurnal.materi = materi
+        jurnal.kegiatan = kegiatan
+        jurnal.metode = metode or None
+        jurnal.catatan = catatan or None
+
+        # -------------------------------------------------
+        # 7. PERBARUI / TAMBAH / HAPUS PENILAIAN
+        # -------------------------------------------------
+        if pilihan_tugas == 'ya':
+
+            if penilaian:
+                # Update metadata saja.
+                # ID penilaian dan daftar nilai tetap dipertahankan.
+                penilaian.judul = tugas_judul
+                penilaian.jenis = tugas_jenis
+                penilaian.bentuk_tugas = tugas_bentuk
+                penilaian.deskripsi = tugas_deskripsi or None
+                penilaian.tanggal = tanggal_baru
+
+            else:
+                # Cari pengaturan mapel dan kelas untuk jurnal ini.
+                pengaturan = PengaturanMapelKelas.query.filter_by(
+                    guru_id=jurnal.guru_id,
+                    mata_pelajaran_id=jurnal.mata_pelajaran_id,
+                    kelas_id=jurnal.kelas_id,
+                    tahun_pelajaran=jurnal.tahun_pelajaran
+                ).first()
+
+                if not pengaturan:
+                    raise ValueError(
+                        'Pengaturan mata pelajaran untuk guru dan kelas '
+                        'ini tidak ditemukan. Tugas baru belum dapat dibuat.'
+                    )
+
+                penilaian_baru = Penilaian(
+                    jurnal_id=jurnal.id,
+                    pengaturan_mapel_kelas_id=pengaturan.id,
+                    guru_id=jurnal.guru_id,
+                    tahun_pelajaran=jurnal.tahun_pelajaran,
+                    jenis=tugas_jenis,
+                    judul=tugas_judul,
+                    deskripsi=tugas_deskripsi or None,
+                    tanggal=tanggal_baru,
+                    nilai_maksimal=100,
+                    bobot=0,
+                    status='aktif',
+                    bentuk_tugas=tugas_bentuk
+                )
+
+                db.session.add(penilaian_baru)
+
+        elif penilaian:
+            if ada_nilai_lama:
+                raise ValueError(
+                    'Tugas tidak dapat dihapus karena sudah memiliki '
+                    'nilai siswa.'
+                )
+
+            db.session.delete(penilaian)
+
+        # -------------------------------------------------
+        # 8. SIMPAN PERUBAHAN
+        # -------------------------------------------------
+        db.session.commit()
+
+        flash(
+            'Jurnal mengajar berhasil diperbarui. '
+            'Data absensi dan nilai siswa tetap dipertahankan.',
+            'success'
+        )
+
+    except (ValueError, InvalidOperation) as e:
+        db.session.rollback()
+        flash(str(e), 'warning')
+
+    except Exception:
+        db.session.rollback()
+
+        current_app.logger.exception(
+            'Gagal memperbarui jurnal ID %s',
+            jurnal_id
+        )
+
+        flash(
+            'Terjadi kesalahan saat memperbarui jurnal. '
+            'Silakan periksa log aplikasi.',
+            'danger'
+        )
+
+    return redirect(
+        url_for(
+            'absensi_siswa.halaman_absensi',
+            jurnal_id=jurnal_id
+        )
     )
 
 
@@ -182,7 +460,10 @@ def simpan_absensi(jurnal_id):
         return redirect(url_for('jurnal_mengajar.halaman_jurnal'))
 
     if not jurnal:
-        flash('Jurnal tidak ditemukan atau bukan milik Anda.', 'danger')
+        flash(
+            'Jurnal tidak ditemukan atau bukan milik Anda.',
+            'danger'
+        )
         return redirect(url_for('jurnal_mengajar.halaman_jurnal'))
 
     daftar_siswa = ambil_daftar_siswa(jurnal)
@@ -206,9 +487,7 @@ def simpan_absensi(jurnal_id):
 
         data_absensi = []
 
-        # =================================================
         # 1. VALIDASI SEMUA DATA SEBELUM DISIMPAN
-        # =================================================
         for siswa_id in siswa_valid:
 
             status = (
@@ -227,7 +506,6 @@ def simpan_absensi(jurnal_id):
             nilai_partisipasi = None
             catatan_partisipasi = None
 
-            # Partisipasi hanya dinilai untuk siswa hadir
             if status == 'hadir':
 
                 nilai_raw = (
@@ -267,9 +545,7 @@ def simpan_absensi(jurnal_id):
                 'catatan_partisipasi': catatan_partisipasi
             })
 
-        # =================================================
-        # 2. AMBIL DATA ABSENSI YANG SUDAH ADA
-        # =================================================
+        # 2. AMBIL ABSENSI YANG SUDAH ADA
         absensi_lama = AbsensiJurnalMengajar.query.filter_by(
             jurnal_id=jurnal.id
         ).all()
@@ -279,9 +555,7 @@ def simpan_absensi(jurnal_id):
             for item in absensi_lama
         }
 
-        # =================================================
-        # 3. SIMPAN / PERBARUI SATU KALI SAJA
-        # =================================================
+        # 3. SIMPAN / PERBARUI ABSENSI
         for item in data_absensi:
 
             absensi = absensi_map.get(item['siswa_id'])
@@ -295,18 +569,10 @@ def simpan_absensi(jurnal_id):
 
             absensi.status = item['status']
             absensi.keterangan = item['keterangan']
+            absensi.nilai_partisipasi = item['nilai_partisipasi']
+            absensi.catatan_partisipasi = item['catatan_partisipasi']
 
-            absensi.nilai_partisipasi = (
-                item['nilai_partisipasi']
-            )
-
-            absensi.catatan_partisipasi = (
-                item['catatan_partisipasi']
-            )
-
-        # =================================================
         # 4. SIMPAN TRANSAKSI
-        # =================================================
         db.session.commit()
 
         flash(
@@ -317,7 +583,6 @@ def simpan_absensi(jurnal_id):
 
     except ValueError as e:
         db.session.rollback()
-
         flash(str(e), 'warning')
 
     except Exception:

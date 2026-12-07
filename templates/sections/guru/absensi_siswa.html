@@ -8,12 +8,1292 @@
 <link rel="stylesheet"
       href="{{ url_for('static', filename='css/jabatan/guru/absensi_siswa.css') }}">
 
+<style data-spa-page-style>
+/* =========================================================
+   EDIT JOURNAL — TEACHING JOURNAL STUDIO
+   Menggunakan desain yang sama dengan modal tambah jurnal
+========================================================= */
+
+#editJurnalModal {
+    --studio-green: #08775b;
+    --studio-deep: #063d30;
+    --studio-dark: #082f27;
+    --studio-gold: #d7b56d;
+    --studio-text: #172b25;
+    --studio-muted: #82918b;
+    --studio-border: #e8eeea;
+    --studio-surface: #f7faf8;
+    z-index: 1090;
+}
+
+#editJurnalModal .modal-dialog {
+    width: min(760px, calc(100vw - 36px));
+    max-width: 760px;
+    margin: 16px auto;
+}
+
+#editJurnalModal .tjm-studio-modal {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    min-height: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow:
+        0 28px 90px rgba(3, 35, 26, .24),
+        0 5px 18px rgba(3, 35, 26, .08);
+    animation: tjmStudioEnter .35s cubic-bezier(.2,.8,.2,1);
+}
+
+#editJurnalModal .tjm-studio-header {
+    position: relative;
+    flex: 0 0 auto;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 22px 28px 17px;
+    color: #fff;
+    background:
+        radial-gradient(circle at 85% 15%, rgba(215,181,109,.19), transparent 27%),
+        linear-gradient(125deg, #052e25 0%, #075541 54%, #08775b 100%);
+}
+
+#editJurnalModal .tjm-studio-header-glow {
+    position: absolute;
+    z-index: -1;
+    top: -100px;
+    right: 45px;
+    width: 250px;
+    height: 250px;
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 28px rgba(255,255,255,.025),
+        0 0 0 58px rgba(255,255,255,.02);
+    animation: tjmStudioGlow 12s linear infinite;
+}
+
+#editJurnalModal .tjm-studio-header-grid {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    opacity: .12;
+    background-image:
+        linear-gradient(rgba(255,255,255,.15) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.15) 1px, transparent 1px);
+    background-size: 30px 30px;
+    mask-image: linear-gradient(90deg, transparent, #000);
+}
+
+#editJurnalModal .tjm-studio-header-top,
+#editJurnalModal .tjm-studio-brand,
+#editJurnalModal .tjm-studio-header-bottom,
+#editJurnalModal .tjm-studio-class-meta,
+#editJurnalModal .tjm-studio-time-heading,
+#editJurnalModal .tjm-studio-label-row,
+#editJurnalModal .tjm-studio-footer,
+#editJurnalModal .tjm-studio-footer-actions {
+    display: flex;
+    align-items: center;
+}
+
+#editJurnalModal .tjm-studio-header-top {
+    justify-content: space-between;
+}
+
+#editJurnalModal .tjm-studio-brand {
+    gap: 11px;
+}
+
+#editJurnalModal .tjm-studio-brand-icon {
+    display: grid;
+    width: 39px;
+    height: 39px;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 12px;
+    color: #f2d99e;
+    background: rgba(255,255,255,.11);
+    font-size: 16px;
+}
+
+#editJurnalModal .tjm-studio-brand > div:last-child {
+    display: grid;
+    gap: 3px;
+}
+
+#editJurnalModal .tjm-studio-brand span {
+    color: rgba(255,255,255,.58);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+}
+
+#editJurnalModal .tjm-studio-brand strong {
+    color: #fff;
+    font-size: 11px;
+    letter-spacing: 1.3px;
+}
+
+#editJurnalModal .tjm-studio-close {
+    display: grid;
+    width: 35px;
+    height: 35px;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,.19);
+    border-radius: 11px;
+    color: #fff;
+    background: rgba(255,255,255,.09);
+    transition: .2s ease;
+}
+
+#editJurnalModal .tjm-studio-close:hover {
+    transform: rotate(90deg);
+    background: rgba(255,255,255,.2);
+}
+
+#editJurnalModal .tjm-studio-heading {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+#editJurnalModal .tjm-studio-overline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #c9dfd4;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+}
+
+#editJurnalModal .tjm-studio-overline span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #e2c17d;
+    box-shadow: 0 0 0 4px rgba(226,193,125,.13);
+}
+
+#editJurnalModal .tjm-studio-heading h2 {
+    margin: 8px 0 5px;
+    color: #fff;
+    font-size: clamp(25px, 4vw, 32px);
+    font-weight: 800;
+    letter-spacing: -1.4px;
+}
+
+#editJurnalModal .tjm-studio-heading h2 em {
+    color: #e4c783;
+    font-style: normal;
+}
+
+#editJurnalModal .tjm-studio-heading p {
+    max-width: 440px;
+    margin: 0;
+    color: rgba(255,255,255,.68);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+#editJurnalModal .tjm-studio-header-symbol {
+    display: grid;
+    width: 76px;
+    height: 76px;
+    flex: 0 0 76px;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 24px;
+    color: rgba(238,211,153,.9);
+    background: rgba(255,255,255,.07);
+    font-size: 31px;
+    transform: rotate(7deg);
+}
+
+#editJurnalModal .tjm-studio-header-bottom {
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,.13);
+    color: rgba(255,255,255,.6);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .5px;
+}
+
+#editJurnalModal .tjm-studio-header-bottom i {
+    margin-right: 5px;
+    color: #e5c681;
+}
+
+/* FORM DAN BODY */
+#editJurnalModal #editJurnalForm {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#editJurnalModal .tjm-studio-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 23px 28px 20px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #cbdad2 transparent;
+}
+
+#editJurnalModal .tjm-studio-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+#editJurnalModal .tjm-studio-body::-webkit-scrollbar-thumb {
+    border-radius: 20px;
+    background: #cbdad2;
+}
+
+#editJurnalModal .tjm-studio-section + .tjm-studio-section {
+    margin-top: 25px;
+}
+
+#editJurnalModal .tjm-studio-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 13px;
+}
+
+#editJurnalModal .tjm-studio-section-number {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    place-items: center;
+    border: 1px solid #dcebe3;
+    border-radius: 11px;
+    color: #08775b;
+    background: #eff8f3;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+#editJurnalModal .tjm-studio-section-heading > div:last-child {
+    display: grid;
+    gap: 3px;
+}
+
+#editJurnalModal .tjm-studio-section-heading span {
+    color: #91a29a;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.25px;
+}
+
+#editJurnalModal .tjm-studio-section-heading h3 {
+    margin: 0;
+    color: #172b25;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -.3px;
+}
+
+/* INFORMASI KELAS */
+#editJurnalModal .tjm-studio-class-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    overflow: hidden;
+    padding: 16px;
+    border: 1px solid #e0ece5;
+    border-radius: 15px;
+    background: linear-gradient(110deg, #f1f9f4, #fbfdfb);
+}
+
+#editJurnalModal .tjm-studio-class-icon {
+    display: grid;
+    width: 47px;
+    height: 47px;
+    flex: 0 0 47px;
+    place-items: center;
+    border-radius: 14px;
+    color: #fff;
+    background: linear-gradient(145deg, #0a8966, #07543f);
+    box-shadow: 0 7px 15px rgba(8,119,91,.2);
+    font-size: 18px;
+}
+
+#editJurnalModal .tjm-studio-class-info {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+}
+
+#editJurnalModal .tjm-studio-class-info > span {
+    color: #8a9d93;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+#editJurnalModal .tjm-studio-class-info h3 {
+    margin: 3px 0 7px;
+    color: #123c2e;
+    font-size: 18px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+#editJurnalModal .tjm-studio-class-meta {
+    flex-wrap: wrap;
+    gap: 9px;
+    color: #71877b;
+    font-size: 10px;
+}
+
+#editJurnalModal .tjm-studio-class-meta i {
+    margin-right: 4px;
+    color: #08775b;
+}
+
+#editJurnalModal .tjm-studio-class-meta b {
+    font-weight: 700;
+}
+
+#editJurnalModal .tjm-studio-meta-divider {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #b6c5bc;
+}
+
+#editJurnalModal .tjm-studio-class-decoration {
+    position: absolute;
+    right: 15px;
+    bottom: -15px;
+    color: rgba(8,119,91,.07);
+    font-size: 76px;
+    transform: rotate(-15deg);
+}
+
+/* TANGGAL */
+#editJurnalModal .tjm-studio-date-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 15px;
+    border: 1px solid #e7ece9;
+    border-radius: 13px;
+    background: #fff;
+}
+
+#editJurnalModal .tjm-studio-date-icon {
+    display: grid;
+    width: 39px;
+    height: 39px;
+    flex: 0 0 39px;
+    place-items: center;
+    border-radius: 12px;
+    color: #9b7736;
+    background: #fbf5e9;
+    font-size: 16px;
+}
+
+#editJurnalModal .tjm-studio-date-info {
+    display: grid;
+    flex: 1;
+    gap: 3px;
+    min-width: 0;
+}
+
+#editJurnalModal .tjm-studio-date-info > span {
+    color: #9aa79f;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+#editJurnalModal .tjm-studio-date-input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 3px 0;
+    border: 0;
+    outline: 0;
+    color: #243c31;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+#editJurnalModal .tjm-studio-date-input:focus {
+    color: #08775b;
+}
+
+#editJurnalModal .tjm-studio-date-info small {
+    display: block;
+    color: #89978f;
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+#editJurnalModal .tjm-studio-date-info small i {
+    color: #b28a42;
+}
+
+#editJurnalModal .tjm-studio-locked {
+    padding: 6px 9px;
+    border: 1px solid #dcece2;
+    border-radius: 7px;
+    color: #08775b;
+    background: #eff8f2;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .4px;
+    white-space: nowrap;
+}
+
+/* WAKTU */
+#editJurnalModal .tjm-studio-time-panel {
+    margin-top: 12px;
+    padding: 17px;
+    border: 1px solid #e5ece7;
+    border-radius: 15px;
+    background: #f8fbf9;
+}
+
+#editJurnalModal .tjm-studio-time-heading {
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+#editJurnalModal .tjm-studio-time-heading > div:first-child {
+    display: grid;
+    gap: 4px;
+}
+
+#editJurnalModal .tjm-studio-mini-label {
+    color: #93a49a;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+#editJurnalModal .tjm-studio-time-heading > div:first-child strong {
+    color: #274336;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+#editJurnalModal .tjm-studio-duration {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border: 1px solid #dcece2;
+    border-radius: 9px;
+    color: #08775b;
+    background: #eff8f2;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+#editJurnalModal .tjm-studio-duration strong {
+    font-size: 10px;
+}
+
+#editJurnalModal .tjm-studio-time-fields {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) 30px minmax(0,1fr);
+    align-items: center;
+    gap: 9px;
+}
+
+#editJurnalModal .tjm-studio-time-field {
+    min-width: 0;
+}
+
+#editJurnalModal .tjm-studio-time-field label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 7px;
+    color: #74877c;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .9px;
+}
+
+#editJurnalModal .tjm-studio-time-field label i {
+    color: #0b8966;
+}
+
+#editJurnalModal .tjm-studio-time-input-wrap {
+    overflow: hidden;
+    border: 1px solid #dce7df;
+    border-radius: 11px;
+    background: #fff;
+    transition: .2s ease;
+}
+
+#editJurnalModal .tjm-studio-time-input-wrap:focus-within {
+    border-color: #0a9470;
+    box-shadow: 0 0 0 3px rgba(8,119,91,.1);
+}
+
+#editJurnalModal .tjm-studio-time-input-wrap input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 47px;
+    padding: 8px 11px;
+    border: 0;
+    outline: 0;
+    color: #124532;
+    background: transparent;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+
+#editJurnalModal .tjm-studio-time-field > small {
+    display: block;
+    margin-top: 6px;
+    color: #9aa79f;
+    font-size: 9px;
+}
+
+#editJurnalModal .tjm-studio-time-connector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 22px;
+    color: #a2b3a9;
+    font-size: 10px;
+}
+
+#editJurnalModal .tjm-studio-break-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 15px;
+    padding: 11px 12px;
+    border: 1px solid #f0e7d2;
+    border-radius: 11px;
+    background: #fffaf0;
+}
+
+#editJurnalModal .tjm-studio-break-icon {
+    display: grid;
+    width: 25px;
+    height: 25px;
+    flex: 0 0 25px;
+    place-items: center;
+    border-radius: 8px;
+    color: #a27b35;
+    background: #f5e9ce;
+    font-size: 11px;
+}
+
+#editJurnalModal .tjm-studio-break-note p {
+    margin: 0;
+    color: #8d7b58;
+    font-size: 10px;
+    line-height: 1.65;
+}
+
+#editJurnalModal .tjm-studio-break-note strong {
+    display: block;
+    margin-bottom: 2px;
+    color: #80632e;
+    font-size: 10px;
+}
+
+#editJurnalModal .tjm-studio-time-error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid #f5d0d0;
+    border-radius: 9px;
+    color: #b42318;
+    background: #fff4f3;
+    font-size: 10px;
+}
+
+#editJurnalModal .tjm-studio-time-error[hidden] {
+    display: none !important;
+}
+
+/* FIELD */
+#editJurnalModal .tjm-studio-field {
+    margin-bottom: 17px;
+}
+
+#editJurnalModal .tjm-studio-field-last {
+    margin-bottom: 0;
+}
+
+#editJurnalModal .tjm-studio-label-row {
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 7px;
+}
+
+#editJurnalModal .tjm-studio-label-row label {
+    margin: 0;
+    color: #30463b;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+#editJurnalModal .tjm-studio-label-row > span {
+    color: #a1ada5;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .6px;
+}
+
+#editJurnalModal .tjm-studio-required {
+    color: #d74b45;
+}
+
+#editJurnalModal .tjm-studio-field textarea,
+#editJurnalModal .tjm-studio-input-icon input,
+#editJurnalModal .tjm-studio-input-icon select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    border: 1px solid #e1e9e3;
+    border-radius: 11px;
+    outline: 0;
+    color: #243c31;
+    background: #fff;
+    font-family: inherit;
+    font-size: 11px;
+    line-height: 1.7;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+#editJurnalModal .tjm-studio-field textarea {
+    min-height: 85px;
+    padding: 12px 13px;
+    resize: vertical;
+}
+
+#editJurnalModal .tjm-studio-field textarea::placeholder,
+#editJurnalModal .tjm-studio-input-icon input::placeholder {
+    color: #b0bbb4;
+}
+
+#editJurnalModal .tjm-studio-field textarea:focus,
+#editJurnalModal .tjm-studio-input-icon input:focus,
+#editJurnalModal .tjm-studio-input-icon select:focus {
+    border-color: #0a9470;
+    box-shadow: 0 0 0 3px rgba(8,119,91,.08);
+}
+
+#editJurnalModal .tjm-studio-input-icon {
+    position: relative;
+}
+
+#editJurnalModal .tjm-studio-input-icon > i {
+    position: absolute;
+    top: 50%;
+    left: 13px;
+    color: #0a8966;
+    font-size: 12px;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+#editJurnalModal .tjm-studio-input-icon input,
+#editJurnalModal .tjm-studio-input-icon select {
+    height: 44px;
+    padding: 9px 12px 9px 37px;
+}
+
+#editJurnalModal .tjm-studio-field-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 6px;
+    color: #9aa79f;
+    font-size: 9px;
+}
+
+#editJurnalModal .tjm-studio-field-foot b {
+    color: #698276;
+}
+
+#editJurnalModal .tjm-studio-privacy-note {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 22px;
+    padding: 12px;
+    border: 1px solid #e6eee8;
+    border-radius: 10px;
+    color: #819188;
+    background: #f8fbf9;
+    font-size: 9px;
+    line-height: 1.6;
+}
+
+#editJurnalModal .tjm-studio-privacy-note i {
+    color: #0a8966;
+    font-size: 13px;
+}
+
+/* TUGAS */
+#editJurnalModal .tjm-task-section {
+    padding-top: 5px;
+}
+
+#editJurnalModal .tjm-task-intro {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 16px;
+    margin-bottom: 15px;
+    border: 1px solid #dceee4;
+    border-radius: 14px;
+    background: linear-gradient(125deg, #f1faf5, #f8fbf9);
+}
+
+#editJurnalModal .tjm-task-intro-icon {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    place-items: center;
+    border-radius: 12px;
+    color: #08775b;
+    background: #dff3e8;
+    font-size: 17px;
+}
+
+#editJurnalModal .tjm-task-intro strong {
+    display: block;
+    margin: 1px 0 5px;
+    color: #234536;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+#editJurnalModal .tjm-task-intro p {
+    margin: 0;
+    color: #718278;
+    font-size: 10px;
+    line-height: 1.65;
+}
+
+#editJurnalModal .tjm-task-choice {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+}
+
+#editJurnalModal .tjm-task-option {
+    position: relative;
+    display: block;
+    margin: 0;
+    cursor: pointer;
+}
+
+#editJurnalModal .tjm-task-option input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+#editJurnalModal .tjm-task-option-content {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 76px;
+    padding: 13px;
+    border: 1px solid #e5ece7;
+    border-radius: 13px;
+    background: #fff;
+    transition: .2s ease;
+}
+
+#editJurnalModal .tjm-task-option:hover .tjm-task-option-content {
+    border-color: #a9d5bf;
+    background: #f9fcfa;
+    transform: translateY(-1px);
+}
+
+#editJurnalModal .tjm-task-option-icon {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    place-items: center;
+    border-radius: 11px;
+    color: #819087;
+    background: #f0f4f1;
+    font-size: 15px;
+    transition: .2s ease;
+}
+
+#editJurnalModal .tjm-task-option-content strong {
+    display: block;
+    color: #34483d;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+#editJurnalModal .tjm-task-option-content small {
+    display: block;
+    margin-top: 4px;
+    color: #89968e;
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+#editJurnalModal .tjm-task-option input:checked + .tjm-task-option-content {
+    border-color: #15936d;
+    background: linear-gradient(135deg, #f0faf4, #f8fcf9);
+    box-shadow: 0 0 0 2px rgba(21,147,109,.08);
+}
+
+#editJurnalModal .tjm-task-option input:checked + .tjm-task-option-content .tjm-task-option-icon {
+    color: #08775b;
+    background: #d9f1e4;
+}
+
+#editJurnalModal .tjm-task-option input:checked + .tjm-task-option-content strong {
+    color: #08775b;
+}
+
+#editJurnalModal .tjm-task-option input:focus-visible + .tjm-task-option-content {
+    outline: 3px solid rgba(8,119,91,.18);
+    outline-offset: 3px;
+}
+
+#editJurnalModal .tjm-task-option input:disabled + .tjm-task-option-content {
+    cursor: not-allowed;
+    opacity: .55;
+}
+
+#editJurnalModal .tjm-task-fields {
+    margin-top: 15px;
+    padding: 17px;
+    border: 1px solid #dcebe2;
+    border-radius: 15px;
+    background: #fbfdfb;
+    animation: tjmTaskReveal .25s ease both;
+}
+
+#editJurnalModal .tjm-task-fields[hidden] {
+    display: none !important;
+}
+
+#editJurnalModal .tjm-task-fields-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 17px;
+    color: #08775b;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 1.1px;
+}
+
+#editJurnalModal .tjm-task-fields-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #13a477;
+    box-shadow: 0 0 0 4px rgba(19,164,119,.10);
+}
+
+#editJurnalModal .tjm-task-fields .tjm-studio-field + .tjm-studio-field {
+    margin-top: 15px;
+}
+
+#editJurnalModal .tjm-task-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 14px;
+    padding: 11px 12px;
+    border: 1px solid #e7eee9;
+    border-radius: 10px;
+    color: #718278;
+    background: #f4f8f5;
+    font-size: 9px;
+    line-height: 1.65;
+}
+
+#editJurnalModal .tjm-task-note i {
+    margin-top: 2px;
+    color: #0b9670;
+    font-size: 12px;
+}
+
+/* PERINGATAN NILAI */
+#editJurnalModal .tjm-edit-task-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    margin-bottom: 15px;
+    border: 1px solid #f0dfb8;
+    border-radius: 11px;
+    color: #866a32;
+    background: #fffaf0;
+    font-size: 10px;
+    line-height: 1.65;
+}
+
+#editJurnalModal .tjm-edit-task-warning > i {
+    margin-top: 2px;
+    color: #b58a3c;
+}
+
+/* FOOTER */
+#editJurnalModal .tjm-studio-footer {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 25px;
+    border-top: 1px solid #e9efeb;
+    background: rgba(255,255,255,.98);
+    box-shadow: 0 -5px 18px rgba(20,50,35,.025);
+}
+
+#editJurnalModal .tjm-studio-footer-hint {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #87958d;
+    font-size: 9px;
+}
+
+#editJurnalModal .tjm-studio-footer-hint i {
+    color: #0a9470;
+}
+
+#editJurnalModal .tjm-studio-footer-actions {
+    gap: 9px;
+}
+
+#editJurnalModal .tjm-studio-cancel,
+#editJurnalModal .tjm-studio-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 42px;
+    padding: 0 17px;
+    border-radius: 11px;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 800;
+    transition: .2s ease;
+}
+
+#editJurnalModal .tjm-studio-cancel {
+    border: 1px solid #e3eae5;
+    color: #68786f;
+    background: #fff;
+}
+
+#editJurnalModal .tjm-studio-cancel:hover {
+    border-color: #cbd9d0;
+    background: #f7faf8;
+}
+
+#editJurnalModal .tjm-studio-submit {
+    border: 1px solid #08775b;
+    color: #fff;
+    background: linear-gradient(120deg, #08775b, #07513d);
+    box-shadow: 0 5px 13px rgba(8,119,91,.19);
+}
+
+#editJurnalModal .tjm-studio-submit:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(8,119,91,.25);
+}
+
+#editJurnalModal .tjm-studio-submit:disabled {
+    cursor: wait;
+    opacity: .72;
+}
+
+#editJurnalModal .tjm-studio-submit-icon {
+    display: grid;
+    width: 24px;
+    height: 24px;
+    place-items: center;
+    border-radius: 7px;
+    color: #fff;
+    background: rgba(255,255,255,.15);
+}
+
+#editJurnalModal .tjm-studio-submit-arrow {
+    margin-left: 3px;
+    font-size: 9px;
+}
+
+/* ANIMASI */
+@keyframes tjmStudioEnter {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes tjmStudioGlow {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes tjmTaskReveal {
+    from {
+        opacity: 0;
+        transform: translateY(7px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* RESPONSIVE */
+@media (max-height: 760px) {
+    #editJurnalModal .modal-dialog {
+        margin-top: 10px;
+        margin-bottom: 10px;
+    }
+
+    #editJurnalModal .tjm-studio-modal {
+        max-height: calc(100vh - 20px);
+        max-height: calc(100dvh - 20px);
+    }
+
+    #editJurnalModal .tjm-studio-header {
+        padding-top: 15px;
+        padding-bottom: 12px;
+    }
+
+    #editJurnalModal .tjm-studio-heading {
+        margin-top: 12px;
+    }
+
+    #editJurnalModal .tjm-studio-heading h2 {
+        margin-top: 5px;
+        font-size: 27px;
+    }
+
+    #editJurnalModal .tjm-studio-header-symbol {
+        width: 60px;
+        height: 60px;
+        flex-basis: 60px;
+        font-size: 25px;
+    }
+
+    #editJurnalModal .tjm-studio-header-bottom {
+        margin-top: 11px;
+        padding-top: 9px;
+    }
+
+    #editJurnalModal .tjm-studio-body {
+        padding-top: 17px;
+        padding-bottom: 15px;
+    }
+
+    #editJurnalModal .tjm-studio-section + .tjm-studio-section {
+        margin-top: 19px;
+    }
+
+    #editJurnalModal .tjm-studio-field textarea {
+        min-height: 68px;
+    }
+
+    #editJurnalModal .tjm-studio-footer {
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+}
+
+@media (max-width: 600px) {
+    #editJurnalModal .modal-dialog {
+        width: calc(100vw - 18px);
+        max-width: none;
+        margin: 9px auto;
+    }
+
+    #editJurnalModal .tjm-studio-modal {
+        max-height: calc(100vh - 18px);
+        max-height: calc(100dvh - 18px);
+        border-radius: 17px;
+    }
+
+    #editJurnalModal .tjm-studio-header {
+        padding: 16px 17px 13px;
+    }
+
+    #editJurnalModal .tjm-studio-heading {
+        margin-top: 15px;
+    }
+
+    #editJurnalModal .tjm-studio-heading h2 {
+        font-size: 25px;
+    }
+
+    #editJurnalModal .tjm-studio-heading p {
+        max-width: 280px;
+        font-size: 10px;
+    }
+
+    #editJurnalModal .tjm-studio-header-symbol {
+        width: 48px;
+        height: 48px;
+        flex-basis: 48px;
+        border-radius: 15px;
+        font-size: 20px;
+    }
+
+    #editJurnalModal .tjm-studio-header-bottom {
+        font-size: 8px;
+    }
+
+    #editJurnalModal .tjm-studio-body {
+        padding: 17px 16px;
+    }
+
+    #editJurnalModal .tjm-studio-time-panel {
+        padding: 13px;
+    }
+
+    #editJurnalModal .tjm-studio-time-fields {
+        grid-template-columns: minmax(0,1fr) 20px minmax(0,1fr);
+        gap: 5px;
+    }
+
+    #editJurnalModal .tjm-studio-time-input-wrap input {
+        height: 43px;
+        padding: 7px;
+        font-size: 17px;
+    }
+
+    #editJurnalModal .tjm-studio-date-info small {
+        font-size: 8px;
+    }
+
+    #editJurnalModal .tjm-studio-locked {
+        padding: 5px 6px;
+        font-size: 7px;
+    }
+
+    #editJurnalModal .tjm-studio-footer {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px 16px;
+    }
+
+    #editJurnalModal .tjm-studio-footer-hint {
+        font-size: 8px;
+    }
+
+    #editJurnalModal .tjm-studio-footer-actions {
+        display: grid;
+        grid-template-columns: .8fr 1.5fr;
+    }
+
+    #editJurnalModal .tjm-studio-cancel,
+    #editJurnalModal .tjm-studio-submit {
+        min-height: 42px;
+        padding: 0 10px;
+    }
+
+    #editJurnalModal .tjm-task-intro {
+        gap: 10px;
+        padding: 13px;
+    }
+
+    #editJurnalModal .tjm-task-intro-icon {
+        width: 36px;
+        height: 36px;
+        flex-basis: 36px;
+        font-size: 14px;
+    }
+
+    #editJurnalModal .tjm-task-intro strong {
+        font-size: 10px;
+    }
+
+    #editJurnalModal .tjm-task-intro p {
+        font-size: 9px;
+    }
+
+    #editJurnalModal .tjm-task-choice {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    #editJurnalModal .tjm-task-option-content {
+        min-height: 65px;
+        padding: 10px 12px;
+    }
+
+    #editJurnalModal .tjm-task-fields {
+        padding: 13px;
+    }
+}
+
+@media (max-width: 380px) {
+    #editJurnalModal .tjm-studio-header-symbol {
+        display: none;
+    }
+
+    #editJurnalModal .tjm-studio-locked {
+        font-size: 0;
+    }
+
+    #editJurnalModal .tjm-studio-locked i {
+        font-size: 11px;
+    }
+
+    #editJurnalModal .tjm-studio-class-meta {
+        gap: 6px;
+    }
+}
+</style>
+
+
 <div class="as-page"
      id="absensiSiswaPage"
      data-total="{{ total_siswa }}"
      data-jurnal-id="{{ jurnal.id }}">
 
-    <!-- Dekorasi background -->
     <div class="as-orb as-orb-one"></div>
     <div class="as-orb as-orb-two"></div>
 
@@ -39,9 +1319,7 @@
                         <span class="as-eyebrow-dot"></span>
                         CLASSROOM ATTENDANCE
                     </div>
-
                     <h1>Absensi Siswa</h1>
-
                     <p>
                         Catat dan kelola kehadiran siswa dalam kegiatan
                         pembelajaran secara praktis.
@@ -57,21 +1335,33 @@
             <span>TEACHING<br>MANAGEMENT</span>
         </div>
     </section>
-
+    
     <!-- INFORMASI JURNAL -->
     <section class="as-session-card">
+
         <div class="as-session-top">
             <div class="as-session-label">
                 <span class="as-live-dot"></span>
-                SESI PEMBELAJARAN
+                INFORMASI PEMBELAJARAN
             </div>
 
-            <span class="as-session-id">
-                JURNAL #{{ jurnal.id }}
-            </span>
+            <div class="as-session-top-right">
+                <span class="as-session-id">
+                    JURNAL #{{ jurnal.id }}
+                </span>
+
+                <button type="button"
+                        class="btn-edit-jurnal"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editJurnalModal">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    Edit Jurnal
+                </button>
+            </div>
         </div>
 
         <div class="as-session-content">
+
             <div class="as-session-subject">
                 <span class="as-info-icon">
                     <i class="fa-solid fa-book"></i>
@@ -113,17 +1403,23 @@
                     <i class="fa-regular fa-clock"></i>
                 </span>
                 <div>
-                    <small>WAKTU</small>
+                    <small>WAKTU PEMBELAJARAN</small>
                     <strong>{{ jurnal.jam_mulai }} – {{ jurnal.jam_selesai }}</strong>
                 </div>
             </div>
+
         </div>
 
         <div class="as-session-material">
-            <span><i class="fa-solid fa-bookmark"></i> Materi pembelajaran</span>
-            <p>{{ jurnal.materi }}</p>
+            <span>
+                <i class="fa-solid fa-bookmark"></i>
+                MATERI PEMBELAJARAN
+            </span>
+            <p>{{ jurnal.materi or '-' }}</p>
         </div>
+
     </section>
+
 
     <!-- STATISTIK -->
     <section class="as-stat-grid">
@@ -185,13 +1481,16 @@
 
     </section>
 
+
     <!-- FORM ABSENSI -->
     <form id="asAttendanceForm"
           action="{{ url_for('absensi_siswa.simpan_absensi', jurnal_id=jurnal.id) }}"
           method="POST">
 
         {% if csrf_token is defined %}
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
         {% endif %}
 
         <section class="as-workspace">
@@ -214,7 +1513,6 @@
 
             <!-- TOOLBAR -->
             <div class="as-toolbar">
-
                 <div class="as-search">
                     <i class="fa-solid fa-magnifying-glass"></i>
                     <input type="search"
@@ -225,7 +1523,6 @@
                 </div>
 
                 <div class="as-toolbar-actions">
-
                     <div class="as-filter">
                         <i class="fa-solid fa-filter"></i>
                         <select id="asFilter">
@@ -243,7 +1540,6 @@
                         <i class="fa-solid fa-check-double"></i>
                         Semua Hadir
                     </button>
-
                 </div>
             </div>
 
@@ -271,22 +1567,22 @@
                     </thead>
 
                     <tbody id="asStudentList">
-
                         {% for siswa in daftar_siswa %}
                         <tr class="as-student-row"
                             data-name="{{ siswa.nama|lower }}"
                             data-nis="{{ siswa.nis|lower }}"
-                            data-status="{{ siswa.status_absensi }}">
+                            data-status="{{ siswa.status_absensi or 'belum' }}">
 
-                            <td class="as-number">
-                                {{ loop.index }}
-                            </td>
+                            <td class="as-number">{{ loop.index }}</td>
 
                             <td>
                                 <div class="as-student-identity">
                                     <div class="as-avatar
-                                        {% if siswa.jenis_kelamin == 'Laki-laki' %}as-avatar-male
-                                        {% else %}as-avatar-female{% endif %}">
+                                        {% if siswa.jenis_kelamin == 'Laki-laki' %}
+                                            as-avatar-male
+                                        {% else %}
+                                            as-avatar-female
+                                        {% endif %}">
                                         {{ siswa.nama[:1]|upper }}
                                     </div>
 
@@ -311,8 +1607,7 @@
 
                             <td>
                                 <div class="as-status-select-wrap">
-                                    <span class="as-status-indicator
-                                        status-{{ siswa.status_absensi }}"></span>
+                                    <span class="as-status-indicator status-{{ siswa.status_absensi or 'belum' }}"></span>
 
                                     <select class="as-status-select"
                                             name="status_{{ siswa.id }}"
@@ -322,8 +1617,8 @@
                                             required>
 
                                         <option value=""
-                                            disabled
-                                            {% if not siswa.status_absensi %}selected{% endif %}>
+                                                disabled
+                                                {% if not siswa.status_absensi %}selected{% endif %}>
                                             Pilih Status
                                         </option>
 
@@ -346,49 +1641,43 @@
                                             {% if siswa.status_absensi == 'alpha' %}selected{% endif %}>
                                             Alpa
                                         </option>
-
                                     </select>
                                 </div>
                             </td>
 
-                            <!-- KETERANGAN ABSENSI -->
                             <td>
                                 <input type="text"
-                                    class="as-note-input"
-                                    name="keterangan_{{ siswa.id }}"
-                                    value="{{ siswa.keterangan }}"
-                                    placeholder="Keterangan absensi..."
-                                    maxlength="255">
+                                       class="as-note-input"
+                                       name="keterangan_{{ siswa.id }}"
+                                       value="{{ siswa.keterangan or '' }}"
+                                       placeholder="Keterangan absensi..."
+                                       maxlength="255">
                             </td>
 
-                            <!-- NILAI PARTISIPASI -->
                             <td>
                                 <div class="as-participation-wrap">
                                     <input type="number"
-                                        class="as-participation-input"
-                                        name="partisipasi_{{ siswa.id }}"
-                                        value="{{ siswa.nilai_partisipasi if siswa.nilai_partisipasi is not none else '' }}"
-                                        min="0"
-                                        max="100"
-                                        step="0.01"
-                                        placeholder="0–100"
-                                        {% if siswa.status_absensi != 'hadir' %}disabled{% endif %}>
-
+                                           class="as-participation-input"
+                                           name="partisipasi_{{ siswa.id }}"
+                                           value="{{ siswa.nilai_partisipasi if siswa.nilai_partisipasi is not none else '' }}"
+                                           min="0"
+                                           max="100"
+                                           step="0.01"
+                                           placeholder="0–100"
+                                           {% if siswa.status_absensi != 'hadir' %}disabled{% endif %}>
                                     <span class="as-participation-suffix">/ 100</span>
                                 </div>
                             </td>
 
-                            <!-- CATATAN PARTISIPASI -->
                             <td>
                                 <input type="text"
-                                    class="as-participation-note"
-                                    name="catatan_partisipasi_{{ siswa.id }}"
-                                    value="{{ siswa.catatan_partisipasi or '' }}"
-                                    placeholder="Catatan keaktifan..."
-                                    maxlength="500"
-                                    {% if siswa.status_absensi != 'hadir' %}disabled{% endif %}>
+                                       class="as-participation-note"
+                                       name="catatan_partisipasi_{{ siswa.id }}"
+                                       value="{{ siswa.catatan_partisipasi or '' }}"
+                                       placeholder="Catatan keaktifan..."
+                                       maxlength="500"
+                                       {% if siswa.status_absensi != 'hadir' %}disabled{% endif %}>
                             </td>
-
                         </tr>
 
                         {% else %}
@@ -407,7 +1696,6 @@
                             </td>
                         </tr>
                         {% endfor %}
-
                     </tbody>
                 </table>
 
@@ -447,7 +1735,6 @@
                     </button>
                 </div>
             </div>
-
         </section>
     </form>
 
@@ -458,8 +1745,571 @@
 
 </div>
 
+<!-- =====================================================
+     TEACHING JOURNAL STUDIO — EDIT JURNAL
+===================================================== -->
+<div class="modal fade tjm-studio-overlay"
+     id="editJurnalModal"
+     tabindex="-1"
+     aria-labelledby="editJurnalModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered tjm-studio-dialog">
+        <div class="modal-content tjm-studio-modal">
+
+            <!-- HEADER -->
+            <header class="tjm-studio-header">
+                <div class="tjm-studio-header-glow"></div>
+                <div class="tjm-studio-header-grid"></div>
+
+                <div class="tjm-studio-header-top">
+                    <div class="tjm-studio-brand">
+                        <div class="tjm-studio-brand-icon">
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                        <div>
+                            <span>ACADEMIC WORKSPACE</span>
+                            <strong>TEACHING JOURNAL</strong>
+                        </div>
+                    </div>
+
+                    <button type="button"
+                            class="tjm-studio-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Tutup">
+                        <i class="fas fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="tjm-studio-heading">
+                    <div>
+                        <div class="tjm-studio-overline">
+                            <span></span>
+                            EDIT CLASSROOM DOCUMENTATION
+                        </div>
+
+                        <h2 id="editJurnalModalLabel">
+                            Edit Jurnal <em>Mengajar.</em>
+                        </h2>
+
+                        <p>
+                            Perbarui dokumentasi pembelajaran dan penugasan
+                            tanpa mengubah catatan kehadiran siswa.
+                        </p>
+                    </div>
+
+                    <div class="tjm-studio-header-symbol">
+                        <i class="fas fa-pen-to-square"></i>
+                    </div>
+                </div>
+
+                <div class="tjm-studio-header-bottom">
+                    <span>
+                        <i class="fas fa-shield-halved"></i>
+                        Dokumen akademik guru
+                    </span>
+
+                    <span>
+                        <i class="fas fa-circle"></i>
+                        JURNAL #{{ jurnal.id }}
+                    </span>
+                </div>
+            </header>
+
+            <form method="POST"
+                  action="{{ url_for('absensi_siswa.edit_jurnal', jurnal_id=jurnal.id) }}"
+                  id="editJurnalForm">
+
+                <div class="tjm-studio-body">
+
+                    {% if csrf_token is defined %}
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+                    {% endif %}
+
+                    <!-- 01 IDENTITAS -->
+                    <section class="tjm-studio-section">
+                        <div class="tjm-studio-section-heading">
+                            <div class="tjm-studio-section-number">01</div>
+                            <div>
+                                <span>CLASS INFORMATION</span>
+                                <h3>Informasi pembelajaran</h3>
+                            </div>
+                        </div>
+
+                        <div class="tjm-studio-class-card">
+                            <div class="tjm-studio-class-icon">
+                                <i class="fas fa-book-bookmark"></i>
+                            </div>
+
+                            <div class="tjm-studio-class-info">
+                                <span>MATA PELAJARAN</span>
+                                <h3>
+                                    {{ mapel.nama_pelajaran if mapel else '-' }}
+                                </h3>
+
+                                <div class="tjm-studio-class-meta">
+                                    <span>
+                                        <i class="fas fa-users"></i>
+                                        <b>{{ kelas.nama_kelas if kelas else '-' }}</b>
+                                    </span>
+
+                                    <span class="tjm-studio-meta-divider"></span>
+
+                                    <span>
+                                        <i class="fas fa-calendar-day"></i>
+                                        <b>{{ jurnal.tanggal.strftime('%d-%m-%Y') }}</b>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="tjm-studio-class-decoration">
+                                <i class="fas fa-shapes"></i>
+                            </div>
+                        </div>
+
+                        <div class="tjm-studio-privacy-note">
+                            <i class="fas fa-lock"></i>
+                            <span>
+                                Mata pelajaran dan kelas mengikuti jurnal
+                                yang sudah tersimpan. Identitas ini tidak
+                                dapat diubah dari halaman edit.
+                            </span>
+                        </div>
+                    </section>
+
+                    <!-- 02 WAKTU -->
+                    <section class="tjm-studio-section">
+                        <div class="tjm-studio-section-heading">
+                            <div class="tjm-studio-section-number">02</div>
+                            <div>
+                                <span>SESSION SETTINGS</span>
+                                <h3>Waktu pembelajaran</h3>
+                            </div>
+                        </div>
+
+                        <div class="tjm-studio-date-card">
+                            <div class="tjm-studio-date-icon">
+                                <i class="far fa-calendar-check"></i>
+                            </div>
+
+                            <div class="tjm-studio-date-info">
+                                <span>TANGGAL JURNAL</span>
+
+                                <input type="date"
+                                       id="editJournalTanggal"
+                                       name="tanggal"
+                                       class="tjm-studio-date-input"
+                                       value="{{ jurnal.tanggal.strftime('%Y-%m-%d') }}"
+                                       required>
+
+                                <small>
+                                    <i class="fas fa-calendar-pen"></i>
+                                    Tanggal jurnal dapat diperbarui.
+                                </small>
+                            </div>
+
+                            <div class="tjm-studio-locked tjm-studio-date-badge">
+                                <i class="fas fa-pen"></i>
+                                EDITABLE
+                            </div>
+                        </div>
+
+                        <div class="tjm-studio-time-panel">
+                            <div class="tjm-studio-time-heading">
+                                <div>
+                                    <span class="tjm-studio-mini-label">
+                                        DURASI SESI
+                                    </span>
+                                    <strong>Atur rentang waktu mengajar</strong>
+                                </div>
+
+                                <div class="tjm-studio-duration">
+                                    <i class="far fa-clock"></i>
+                                    <strong id="editJournalDuration">-</strong>
+                                </div>
+                            </div>
+
+                            <div class="tjm-studio-time-fields">
+                                <div class="tjm-studio-time-field">
+                                    <label for="editJournalJamMulai">
+                                        <span>JAM MULAI</span>
+                                        <i class="fas fa-play"></i>
+                                    </label>
+
+                                    <div class="tjm-studio-time-input-wrap">
+                                        <input type="time"
+                                               id="editJournalJamMulai"
+                                               name="jam_mulai"
+                                               value="{{ (jurnal.jam_mulai|string)[:5] }}"
+                                               required>
+                                    </div>
+
+                                    <small>Waktu awal pembelajaran</small>
+                                </div>
+
+                                <div class="tjm-studio-time-connector">
+                                    <i class="fas fa-arrow-right"></i>
+                                </div>
+
+                                <div class="tjm-studio-time-field">
+                                    <label for="editJournalJamSelesai">
+                                        <span>JAM SELESAI</span>
+                                        <i class="fas fa-flag-checkered"></i>
+                                    </label>
+
+                                    <div class="tjm-studio-time-input-wrap">
+                                        <input type="time"
+                                               id="editJournalJamSelesai"
+                                               name="jam_selesai"
+                                               value="{{ (jurnal.jam_selesai|string)[:5] }}"
+                                               required>
+                                    </div>
+
+                                    <small>Waktu akhir pembelajaran</small>
+                                </div>
+                            </div>
+
+                            <div class="tjm-studio-break-note">
+                                <div class="tjm-studio-break-icon">
+                                    <i class="fas fa-lightbulb"></i>
+                                </div>
+
+                                <p>
+                                    <strong>Jadwal berlanjut setelah istirahat?</strong>
+                                    Anda dapat memperpanjang jam selesai untuk
+                                    mencatat satu rangkaian pembelajaran dalam satu jurnal.
+                                </p>
+                            </div>
+
+                            <div class="tjm-studio-time-error"
+                                 id="editJournalTimeError"
+                                 role="alert"
+                                 hidden>
+                                <i class="fas fa-circle-exclamation"></i>
+                                <span>
+                                    Jam selesai harus lebih besar dari jam mulai.
+                                </span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 03 DOKUMENTASI -->
+                    <section class="tjm-studio-section">
+                        <div class="tjm-studio-section-heading">
+                            <div class="tjm-studio-section-number">03</div>
+                            <div>
+                                <span>LEARNING CONTENT</span>
+                                <h3>Dokumentasi pembelajaran</h3>
+                            </div>
+                        </div>
+
+                        <div class="tjm-studio-field">
+                            <div class="tjm-studio-label-row">
+                                <label for="editJournalMateri">
+                                    Materi pembelajaran
+                                    <span class="tjm-studio-required">*</span>
+                                </label>
+                                <span>WAJIB DIISI</span>
+                            </div>
+
+                            <textarea id="editJournalMateri"
+                                      name="materi"
+                                      rows="3"
+                                      maxlength="5000"
+                                      placeholder="Tuliskan pokok materi, kompetensi, atau topik yang disampaikan..."
+                                      required>{{ jurnal.materi or '' }}</textarea>
+
+                            <div class="tjm-studio-field-foot">
+                                <span>Materi yang benar-benar diajarkan di kelas.</span>
+                                <span>
+                                    <b id="editJournalMateriCount">0</b> karakter
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="tjm-studio-field">
+                            <div class="tjm-studio-label-row">
+                                <label for="editJournalKegiatan">
+                                    Kegiatan pembelajaran
+                                </label>
+                                <span>OPSIONAL</span>
+                            </div>
+
+                            <textarea id="editJournalKegiatan"
+                                      name="kegiatan"
+                                      rows="3"
+                                      maxlength="5000"
+                                      placeholder="Ceritakan aktivitas pembelajaran, diskusi, praktik, atau tanya jawab..."
+                                      >{{ jurnal.kegiatan or '' }}</textarea>
+                        </div>
+
+                        <div class="tjm-studio-field">
+                            <div class="tjm-studio-label-row">
+                                <label for="editJournalMetode">
+                                    Metode pembelajaran
+                                </label>
+                                <span>OPSIONAL</span>
+                            </div>
+
+                            <div class="tjm-studio-input-icon">
+                                <i class="fas fa-chalkboard"></i>
+                                <input type="text"
+                                       id="editJournalMetode"
+                                       name="metode"
+                                       maxlength="100"
+                                       value="{{ jurnal.metode or '' }}"
+                                       placeholder="Contoh: Diskusi, demonstrasi, praktik">
+                            </div>
+                        </div>
+
+                        <div class="tjm-studio-field tjm-studio-field-last">
+                            <div class="tjm-studio-label-row">
+                                <label for="editJournalCatatan">
+                                    Catatan tambahan
+                                </label>
+                                <span>OPSIONAL</span>
+                            </div>
+
+                            <textarea id="editJournalCatatan"
+                                      name="catatan"
+                                      rows="2"
+                                      maxlength="3000"
+                                      placeholder="Kendala, tindak lanjut, atau catatan penting lainnya...">{{ jurnal.catatan or '' }}</textarea>
+                        </div>
+                    </section>
+
+                    <!-- 04 PENUGASAN -->
+                    <section class="tjm-studio-section tjm-task-section">
+                        <div class="tjm-studio-section-heading">
+                            <div class="tjm-studio-section-number">04</div>
+                            <div>
+                                <span>ASSESSMENT & ASSIGNMENT</span>
+                                <h3>Penugasan pertemuan</h3>
+                            </div>
+                        </div>
+
+                        <div class="tjm-task-intro">
+                            <div class="tjm-task-intro-icon">
+                                <i class="fas fa-clipboard-check"></i>
+                            </div>
+
+                            <div>
+                                <strong>Apakah ada tugas pada pertemuan ini?</strong>
+                                <p>
+                                    Informasi tugas terhubung langsung dengan jurnal
+                                    dan halaman Input Nilai.
+                                </p>
+                            </div>
+                        </div>
+
+                        {% if ada_nilai_tugas %}
+                        <div class="tjm-edit-task-warning">
+                            <i class="fas fa-lock"></i>
+                            <div>
+                                <strong>Tugas telah memiliki nilai siswa.</strong><br>
+                                Informasi tugas masih dapat diperbarui.
+                                Namun, tugas tidak dapat dihapus agar nilai
+                                siswa tetap aman.
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="tjm-task-choice">
+                            <label class="tjm-task-option">
+                                <input type="radio"
+                                       name="ada_tugas"
+                                       value="tidak"
+                                       {% if not penilaian %}checked{% endif %}
+                                       {% if ada_nilai_tugas %}disabled{% endif %}>
+
+                                <span class="tjm-task-option-content">
+                                    <span class="tjm-task-option-icon">
+                                        <i class="fas fa-minus-circle"></i>
+                                    </span>
+                                    <span>
+                                        <strong>Tidak ada tugas</strong>
+                                        <small>Pertemuan ini tidak memiliki penugasan.</small>
+                                    </span>
+                                </span>
+                            </label>
+
+                            <label class="tjm-task-option">
+                                <input type="radio"
+                                       name="ada_tugas"
+                                       value="ya"
+                                       {% if penilaian %}checked{% endif %}>
+
+                                <span class="tjm-task-option-content">
+                                    <span class="tjm-task-option-icon">
+                                        <i class="fas fa-clipboard-list"></i>
+                                    </span>
+                                    <span>
+                                        <strong>Ya, ada tugas</strong>
+                                        <small>Perbarui penugasan pertemuan.</small>
+                                    </span>
+                                </span>
+                            </label>
+                        </div>
+
+                        <div class="tjm-task-fields"
+                             id="editJournalTaskFields"
+                             {% if not penilaian %}hidden{% endif %}>
+
+                            <div class="tjm-task-fields-heading">
+                                <span class="tjm-task-fields-dot"></span>
+                                DETAIL PENUGASAN
+                            </div>
+
+                            <div class="tjm-studio-field">
+                                <div class="tjm-studio-label-row">
+                                    <label for="editJournalTaskJudul">
+                                        Judul tugas
+                                        <span class="tjm-studio-required">*</span>
+                                    </label>
+                                    <span>WAJIB DIISI</span>
+                                </div>
+
+                                <div class="tjm-studio-input-icon">
+                                    <i class="fas fa-file-signature"></i>
+                                    <input type="text"
+                                           id="editJournalTaskJudul"
+                                           name="tugas_judul"
+                                           maxlength="150"
+                                           value="{{ penilaian.judul if penilaian else '' }}"
+                                           placeholder="Contoh: Latihan Persamaan Linear"
+                                           {% if not penilaian %}disabled{% endif %}>
+                                </div>
+                            </div>
+
+                            <div class="tjm-studio-field">
+                                <div class="tjm-studio-label-row">
+                                    <label for="editJournalTaskJenis">
+                                        Jenis penilaian
+                                        <span class="tjm-studio-required">*</span>
+                                    </label>
+                                    <span>WAJIB DIPILIH</span>
+                                </div>
+
+                                <div class="tjm-studio-input-icon">
+                                    <i class="fas fa-clipboard-check"></i>
+                                    <select id="editJournalTaskJenis"
+                                            name="tugas_jenis"
+                                            {% if not penilaian %}disabled{% endif %}>
+                                        <option value="tugas"
+                                            {% if penilaian and penilaian.jenis == 'tugas' %}selected{% endif %}>
+                                            Tugas
+                                        </option>
+                                        <option value="kuis"
+                                            {% if penilaian and penilaian.jenis == 'kuis' %}selected{% endif %}>
+                                            Kuis
+                                        </option>
+                                        <option value="praktik"
+                                            {% if penilaian and penilaian.jenis == 'praktik' %}selected{% endif %}>
+                                            Praktik
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="tjm-studio-field">
+                                <div class="tjm-studio-label-row">
+                                    <label for="editJournalTaskBentuk">
+                                        Bentuk pengerjaan
+                                        <span class="tjm-studio-required">*</span>
+                                    </label>
+                                    <span>WAJIB DIPILIH</span>
+                                </div>
+
+                                <div class="tjm-studio-input-icon">
+                                    <i class="fas fa-users"></i>
+                                    <select id="editJournalTaskBentuk"
+                                            name="tugas_bentuk"
+                                            {% if not penilaian %}disabled{% endif %}>
+                                        <option value="individu"
+                                            {% if penilaian and penilaian.bentuk_tugas == 'individu' %}selected{% endif %}>
+                                            Individu
+                                        </option>
+                                        <option value="kelompok"
+                                            {% if penilaian and penilaian.bentuk_tugas == 'kelompok' %}selected{% endif %}>
+                                            Kelompok
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="tjm-studio-field tjm-studio-field-last">
+                                <div class="tjm-studio-label-row">
+                                    <label for="editJournalTaskDeskripsi">
+                                        Deskripsi / petunjuk tugas
+                                    </label>
+                                    <span>OPSIONAL</span>
+                                </div>
+
+                                <textarea id="editJournalTaskDeskripsi"
+                                          name="tugas_deskripsi"
+                                          rows="3"
+                                          maxlength="3000"
+                                          placeholder="Tuliskan instruksi atau uraian tugas..."
+                                          {% if not penilaian %}disabled{% endif %}>{{ penilaian.deskripsi if penilaian else '' }}</textarea>
+                            </div>
+
+                            <div class="tjm-task-note">
+                                <i class="fas fa-circle-info"></i>
+                                <span>
+                                    Nilai tugas tetap tersimpan dan tidak diubah
+                                    ketika informasi jurnal diperbarui.
+                                </span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="tjm-studio-privacy-note">
+                        <i class="fas fa-shield-halved"></i>
+                        <span>
+                            Perubahan hanya memperbarui jurnal dan informasi tugas.
+                            Data absensi siswa tetap dipertahankan.
+                        </span>
+                    </div>
+
+                </div>
+
+                <!-- FOOTER -->
+                <footer class="tjm-studio-footer">
+                    <div class="tjm-studio-footer-hint">
+                        <i class="fas fa-circle-check"></i>
+                        <span>Pastikan tanggal, waktu, dan materi sudah benar.</span>
+                    </div>
+
+                    <div class="tjm-studio-footer-actions">
+                        <button type="button"
+                                class="tjm-studio-cancel"
+                                data-bs-dismiss="modal">
+                            Batal
+                        </button>
+
+                        <button type="submit"
+                                class="tjm-studio-submit"
+                                id="editJournalSubmit">
+                            <span class="tjm-studio-submit-icon">
+                                <i class="fas fa-floppy-disk"></i>
+                            </span>
+                            <span>Simpan Perubahan</span>
+                            <i class="fas fa-arrow-right tjm-studio-submit-arrow"></i>
+                        </button>
+                    </div>
+                </footer>
+
+            </form>
+        </div>
+    </div>
+</div>
+
 {% endblock %}
+
 
 {% block extra_js %}
 <script src="{{ url_for('static', filename='js/sections/guru/absensi_siswa.js') }}"></script>
+<script src="{{ url_for('static', filename='js/sections/guru/edit_jurnal_absensi.js') }}"></script>
 {% endblock %}
