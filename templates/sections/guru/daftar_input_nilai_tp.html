@@ -140,10 +140,19 @@
                 </div>
 
                 <div class="tp-toolbar-right">
-                    <span>
+
+                    <span class="tp-toolbar-hint">
                         <i class="fas fa-arrows-alt-h"></i>
                         Geser tabel untuk melihat seluruh TP
                     </span>
+
+                    <button type="button"
+                            class="tp-import-button"
+                            onclick="tpOpenImportModal()">
+                        <i class="fas fa-file-import"></i>
+                        Import Data
+                    </button>
+
                 </div>
             </div>
 
@@ -334,5 +343,783 @@
     </footer>
 
 </div>
+
+<!-- =========================================
+     MODAL IMPORT NILAI TP
+========================================= -->
+
+<!-- =========================================
+     MODAL IMPORT NILAI TP
+     PREMIUM EMERALD / CHAMPAGNE
+========================================= -->
+<div class="tp-import-modal" id="tpImportModal">
+
+    <div class="tp-import-backdrop"
+         onclick="tpCloseImportModal()"></div>
+
+    <div class="tp-import-dialog tp-import-dialog-premium"
+         data-template-url="{{ url_for(
+             'kelola_tp.download_template_nilai_tp',
+             penugasan_id=penugasan.id,
+             penilaian_id=penilaian.id
+         ) }}"
+         data-preview-url="{{ url_for(
+             'kelola_tp.preview_import_nilai_tp',
+             penugasan_id=penugasan.id,
+             penilaian_id=penilaian.id
+         ) }}"
+         data-confirm-url="{{ url_for(
+             'kelola_tp.confirm_import_nilai_tp',
+             penugasan_id=penugasan.id,
+             penilaian_id=penilaian.id
+         ) }}">
+
+        <!-- HEADER -->
+        <div class="tp-import-modal-header">
+
+            <div class="tp-import-modal-heading">
+                <span class="tp-import-kicker">
+                    IMPORT DATA PENILAIAN
+                </span>
+
+                <h3>Import Nilai Tujuan Pembelajaran</h3>
+
+                <p>
+                    Perbarui nilai seluruh peserta didik sekaligus
+                    menggunakan template Excel resmi.
+                </p>
+            </div>
+
+            <button type="button"
+                    class="tp-import-close"
+                    onclick="tpCloseImportModal()"
+                    aria-label="Tutup">
+                <i class="fas fa-times"></i>
+            </button>
+
+        </div>
+
+        <div class="tp-import-modal-body">
+
+            <!-- INFORMASI PENUGASAN -->
+            <div class="tp-import-assignment">
+
+                <div class="tp-import-assignment-icon">
+                    <i class="fas fa-book-open"></i>
+                </div>
+
+                <div class="tp-import-assignment-content">
+                    <strong>
+                        {{ penugasan.mata_pelajaran.nama_pelajaran }}
+                        · {{ penugasan.kelas.nama }}
+                    </strong>
+
+                    <span>
+                        {{ penilaian.judul }}
+                        · {{ daftar_tp|length }} Tujuan Pembelajaran
+                    </span>
+                </div>
+
+            </div>
+
+            <!-- PANDUAN TEMPLATE -->
+            <div class="tp-import-guide">
+
+                <div class="tp-import-guide-icon">
+                    <i class="fas fa-file-excel"></i>
+                </div>
+
+                <div class="tp-import-guide-content">
+
+                    <strong>Gunakan template resmi SMPU</strong>
+
+                    <p>
+                        Unduh template yang telah berisi identitas
+                        peserta didik dan nilai yang tersimpan.
+                        Ubah nilai sesuai kebutuhan, kemudian unggah kembali.
+                    </p>
+
+                    <a href="{{ url_for(
+                        'kelola_tp.download_template_nilai_tp',
+                        penugasan_id=penugasan.id,
+                        penilaian_id=penilaian.id
+                    ) }}"
+                       class="tp-template-download"
+                       data-no-spa>
+                        <i class="fas fa-download"></i>
+                        Unduh Template Excel
+                    </a>
+
+                </div>
+
+            </div>
+
+            <!-- FORM UNGGAH -->
+            <form method="POST"
+                  enctype="multipart/form-data"
+                  action="{{ url_for(
+                      'kelola_tp.preview_import_nilai_tp',
+                      penugasan_id=penugasan.id,
+                      penilaian_id=penilaian.id
+                  ) }}"
+                  class="tp-import-form"
+                  id="tpImportForm">
+
+                <label class="tp-import-label"
+                       for="tpFileExcel">
+                    Pilih File Excel
+                </label>
+
+                <label class="tp-upload-area"
+                       for="tpFileExcel">
+
+                    <span class="tp-upload-icon">
+                        <i class="fas fa-cloud-arrow-up"></i>
+                    </span>
+
+                    <strong>
+                        Pilih file Excel untuk diunggah
+                    </strong>
+
+                    <span>
+                        Format .xlsx · Maksimal 5 MB
+                    </span>
+
+                    <span class="tp-upload-filename"
+                          id="tpUploadFilename">
+                        Belum ada file dipilih
+                    </span>
+
+                </label>
+
+                <input type="file"
+                       id="tpFileExcel"
+                       name="file_excel"
+                       accept=".xlsx"
+                       required
+                       hidden>
+
+                <div class="tp-import-note">
+                    <i class="fas fa-circle-info"></i>
+
+                    <span>
+                        Sistem akan memeriksa identitas, daftar TP,
+                        dan seluruh nilai sebelum proses penyimpanan.
+                        Sel kosong tidak akan menghapus nilai lama.
+                    </span>
+                </div>
+
+                <div class="tp-import-modal-footer">
+
+                    <button type="button"
+                            class="tp-import-cancel"
+                            onclick="tpCloseImportModal()">
+                        Batal
+                    </button>
+
+                    <button type="submit"
+                            class="tp-import-submit"
+                            id="tpPreviewButton">
+                        <i class="fas fa-eye"></i>
+                        Periksa Data Excel
+                    </button>
+
+                </div>
+
+            </form>
+
+            <!-- PREVIEW AJAX -->
+            <div class="tp-import-preview"
+                 id="tpImportPreview"
+                 hidden>
+            </div>
+
+            <!-- PESAN AJAX -->
+            <div id="tpImportMessage"
+                 role="status"
+                 aria-live="polite"
+                 hidden>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+
+<script>
+
+(function () {
+    "use strict";
+
+    // =========================================
+    // FUNGSI GLOBAL MODAL
+    // =========================================
+
+    window.tpOpenImportModal = function () {
+        const modal = document.getElementById("tpImportModal");
+        if (!modal) return;
+
+        modal.classList.add("is-active");
+        document.body.classList.add("tp-import-open");
+    };
+
+    window.tpCloseImportModal = function () {
+        const modal = document.getElementById("tpImportModal");
+        if (!modal) return;
+
+        modal.classList.remove("is-active");
+        document.body.classList.remove("tp-import-open");
+    };
+
+    // =========================================
+    // INISIALISASI
+    // =========================================
+
+    function initImportNilaiTP() {
+        const modal = document.getElementById("tpImportModal");
+
+        if (!modal || modal.dataset.initialized === "true") {
+            return;
+        }
+
+        modal.dataset.initialized = "true";
+
+        const dialog = modal.querySelector(".tp-import-dialog");
+        const form = modal.querySelector("#tpImportForm");
+        const fileInput = modal.querySelector("#tpFileExcel");
+        const filename = modal.querySelector("#tpUploadFilename");
+        const previewButton = modal.querySelector("#tpPreviewButton");
+        const previewContainer = modal.querySelector("#tpImportPreview");
+        const messageContainer = modal.querySelector("#tpImportMessage");
+
+        if (!form || !fileInput || !previewContainer || !messageContainer) {
+            console.error("[Import Nilai TP] Elemen modal tidak lengkap.");
+            return;
+        }
+
+        let processing = false;
+        let importToken = null;
+
+        // =====================================
+        // HELPER
+        // =====================================
+
+        function buatElemen(tag, className, value) {
+            const element = document.createElement(tag);
+
+            if (className) element.className = className;
+
+            if (value !== undefined && value !== null) {
+                element.textContent = String(value);
+            }
+
+            return element;
+        }
+
+        function tampilkanPesan(message, type = "error") {
+            messageContainer.hidden = false;
+            messageContainer.className =
+                "tp-import-message tp-import-message-" + type;
+            messageContainer.textContent = message;
+        }
+
+        function sembunyikanPesan() {
+            messageContainer.hidden = true;
+            messageContainer.textContent = "";
+            messageContainer.className = "";
+        }
+
+        function bersihkanPreview() {
+            previewContainer.innerHTML = "";
+            previewContainer.hidden = true;
+            importToken = null;
+        }
+
+        function setLoading(button, loading, text) {
+            if (!button) return;
+
+            if (loading) {
+                button.dataset.originalHtml = button.innerHTML;
+                button.disabled = true;
+                button.innerHTML =
+                    '<i class="fas fa-spinner fa-spin"></i> ' + text;
+            } else {
+                button.disabled = false;
+
+                if (button.dataset.originalHtml) {
+                    button.innerHTML = button.dataset.originalHtml;
+                    delete button.dataset.originalHtml;
+                }
+            }
+        }
+
+        async function ambilJSON(response) {
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || "Permintaan tidak berhasil."
+                );
+            }
+
+            return data;
+        }
+
+        // =====================================
+        // PERUBAHAN FILE
+        // =====================================
+
+        fileInput.addEventListener("change", function () {
+            const file = this.files && this.files[0];
+
+            if (filename) {
+                filename.textContent = file
+                    ? file.name
+                    : "Belum ada file dipilih";
+            }
+
+            bersihkanPreview();
+            sembunyikanPesan();
+        });
+
+        // =====================================
+        // RENDER PREVIEW
+        // =====================================
+
+        
+        function tampilkanPreview(data) {
+            bersihkanPreview();
+            sembunyikanPesan();
+
+            importToken = data.token;
+
+            const daftarNilai = Array.isArray(data.preview)
+                ? data.preview
+                : [];
+
+            // =====================================
+            // KELOMPOKKAN NILAI MENJADI MATRIKS
+            // =====================================
+
+            const daftarTP = [];
+            const daftarSiswa = new Map();
+
+            daftarNilai.forEach(item => {
+                const nama = item.nama_siswa || "—";
+                const kodeTP = item.kode_tp || "TP";
+
+                if (!daftarTP.includes(kodeTP)) {
+                    daftarTP.push(kodeTP);
+                }
+
+                if (!daftarSiswa.has(nama)) {
+                    daftarSiswa.set(nama, {});
+                }
+
+                daftarSiswa.get(nama)[kodeTP] = item.nilai ?? "—";
+            });
+
+            // =====================================
+            // HEADING
+            // =====================================
+
+            const heading = buatElemen("div", "tp-preview-heading");
+            const headingText = buatElemen("div");
+
+            headingText.appendChild(
+                buatElemen("span", "tp-import-kicker", "PEMERIKSAAN DATA")
+            );
+
+            headingText.appendChild(
+                buatElemen("h4", "", "Pratinjau Matriks Nilai TP")
+            );
+
+            heading.appendChild(headingText);
+
+            heading.appendChild(
+                buatElemen(
+                    "span",
+                    "tp-preview-total",
+                    Number(data.total_nilai || daftarNilai.length) +
+                    " nilai ditemukan"
+                )
+            );
+
+            previewContainer.appendChild(heading);
+
+            // =====================================
+            // RINGKASAN
+            // =====================================
+
+            const summary = buatElemen("div", "tp-preview-summary");
+
+            summary.appendChild(
+                buatElemen("strong", "", "Data berhasil diperiksa")
+            );
+
+            summary.appendChild(
+                buatElemen(
+                    "p",
+                    "",
+                    data.message ||
+                    "Periksa kembali nilai setiap peserta didik sebelum melakukan import."
+                )
+            );
+
+            previewContainer.appendChild(summary);
+
+            // =====================================
+            // TABEL MATRIKS
+            // =====================================
+
+            if (daftarSiswa.size && daftarTP.length) {
+                const tableWrap = buatElemen(
+                    "div",
+                    "tp-preview-table-wrap"
+                );
+
+                const table = buatElemen(
+                    "table",
+                    "tp-preview-table tp-preview-matrix"
+                );
+
+                // HEADER
+                const thead = document.createElement("thead");
+                const headerRow = document.createElement("tr");
+
+                const namaHeader = buatElemen(
+                    "th",
+                    "tp-matrix-name-header",
+                    "Peserta Didik"
+                );
+
+                headerRow.appendChild(namaHeader);
+
+                daftarTP.forEach((kodeTP, index) => {
+                    const th = buatElemen("th", "tp-matrix-tp-header");
+
+                    th.appendChild(
+                        buatElemen("span", "tp-matrix-tp-title", kodeTP)
+                    );
+
+                    th.appendChild(
+                        buatElemen("span", "tp-matrix-tp-subtitle", "Nilai")
+                    );
+
+                    headerRow.appendChild(th);
+                });
+
+                thead.appendChild(headerRow);
+                table.appendChild(thead);
+
+                // BODY
+                const tbody = document.createElement("tbody");
+
+                Array.from(daftarSiswa.entries()).forEach(
+                    ([nama, nilaiTP], index) => {
+                        const row = document.createElement("tr");
+
+                        const namaCell = buatElemen(
+                            "td",
+                            "tp-preview-student tp-matrix-name",
+                            nama
+                        );
+
+                        row.appendChild(namaCell);
+
+                        daftarTP.forEach(kodeTP => {
+                            const nilai = nilaiTP[kodeTP] ?? "—";
+
+                            const cell = buatElemen(
+                                "td",
+                                "tp-preview-score tp-matrix-score",
+                                nilai
+                            );
+
+                            if (nilai === "—") {
+                                cell.classList.add("is-empty");
+                            }
+
+                            row.appendChild(cell);
+                        });
+
+                        tbody.appendChild(row);
+                    }
+                );
+
+                table.appendChild(tbody);
+                tableWrap.appendChild(table);
+                previewContainer.appendChild(tableWrap);
+            }
+
+            // =====================================
+            // KONFIRMASI
+            // =====================================
+
+            if (daftarNilai.length && importToken) {
+                const confirmArea = buatElemen(
+                    "div",
+                    "tp-preview-confirm"
+                );
+
+                const confirmText = buatElemen("div");
+
+                confirmText.appendChild(
+                    buatElemen("strong", "", "Nilai siap diimpor")
+                );
+
+                confirmText.appendChild(
+                    buatElemen(
+                        "p",
+                        "",
+                        daftarNilai.length +
+                        " nilai dari " +
+                        daftarSiswa.size +
+                        " peserta didik dan " +
+                        daftarTP.length +
+                        " tujuan pembelajaran akan dimasukkan."
+                    )
+                );
+
+                const confirmButton = buatElemen(
+                    "button",
+                    "tp-import-submit"
+                );
+
+                confirmButton.type = "button";
+                confirmButton.innerHTML =
+                    '<i class="fas fa-check"></i> Konfirmasi Import';
+
+                confirmButton.addEventListener("click", function () {
+                    konfirmasiImport(confirmButton);
+                });
+
+                confirmArea.appendChild(confirmText);
+                confirmArea.appendChild(confirmButton);
+
+                previewContainer.appendChild(confirmArea);
+            }
+
+            previewContainer.hidden = false;
+        }
+
+
+        // =====================================
+        // PERIKSA FILE EXCEL
+        // =====================================
+
+        form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            if (processing) return;
+
+            const file = fileInput.files && fileInput.files[0];
+
+            if (!file) {
+                tampilkanPesan(
+                    "Silakan pilih file Excel terlebih dahulu."
+                );
+                return;
+            }
+
+            if (!file.name.toLowerCase().endsWith(".xlsx")) {
+                tampilkanPesan(
+                    "File harus menggunakan format .xlsx."
+                );
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                tampilkanPesan(
+                    "Ukuran file maksimal 5 MB."
+                );
+                return;
+            }
+
+            processing = true;
+            bersihkanPreview();
+            sembunyikanPesan();
+
+            setLoading(
+                previewButton,
+                true,
+                "Memeriksa Excel..."
+            );
+
+            try {
+                const response = await fetch(form.action, {
+                    method: "POST",
+                    body: new FormData(form),
+                    credentials: "same-origin",
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest",
+                        "Accept": "application/json"
+                    }
+                });
+
+                const data = await ambilJSON(response);
+
+                tampilkanPreview(data);
+
+            } catch (error) {
+                console.error("[Import Nilai TP] Preview:", error);
+
+                tampilkanPesan(
+                    error.message ||
+                    "Terjadi kesalahan saat memeriksa Excel."
+                );
+
+            } finally {
+                processing = false;
+
+                setLoading(
+                    previewButton,
+                    false
+                );
+            }
+        });
+
+        // =====================================
+        // KONFIRMASI IMPORT
+        // =====================================
+
+        async function konfirmasiImport(button) {
+            if (processing || !importToken) return;
+
+            const yakin = window.confirm(
+                "Apakah Anda yakin ingin menyimpan seluruh nilai " +
+                "yang sudah diperiksa?"
+            );
+
+            if (!yakin) return;
+
+            processing = true;
+
+            setLoading(
+                button,
+                true,
+                "Menyimpan nilai..."
+            );
+
+            try {
+                const formData = new FormData();
+
+                formData.append("token", importToken);
+
+                const response = await fetch(
+                    dialog.dataset.confirmUrl,
+                    {
+                        method: "POST",
+                        body: formData,
+                        credentials: "same-origin",
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest",
+                            "Accept": "application/json"
+                        }
+                    }
+                );
+
+                const data = await ambilJSON(response);
+
+                tampilkanPesan(
+                    data.message || "Nilai berhasil diimpor.",
+                    "success"
+                );
+
+                bersihkanPreview();
+
+                fileInput.value = "";
+
+                if (filename) {
+                    filename.textContent = "Belum ada file dipilih";
+                }
+
+                // Refresh matriks tanpa navigasi SPA.
+                await perbaruiMatriks();
+
+            } catch (error) {
+                console.error("[Import Nilai TP] Confirm:", error);
+
+                tampilkanPesan(
+                    error.message ||
+                    "Terjadi kesalahan saat menyimpan nilai."
+                );
+
+                setLoading(button, false);
+
+            } finally {
+                processing = false;
+            }
+        }
+
+        // =====================================
+        // REFRESH MATRIKS
+        // =====================================
+
+        async function perbaruiMatriks() {
+            const response = await fetch(window.location.href, {
+                method: "GET",
+                credentials: "same-origin",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(
+                    "Nilai berhasil disimpan, tetapi matriks gagal diperbarui. Silakan muat ulang halaman."
+                );
+            }
+
+            const html = await response.text();
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, "text/html");
+
+            const matriksBaru = doc.querySelector(".tp-workspace");
+            const matriksLama = document.querySelector(".tp-workspace");
+
+            if (!matriksBaru || !matriksLama) {
+                throw new Error(
+                    "Matriks penilaian tidak ditemukan untuk diperbarui."
+                );
+            }
+
+            matriksLama.replaceWith(matriksBaru);
+        }
+
+        // =====================================
+        // ESCAPE
+        // =====================================
+
+        if (!window.__tpImportEscapeBound) {
+            window.__tpImportEscapeBound = true;
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") {
+                    window.tpCloseImportModal();
+                }
+            });
+        }
+    }
+
+    // =========================================
+    // INIT + SPA
+    // =========================================
+
+    initImportNilaiTP();
+
+    if (!window.__tpImportSpaBound) {
+        window.__tpImportSpaBound = true;
+
+        document.addEventListener(
+            "spa:page-loaded",
+            initImportNilaiTP
+        );
+    }
+
+})();
+
+</script>
 
 {% endblock %}

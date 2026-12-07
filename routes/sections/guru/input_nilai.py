@@ -223,7 +223,6 @@ def format_nilai(value):
 # =========================================================
 # KOMPONEN UTS DAN UAS OTOMATIS
 # =========================================================
-
 def get_or_create_ujian(penugasan, guru, tahun_aktif, jenis):
 
     konfigurasi = {
@@ -840,65 +839,59 @@ def kumpulkan_data_rapor_mapel(penugasan_id, siswa_id):
             rekap_kehadiran[status] += 1
 
     # -----------------------------------------------------
-    # 9. AMBIL TUGAS, KUIS, DAN PRAKTIK RESMI
+    # 9. AMBIL PENILAIAN TP TERPADU
+    # SAMA DENGAN HALAMAN PENILAIAN AKADEMIK
     # -----------------------------------------------------
 
-    daftar_tugas = []
-
-    if jurnal_ids:
-
-        daftar_tugas = (
-            Penilaian.query
-            .filter(
-                Penilaian.jurnal_id.in_(jurnal_ids),
-                Penilaian.pengaturan_mapel_kelas_id == penugasan.id,
-                Penilaian.guru_id == penugasan.guru_id,
-                Penilaian.tahun_pelajaran == tahun_pelajaran,
-                Penilaian.jenis.in_([
-                    'tugas',
-                    'kuis',
-                    'praktik'
-                ]),
-                Penilaian.status.in_(['aktif', 'ditutup'])
-            )
-            .order_by(
-                Penilaian.tanggal.asc(),
-                Penilaian.id.asc()
-            )
-            .all()
+    penilaian_tp_terpadu = (
+        Penilaian.query
+        .filter_by(
+            pengaturan_mapel_kelas_id=penugasan.id,
+            guru_id=penugasan.guru_id,
+            tahun_pelajaran=tahun_pelajaran,
+            jenis='tugas',
+            jurnal_id=None,
+            judul='Penilaian Nilai TP'
         )
+        .first()
+    )
+
+    daftar_tugas = (
+        [penilaian_tp_terpadu]
+        if penilaian_tp_terpadu
+        else []
+    )
 
     # -----------------------------------------------------
-    # 10. AMBIL UTS DAN UAS YANG SUDAH ADA
+    # 10. AMBIL UTS DAN UAS
+    # MENGGUNAKAN KRITERIA YANG SAMA DENGAN
+    # get_or_create_ujian(), TANPA MEMBUAT DATA BARU
     # -----------------------------------------------------
 
     penilaian_uts = (
         Penilaian.query
-        .filter(
-            Penilaian.pengaturan_mapel_kelas_id == penugasan.id,
-            Penilaian.guru_id == penugasan.guru_id,
-            Penilaian.tahun_pelajaran == tahun_pelajaran,
-            Penilaian.jenis == 'uts',
-            Penilaian.jurnal_id.is_(None),
-            Penilaian.status.in_(['aktif', 'ditutup'])
+        .filter_by(
+            pengaturan_mapel_kelas_id=penugasan.id,
+            guru_id=penugasan.guru_id,
+            tahun_pelajaran=tahun_pelajaran,
+            jenis='uts',
+            jurnal_id=None
         )
-        .order_by(Penilaian.id.asc())
         .first()
     )
 
     penilaian_uas = (
         Penilaian.query
-        .filter(
-            Penilaian.pengaturan_mapel_kelas_id == penugasan.id,
-            Penilaian.guru_id == penugasan.guru_id,
-            Penilaian.tahun_pelajaran == tahun_pelajaran,
-            Penilaian.jenis == 'uas',
-            Penilaian.jurnal_id.is_(None),
-            Penilaian.status.in_(['aktif', 'ditutup'])
+        .filter_by(
+            pengaturan_mapel_kelas_id=penugasan.id,
+            guru_id=penugasan.guru_id,
+            tahun_pelajaran=tahun_pelajaran,
+            jenis='uas',
+            jurnal_id=None
         )
-        .order_by(Penilaian.id.asc())
         .first()
     )
+
 
     
     # -----------------------------------------------------

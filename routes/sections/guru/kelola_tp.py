@@ -41,9 +41,12 @@ from flask import current_app
 
 import io
 import json
+import uuid
+import tempfile
+import os
 
 from openpyxl import Workbook, load_workbook
-from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from openpyxl.styles import Font, PatternFill, Alignment, Border, Side, Protection
 from openpyxl.utils import get_column_letter
 
 # =========================================================
@@ -1885,6 +1888,1252 @@ def daftar_input_nilai_tp(penugasan_id, penilaian_id):
         active_page='nilai_guru',
         halaman_aktif='utama'
     )
+
+# =========================================================
+# IMPORT NILAI TP DARI EXCEL
+# =========================================================
+
+def _ambil_konteks_matriks_import(penugasan_id, penilaian_id):
+    """
+    Mengambil dan memvalidasi konteks matriks nilai TP.
+    Digunakan bersama oleh download, preview, dan confirm.
+    """
+
+    user, guru, tahun_aktif, response = get_guru_tp_context()
+
+    if response:
+        return None, None, None, None, None, None, response
+
+    if not tahun_aktif:
+        return None, None, None, None, None, None, (
+            jsonify({
+                'success': False,
+                'message': 'Tahun pelajaran aktif belum tersedia.'
+            }),
+            400
+        )
+
+    penugasan = get_penugasan_tp_valid(
+        penugasan_id,
+        guru,
+        tahun_aktif
+    )
+
+    if not penugasan:
+        return None, None, None, None, None, None, (
+            jsonify({
+                'success': False,
+                'message': 'Penugasan tidak ditemukan atau bukan hak akses Anda.'
+            }),
+            403
+        )
+
+    penilaian = Penilaian.query.filter_by(
+        id=penilaian_id,
+        pengaturan_mapel_kelas_id=penugasan.id,
+        guru_id=guru.id,
+        tahun_pelajaran=tahun_aktif.kode
+    ).first()
+
+    if not penilaian or penilaian.jenis not in (
+        'tugas', 'kuis', 'praktik'
+    ):
+        return None, None, None, None, None, None, (
+            jsonify({
+                'success': False,
+                'message': 'Sesi penilaian tidak valid untuk impor Nilai TP.'
+            }),
+            400
+        )
+
+    daftar_pemetaan = (
+        PenilaianTP.query
+        .join(
+            TujuanPembelajaran,
+            PenilaianTP.tujuan_pembelajaran_id
+            == TujuanPembelajaran.id
+        )
+        .filter(
+            PenilaianTP.penilaian_id == penilaian.id,
+            TujuanPembelajaran.pengaturan_mapel_kelas_id
+            == penugasan.id
+        )
+        .all()
+    )
+
+    pemetaan_by_tp = {
+        item.tujuan_pembelajaran_id: item
+        for item in daftar_pemetaan
+    }
+
+    tp_terpakai_ids = set(pemetaan_by_tp.keys())
+
+    semua_tp = (
+        TujuanPembelajaran.query
+        .filter_by(
+            pengaturan_mapel_kelas_id=penugasan.id
+        )
+        .order_by(
+            TujuanPembelajaran.urutan.asc(),
+            TujuanPembelajaran.id.asc()
+        )
+        .all()
+    )
+
+    daftar_tp = [
+        tp for tp in semua_tp
+        if tp.status == 'aktif' or tp.id in tp_terpakai_ids
+    ]
+
+    daftar_siswa = (
+        db.session.query(Siswa)
+        .join(
+            RiwayatKelas,
+            RiwayatKelas.siswa_id == Siswa.id
+        )
+        .filter(
+            RiwayatKelas.kelas_id == penugasan.kelas_id,
+            RiwayatKelas.tahun_pelajaran == tahun_aktif.kode
+        )
+        .distinct()
+        .order_by(Siswa.nama.asc())
+        .all()
+    )
+
+    if not daftar_tp:
+        return None, None, None, None, None, None, (
+            jsonify({
+                'success': False,
+                'message': 'Belum ada TP yang tersedia untuk diimpor.'
+            }),
+            400
+        )
+
+    if not daftar_siswa:
+        return None, None, None, None, None, None, (
+            jsonify({
+                'success': False,
+                'message': 'Belum ada peserta didik pada penugasan ini.'
+            }),
+            400
+        )
+
+    return (
+        user,
+        guru,
+        tahun_aktif,
+        penugasan,
+        penilaian,
+        (daftar_tp, daftar_siswa, pemetaan_by_tp),
+        None
+    )
+
+def _buat_excel_nilai_tp(
+    user,
+    tahun_aktif,
+    penugasan,
+    penilaian,
+    daftar_tp,
+    daftar_siswa,
+    pemetaan_by_tp
+):
+    """Membuat template Excel nilai TP dengan proteksi identitas."""
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = 'Nilai TP'
+
+    # ==========================================
+    # WARNA
+    # ==========================================
+    HIJAU = '145A45'
+    HIJAU_MUDA = 'EAF3EE'
+    EMAS = 'C8A96A'
+    PUTIH = 'FFFFFF'
+    ABU = '64748B'
+    GARIS = 'D9E5DF'
+    BIRU_INPUT = 'EAF3FF'
+
+    # ==========================================
+    # INFORMASI KELAS DAN PENUGASAN
+    # ==========================================
+    nama_mapel = (
+        getattr(penugasan.mata_pelajaran, 'nama_pelajaran', '')
+        or ''
+    )
+
+    kelas = penugasan.kelas
+
+    jenjang = getattr(kelas, 'jenjang', '') or ''
+    nama_kelas = getattr(kelas, 'nama_kelas', '') or ''
+
+    identitas_kelas = ' - '.join(
+        bagian for bagian in [jenjang, nama_kelas] if bagian
+    )
+
+    # ==========================================
+    # JUDUL DAN IDENTITAS
+    # ==========================================
+    jumlah_kolom = 3 + len(daftar_tp)
+    kolom_akhir = get_column_letter(max(jumlah_kolom, 3))
+
+    ws.merge_cells(f'A1:{kolom_akhir}1')
+    ws['A1'] = 'LEMBAR INPUT NILAI TUJUAN PEMBELAJARAN'
+
+    ws['A1'].font = Font(
+        name='Arial',
+        size=15,
+        bold=True,
+        color=PUTIH
+    )
+    ws['A1'].fill = PatternFill(
+        'solid',
+        fgColor=HIJAU
+    )
+    ws['A1'].alignment = Alignment(
+        horizontal='center',
+        vertical='center'
+    )
+    ws.row_dimensions[1].height = 34
+
+    informasi = [
+        ('Mata Pelajaran', nama_mapel),
+        ('Kelas / Rombel', identitas_kelas),
+        ('Tahun Pelajaran', tahun_aktif.kode),
+        ('Sesi Penilaian', penilaian.judul),
+    ]
+
+    for nomor, (label, nilai) in enumerate(informasi, start=3):
+        ws.cell(nomor, 1, label)
+        ws.cell(nomor, 2, ':')
+        ws.cell(nomor, 3, nilai)
+
+        ws.merge_cells(
+            start_row=nomor,
+            start_column=3,
+            end_row=nomor,
+            end_column=max(jumlah_kolom, 3)
+        )
+
+        ws.cell(nomor, 1).font = Font(
+            bold=True,
+            color=HIJAU
+        )
+        ws.cell(nomor, 1).fill = PatternFill(
+            'solid',
+            fgColor=HIJAU_MUDA
+        )
+
+        ws.cell(nomor, 3).font = Font(
+            bold=True,
+            color='26352E'
+        )
+
+        for kolom in range(1, jumlah_kolom + 1):
+            ws.cell(nomor, kolom).alignment = Alignment(
+                vertical='center',
+                wrap_text=True
+            )
+
+        ws.row_dimensions[nomor].height = 23
+
+    # ==========================================
+    # PETUNJUK SINGKAT
+    # ==========================================
+    baris_petunjuk = 8
+
+    ws.merge_cells(
+        start_row=baris_petunjuk,
+        start_column=1,
+        end_row=baris_petunjuk,
+        end_column=jumlah_kolom
+    )
+
+    ws.cell(
+        baris_petunjuk,
+        1,
+        'PETUNJUK: Isi hanya kolom nilai TP. Nilai harus berupa angka 0–100. '
+        'Sel kosong akan dilewati dan tidak menghapus nilai yang sudah tersimpan.'
+    )
+
+    ws.cell(baris_petunjuk, 1).font = Font(
+        italic=True,
+        color=ABU,
+        size=9
+    )
+    ws.cell(baris_petunjuk, 1).alignment = Alignment(
+        vertical='center',
+        wrap_text=True
+    )
+    ws.row_dimensions[baris_petunjuk].height = 30
+
+    # ==========================================
+    # HEADER TABEL
+    # ==========================================
+    BARIS_HEADER = 10
+    BARIS_DATA = BARIS_HEADER + 1
+
+    header = [
+        'No',
+        'NISN',
+        'Nama Peserta Didik'
+    ] + [
+        tp.kode or f'TP-{tp.urutan}'
+        for tp in daftar_tp
+    ]
+
+    for kolom, judul in enumerate(header, start=1):
+        cell = ws.cell(
+            row=BARIS_HEADER,
+            column=kolom,
+            value=judul
+        )
+
+        cell.font = Font(
+            bold=True,
+            color=PUTIH
+        )
+        cell.fill = PatternFill(
+            'solid',
+            fgColor=HIJAU
+        )
+        cell.alignment = Alignment(
+            horizontal='center',
+            vertical='center',
+            wrap_text=True
+        )
+        cell.border = Border(
+            bottom=Side(
+                style='medium',
+                color=EMAS
+            )
+        )
+
+    ws.row_dimensions[BARIS_HEADER].height = 36
+
+    # ==========================================
+    # AMBIL NILAI YANG SUDAH TERSIMPAN
+    # ==========================================
+    nilai_tersimpan = {}
+
+    daftar_id_pemetaan = [
+        pemetaan.id
+        for pemetaan in pemetaan_by_tp.values()
+        if pemetaan
+    ]
+
+    if daftar_id_pemetaan:
+        daftar_nilai_db = NilaiTP.query.filter(
+            NilaiTP.penilaian_tp_id.in_(daftar_id_pemetaan)
+        ).all()
+
+        pemetaan_id_ke_tp = {
+            pemetaan.id: tp_id
+            for tp_id, pemetaan in pemetaan_by_tp.items()
+            if pemetaan
+        }
+
+        for data_nilai in daftar_nilai_db:
+            tp_id = pemetaan_id_ke_tp.get(
+                data_nilai.penilaian_tp_id
+            )
+
+            if tp_id is None:
+                continue
+
+            nilai_tersimpan[
+                (tp_id, data_nilai.siswa_id)
+            ] = (
+                float(data_nilai.nilai)
+                if data_nilai.nilai is not None
+                else None
+            )
+
+    # ==========================================
+    # DATA PESERTA DIDIK
+    # ==========================================
+    for nomor, siswa in enumerate(daftar_siswa, start=1):
+
+        baris = BARIS_DATA + nomor - 1
+
+        data = [
+            nomor,
+            getattr(siswa, 'nisn', '') or '',
+            siswa.nama or ''
+        ] + [
+            nilai_tersimpan.get((tp.id, siswa.id))
+            for tp in daftar_tp
+        ]
+
+        for kolom, nilai in enumerate(data, start=1):
+            cell = ws.cell(
+                row=baris,
+                column=kolom,
+                value=nilai
+            )
+
+            cell.alignment = Alignment(
+                vertical='center',
+                horizontal='left' if kolom == 3 else 'center'
+            )
+
+            cell.border = Border(
+                bottom=Side(
+                    style='thin',
+                    color=GARIS
+                )
+            )
+
+            # Semua sel dikunci secara default.
+            cell.protection = Protection(locked=True)
+
+            # Kolom nilai TP saja yang dibuka.
+            if kolom >= 4:
+                cell.protection = Protection(locked=False)
+
+                cell.fill = PatternFill(
+                    'solid',
+                    fgColor=BIRU_INPUT
+                )
+
+                cell.font = Font(
+                    color='174EA6'
+                )
+
+                cell.number_format = '0.00'
+
+            cell.alignment = Alignment(
+                vertical='center',
+                horizontal='left' if kolom == 3 else 'center'
+            )
+
+        ws.row_dimensions[baris].height = 24
+
+    # ==========================================
+    # LEBAR KOLOM
+    # ==========================================
+    ws.column_dimensions['A'].width = 8
+    ws.column_dimensions['B'].width = 20
+    ws.column_dimensions['C'].width = 36
+
+    for kolom in range(4, jumlah_kolom + 1):
+        ws.column_dimensions[
+            get_column_letter(kolom)
+        ].width = 16
+
+    # ==========================================
+    # FREEZE DAN FILTER
+    # ==========================================
+    ws.freeze_panes = f'D{BARIS_DATA}'
+
+    if daftar_siswa:
+        ws.auto_filter.ref = (
+            f'A{BARIS_HEADER}:'
+            f'{kolom_akhir}{BARIS_HEADER + len(daftar_siswa)}'
+        )
+
+    # ==========================================
+    # PROTEKSI SHEET
+    # ==========================================
+    ws.protection.sheet = True
+    ws.protection.selectLockedCells = True
+    ws.protection.selectUnlockedCells = False
+    ws.protection.formatCells = True
+    ws.protection.formatColumns = True
+    ws.protection.formatRows = True
+    ws.protection.insertColumns = True
+    ws.protection.insertRows = True
+    ws.protection.deleteColumns = True
+    ws.protection.deleteRows = True
+    ws.protection.sort = False
+    ws.protection.autoFilter = False
+
+    # ==========================================
+    # SHEET PETUNJUK
+    # ==========================================
+    petunjuk = wb.create_sheet('Petunjuk')
+
+    isi_petunjuk = [
+        ['PETUNJUK IMPORT NILAI TP'],
+        [''],
+        ['1. Isi nilai pada kolom TP sesuai peserta didik.'],
+        ['2. Nilai harus berupa angka antara 0 sampai 100.'],
+        ['3. Nilai boleh menggunakan angka desimal.'],
+        ['4. Gunakan koma atau titik sebagai pemisah desimal.'],
+        ['5. Sel kosong akan dilewati dan tidak menghapus nilai lama.'],
+        ['6. Jangan mengubah nama, NISN, atau urutan peserta didik.'],
+        ['7. Jangan mengubah nama kolom TP.'],
+        ['8. Jangan menghapus atau mengganti nama sheet.'],
+        ['9. Hanya kolom nilai TP yang dapat diedit.'],
+        ['10. Unggah kembali file dalam format .xlsx.'],
+        [''],
+        [f'Mata Pelajaran: {nama_mapel}'],
+        [f'Kelas / Rombel: {identitas_kelas}'],
+        [f'Tahun Pelajaran: {tahun_aktif.kode}'],
+        [f'Sesi Penilaian: {penilaian.judul}'],
+    ]
+
+    for row in isi_petunjuk:
+        petunjuk.append(row)
+
+    petunjuk['A1'].font = Font(
+        bold=True,
+        color=HIJAU,
+        size=14
+    )
+
+    petunjuk.column_dimensions['A'].width = 100
+
+    for row in petunjuk.iter_rows():
+        for cell in row:
+            cell.alignment = Alignment(
+                vertical='center',
+                wrap_text=True
+            )
+            cell.protection = Protection(locked=True)
+
+    petunjuk.protection.sheet = True
+
+    # ==========================================
+    # METADATA TERSEMBUNYI
+    # ==========================================
+    meta = wb.create_sheet('_META')
+
+    metadata = [
+        ['key', 'value'],
+        ['format', 'NILAI_TP_V1'],
+        ['user_id', str(user.id)],
+        ['penugasan_id', str(penugasan.id)],
+        ['penilaian_id', str(penilaian.id)],
+        ['kelas_id', str(penugasan.kelas_id)],
+        ['mata_pelajaran_id', str(penugasan.mata_pelajaran_id)],
+        ['tahun_pelajaran', str(tahun_aktif.kode)],
+        ['jumlah_tp', str(len(daftar_tp))],
+        ['jumlah_siswa', str(len(daftar_siswa))],
+        ['header_row', str(BARIS_HEADER)],
+        ['data_start_row', str(BARIS_DATA)],
+    ]
+
+    for row in metadata:
+        meta.append(row)
+
+    meta.append(['TP_IDS'])
+
+    for tp in daftar_tp:
+        meta.append([
+            str(tp.id),
+            str(tp.kode or '')
+        ])
+
+    meta.append(['SISWA_IDS'])
+
+    for siswa in daftar_siswa:
+        meta.append([
+            str(siswa.id),
+            str(getattr(siswa, 'nisn', '') or ''),
+            str(siswa.nama or '')
+        ])
+
+    meta.sheet_state = 'hidden'
+    meta.protection.sheet = True
+
+    # ==========================================
+    # OUTPUT
+    # ==========================================
+    output = io.BytesIO()
+    wb.save(output)
+    output.seek(0)
+
+    return output
+
+@kelola_tp_bp.route(
+    '/penugasan/<int:penugasan_id>/penilaian/<int:penilaian_id>/tp/nilai/template-excel',
+    methods=['GET']
+)
+def download_template_nilai_tp(penugasan_id, penilaian_id):
+
+    (
+        user,
+        guru,
+        tahun_aktif,
+        penugasan,
+        penilaian,
+        data,
+        response
+    ) = _ambil_konteks_matriks_import(
+        penugasan_id,
+        penilaian_id
+    )
+
+    if response:
+        return response
+
+    daftar_tp, daftar_siswa, pemetaan_by_tp = data
+
+    file_excel = _buat_excel_nilai_tp(
+        user,
+        tahun_aktif,
+        penugasan,
+        penilaian,
+        daftar_tp,
+        daftar_siswa,
+        pemetaan_by_tp
+    )
+
+    return send_file(
+        file_excel,
+        as_attachment=True,
+        download_name='Template_Import_Nilai_TP.xlsx',
+        mimetype=(
+            'application/vnd.openxmlformats-officedocument.'
+            'spreadsheetml.sheet'
+        )
+    )
+
+
+def _baca_template_nilai_tp(
+    file,
+    user,
+    tahun_aktif,
+    penugasan,
+    penilaian,
+    daftar_tp,
+    daftar_siswa
+):
+    """Memeriksa isi, identitas, dan metadata Excel sebelum nilai disimpan."""
+
+    wb = load_workbook(
+        file,
+        read_only=True,
+        data_only=True
+    )
+
+    try:
+        # ==========================================
+        # 1. VALIDASI SHEET
+        # ==========================================
+        if (
+            'Nilai TP' not in wb.sheetnames
+            or '_META' not in wb.sheetnames
+        ):
+            raise ValueError(
+                'Template tidak dikenali. Unduh kembali template resmi.'
+            )
+
+        ws = wb['Nilai TP']
+        meta = wb['_META']
+
+        # ==========================================
+        # 2. BACA METADATA
+        # ==========================================
+        metadata = {}
+
+        for row in meta.iter_rows(
+            min_row=2,
+            max_col=2,
+            values_only=True
+        ):
+            if row[0] is not None:
+                metadata[str(row[0])] = str(row[1] or '')
+
+        metadata_wajib = {
+            'format': 'NILAI_TP_V1',
+            'user_id': str(user.id),
+            'penugasan_id': str(penugasan.id),
+            'penilaian_id': str(penilaian.id),
+            'kelas_id': str(penugasan.kelas_id),
+            'mata_pelajaran_id': str(penugasan.mata_pelajaran_id),
+            'tahun_pelajaran': str(tahun_aktif.kode),
+            'jumlah_tp': str(len(daftar_tp)),
+            'jumlah_siswa': str(len(daftar_siswa)),
+            'header_row': '10',
+            'data_start_row': '11'
+        }
+
+        for key, expected in metadata_wajib.items():
+            if metadata.get(key) != expected:
+                raise ValueError(
+                    'File Excel tidak sesuai dengan penugasan atau '
+                    'sesi penilaian yang sedang dibuka. '
+                    'Silakan unduh template terbaru.'
+                )
+
+        BARIS_HEADER = int(metadata['header_row'])
+        BARIS_DATA = int(metadata['data_start_row'])
+
+        # ==========================================
+        # 3. VALIDASI METADATA TP DAN SISWA
+        # ==========================================
+        rows_meta = list(
+            meta.iter_rows(values_only=True)
+        )
+
+        try:
+            index_tp = next(
+                i for i, row in enumerate(rows_meta)
+                if row and row[0] == 'TP_IDS'
+            )
+
+            index_siswa = next(
+                i for i, row in enumerate(rows_meta)
+                if row and row[0] == 'SISWA_IDS'
+            )
+
+        except StopIteration:
+            raise ValueError(
+                'Metadata TP atau peserta didik tidak lengkap.'
+            )
+
+        if index_siswa <= index_tp:
+            raise ValueError(
+                'Struktur metadata template tidak valid.'
+            )
+
+        tp_meta = [
+            (
+                str(row[0]),
+                str(row[1] or '')
+            )
+            for row in rows_meta[index_tp + 1:index_siswa]
+            if row and row[0] is not None
+        ]
+
+        siswa_meta = [
+            (
+                str(row[0]),
+                str(row[1] or ''),
+                str(row[2] or '')
+            )
+            for row in rows_meta[index_siswa + 1:]
+            if row and row[0] is not None
+        ]
+
+        tp_seharusnya = [
+            (
+                str(tp.id),
+                str(tp.kode or '')
+            )
+            for tp in daftar_tp
+        ]
+
+        siswa_seharusnya = [
+            (
+                str(siswa.id),
+                str(getattr(siswa, 'nisn', '') or ''),
+                str(siswa.nama or '')
+            )
+            for siswa in daftar_siswa
+        ]
+
+        if tp_meta != tp_seharusnya:
+            raise ValueError(
+                'Daftar TP pada file telah berubah atau tidak sesuai '
+                'dengan matriks penilaian saat ini.'
+            )
+
+        if siswa_meta != siswa_seharusnya:
+            raise ValueError(
+                'Identitas atau daftar peserta didik pada metadata '
+                'tidak sesuai dengan kelas saat ini.'
+            )
+
+        # ==========================================
+        # 4. VALIDASI HEADER TABEL
+        # ==========================================
+        header_seharusnya = [
+            'No',
+            'NISN',
+            'Nama Peserta Didik'
+        ] + [
+            tp.kode or f'TP-{tp.urutan}'
+            for tp in daftar_tp
+        ]
+
+        header_file = [
+            str(cell or '').strip()
+            for cell in next(
+                ws.iter_rows(
+                    min_row=BARIS_HEADER,
+                    max_row=BARIS_HEADER,
+                    max_col=len(header_seharusnya),
+                    values_only=True
+                )
+            )
+        ]
+
+        if header_file != header_seharusnya:
+            raise ValueError(
+                'Susunan kolom Excel berubah. '
+                'Gunakan template resmi tanpa mengubah judul kolom.'
+            )
+
+        # ==========================================
+        # 5. VALIDASI JUMLAH BARIS
+        # ==========================================
+        jumlah_kolom = len(daftar_tp) + 3
+
+        baris_terakhir = (
+            BARIS_DATA + len(daftar_siswa) - 1
+        )
+
+        if ws.max_row != baris_terakhir:
+            raise ValueError(
+                'Jumlah baris peserta didik berubah. '
+                'Jangan menghapus atau menambahkan baris.'
+            )
+
+        hasil = []
+        daftar_error = []
+
+        # ==========================================
+        # 6. VALIDASI IDENTITAS DAN NILAI
+        # ==========================================
+        for index, siswa in enumerate(daftar_siswa):
+
+            nomor_baris = BARIS_DATA + index
+
+            row = next(
+                ws.iter_rows(
+                    min_row=nomor_baris,
+                    max_row=nomor_baris,
+                    max_col=jumlah_kolom,
+                    values_only=True
+                )
+            )
+
+            # --------------------------------------
+            # Nomor urut
+            # --------------------------------------
+            nomor_file = row[0]
+
+            if (
+                nomor_file is None
+                or str(nomor_file).strip() != str(index + 1)
+            ):
+                daftar_error.append(
+                    f'Baris {nomor_baris}: Nomor urut peserta didik '
+                    'berubah atau tidak sesuai.'
+                )
+                continue
+
+            # --------------------------------------
+            # NISN dan nama
+            # --------------------------------------
+            nisn_file = str(row[1] or '').strip()
+            nama_file = str(row[2] or '').strip()
+
+            nisn_db = str(
+                getattr(siswa, 'nisn', '') or ''
+            ).strip()
+
+            nama_db = str(siswa.nama or '').strip()
+
+            if (
+                nisn_file != nisn_db
+                or nama_file != nama_db
+            ):
+                daftar_error.append(
+                    f'Baris {nomor_baris}: Identitas peserta didik '
+                    f'berubah atau tidak sesuai ({nama_db}).'
+                )
+                continue
+
+            # --------------------------------------
+            # Nilai setiap TP
+            # --------------------------------------
+            for index_tp, tp in enumerate(daftar_tp):
+
+                raw = row[index_tp + 3]
+
+                if raw is None or str(raw).strip() == '':
+                    continue
+
+                try:
+                    nilai = Decimal(
+                        str(raw).strip().replace(',', '.')
+                    )
+
+                    if not nilai.is_finite():
+                        raise InvalidOperation
+
+                except (InvalidOperation, ValueError):
+                    daftar_error.append(
+                        f'Baris {nomor_baris}, '
+                        f'{tp.kode or "TP"}: '
+                        'Nilai harus berupa angka.'
+                    )
+                    continue
+
+                if nilai < 0 or nilai > 100:
+                    daftar_error.append(
+                        f'Baris {nomor_baris}, '
+                        f'{tp.kode or "TP"}: '
+                        'Nilai harus antara 0 sampai 100.'
+                    )
+                    continue
+
+                nilai = nilai.quantize(
+                    Decimal('0.01'),
+                    rounding=ROUND_HALF_UP
+                )
+
+                hasil.append({
+                    'tp_id': tp.id,
+                    'siswa_id': siswa.id,
+                    'nama_siswa': siswa.nama,
+                    'kode_tp': tp.kode or f'TP-{tp.urutan}',
+                    'nilai': str(nilai)
+                })
+
+        # ==========================================
+        # 7. HASIL VALIDASI
+        # ==========================================
+        if daftar_error:
+            raise ValueError(
+                '\n'.join(daftar_error[:30])
+            )
+
+        if not hasil:
+            raise ValueError(
+                'Tidak ditemukan nilai yang dapat diimpor. '
+                'Pastikan setidaknya ada satu sel nilai yang diisi.'
+            )
+
+        return hasil
+
+    finally:
+        wb.close()
+
+
+@kelola_tp_bp.route(
+    '/penugasan/<int:penugasan_id>/penilaian/<int:penilaian_id>/tp/nilai/import-preview',
+    methods=['POST']
+)
+def preview_import_nilai_tp(penugasan_id, penilaian_id):
+
+    (
+        user,
+        guru,
+        tahun_aktif,
+        penugasan,
+        penilaian,
+        data,
+        response
+    ) = _ambil_konteks_matriks_import(
+        penugasan_id,
+        penilaian_id
+    )
+
+    if response:
+        return response
+
+    file = request.files.get('file_excel')
+
+    if not file or not file.filename:
+        return jsonify({
+            'success': False,
+            'message': 'Silakan pilih file Excel terlebih dahulu.'
+        }), 400
+
+    if not file.filename.lower().endswith('.xlsx'):
+        return jsonify({
+            'success': False,
+            'message': 'File harus berformat .xlsx.'
+        }), 400
+
+    isi_file = file.read()
+
+    if not isi_file:
+        return jsonify({
+            'success': False,
+            'message': 'File Excel kosong.'
+        }), 400
+
+    if len(isi_file) > 5 * 1024 * 1024:
+        return jsonify({
+            'success': False,
+            'message': 'Ukuran file maksimal 5 MB.'
+        }), 400
+
+    daftar_tp, daftar_siswa, pemetaan_by_tp = data
+
+    try:
+        hasil = _baca_template_nilai_tp(
+            io.BytesIO(isi_file),
+            user,
+            tahun_aktif,
+            penugasan,
+            penilaian,
+            daftar_tp,
+            daftar_siswa
+        )
+
+        token = uuid.uuid4().hex
+
+        folder = os.path.join(
+            current_app.instance_path,
+            'tmp_import_nilai_tp'
+        )
+
+        os.makedirs(folder, exist_ok=True)
+
+        path_file = os.path.join(
+            folder,
+            f'{token}.json'
+        )
+
+        with open(path_file, 'w', encoding='utf-8') as f:
+            json.dump(
+                hasil,
+                f,
+                ensure_ascii=False
+            )
+
+        daftar_token = session.get(
+            'import_nilai_tp_tokens',
+            {}
+        )
+
+        daftar_token[token] = {
+            'user_id': user.id,
+            'penugasan_id': penugasan.id,
+            'penilaian_id': penilaian.id
+        }
+
+        session['import_nilai_tp_tokens'] = daftar_token
+        session.modified = True
+
+        return jsonify({
+            'success': True,
+            'token': token,
+            'total_nilai': len(hasil),
+            'preview': hasil[:100],
+            'message': (
+                f'{len(hasil)} nilai lolos pemeriksaan '
+                'dan siap diimpor.'
+            )
+        })
+
+    except ValueError as e:
+        return jsonify({
+            'success': False,
+            'message': str(e)
+        }), 400
+
+    except Exception:
+        current_app.logger.exception(
+            'Gagal memeriksa Excel Nilai TP.'
+        )
+
+        return jsonify({
+            'success': False,
+            'message': 'Terjadi kesalahan saat membaca file Excel.'
+        }), 400
+
+@kelola_tp_bp.route(
+    '/penugasan/<int:penugasan_id>/penilaian/<int:penilaian_id>/tp/nilai/import-confirm',
+    methods=['POST']
+)
+def confirm_import_nilai_tp(penugasan_id, penilaian_id):
+
+    (
+        user,
+        guru,
+        tahun_aktif,
+        penugasan,
+        penilaian,
+        data,
+        response
+    ) = _ambil_konteks_matriks_import(
+        penugasan_id,
+        penilaian_id
+    )
+
+    if response:
+        return response
+
+    token = request.form.get('token', '').strip()
+
+    if not token or not token.isalnum() or len(token) != 32:
+        return jsonify({
+            'success': False,
+            'message': 'Token pratinjau tidak valid. Silakan ulangi proses impor.'
+        }), 400
+
+    daftar_token = session.get(
+        'import_nilai_tp_tokens',
+        {}
+    )
+
+    data_token = daftar_token.get(token)
+
+    if not data_token or (
+        data_token.get('user_id') != user.id
+        or data_token.get('penugasan_id') != penugasan.id
+        or data_token.get('penilaian_id') != penilaian.id
+    ):
+        return jsonify({
+            'success': False,
+            'message': 'Pratinjau tidak ditemukan atau sudah kedaluwarsa.'
+        }), 400
+
+    folder = os.path.join(
+        current_app.instance_path,
+        'tmp_import_nilai_tp'
+    )
+
+    path_file = os.path.join(
+        folder,
+        f'{token}.json'
+    )
+
+    if not os.path.isfile(path_file):
+        return jsonify({
+            'success': False,
+            'message': 'Data pratinjau sudah tidak tersedia. Silakan unggah ulang.'
+        }), 400
+
+    try:
+        with open(path_file, 'r', encoding='utf-8') as f:
+            hasil = json.load(f)
+
+        daftar_tp, daftar_siswa, pemetaan_by_tp = data
+
+        tp_valid = {tp.id: tp for tp in daftar_tp}
+        siswa_valid = {siswa.id: siswa for siswa in daftar_siswa}
+
+        # Validasi ulang semua ID dan nilai sebelum menyimpan.
+        perubahan_per_tp = {}
+
+        for item in hasil:
+            tp_id = int(item['tp_id'])
+            siswa_id = int(item['siswa_id'])
+
+            if tp_id not in tp_valid or siswa_id not in siswa_valid:
+                raise ValueError(
+                    'Ada data TP atau peserta didik yang tidak lagi valid.'
+                )
+
+            nilai = Decimal(str(item['nilai']))
+
+            if not nilai.is_finite() or nilai < 0 or nilai > 100:
+                raise ValueError('Ditemukan nilai di luar rentang 0 sampai 100.')
+
+            perubahan_per_tp.setdefault(tp_id, []).append({
+                'siswa_id': siswa_id,
+                'nilai': nilai.quantize(
+                    Decimal('0.01'),
+                    rounding=ROUND_HALF_UP
+                )
+            })
+
+        jumlah_disimpan = 0
+        siswa_berubah_per_tp = {}
+
+        for tp_id, daftar_perubahan in perubahan_per_tp.items():
+
+            tp = tp_valid[tp_id]
+            pemetaan = pemetaan_by_tp.get(tp_id)
+
+            if not pemetaan:
+                if tp.status != 'aktif':
+                    raise ValueError(
+                        f'{tp.kode or "TP"} sudah nonaktif dan belum '
+                        'pernah digunakan pada sesi penilaian ini.'
+                    )
+
+                pemetaan = PenilaianTP(
+                    penilaian_id=penilaian.id,
+                    tujuan_pembelajaran_id=tp.id
+                )
+
+                db.session.add(pemetaan)
+                db.session.flush()
+
+                pemetaan_by_tp[tp_id] = pemetaan
+
+            siswa_ids_perubahan = [
+                item['siswa_id']
+                for item in daftar_perubahan
+            ]
+
+            nilai_lama = {
+                item.siswa_id: item
+                for item in NilaiTP.query.filter(
+                    NilaiTP.penilaian_tp_id == pemetaan.id,
+                    NilaiTP.siswa_id.in_(siswa_ids_perubahan)
+                ).all()
+            }
+
+            siswa_berubah = []
+
+            for perubahan in daftar_perubahan:
+                siswa_id = perubahan['siswa_id']
+                nilai = perubahan['nilai']
+
+                data_nilai = nilai_lama.get(siswa_id)
+
+                if data_nilai:
+                    data_nilai.nilai = nilai
+                else:
+                    db.session.add(
+                        NilaiTP(
+                            penilaian_tp_id=pemetaan.id,
+                            siswa_id=siswa_id,
+                            nilai=nilai,
+                            catatan=None
+                        )
+                    )
+
+                siswa_berubah.append(siswa_id)
+                jumlah_disimpan += 1
+
+            siswa_berubah_per_tp[tp_id] = siswa_berubah
+
+        for tp_id, siswa_ids in siswa_berubah_per_tp.items():
+            if siswa_ids:
+                hitung_dan_simpan_capaian_tp(
+                    penugasan_id=penugasan.id,
+                    tp_id=tp_id,
+                    siswa_ids=siswa_ids
+                )
+
+        db.session.commit()
+
+        # Hapus file sementara dan token setelah berhasil.
+        try:
+            os.remove(path_file)
+        except OSError:
+            current_app.logger.warning(
+                'File sementara import Nilai TP gagal dihapus: %s',
+                token
+            )
+
+        daftar_token.pop(token, None)
+        session['import_nilai_tp_tokens'] = daftar_token
+        session.modified = True
+
+        return jsonify({
+            'success': True,
+            'total': jumlah_disimpan,
+            'message': (
+                f'{jumlah_disimpan} nilai berhasil diimpor. '
+                'Rekap capaian TP telah diperbarui.'
+            )
+        })
+
+    except Exception as e:
+        db.session.rollback()
+
+        current_app.logger.exception(
+            'Gagal menyimpan hasil import Nilai TP.'
+        )
+
+        return jsonify({
+            'success': False,
+            'message': str(e) if isinstance(e, ValueError)
+            else 'Terjadi kesalahan saat menyimpan nilai. Tidak ada perubahan yang disimpan.'
+        }), 400
 
 @kelola_tp_bp.route(
     '/penugasan/<int:penugasan_id>/input-nilai-tugas',
