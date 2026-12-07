@@ -1,281 +1,337 @@
+
 {% extends "layout.html" %}
 
-{% block title %}Input Nilai TP{% endblock %}
+{% block title %}Matriks Penilaian TP{% endblock %}
 
 {% block content %}
 
 <link rel="stylesheet"
       href="{{ url_for('static', filename='css/jabatan/guru/daftar_input_nilai_tp.css') }}">
 
-<div class="ditp-page">
+<div class="tp-workspace">
 
-    <!-- NAVIGASI -->
-    <div class="ditp-breadcrumb">
-        <a href="{{ url_for('input_nilai_guru.detail_penugasan', penugasan_id=penugasan.id) }}">
+    {% set persentase_total = ((jumlah_sel_terisi / total_sel * 100)|round|int) if total_sel else 0 %}
+
+    <!-- HEADER -->
+    <header class="tp-page-header">
+
+        <a class="tp-back-link"
+           href="{{ url_for('input_nilai_guru.detail_penugasan', penugasan_id=penugasan.id) }}">
             <i class="fas fa-arrow-left"></i>
-            Detail Penugasan
+            Kembali ke penugasan
         </a>
-        <span class="ditp-breadcrumb-separator">/</span>
-        <span>Input Nilai TP</span>
-    </div>
 
-
-    <!-- HEADER HALAMAN -->
-    <header class="ditp-header">
-
-        <div class="ditp-header-main">
-            <div class="ditp-heading-label">
-                <span class="ditp-heading-indicator"></span>
-                PENGELOLAAN PENILAIAN
+        <div class="tp-page-heading">
+            <div class="tp-page-eyebrow">
+                RUANG GURU
+                <span>/</span>
+                PENILAIAN
             </div>
 
-            <h1>Tujuan Pembelajaran</h1>
+            <h1>Matriks Penilaian TP</h1>
 
             <p>
-                Kelola dan pantau kelengkapan nilai peserta didik
-                berdasarkan tujuan pembelajaran.
+                Input nilai peserta didik berdasarkan Tujuan Pembelajaran
+                dalam satu tabel penilaian.
             </p>
         </div>
 
-        <div class="ditp-assessment-info">
-            <span class="ditp-assessment-label">KEGIATAN PENILAIAN</span>
-            <strong>{{ penilaian.judul }}</strong>
+        <div class="tp-page-meta">
+            <div class="tp-meta-item">
+                <span>Mata Pelajaran</span>
+                <strong>{{ penugasan.mata_pelajaran.nama_pelajaran }}</strong>
+            </div>
+
+            <div class="tp-meta-divider"></div>
+
+            <div class="tp-meta-item">
+                <span>Kelas</span>
+                <strong>{{ penugasan.kelas.nama }}</strong>
+            </div>
+
+            <div class="tp-meta-divider"></div>
+
+            <div class="tp-meta-item">
+                <span>Tahun Pelajaran</span>
+                <strong>{{ tahun_aktif.kode }}</strong>
+            </div>
         </div>
 
     </header>
 
+    <!-- ASSESSMENT INFORMATION -->
+    <section class="tp-assessment-info">
 
-    <!-- INFORMASI KELAS -->
-    <section class="ditp-information">
+        <div class="tp-assessment-title">
+            <span class="tp-assessment-icon">
+                <i class="fas fa-layer-group"></i>
+            </span>
 
-        <div class="ditp-information-item">
-            <span class="ditp-information-label">Mata Pelajaran</span>
-            <strong>{{ penugasan.mata_pelajaran.nama_pelajaran }}</strong>
+            <div>
+                <span class="tp-info-eyebrow">SESI PENILAIAN</span>
+                <h2>{{ penilaian.judul }}</h2>
+                <p>Penilaian Tujuan Pembelajaran</p>
+            </div>
         </div>
 
-        <div class="ditp-information-item">
-            <span class="ditp-information-label">Kelas</span>
-            <strong>{{ penugasan.kelas.nama }}</strong>
-        </div>
+        <div class="tp-assessment-summary">
+            <div>
+                <strong>{{ total_siswa }}</strong>
+                <span>Peserta didik</span>
+            </div>
 
-        <div class="ditp-information-item">
-            <span class="ditp-information-label">Jumlah Siswa</span>
-            <strong>{{ total_siswa }} <small>siswa</small></strong>
-        </div>
+            <div>
+                <strong>{{ daftar_tp|length }}</strong>
+                <span>Tujuan pembelajaran</span>
+            </div>
 
-        <div class="ditp-information-item">
-            <span class="ditp-information-label">TP Dipetakan</span>
-            <strong>{{ daftar_tp|length }} <small>TP</small></strong>
+            <div>
+                <strong>{{ jumlah_sel_terisi }}<small>/{{ total_sel }}</small></strong>
+                <span>Nilai terisi</span>
+            </div>
+
+            <div>
+                <strong>{{ persentase_total }}%</strong>
+                <span>Kelengkapan</span>
+            </div>
         </div>
 
     </section>
 
+    <!-- MATRIX -->
+    <section class="tp-matrix-card">
 
-    <!-- DAFTAR TP -->
-    <section class="ditp-table-section">
-
-        <div class="ditp-section-heading">
+        <div class="tp-matrix-heading">
             <div>
-                <h2>Daftar Tujuan Pembelajaran</h2>
+                <div class="tp-section-eyebrow">
+                    <span></span>
+                    PENILAIAN PESERTA DIDIK
+                </div>
+
+                <h2>Matriks capaian belajar</h2>
+
                 <p>
-                    Pilih tujuan pembelajaran untuk membuka halaman
-                    pengisian nilai siswa.
+                    Masukkan nilai setiap peserta didik pada kolom
+                    Tujuan Pembelajaran yang sesuai.
                 </p>
             </div>
 
-            {% if daftar_tp %}
-            <span class="ditp-total-label">
-                {{ daftar_tp|length }} data
-            </span>
-            {% endif %}
+            <div class="tp-matrix-heading-badge">
+                <i class="fas fa-table"></i>
+                {{ daftar_tp|length }} TP
+            </div>
         </div>
 
+        {% if daftar_siswa %}
 
-        {% if daftar_tp %}
+        <form method="POST"
+              id="tpMatrixForm"
+              action="{{ url_for(
+                  'kelola_tp.daftar_input_nilai_tp',
+                  penugasan_id=penugasan.id,
+                  penilaian_id=penilaian.id
+              ) }}">
 
-        <div class="ditp-table-container">
+            <div class="tp-matrix-toolbar">
+                <div class="tp-toolbar-left">
+                    <strong>Input nilai</strong>
+                    <span class="tp-toolbar-separator">·</span>
+                    <span>{{ daftar_siswa|length }} peserta didik</span>
+                </div>
 
-            <table class="ditp-table">
+                <div class="tp-toolbar-right">
+                    <span>
+                        <i class="fas fa-arrows-alt-h"></i>
+                        Geser tabel untuk melihat seluruh TP
+                    </span>
+                </div>
+            </div>
 
-                <thead>
-                    <tr>
-                        <th class="ditp-col-no">NO.</th>
-                        <th class="ditp-col-tujuan">TUJUAN PEMBELAJARAN</th>
-                        <th class="ditp-col-progress">PROGRES PENILAIAN</th>
-                        <th class="ditp-col-status">STATUS</th>
-                        <th class="ditp-col-action">AKSI</th>
-                    </tr>
-                </thead>
+            <div class="tp-table-viewport">
 
-                <tbody>
+                <table class="tp-table">
 
-                    {% for item in daftar_tp %}
+                    <thead>
+                        <tr>
+                            <th class="tp-col-number">NO</th>
 
-                    {% set tp = item.tp %}
-                    {% set progres = ((item.jumlah_dinilai / item.total_siswa * 100) if item.total_siswa else 0) %}
-
-                    <tr>
-
-                        <!-- NOMOR -->
-                        <td class="ditp-number">
-                            {{ "%02d"|format(loop.index) }}
-                        </td>
-
-
-                        <!-- TUJUAN PEMBELAJARAN -->
-                        <td class="ditp-tujuan">
-
-                            <div class="ditp-tujuan-code">
-                                {{ tp.kode or ('TP ' ~ loop.index) }}
-                            </div>
-
-                            <div class="ditp-tujuan-name">
-                                {{ tp.tujuan }}
-                            </div>
-
-                            {% if tp.deskripsi %}
-                            <div class="ditp-tujuan-description">
-                                {{ tp.deskripsi }}
-                            </div>
-                            {% endif %}
-
-                        </td>
-
-
-                        <!-- PROGRES -->
-                        <td class="ditp-progress-cell">
-
-                            <div class="ditp-progress-detail">
-                                <span>
-                                    {{ item.jumlah_dinilai }}
-                                    <span class="ditp-progress-divider">/</span>
-                                    {{ item.total_siswa }} siswa
-                                </span>
-
-                                <strong>{{ progres|round|int }}%</strong>
-                            </div>
-
-                            <div class="ditp-progress-track">
-                                <div class="ditp-progress-fill
-                                    {% if item.lengkap %}complete{% endif %}"
-                                    style="width: {{ progres }}%;">
+                            <th class="tp-col-student">
+                                <div class="tp-th-student">
+                                    <span>PESERTA DIDIK</span>
+                                    <small>Nama dan NISN</small>
                                 </div>
-                            </div>
+                            </th>
 
-                        </td>
+                            {% for tp in daftar_tp %}
+                            <th class="tp-col-goal">
+                                <div class="tp-goal-heading">
+                                    <span class="tp-goal-code">
+                                        {{ tp.kode or ('TP ' ~ loop.index) }}
+                                    </span>
+                                    <span class="tp-goal-description"
+                                          title="{{ tp.tujuan }}">
+                                        {{ tp.tujuan }}
+                                    </span>
+                                </div>
+                            </th>
+                            {% endfor %}
 
+                            <th class="tp-col-average">
+                                <div class="tp-average-heading">
+                                    <i class="fas fa-chart-line"></i>
+                                    <span>RATA-RATA</span>
+                                </div>
+                            </th>
+                        </tr>
+                    </thead>
 
-                        <!-- STATUS -->
-                        <td class="ditp-status-cell">
+                    <tbody>
+                        {% for siswa in daftar_siswa %}
+                        <tr>
 
-                            {% if item.lengkap %}
+                            <td class="tp-cell-number">
+                                {{ "%02d"|format(loop.index) }}
+                            </td>
 
-                                <span class="ditp-status complete">
-                                    <span class="ditp-status-dot"></span>
-                                    Lengkap
-                                </span>
+                            <td class="tp-cell-student">
+                                <div class="tp-student-profile">
+                                    <span class="tp-student-avatar">
+                                        {{ siswa.nama[:1]|upper }}
+                                    </span>
 
-                            {% elif item.jumlah_dinilai > 0 %}
+                                    <div class="tp-student-detail">
+                                        <strong>{{ siswa.nama }}</strong>
+                                        <small>NISN {{ siswa.nisn or '—' }}</small>
+                                    </div>
+                                </div>
+                            </td>
 
-                                <span class="ditp-status progress">
-                                    <span class="ditp-status-dot"></span>
-                                    Dalam Proses
-                                </span>
+                            {% for tp in daftar_tp %}
+                            {% set data_nilai = nilai_matriks.get((tp.id, siswa.id)) %}
 
-                            {% else %}
+                            <td class="tp-cell-score">
+                                <div class="tp-input-wrap">
+                                    <input
+                                        type="number"
+                                        name="nilai_{{ tp.id }}_{{ siswa.id }}"
+                                        class="tp-score-input"
+                                        min="0"
+                                        max="100"
+                                        step="0.01"
+                                        inputmode="decimal"
+                                        placeholder="—"
+                                        value="{{ data_nilai.nilai if data_nilai and data_nilai.nilai is not none else '' }}"
+                                        aria-label="Nilai {{ siswa.nama }} {{ tp.kode or ('TP ' ~ loop.index) }}"
+                                    >
+                                </div>
+                            </td>
+                            {% endfor %}
 
-                                <span class="ditp-status pending">
-                                    <span class="ditp-status-dot"></span>
-                                    Belum Dinilai
-                                </span>
+                            <td class="tp-cell-average">
+                                {% set rata = rata_rata_siswa.get(siswa.id) %}
 
-                            {% endif %}
+                                {% if rata is not none %}
+                                    <span class="tp-average-value">
+                                        {{ "%.2f"|format(rata) }}
+                                    </span>
+                                {% else %}
+                                    <span class="tp-average-empty">—</span>
+                                {% endif %}
+                            </td>
 
-                        </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
 
+                    <tfoot>
+                        <tr>
 
-                        <!-- AKSI -->
-                        <td class="ditp-action-cell">
+                            <td colspan="2" class="tp-progress-label">
+                                <i class="fas fa-chart-bar"></i>
+                                PROGRES SETIAP TP
+                            </td>
 
-                            <a href="{{ url_for('kelola_tp.input_nilai_tp',
-                                                penugasan_id=penugasan.id,
-                                                penilaian_id=penilaian.id,
-                                                tp_id=tp.id) }}"
-                               class="ditp-action-link">
+                            {% for tp in daftar_tp %}
+                            {% set progres = progres_tp.get(tp.id) %}
 
-                                Input Nilai
-                                <i class="fas fa-arrow-right"></i>
+                            <td class="tp-progress-cell">
+                                <strong>
+                                    {{ progres.jumlah_dinilai }}/{{ progres.total_siswa }}
+                                </strong>
 
-                            </a>
+                                <div class="tp-progress-track">
+                                    <span style="width: {{ progres.persentase }}%"></span>
+                                </div>
 
-                        </td>
+                                <small>{{ progres.persentase }}% selesai</small>
+                            </td>
+                            {% endfor %}
 
-                    </tr>
+                            <td class="tp-progress-end">—</td>
 
-                    {% endfor %}
+                        </tr>
+                    </tfoot>
 
-                </tbody>
+                </table>
 
-            </table>
+            </div>
 
-        </div>
+            <!-- SAVE FOOTER -->
+            <div class="tp-save-footer">
 
+                <div class="tp-save-information">
+                    <span class="tp-save-shield">
+                        <i class="fas fa-info-circle"></i>
+                    </span>
 
-        <!-- RINGKASAN -->
-        <div class="ditp-table-summary">
-            <span>
-                Menampilkan <strong>{{ daftar_tp|length }}</strong>
-                tujuan pembelajaran
-            </span>
+                    <div>
+                        <strong>Informasi pengisian</strong>
+                        <small>
+                            Nilai kosong tidak dianggap nol dan tidak menghapus
+                            nilai yang sudah tersimpan.
+                        </small>
+                    </div>
+                </div>
 
-            <span>
-                Total peserta didik:
-                <strong>{{ total_siswa }}</strong>
-            </span>
-        </div>
+                <button type="submit"
+                        class="tp-save-button"
+                        id="tpSaveButton">
+                    <i class="fas fa-save"></i>
+                    <span>Simpan seluruh nilai</span>
+                </button>
 
+            </div>
+
+        </form>
 
         {% else %}
 
-        <!-- KONDISI BELUM ADA TP -->
-        <div class="ditp-empty">
+        <div class="tp-empty-state">
+            <span class="tp-empty-icon">
+                <i class="fas fa-user-group"></i>
+            </span>
 
-            <div class="ditp-empty-icon">
-                <i class="fas fa-layer-group"></i>
-            </div>
-
-            <h3>Belum Ada Tujuan Pembelajaran</h3>
+            <h3>Belum ada peserta didik</h3>
 
             <p>
-                Belum ada TP yang dipetakan pada kegiatan penilaian ini.
-                Silakan lakukan pemetaan terlebih dahulu sebelum
-                menginput nilai siswa.
+                Peserta didik belum ditemukan pada kelas dan
+                tahun pelajaran aktif ini.
             </p>
-
-            <a href="{{ url_for('kelola_tp.pemetaan_tp_penilaian',
-                                penugasan_id=penugasan.id,
-                                penilaian_id=penilaian.id) }}"
-               class="ditp-empty-action">
-
-                <i class="fas fa-link"></i>
-                Petakan Tujuan Pembelajaran
-
-            </a>
-
         </div>
 
         {% endif %}
 
     </section>
 
+    <!-- FOOTER -->
+    <footer class="tp-page-footer">
+        <span>MATRIKS PENILAIAN TUJUAN PEMBELAJARAN</span>
 
-    <!-- NAVIGASI BAWAH -->
-    <div class="ditp-bottom">
         <a href="{{ url_for('input_nilai_guru.detail_penugasan', penugasan_id=penugasan.id) }}">
-            <i class="fas fa-arrow-left"></i>
-            Kembali ke Detail Penugasan
+            Kembali ke detail penugasan
+            <i class="fas fa-arrow-right"></i>
         </a>
-    </div>
+    </footer>
 
 </div>
 

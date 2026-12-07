@@ -740,8 +740,93 @@ def hapus_kktp(penugasan_id, tp_id, kriteria_id):
 )
 def pemetaan_tp_penilaian(penugasan_id, penilaian_id):
 
+    user, guru, tahun_aktif, response = get_guru_tp_context()
+
+    if response:
+        return response
+
+    if not tahun_aktif:
+        flash('Tahun pelajaran aktif belum tersedia.', 'warning')
+        return redirect(url_for('input_nilai_guru.index'))
+
+    penugasan = get_penugasan_tp_valid(
+        penugasan_id,
+        guru,
+        tahun_aktif
+    )
+
+    if not penugasan:
+        flash(
+            'Penugasan tidak ditemukan atau bukan hak akses Anda.',
+            'danger'
+        )
+        return redirect(url_for('input_nilai_guru.index'))
+
+    penilaian = Penilaian.query.filter_by(
+        id=penilaian_id,
+        pengaturan_mapel_kelas_id=penugasan.id,
+        guru_id=guru.id,
+        tahun_pelajaran=tahun_aktif.kode
+    ).first()
+
+    if not penilaian:
+        flash('Kegiatan penilaian tidak ditemukan.', 'danger')
+        return redirect(url_for(
+            'input_nilai_guru.detail_penugasan',
+            penugasan_id=penugasan.id
+        ))
+
+    if penilaian.jenis in ('uts', 'uas'):
+        return redirect(url_for(
+            f'kelola_tp.input_nilai_{penilaian.jenis}',
+            penugasan_id=penugasan.id,
+            penilaian_id=penilaian.id
+        ))
+
+    if penilaian.jenis in ('tugas', 'kuis', 'praktik'):
+        return redirect(url_for(
+            'kelola_tp.daftar_input_nilai_tp',
+            penugasan_id=penugasan.id,
+            penilaian_id=penilaian.id
+        ))
+
+    flash(
+        'Kegiatan penilaian ini tidak mendukung pemetaan TP.',
+        'warning'
+    )
+
+    return redirect(url_for(
+        'input_nilai_guru.detail_penugasan',
+        penugasan_id=penugasan.id
+    ))
+
+@kelola_tp_bp.route(
+    '/penugasan/<int:penugasan_id>/penilaian/<int:penilaian_id>/tp/<int:tp_id>/nilai',
+    methods=['GET', 'POST']
+)
+def input_nilai_tp(penugasan_id, penilaian_id, tp_id):
+
+    if request.method == 'POST':
+        flash(
+            'Halaman input per TP telah diperbarui. '
+            'Silakan gunakan matriks penilaian.',
+            'info'
+        )
+
+    return redirect(url_for(
+        'kelola_tp.daftar_input_nilai_tp',
+        penugasan_id=penugasan_id,
+        penilaian_id=penilaian_id
+    ))
+
+@kelola_tp_bp.route(
+    '/penugasan/<int:penugasan_id>/penilaian/<int:penilaian_id>/tp/nilai',
+    methods=['GET', 'POST']
+)
+def daftar_input_nilai_tp(penugasan_id, penilaian_id):
+
     # -----------------------------------------------------
-    # 1. VALIDASI AKUN GURU
+    # 1. VALIDASI GURU DAN TAHUN PELAJARAN
     # -----------------------------------------------------
 
     user, guru, tahun_aktif, response = get_guru_tp_context()
@@ -764,11 +849,14 @@ def pemetaan_tp_penilaian(penugasan_id, penilaian_id):
     )
 
     if not penugasan:
-        flash('Penugasan tidak ditemukan atau bukan hak akses Anda.', 'danger')
+        flash(
+            'Penugasan tidak ditemukan atau bukan hak akses Anda.',
+            'danger'
+        )
         return redirect(url_for('input_nilai_guru.index'))
 
     # -----------------------------------------------------
-    # 3. VALIDASI PENILAIAN
+    # 3. VALIDASI KEGIATAN PENILAIAN
     # -----------------------------------------------------
 
     penilaian = Penilaian.query.filter_by(
@@ -779,52 +867,34 @@ def pemetaan_tp_penilaian(penugasan_id, penilaian_id):
     ).first()
 
     if not penilaian:
-        flash(
-            'Penilaian tidak ditemukan atau bukan milik penugasan Anda.',
-            'danger'
-        )
+        flash('Kegiatan penilaian tidak ditemukan.', 'danger')
         return redirect(url_for(
-            'kelola_tp.kelola_tp',
+            'input_nilai_guru.detail_penugasan',
             penugasan_id=penugasan.id
         ))
 
-    # UAS tidak lagi menggunakan pemetaan TP.
     if penilaian.jenis in ('uts', 'uas'):
-        jenis_label = penilaian.jenis.upper()
-
-        flash(
-            f'{jenis_label} menggunakan input nilai langsung 0–100, '
-            'tanpa pemetaan TP.',
-            'info'
-        )
-
         return redirect(url_for(
             f'kelola_tp.input_nilai_{penilaian.jenis}',
             penugasan_id=penugasan.id,
             penilaian_id=penilaian.id
         ))
 
-    # -----------------------------------------------------
-    # 4. AMBIL TP PADA PENUGASAN INI
-    # -----------------------------------------------------
-
-    daftar_tp = (
-        TujuanPembelajaran.query
-        .filter_by(
-            pengaturan_mapel_kelas_id=penugasan.id
+    if penilaian.jenis not in ('tugas', 'kuis', 'praktik'):
+        flash(
+            'Jenis penilaian ini tidak menggunakan matriks TP.',
+            'warning'
         )
-        .order_by(
-            TujuanPembelajaran.urutan.asc(),
-            TujuanPembelajaran.id.asc()
-        )
-        .all()
-    )
+        return redirect(url_for(
+            'input_nilai_guru.detail_penugasan',
+            penugasan_id=penugasan.id
+        ))
 
     # -----------------------------------------------------
-    # 5. AMBIL PEMETAAN YANG SUDAH ADA
+    # 4. AMBIL TP AKTIF DAN TP LAMA YANG SUDAH DIGUNAKAN
     # -----------------------------------------------------
 
-    pemetaan_lama = (
+    daftar_pemetaan = (
         PenilaianTP.query
         .join(
             TujuanPembelajaran,
@@ -841,297 +911,40 @@ def pemetaan_tp_penilaian(penugasan_id, penilaian_id):
 
     pemetaan_by_tp = {
         item.tujuan_pembelajaran_id: item
-        for item in pemetaan_lama
+        for item in daftar_pemetaan
     }
 
-    # -----------------------------------------------------
-    # DEFAULT PEMETAAN UAS
-    # -----------------------------------------------------
+    tp_terpakai_ids = set(pemetaan_by_tp.keys())
 
-    # Jika UAS belum pernah dipetakan,
-    # seluruh TP aktif otomatis dipilih.
-    #
-    # Ini hanya pilihan awal di halaman.
-    # Belum disimpan ke database sampai guru menekan tombol simpan.
-
-    pemetaan_awal_otomatis = (
-        penilaian.jenis == 'uas'
-        and len(pemetaan_lama) == 0
-    )
-
-    if pemetaan_awal_otomatis:
-
-        tp_default_uas = {
-            tp.id
-            for tp in daftar_tp
-            if tp.status == 'aktif'
-        }
-
-    else:
-
-        tp_default_uas = set(pemetaan_by_tp.keys())
-
-    # -----------------------------------------------------
-    # 6. SIMPAN PEMETAAN
-    # -----------------------------------------------------
-
-    if request.method == 'POST':
-
-        tp_ids_raw = request.form.getlist('tp_ids')
-
-        # Wajib memilih minimal satu TP.
-        if not tp_ids_raw:
-            flash(
-                'Pilih minimal satu Tujuan Pembelajaran sebelum menyimpan pemetaan.',
-                'warning'
-            )
-            return redirect(request.url)
-
-        try:
-            tp_ids = {
-                int(value)
-                for value in tp_ids_raw
-            }
-        except (TypeError, ValueError):
-            flash('Pilihan Tujuan Pembelajaran tidak valid.', 'danger')
-            return redirect(request.url)
-
-        # Pastikan seluruh TP berasal dari penugasan ini.
-        tp_valid = (
-            TujuanPembelajaran.query
-            .filter(
-                TujuanPembelajaran.pengaturan_mapel_kelas_id == penugasan.id,
-                TujuanPembelajaran.id.in_(tp_ids)
-            )
-            .all()
-            if tp_ids else []
+    semua_tp = (
+        TujuanPembelajaran.query
+        .filter_by(
+            pengaturan_mapel_kelas_id=penugasan.id
         )
-
-        tp_valid_ids = {
-            tp.id for tp in tp_valid
-        }
-
-        if tp_valid_ids != tp_ids:
-            flash(
-                'Ada TP yang tidak valid atau bukan milik penugasan ini.',
-                'danger'
-            )
-            return redirect(request.url)
-
-        # TP nonaktif tidak boleh ditambahkan sebagai pemetaan baru.
-        for tp in tp_valid:
-            if (
-                tp.status != 'aktif'
-                and tp.id not in pemetaan_by_tp
-            ):
-                flash(
-                    f'TP {tp.kode or tp.id} sudah nonaktif dan tidak dapat '
-                    'ditambahkan ke penilaian baru.',
-                    'warning'
-                )
-                return redirect(request.url)
-
-        # Periksa apakah pemetaan lama yang akan dilepas
-        # sudah memiliki bukti nilai TP.
-        tp_dilepas = (
-            set(pemetaan_by_tp.keys()) - tp_ids
-        )
-
-        pemetaan_memiliki_nilai = []
-
-        for tp_id in tp_dilepas:
-            pemetaan = pemetaan_by_tp[tp_id]
-
-            if pemetaan.daftar_nilai_tp:
-                pemetaan_memiliki_nilai.append(
-                    pemetaan.tujuan_pembelajaran.kode
-                    or f'TP #{tp_id}'
-                )
-
-        if pemetaan_memiliki_nilai:
-            flash(
-                'Pemetaan berikut tidak dapat dilepas karena sudah '
-                'memiliki data nilai TP: '
-                + ', '.join(pemetaan_memiliki_nilai),
-                'danger'
-            )
-            return redirect(request.url)
-
-        # -------------------------------------------------
-        # SIMPAN PERUBAHAN
-        # -------------------------------------------------
-
-        try:
-            # Hapus pemetaan lama yang belum memiliki nilai TP.
-            for tp_id in tp_dilepas:
-                db.session.delete(pemetaan_by_tp[tp_id])
-
-            # Tambahkan pemetaan baru.
-            for tp_id in tp_ids:
-                if tp_id not in pemetaan_by_tp:
-                    db.session.add(
-                        PenilaianTP(
-                            penilaian_id=penilaian.id,
-                            tujuan_pembelajaran_id=tp_id
-                        )
-                    )
-
-            db.session.commit()
-
-            flash(
-                'Pemetaan Tujuan Pembelajaran berhasil disimpan.',
-                'success'
-            )
-
-            return redirect(url_for(
-                'kelola_tp.pemetaan_tp_penilaian',
-                penugasan_id=penugasan.id,
-                penilaian_id=penilaian.id
-            ))
-
-        except Exception:
-            db.session.rollback()
-            flash(
-                'Gagal menyimpan pemetaan Tujuan Pembelajaran.',
-                'danger'
-            )
-
-    # -----------------------------------------------------
-    # 7. TAMPILKAN HALAMAN
-    # -----------------------------------------------------
-
-    pemetaan_aktif = (
-        PenilaianTP.query
-        .join(
-            TujuanPembelajaran,
-            PenilaianTP.tujuan_pembelajaran_id
-            == TujuanPembelajaran.id
-        )
-        .filter(
-            PenilaianTP.penilaian_id == penilaian.id,
-            TujuanPembelajaran.pengaturan_mapel_kelas_id
-            == penugasan.id
+        .order_by(
+            TujuanPembelajaran.urutan.asc(),
+            TujuanPembelajaran.id.asc()
         )
         .all()
     )
 
-    if pemetaan_aktif:
+    daftar_tp = [
+        tp for tp in semua_tp
+        if tp.status == 'aktif' or tp.id in tp_terpakai_ids
+    ]
 
-        tp_terpilih = {
-            item.tujuan_pembelajaran_id
-            for item in pemetaan_aktif
-        }
-
-    else:
-
-        tp_terpilih = tp_default_uas
-
-    return render_template(
-        'sections/guru/pemetaan_tp_penilaian.html',
-
-        user=user,
-        guru=guru,
-        tahun_aktif=tahun_aktif,
-
-        penugasan=penugasan,
-        penilaian=penilaian,
-
-        daftar_tp=daftar_tp,
-        tp_terpilih=tp_terpilih,
-
-        total_tp=len(daftar_tp),
-        total_tp_terpilih=len(tp_terpilih),
-        pemetaan_awal_otomatis=pemetaan_awal_otomatis,
-
-        active_page='nilai_guru',
-        halaman_aktif='utama'
-    )
-
-# =========================================================
-# INPUT NILAI PER TUJUAN PEMBELAJARAN
-# =========================================================
-
-@kelola_tp_bp.route(
-    '/penugasan/<int:penugasan_id>/penilaian/<int:penilaian_id>/tp/<int:tp_id>/nilai',
-    methods=['GET', 'POST']
-)
-def input_nilai_tp(penugasan_id, penilaian_id, tp_id):
-
-    # -----------------------------------------------------
-    # 1. VALIDASI AKUN GURU
-    # -----------------------------------------------------
-
-    user, guru, tahun_aktif, response = get_guru_tp_context()
-
-    if response:
-        return response
-
-    if not tahun_aktif:
-        flash('Tahun pelajaran aktif belum tersedia.', 'warning')
-        return redirect(url_for('input_nilai_guru.index'))
-
-    # -----------------------------------------------------
-    # 2. VALIDASI PENUGASAN DAN PENILAIAN
-    # -----------------------------------------------------
-
-    penugasan = get_penugasan_tp_valid(
-        penugasan_id,
-        guru,
-        tahun_aktif
-    )
-
-    if not penugasan:
-        flash('Penugasan tidak ditemukan atau bukan hak akses Anda.', 'danger')
-        return redirect(url_for('input_nilai_guru.index'))
-
-    penilaian = Penilaian.query.filter_by(
-        id=penilaian_id,
-        pengaturan_mapel_kelas_id=penugasan.id,
-        guru_id=guru.id,
-        tahun_pelajaran=tahun_aktif.kode
-    ).first()
-
-    if not penilaian:
-        flash('Data penilaian tidak ditemukan.', 'danger')
-        return redirect(url_for(
-            'kelola_tp.kelola_tp',
-            penugasan_id=penugasan.id
-        ))
-
-    # -----------------------------------------------------
-    # 3. VALIDASI TP DAN PEMETAAN
-    # -----------------------------------------------------
-
-    tp = TujuanPembelajaran.query.filter_by(
-        id=tp_id,
-        pengaturan_mapel_kelas_id=penugasan.id
-    ).first()
-
-    if not tp:
-        flash('Tujuan Pembelajaran tidak ditemukan.', 'danger')
-        return redirect(url_for(
-            'kelola_tp.kelola_tp',
-            penugasan_id=penugasan.id
-        ))
-
-    pemetaan = PenilaianTP.query.filter_by(
-        penilaian_id=penilaian.id,
-        tujuan_pembelajaran_id=tp.id
-    ).first()
-
-    if not pemetaan:
+    if not daftar_tp:
         flash(
-            'TP ini belum dipetakan ke kegiatan penilaian tersebut.',
+            'Belum tersedia Tujuan Pembelajaran aktif untuk penugasan ini.',
             'warning'
         )
         return redirect(url_for(
-            'kelola_tp.pemetaan_tp_penilaian',
-            penugasan_id=penugasan.id,
-            penilaian_id=penilaian.id
+            'input_nilai_guru.detail_penugasan',
+            penugasan_id=penugasan.id
         ))
 
     # -----------------------------------------------------
-    # 4. AMBIL SISWA DALAM KELAS DAN TAHUN AKTIF
+    # 5. AMBIL SISWA KELAS PADA TAHUN PELAJARAN AKTIF
     # -----------------------------------------------------
 
     daftar_siswa = (
@@ -1150,465 +963,326 @@ def input_nilai_tp(penugasan_id, penilaian_id, tp_id):
     )
 
     siswa_ids = [siswa.id for siswa in daftar_siswa]
+    tp_ids = [tp.id for tp in daftar_tp]
 
     # -----------------------------------------------------
-    # 5. SIMPAN NILAI DAN CATATAN PER SISWA
+    # 6. AMBIL NILAI YANG SUDAH TERSIMPAN
+    # -----------------------------------------------------
+
+    pemetaan_ids = [
+        pemetaan.id
+        for pemetaan in daftar_pemetaan
+    ]
+
+    nilai_lama = {}
+
+    if pemetaan_ids and siswa_ids:
+
+        daftar_nilai_lama = (
+            NilaiTP.query
+            .filter(
+                NilaiTP.penilaian_tp_id.in_(pemetaan_ids),
+                NilaiTP.siswa_id.in_(siswa_ids)
+            )
+            .all()
+        )
+
+        nilai_lama = {
+            (item.penilaian_tp_id, item.siswa_id): item
+            for item in daftar_nilai_lama
+        }
+
+    # -----------------------------------------------------
+    # 7. SIMPAN SELURUH NILAI MATRIKS SEKALIGUS
     # -----------------------------------------------------
 
     if request.method == 'POST':
 
-        nilai_lama = {}
-
-        if siswa_ids:
-
-            nilai_lama = {
-                item.siswa_id: item
-                for item in NilaiTP.query.filter(
-                    NilaiTP.penilaian_tp_id == pemetaan.id,
-                    NilaiTP.siswa_id.in_(siswa_ids)
-                ).all()
-            }
-
-        perubahan = []
+        perubahan_per_tp = {}
         kesalahan = []
 
-        for siswa in daftar_siswa:
+        # Validasi seluruh input terlebih dahulu.
+        # Belum ada perubahan database pada tahap ini.
 
-            raw_nilai = request.form.get(
-                f'nilai_{siswa.id}', ''
-            ).strip().replace(',', '.')
+        for tp in daftar_tp:
 
-            catatan = request.form.get(
-                f'catatan_{siswa.id}', ''
-            ).strip()
+            for siswa in daftar_siswa:
 
-            if len(catatan) > 5000:
-                kesalahan.append(
-                    f'Catatan {siswa.nama} melebihi 5.000 karakter.'
+                nama_field = f'nilai_{tp.id}_{siswa.id}'
+
+                raw_nilai = (
+                    request.form.get(nama_field, '')
+                    .strip()
+                    .replace(',', '.')
                 )
-                continue
 
-            # Kolom kosong tidak menghapus nilai lama.
-            if not raw_nilai:
+                # Nilai kosong berarti belum dinilai.
+                # Tidak menghapus nilai lama dan tidak dianggap nol.
+                if not raw_nilai:
+                    continue
 
-                data_nilai = nilai_lama.get(siswa.id)
+                try:
+                    nilai = Decimal(raw_nilai)
 
-                if data_nilai and catatan:
-                    perubahan.append((
-                        siswa.id,
-                        data_nilai.nilai,
-                        catatan
-                    ))
+                    if not nilai.is_finite():
+                        raise InvalidOperation
 
-                continue
+                except (InvalidOperation, ValueError):
+                    kesalahan.append(
+                        f'Nilai {siswa.nama} pada '
+                        f'{tp.kode or "TP"} bukan angka yang valid.'
+                    )
+                    continue
 
-            try:
-                nilai = Decimal(raw_nilai)
+                if nilai < 0 or nilai > 100:
+                    kesalahan.append(
+                        f'Nilai {siswa.nama} pada '
+                        f'{tp.kode or "TP"} harus antara 0 sampai 100.'
+                    )
+                    continue
 
-                if not nilai.is_finite():
-                    raise InvalidOperation
-
-            except (InvalidOperation, ValueError):
-                kesalahan.append(
-                    f'Nilai {siswa.nama} bukan angka yang valid.'
+                nilai = nilai.quantize(
+                    Decimal('0.01'),
+                    rounding=ROUND_HALF_UP
                 )
-                continue
 
-            if nilai < 0 or nilai > 100:
-                kesalahan.append(
-                    f'Nilai {siswa.nama} harus antara 0 sampai 100.'
-                )
-                continue
-
-            perubahan.append((
-                siswa.id,
-                nilai,
-                catatan
-            ))
+                perubahan_per_tp.setdefault(tp.id, []).append({
+                    'siswa_id': siswa.id,
+                    'nilai': nilai
+                })
 
         if kesalahan:
 
-            for pesan in kesalahan:
+            for pesan in kesalahan[:20]:
                 flash(pesan, 'danger')
 
-        elif not perubahan:
+            if len(kesalahan) > 20:
+                flash(
+                    f'Masih terdapat {len(kesalahan) - 20} '
+                    'kesalahan input lainnya.',
+                    'warning'
+                )
+
+        elif not perubahan_per_tp:
 
             flash(
-                'Belum ada nilai yang diisi. Tidak ada perubahan disimpan.',
+                'Belum ada nilai baru yang diisi. '
+                'Tidak ada perubahan yang disimpan.',
                 'warning'
             )
 
         else:
 
             try:
-                for siswa_id, nilai, catatan in perubahan:
 
-                    data_nilai = nilai_lama.get(siswa_id)
+                jumlah_disimpan = 0
+                siswa_berubah_per_tp = {}
 
-                    if data_nilai:
-                        data_nilai.nilai = nilai
-                        data_nilai.catatan = catatan or None
+                # Proses setiap TP yang memiliki nilai baru.
+                for tp_id, daftar_perubahan in perubahan_per_tp.items():
 
-                    else:
-                        db.session.add(
-                            NilaiTP(
+                    pemetaan = pemetaan_by_tp.get(tp_id)
+
+                    # Buat relasi otomatis hanya jika TP
+                    # benar-benar memiliki nilai yang akan disimpan.
+                    if not pemetaan:
+
+                        tp = next(
+                            (
+                                item for item in daftar_tp
+                                if item.id == tp_id
+                            ),
+                            None
+                        )
+
+                        if not tp or tp.status != 'aktif':
+                            raise ValueError(
+                                'TP tidak aktif tidak dapat digunakan '
+                                'untuk penilaian baru.'
+                            )
+
+                        pemetaan = PenilaianTP(
+                            penilaian_id=penilaian.id,
+                            tujuan_pembelajaran_id=tp.id
+                        )
+
+                        db.session.add(pemetaan)
+                        db.session.flush()
+
+                        pemetaan_by_tp[tp_id] = pemetaan
+
+                    siswa_berubah = []
+
+                    for perubahan in daftar_perubahan:
+
+                        siswa_id = perubahan['siswa_id']
+                        nilai = perubahan['nilai']
+
+                        data_nilai = nilai_lama.get(
+                            (pemetaan.id, siswa_id)
+                        )
+
+                        if data_nilai:
+                            data_nilai.nilai = nilai
+
+                        else:
+                            data_nilai = NilaiTP(
                                 penilaian_tp_id=pemetaan.id,
                                 siswa_id=siswa_id,
                                 nilai=nilai,
-                                catatan=catatan or None
+                                catatan=None
                             )
-                        )
 
-                # Perbarui rekap capaian TP seluruh siswa
-                # berdasarkan seluruh aktivitas penilaian terkait.
-                hitung_dan_simpan_capaian_tp(
-                    penugasan_id=penugasan.id,
-                    tp_id=tp.id,
-                    siswa_ids=siswa_ids
-                )
+                            db.session.add(data_nilai)
+
+                        siswa_berubah.append(siswa_id)
+                        jumlah_disimpan += 1
+
+                    siswa_berubah_per_tp[tp_id] = siswa_berubah
+
+                # Perbarui capaian TP untuk siswa yang nilainya berubah.
+                for tp_id, daftar_siswa_berubah in siswa_berubah_per_tp.items():
+
+                    if daftar_siswa_berubah:
+                        hitung_dan_simpan_capaian_tp(
+                            penugasan_id=penugasan.id,
+                            tp_id=tp_id,
+                            siswa_ids=daftar_siswa_berubah
+                        )
 
                 db.session.commit()
 
                 flash(
-                    f'{len(perubahan)} nilai siswa berhasil disimpan '
-                    'dan rekap capaian TP berhasil diperbarui.',
+                    f'{jumlah_disimpan} nilai berhasil disimpan. '
+                    'Rekap capaian TP telah diperbarui.',
                     'success'
                 )
 
                 return redirect(url_for(
-                    'kelola_tp.input_nilai_tp',
+                    'kelola_tp.daftar_input_nilai_tp',
                     penugasan_id=penugasan.id,
-                    penilaian_id=penilaian.id,
-                    tp_id=tp.id
+                    penilaian_id=penilaian.id
                 ))
 
             except Exception:
+
                 db.session.rollback()
 
                 current_app.logger.exception(
-                    "GAGAL MENYIMPAN NILAI TP | "
-                    "Penugasan ID: %s | "
-                    "Penilaian ID: %s | "
-                    "TP ID: %s",
+                    'GAGAL MENYIMPAN MATRIKS NILAI TP | '
+                    'Penugasan ID: %s | Penilaian ID: %s',
                     penugasan.id,
-                    penilaian.id,
-                    tp.id
+                    penilaian.id
                 )
 
                 flash(
-                    'Terjadi kesalahan saat menyimpan nilai TP. '
-                    'Silakan periksa log sistem.',
+                    'Terjadi kesalahan saat menyimpan matriks nilai. '
+                    'Tidak ada perubahan yang berhasil disimpan.',
                     'danger'
                 )
 
     # -----------------------------------------------------
-    # 6. AMBIL NILAI PADA KEGIATAN INI
+    # 8. AMBIL ULANG NILAI UNTUK DITAMPILKAN
     # -----------------------------------------------------
 
-    nilai_sekarang = (
-        NilaiTP.query
-        .filter(
-            NilaiTP.penilaian_tp_id == pemetaan.id,
-            NilaiTP.siswa_id.in_(siswa_ids)
-        )
-        .all()
-        if siswa_ids else []
-    )
+    nilai_matriks = {}
 
-    nilai_by_siswa = {
-        item.siswa_id: item
-        for item in nilai_sekarang
-    }
+    if pemetaan_by_tp and siswa_ids:
 
-    # -----------------------------------------------------
-    # 7. AMBIL SELURUH RIWAYAT PENILAIAN TP INI
-    # -----------------------------------------------------
-
-    riwayat_tp = []
-
-    if siswa_ids:
-
-        riwayat_tp = (
+        daftar_nilai = (
             NilaiTP.query
-            .join(
-                PenilaianTP,
-                NilaiTP.penilaian_tp_id == PenilaianTP.id
-            )
-            .join(
-                Penilaian,
-                PenilaianTP.penilaian_id == Penilaian.id
-            )
-            .options(
-                joinedload(NilaiTP.penilaian_tp)
-                .joinedload(PenilaianTP.penilaian)
-            )
             .filter(
-                PenilaianTP.tujuan_pembelajaran_id == tp.id,
-                Penilaian.pengaturan_mapel_kelas_id == penugasan.id,
-                Penilaian.guru_id == guru.id,
-                Penilaian.tahun_pelajaran == tahun_aktif.kode,
+                NilaiTP.penilaian_tp_id.in_([
+                    item.id for item in pemetaan_by_tp.values()
+                ]),
                 NilaiTP.siswa_id.in_(siswa_ids)
-            )
-            .order_by(
-                Penilaian.id.asc(),
-                NilaiTP.siswa_id.asc()
             )
             .all()
         )
 
+        pemetaan_to_tp = {
+            pemetaan.id: tp_id
+            for tp_id, pemetaan in pemetaan_by_tp.items()
+        }
+
+        for item in daftar_nilai:
+
+            tp_id = pemetaan_to_tp.get(item.penilaian_tp_id)
+
+            if tp_id is not None:
+                nilai_matriks[(tp_id, item.siswa_id)] = item
+
     # -----------------------------------------------------
-    # 8. HITUNG RATA-RATA SELURUH KEGIATAN PER SISWA
+    # 9. HITUNG PROGRES SETIAP TP
     # -----------------------------------------------------
 
-    rekap_tp = {}
+    progres_tp = {}
 
-    for item in riwayat_tp:
+    for tp in daftar_tp:
 
-        siswa_id = item.siswa_id
-
-        if item.nilai is None:
-            continue
-
-        if siswa_id not in rekap_tp:
-            rekap_tp[siswa_id] = {
-                'total_nilai': Decimal('0'),
-                'jumlah_penilaian': 0,
-                'rata_rata': None
-            }
-
-        rekap_tp[siswa_id]['total_nilai'] += Decimal(
-            str(item.nilai)
+        jumlah_dinilai = sum(
+            1
+            for siswa in daftar_siswa
+            if (
+                (data := nilai_matriks.get((tp.id, siswa.id)))
+                and data.nilai is not None
+            )
         )
 
-        rekap_tp[siswa_id]['jumlah_penilaian'] += 1
+        progres_tp[tp.id] = {
+            'jumlah_dinilai': jumlah_dinilai,
+            'total_siswa': len(daftar_siswa),
+            'persentase': (
+                round(jumlah_dinilai / len(daftar_siswa) * 100)
+                if daftar_siswa else 0
+            ),
+            'lengkap': (
+                bool(daftar_siswa)
+                and jumlah_dinilai == len(daftar_siswa)
+            )
+        }
 
-    for data in rekap_tp.values():
+    # -----------------------------------------------------
+    # 10. HITUNG RATA-RATA PER SISWA
+    # -----------------------------------------------------
 
-        if data['jumlah_penilaian']:
+    rata_rata_siswa = {}
 
-            data['rata_rata'] = (
-                data['total_nilai']
-                / Decimal(data['jumlah_penilaian'])
+    for siswa in daftar_siswa:
+
+        nilai_terisi = [
+            Decimal(str(data.nilai))
+            for tp in daftar_tp
+            if (
+                (data := nilai_matriks.get((tp.id, siswa.id)))
+                and data.nilai is not None
+            )
+        ]
+
+        if nilai_terisi:
+
+            rata_rata_siswa[siswa.id] = (
+                sum(nilai_terisi, Decimal('0'))
+                / Decimal(len(nilai_terisi))
             ).quantize(
                 Decimal('0.01'),
                 rounding=ROUND_HALF_UP
             )
 
+        else:
+            rata_rata_siswa[siswa.id] = None
+
     # -----------------------------------------------------
-    # 9. AMBIL KRITERIA KKTP
+    # 11. RINGKASAN MATRIKS
     # -----------------------------------------------------
 
-    daftar_kriteria = (
-        KriteriaKetercapaianTP.query
-        .filter_by(tujuan_pembelajaran_id=tp.id)
-        .order_by(
-            KriteriaKetercapaianTP.urutan.asc(),
-            KriteriaKetercapaianTP.id.asc()
-        )
-        .all()
+    jumlah_sel_terisi = sum(
+        1
+        for data in nilai_matriks.values()
+        if data.nilai is not None
     )
 
-    # -----------------------------------------------------
-    # 10. TAMPILKAN HALAMAN
-    # -----------------------------------------------------
-
-    return render_template(
-        'sections/guru/input_nilai_tp.html',
-
-        user=user,
-        guru=guru,
-        tahun_aktif=tahun_aktif,
-
-        penugasan=penugasan,
-        penilaian=penilaian,
-        tp=tp,
-        pemetaan=pemetaan,
-
-        daftar_siswa=daftar_siswa,
-        daftar_kriteria=daftar_kriteria,
-
-        nilai_by_siswa=nilai_by_siswa,
-        riwayat_tp=riwayat_tp,
-        rekap_tp=rekap_tp,
-
-        total_siswa=len(daftar_siswa),
-        total_dinilai=sum(
-            1 for item in nilai_by_siswa.values()
-            if item.nilai is not None
-        ),
-
-        active_page='nilai_guru',
-        halaman_aktif='utama'
-    )
-
-
-@kelola_tp_bp.route(
-    '/penugasan/<int:penugasan_id>/penilaian/<int:penilaian_id>/tp/nilai',
-    methods=['GET']
-)
-def daftar_input_nilai_tp(penugasan_id, penilaian_id):
-
-    # -----------------------------------------------------
-    # 1. VALIDASI GURU
-    # -----------------------------------------------------
-
-    user, guru, tahun_aktif, response = get_guru_tp_context()
-
-    if response:
-        return response
-
-    if not tahun_aktif:
-        flash('Tahun pelajaran aktif belum tersedia.', 'warning')
-        return redirect(url_for('input_nilai_guru.index'))
-
-    # -----------------------------------------------------
-    # 2. VALIDASI PENUGASAN
-    # -----------------------------------------------------
-
-    penugasan = get_penugasan_tp_valid(
-        penugasan_id,
-        guru,
-        tahun_aktif
-    )
-
-    if not penugasan:
-        flash('Penugasan tidak ditemukan.', 'danger')
-        return redirect(url_for('input_nilai_guru.index'))
-
-    # -----------------------------------------------------
-    # 3. VALIDASI PENILAIAN
-    # -----------------------------------------------------
-
-    penilaian = Penilaian.query.filter_by(
-        id=penilaian_id,
-        pengaturan_mapel_kelas_id=penugasan.id,
-        guru_id=guru.id,
-        tahun_pelajaran=tahun_aktif.kode
-    ).first()
-
-    if not penilaian:
-        flash('Kegiatan penilaian tidak ditemukan.', 'danger')
-        return redirect(url_for(
-            'input_nilai_guru.detail_penugasan',
-            penugasan_id=penugasan.id
-        ))
-
-    # -----------------------------------------------------
-    # 4. AMBIL TP YANG SUDAH DIPETAKAN
-    # -----------------------------------------------------
-
-    daftar_pemetaan = (
-        PenilaianTP.query
-        .join(
-            TujuanPembelajaran,
-            PenilaianTP.tujuan_pembelajaran_id
-            == TujuanPembelajaran.id
-        )
-        .options(
-            joinedload(PenilaianTP.tujuan_pembelajaran)
-        )
-        .filter(
-            PenilaianTP.penilaian_id == penilaian.id,
-            TujuanPembelajaran.pengaturan_mapel_kelas_id
-            == penugasan.id
-        )
-        .all()
-    )
-
-    daftar_pemetaan.sort(
-        key=lambda item: (
-            item.tujuan_pembelajaran.urutan,
-            item.tujuan_pembelajaran.id
-        )
-    )
-
-    # -----------------------------------------------------
-    # 5. HITUNG JUMLAH SISWA
-    # -----------------------------------------------------
-
-    total_siswa = (
-        db.session.query(Siswa.id)
-        .join(
-            RiwayatKelas,
-            RiwayatKelas.siswa_id == Siswa.id
-        )
-        .filter(
-            RiwayatKelas.kelas_id == penugasan.kelas_id,
-            RiwayatKelas.tahun_pelajaran == tahun_aktif.kode
-        )
-        .distinct()
-        .count()
-    )
-
-    # -----------------------------------------------------
-    # 6. REKAP JUMLAH NILAI SETIAP TP
-    # -----------------------------------------------------
-
-    rekap_nilai = {}
-
-    pemetaan_ids = [
-        item.id for item in daftar_pemetaan
-    ]
-
-    if pemetaan_ids:
-
-        hasil_rekap = (
-            db.session.query(
-                NilaiTP.penilaian_tp_id,
-                db.func.count(
-                    db.func.distinct(NilaiTP.siswa_id)
-                )
-            )
-            .join(
-                RiwayatKelas,
-                RiwayatKelas.siswa_id == NilaiTP.siswa_id
-            )
-            .filter(
-                NilaiTP.penilaian_tp_id.in_(pemetaan_ids),
-                NilaiTP.nilai.isnot(None),
-                RiwayatKelas.kelas_id == penugasan.kelas_id,
-                RiwayatKelas.tahun_pelajaran == tahun_aktif.kode
-            )
-            .group_by(
-                NilaiTP.penilaian_tp_id
-            )
-            .all()
-        )
-
-        rekap_nilai = {
-            pemetaan_id: jumlah
-            for pemetaan_id, jumlah in hasil_rekap
-        }
-
-    # -----------------------------------------------------
-    # 7. DATA UNTUK TEMPLATE
-    # -----------------------------------------------------
-
-    daftar_tp = []
-
-    for pemetaan in daftar_pemetaan:
-
-        tp = pemetaan.tujuan_pembelajaran
-
-        jumlah_dinilai = rekap_nilai.get(
-            pemetaan.id,
-            0
-        )
-
-        daftar_tp.append({
-            'tp': tp,
-            'pemetaan': pemetaan,
-            'jumlah_dinilai': jumlah_dinilai,
-            'total_siswa': total_siswa,
-            'lengkap': (
-                total_siswa > 0
-                and jumlah_dinilai >= total_siswa
-            )
-        })
-
-    # -----------------------------------------------------
-    # 8. TAMPILKAN HALAMAN
-    # -----------------------------------------------------
+    total_sel = len(daftar_tp) * len(daftar_siswa)
 
     return render_template(
         'sections/guru/daftar_input_nilai_tp.html',
@@ -1621,11 +1295,92 @@ def daftar_input_nilai_tp(penugasan_id, penilaian_id):
         penilaian=penilaian,
 
         daftar_tp=daftar_tp,
-        total_siswa=total_siswa,
+        daftar_siswa=daftar_siswa,
+
+        nilai_matriks=nilai_matriks,
+        progres_tp=progres_tp,
+        rata_rata_siswa=rata_rata_siswa,
+
+        total_siswa=len(daftar_siswa),
+        jumlah_sel_terisi=jumlah_sel_terisi,
+        total_sel=total_sel,
 
         active_page='nilai_guru',
         halaman_aktif='utama'
     )
+
+@kelola_tp_bp.route(
+    '/penugasan/<int:penugasan_id>/input-nilai-tugas',
+    methods=['GET']
+)
+def buka_matriks_nilai_tugas(penugasan_id):
+
+    user, guru, tahun_aktif, response = get_guru_tp_context()
+
+    if response:
+        return response
+
+    if not tahun_aktif:
+        flash('Tahun pelajaran aktif belum tersedia.', 'warning')
+        return redirect(url_for('input_nilai_guru.index'))
+
+    penugasan = get_penugasan_tp_valid(
+        penugasan_id,
+        guru,
+        tahun_aktif
+    )
+
+    if not penugasan:
+        flash('Penugasan tidak ditemukan.', 'danger')
+        return redirect(url_for('input_nilai_guru.index'))
+
+    # Cari wadah penilaian khusus matriks TP.
+    penilaian = Penilaian.query.filter_by(
+        pengaturan_mapel_kelas_id=penugasan.id,
+        guru_id=guru.id,
+        tahun_pelajaran=tahun_aktif.kode,
+        jenis='tugas',
+        jurnal_id=None,
+        judul='Penilaian Nilai TP'
+    ).first()
+
+    # Buat jika belum tersedia.
+    if not penilaian:
+        try:
+            penilaian = Penilaian(
+                jurnal_id=None,
+                pengaturan_mapel_kelas_id=penugasan.id,
+                guru_id=guru.id,
+                tahun_pelajaran=tahun_aktif.kode,
+                jenis='tugas',
+                judul='Penilaian Nilai TP',
+                deskripsi='Input nilai seluruh Tujuan Pembelajaran.',
+                nilai_maksimal=100,
+                bobot=0,
+                status='aktif'
+            )
+
+            db.session.add(penilaian)
+            db.session.commit()
+
+        except Exception:
+            db.session.rollback()
+
+            current_app.logger.exception(
+                'Gagal menyiapkan matriks nilai TP.'
+            )
+
+            flash('Gagal menyiapkan input nilai TP.', 'danger')
+            return redirect(url_for(
+                'input_nilai_guru.detail_penugasan',
+                penugasan_id=penugasan.id
+            ))
+
+    return redirect(url_for(
+        'kelola_tp.daftar_input_nilai_tp',
+        penugasan_id=penugasan.id,
+        penilaian_id=penilaian.id
+    ))
 
 # =========================================================
 # PENGATURAN RENTANG KETERCAPAIAN TP
@@ -2113,11 +1868,9 @@ def pengaturan_rentang_ketercapaian(penugasan_id):
         halaman_aktif='utama'
     )
 
-
 # =========================================================
 # INPUT NILAI UAS LANGSUNG (TANPA PEMETAAN TP)
 # =========================================================
-
 @kelola_tp_bp.route(
     '/penugasan/<int:penugasan_id>/penilaian/<int:penilaian_id>/uas',
     methods=['GET', 'POST']

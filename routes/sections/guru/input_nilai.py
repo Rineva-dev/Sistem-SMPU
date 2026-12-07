@@ -2505,33 +2505,28 @@ def detail_penugasan(penugasan_id):
     }
 
     # -----------------------------------------------------
-    # TUGAS, KUIS, DAN PRAKTIK
+    # PENILAIAN TP TERPADU
+    # SATU SUMBER NILAI KOMPONEN TUGAS
     # -----------------------------------------------------
 
-    daftar_tugas = []
-
-    if jurnal_ids:
-
-        daftar_tugas = (
-            Penilaian.query
-            .filter(
-                Penilaian.jurnal_id.in_(jurnal_ids),
-                Penilaian.pengaturan_mapel_kelas_id
-                == penugasan.id,
-                Penilaian.guru_id == guru.id,
-                Penilaian.tahun_pelajaran == tahun_aktif.kode,
-                Penilaian.jenis.in_([
-                    'tugas',
-                    'kuis',
-                    'praktik'
-                ])
-            )
-            .order_by(
-                Penilaian.tanggal.asc(),
-                Penilaian.id.asc()
-            )
-            .all()
+    penilaian_tp_terpadu = (
+        Penilaian.query
+        .filter_by(
+            pengaturan_mapel_kelas_id=penugasan.id,
+            guru_id=guru.id,
+            tahun_pelajaran=tahun_aktif.kode,
+            jenis='tugas',
+            jurnal_id=None,
+            judul='Penilaian Nilai TP'
         )
+        .first()
+    )
+
+    daftar_tugas = (
+        [penilaian_tp_terpadu]
+        if penilaian_tp_terpadu
+        else []
+    )
 
     # -----------------------------------------------------
     # SIAPKAN UTS DAN UAS
@@ -2853,7 +2848,7 @@ def detail_penugasan(penugasan_id):
         })
 
     # -----------------------------------------------------
-    # INFORMASI KELENGKAPAN PEMETAAN TUGAS DAN UTS
+    # INFORMASI KELENGKAPAN TUGAS, UTS, DAN UAS
     # -----------------------------------------------------
 
     jumlah_tugas_belum_dipetakan = sum(
@@ -2919,6 +2914,7 @@ def detail_penugasan(penugasan_id):
         active_page='nilai_guru',
         halaman_aktif='utama'
     )
+
 
 # =========================================================
 # UJI DATA DESKRIPSI RAPOR PER SISWA PER MAPEL
