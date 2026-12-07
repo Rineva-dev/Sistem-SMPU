@@ -12,63 +12,87 @@
 
 <div class="rmd-page">
 
-    <!-- BREADCRUMB -->
-    <div class="rmd-breadcrumb">
-        <a href="{{ url_for('rapor_wali.index') }}">Rapor Siswa</a>
-        <i class="fas fa-chevron-right"></i>
-        <a href="{{ url_for('rapor_wali.daftar_siswa', kelas_id=kelas.id) }}">
-            {{ kelas.nama_kelas }}
-        </a>
-        <i class="fas fa-chevron-right"></i>
-        <a href="{{ url_for('rapor_wali.monitoring_mapel', kelas_id=kelas.id) }}">
-            Monitoring Mapel
-        </a>
-        <i class="fas fa-chevron-right"></i>
-        <span>Detail Mapel</span>
-    </div>
+    <!-- PAGE HEADER -->
+    <header class="rmd-header">
 
-    <!-- HEADER -->
-    <section class="rmd-hero">
-        <div class="rmd-hero-content">
-            <div class="rmd-eyebrow">
+        <div class="rmd-header-top">
+            <a href="{{ url_for('rapor_wali.monitoring_mapel', kelas_id=kelas.id) }}"
+               class="rmd-back-link">
+                <i class="fas fa-arrow-left"></i>
+                <span>Kembali ke Monitoring</span>
+            </a>
+
+            <div class="rmd-header-reference">
+                <span class="rmd-reference-dot"></span>
+                RUANG AKADEMIK
+            </div>
+        </div>
+
+        <div class="rmd-heading-layout">
+            <div class="rmd-heading-content">
+
+                <div class="rmd-eyebrow">
+                    <span>RAPOR SISWA</span>
+                    <i class="fas fa-chevron-right"></i>
+                    <span>MONITORING PEMBELAJARAN</span>
+                </div>
+
+                <h1>{{ penugasan.mata_pelajaran.nama_pelajaran }}</h1>
+
+                <p class="rmd-header-description">
+                    Pantau hasil penilaian, kategori capaian, dan deskripsi
+                    rapor setiap peserta didik pada mata pelajaran ini.
+                </p>
+
+                <div class="rmd-metadata">
+                    <div class="rmd-metadata-item">
+                        <span class="rmd-metadata-icon">
+                            <i class="fas fa-users"></i>
+                        </span>
+                        <span>
+                            <small>KELAS</small>
+                            <strong>{{ kelas.jenjang }} {{ kelas.nama_kelas }}</strong>
+                        </span>
+                    </div>
+
+                    <span class="rmd-metadata-divider"></span>
+
+                    <div class="rmd-metadata-item">
+                        <span class="rmd-metadata-icon">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                        </span>
+                        <span>
+                            <small>GURU PENGAMPU</small>
+                            <strong>{{ penugasan.guru.nama if penugasan.guru else 'Belum ditentukan' }}</strong>
+                        </span>
+                    </div>
+
+                    <span class="rmd-metadata-divider"></span>
+
+                    <div class="rmd-metadata-item">
+                        <span class="rmd-metadata-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </span>
+                        <span>
+                            <small>TAHUN PELAJARAN</small>
+                            <strong>
+                                {{ tahun_pelajaran.kode.rsplit('-', 1)[0] }}-{{ 'Ganjil' if tahun_pelajaran.kode.endswith('-1') else 'Genap' if tahun_pelajaran.kode.endswith('-2') else '' }}
+                            </strong>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rmd-heading-mark" aria-hidden="true">
+                <span class="rmd-mark-line"></span>
                 <i class="fas fa-book-open"></i>
-                DETAIL MONITORING NILAI
-            </div>
-
-            <h1>
-                {{ penugasan.mata_pelajaran.nama_pelajaran }}
-            </h1>
-
-            <p>
-                Monitoring hasil penilaian dan deskripsi capaian
-                pembelajaran seluruh siswa di kelas {{ kelas.nama_kelas }}.
-            </p>
-
-            <div class="rmd-meta">
-                <span>
-                    <i class="fas fa-school"></i>
-                    {{ kelas.nama_kelas }}
-                </span>
-
-                <span>
-                    <i class="fas fa-chalkboard-teacher"></i>
-                    {{ penugasan.guru.nama if penugasan.guru else 'Guru belum ditentukan' }}
-                </span>
-
-                <span>
-                    <i class="fas fa-calendar-alt"></i>
-                    {{ tahun_aktif.kode if tahun_aktif else '' }}
-                </span>
+                <span class="rmd-mark-caption">ACADEMIC RECORD</span>
             </div>
         </div>
+    </header>
 
-        <div class="rmd-hero-icon">
-            <i class="fas fa-graduation-cap"></i>
-        </div>
-    </section>
-
-    <!-- RINGKASAN -->
-    {% set ns = namespace(nilai_tersedia=0, nilai_kosong=0, deskripsi_tersedia=0, deskripsi_kosong=0) %}
+    <!-- STATISTICS -->
+    {% set ns = namespace(nilai_tersedia=0, nilai_kosong=0, deskripsi_tersedia=0) %}
 
     {% for item in daftar_hasil %}
         {% if item.hasil_akhir and item.hasil_akhir.lengkap %}
@@ -79,222 +103,329 @@
 
         {% if item.deskripsi %}
             {% set ns.deskripsi_tersedia = ns.deskripsi_tersedia + 1 %}
-        {% else %}
-            {% set ns.deskripsi_kosong = ns.deskripsi_kosong + 1 %}
         {% endif %}
     {% endfor %}
 
-    <section class="rmd-stats">
-        <div class="rmd-stat">
-            <div class="rmd-stat-icon green">
-                <i class="fas fa-users"></i>
-            </div>
-            <div>
-                <span>Total Siswa</span>
-                <strong>{{ daftar_hasil|length }}</strong>
-            </div>
+    <section class="rmd-overview" aria-label="Ringkasan monitoring">
+
+        <div class="rmd-overview-heading">
+            <span class="rmd-overview-label">RINGKASAN DATA</span>
+            <span class="rmd-overview-period">
+                <i class="fas fa-chart-simple"></i>
+                Monitoring hasil belajar
+            </span>
         </div>
 
-        <div class="rmd-stat">
-            <div class="rmd-stat-icon blue">
-                <i class="fas fa-check-circle"></i>
+        <div class="rmd-stats">
+            <div class="rmd-stat">
+                <span class="rmd-stat-icon stat-green">
+                    <i class="fas fa-user-graduate"></i>
+                </span>
+                <span class="rmd-stat-info">
+                    <small>Total Peserta Didik</small>
+                    <strong>{{ daftar_hasil|length }}</strong>
+                </span>
             </div>
-            <div>
-                <span>Nilai Tersedia</span>
-                <strong>{{ ns.nilai_tersedia }}</strong>
-            </div>
-        </div>
 
-        <div class="rmd-stat">
-            <div class="rmd-stat-icon orange">
-                <i class="fas fa-hourglass-half"></i>
+            <div class="rmd-stat">
+                <span class="rmd-stat-icon stat-blue">
+                    <i class="fas fa-check-circle"></i>
+                </span>
+                <span class="rmd-stat-info">
+                    <small>Nilai Lengkap</small>
+                    <strong>{{ ns.nilai_tersedia }}</strong>
+                </span>
             </div>
-            <div>
-                <span>Nilai Belum Tersedia</span>
-                <strong>{{ ns.nilai_kosong }}</strong>
-            </div>
-        </div>
 
-        <div class="rmd-stat">
-            <div class="rmd-stat-icon purple">
-                <i class="fas fa-file-alt"></i>
+            <div class="rmd-stat">
+                <span class="rmd-stat-icon stat-amber">
+                    <i class="fas fa-clock"></i>
+                </span>
+                <span class="rmd-stat-info">
+                    <small>Nilai Belum Lengkap</small>
+                    <strong>{{ ns.nilai_kosong }}</strong>
+                </span>
             </div>
-            <div>
-                <span>Deskripsi Tersedia</span>
-                <strong>{{ ns.deskripsi_tersedia }}</strong>
+
+            <div class="rmd-stat">
+                <span class="rmd-stat-icon stat-purple">
+                    <i class="fas fa-file-alt"></i>
+                </span>
+                <span class="rmd-stat-info">
+                    <small>Deskripsi Tersedia</small>
+                    <strong>{{ ns.deskripsi_tersedia }}</strong>
+                </span>
             </div>
         </div>
     </section>
 
-    <!-- KETERANGAN -->
-    <div class="rmd-notice">
-        <i class="fas fa-info-circle"></i>
+    <!-- INFORMATION -->
+    <div class="rmd-information">
+        <span class="rmd-information-icon">
+            <i class="fas fa-info"></i>
+        </span>
         <div>
-            <strong>Perhatian</strong>
+            <strong>Catatan Monitoring</strong>
             <p>
-                Nilai akhir yang tersedia belum otomatis berarti rapor
-                sudah siap diterbitkan. Wali Kelas tetap perlu memeriksa
-                kategori dan deskripsi capaian setiap siswa.
+                Nilai yang tersedia belum otomatis berarti rapor siap diterbitkan.
+                Pastikan kelengkapan nilai, kategori, dan deskripsi capaian
+                setiap peserta didik telah diperiksa.
             </p>
         </div>
     </div>
 
-    <!-- TOOLBAR -->
-    <section class="rmd-toolbar">
-        <div>
-            <h2>Daftar Hasil Penilaian</h2>
-            <p>Periksa nilai akhir dan deskripsi setiap siswa.</p>
+    <!-- DATA SECTION -->
+    <section class="rmd-section">
+
+        <div class="rmd-section-heading">
+            <div class="rmd-section-title-group">
+                <span class="rmd-section-index">01</span>
+                <div>
+                    <span class="rmd-section-eyebrow">DATA AKADEMIK</span>
+                    <h2>Hasil Penilaian Peserta Didik</h2>
+                    <p>
+                        Rekapitulasi nilai akhir dan deskripsi capaian pembelajaran
+                        kelas {{ kelas.nama_kelas }}.
+                    </p>
+                </div>
+            </div>
+
+            <div class="rmd-section-total">
+                <strong>{{ daftar_hasil|length }}</strong>
+                <span>Peserta Didik</span>
+            </div>
         </div>
 
-        <div class="rmd-search">
-            <i class="fas fa-search"></i>
-            <input type="text"
-                   id="rmdSearch"
-                   placeholder="Cari nama siswa...">
-        </div>
-    </section>
+        <!-- TABLE -->
+        <div class="rmd-table-card">
 
-    <!-- TABEL -->
-    <section class="rmd-table-card">
-        <div class="rmd-table-wrap">
-            <table class="rmd-table" id="rmdTable">
-                <thead>
-                    <tr>
-                        <th class="rmd-no">No.</th>
-                        <th>Nama Siswa</th>
-                        <th class="rmd-center">Nilai Akhir</th>
-                        <th class="rmd-center">Kategori</th>
-                        <th>Deskripsi Capaian</th>
-                        <th class="rmd-center">Status</th>
-                    </tr>
-                </thead>
+            <div class="rmd-table-toolbar">
+                <div class="rmd-table-caption">
+                    <span class="rmd-table-caption-icon">
+                        <i class="fas fa-list-ul"></i>
+                    </span>
+                    <div>
+                        <strong>Daftar Hasil Penilaian</strong>
+                        <small>Data monitoring per peserta didik</small>
+                    </div>
+                </div>
 
-                <tbody>
-                    {% for item in daftar_hasil %}
-                    <tr class="rmd-row">
-                        <td class="rmd-no">
-                            {{ loop.index }}
-                        </td>
+                <label class="rmd-search">
+                    <i class="fas fa-search"></i>
+                    <input
+                        type="search"
+                        id="rmdSearch"
+                        placeholder="Cari nama peserta didik..."
+                        autocomplete="off"
+                        aria-label="Cari peserta didik">
+                    <kbd>⌕</kbd>
+                </label>
+            </div>
 
-                        <td>
-                            <div class="rmd-student">
-                                <div class="rmd-avatar">
-                                    {{ item.siswa.nama[:1]|upper }}
+            <div class="rmd-table-wrap">
+                <table class="rmd-table" id="rmdTable">
+                    <thead>
+                        <tr>
+                            <th class="rmd-no">NO.</th>
+                            <th class="rmd-name-column">PESERTA DIDIK</th>
+                            <th class="rmd-center rmd-score-column">NILAI AKHIR</th>
+                            <th class="rmd-center rmd-category-column">KATEGORI</th>
+                            <th class="rmd-description-column">DESKRIPSI CAPAIAN</th>
+                            <th class="rmd-center rmd-status-column">KELENGKAPAN</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in daftar_hasil %}
+                        <tr class="rmd-row">
+
+                            <td class="rmd-no">
+                                {{ loop.index }}
+                            </td>
+
+                            <td>
+                                <div class="rmd-student">
+                                    <div class="rmd-avatar">
+                                        {{ item.siswa.nama[:1]|upper }}
+                                    </div>
+                                    <div class="rmd-student-info">
+                                        <strong>{{ item.siswa.nama }}</strong>
+                                        <small>
+                                            NISN:
+                                            {{ item.siswa.nisn if item.siswa.nisn else 'Belum tersedia' }}
+                                        </small>
+                                    </div>
                                 </div>
-                                <div>
-                                    <strong>{{ item.siswa.nama }}</strong>
-                                    <small>
-                                        {{ item.siswa.nisn if item.siswa.nisn else 'NISN belum tersedia' }}
-                                    </small>
+                            </td>
+
+                            <td class="rmd-center">
+                                {% if item.hasil_akhir and item.hasil_akhir.nilai is not none %}
+                                    <span class="rmd-score">
+                                        {{ "%.2f"|format(item.hasil_akhir.nilai|float) }}
+                                    </span>
+                                {% else %}
+                                    <span class="rmd-empty">—</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="rmd-center">
+                                {% if item.hasil_akhir and item.hasil_akhir.kategori %}
+                                    <span class="rmd-category">
+                                        {{ item.hasil_akhir.kategori }}
+                                    </span>
+                                {% else %}
+                                    <span class="rmd-category-empty">Belum ada</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="rmd-description-wrapper">
+                                    {% if item.deskripsi %}
+                                        <div class="rmd-description">
+                                            {{ item.deskripsi }}
+                                        </div>
+                                    {% else %}
+                                        <span class="rmd-description-empty">
+                                            <i class="far fa-file-alt"></i>
+                                            Deskripsi belum tersedia
+                                        </span>
+                                    {% endif %}
+
+                                    {% if item.status_deskripsi == 'ai' %}
+                                        <span class="rmd-description-status rmd-status-ai">
+                                            <i class="fas fa-wand-magic-sparkles"></i>
+                                            Otomatis
+                                        </span>
+                                    {% elif item.status_deskripsi == 'diedit_guru' %}
+                                        <span class="rmd-description-status rmd-status-edited">
+                                            <i class="fas fa-pen"></i>
+                                            Diedit Guru
+                                        </span>
+                                    {% elif item.status_deskripsi == 'manual' %}
+                                        <span class="rmd-description-status rmd-status-manual">
+                                            <i class="fas fa-user-edit"></i>
+                                            Manual
+                                        </span>
+                                    {% endif %}
                                 </div>
-                            </div>
-                        </td>
+                            </td>
 
-                        <td class="rmd-center">
-                            {% if item.hasil_akhir and item.hasil_akhir.nilai is not none %}
-                                <span class="rmd-score">
-                                    {{ "%.2f"|format(item.hasil_akhir.nilai|float) }}
-                                </span>
-                            {% else %}
-                                <span class="rmd-empty">—</span>
-                            {% endif %}
-                        </td>
+                            <td class="rmd-center">
+                                {% if item.hasil_akhir and item.hasil_akhir.lengkap %}
+                                    <span class="rmd-status success">
+                                        <i class="fas fa-check-circle"></i>
+                                        Lengkap
+                                    </span>
+                                {% else %}
+                                    <span class="rmd-status warning">
+                                        <i class="fas fa-clock"></i>
+                                        Belum lengkap
+                                    </span>
+                                {% endif %}
+                            </td>
 
-                        <td class="rmd-center">
-                            {% if item.hasil_akhir and item.hasil_akhir.kategori %}
-                                <span class="rmd-category">
-                                    {{ item.hasil_akhir.kategori }}
-                                </span>
-                            {% else %}
-                                <span class="rmd-empty">Belum ada</span>
-                            {% endif %}
-                        </td>
+                        </tr>
 
-                        <td>
-                            {% if item.deskripsi %}
-                                <div class="rmd-description">
-                                    {{ item.deskripsi }}
+                        {% else %}
+                        <tr>
+                            <td colspan="6">
+                                <div class="rmd-empty-state">
+                                    <div class="rmd-empty-icon">
+                                        <i class="fas fa-user-graduate"></i>
+                                    </div>
+                                    <strong>Belum Ada Data Peserta Didik</strong>
+                                    <p>
+                                        Belum ditemukan peserta didik pada kelas
+                                        dan semester yang dipilih.
+                                    </p>
                                 </div>
-                            {% else %}
-                                <span class="rmd-description-empty">
-                                    Deskripsi belum tersedia
-                                </span>
-                            {% endif %}
-                        </td>
+                            </td>
+                        </tr>
+                        {% endfor %}
 
-                        <td class="rmd-center">
-                            {% if item.hasil_akhir and item.hasil_akhir.lengkap %}
-                                <span class="rmd-status success">
-                                    <i class="fas fa-check-circle"></i>
-                                    Nilai tersedia
-                                </span>
-                            {% else %}
-                                <span class="rmd-status warning">
-                                    <i class="fas fa-clock"></i>
-                                    Nilai belum tersedia
-                                </span>
-                            {% endif %}
-                        </td>
-                    </tr>
+                        <tr class="rmd-search-empty" id="rmdSearchEmpty" hidden>
+                            <td colspan="6">
+                                <div class="rmd-empty-state">
+                                    <div class="rmd-empty-icon">
+                                        <i class="fas fa-search"></i>
+                                    </div>
+                                    <strong>Data Tidak Ditemukan</strong>
+                                    <p>Periksa kembali nama yang Anda cari.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
-                    {% else %}
-                    <tr>
-                        <td colspan="6">
-                            <div class="rmd-empty-state">
-                                <i class="fas fa-user-graduate"></i>
-                                <strong>Belum ada data siswa</strong>
-                                <p>
-                                    Belum ditemukan siswa untuk kelas dan
-                                    semester yang dipilih.
-                                </p>
-                            </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+            <div class="rmd-table-footer">
+                <div class="rmd-showing">
+                    <span>MENAMPILKAN</span>
+                    <strong id="rmdVisibleCount">{{ daftar_hasil|length }}</strong>
+                    <span>DARI</span>
+                    <strong>{{ daftar_hasil|length }}</strong>
+                    <span>PESERTA DIDIK</span>
+                </div>
 
-        <div class="rmd-table-footer">
-            <span>
-                Menampilkan <strong id="rmdVisibleCount">{{ daftar_hasil|length }}</strong>
-                dari {{ daftar_hasil|length }} siswa
-            </span>
+                <a href="{{ url_for('rapor_wali.monitoring_mapel', kelas_id=kelas.id) }}"
+                   class="rmd-footer-back">
+                    <i class="fas fa-arrow-left"></i>
+                    Kembali ke Monitoring
+                </a>
+            </div>
 
-            <a href="{{ url_for('rapor_wali.monitoring_mapel', kelas_id=kelas.id) }}"
-               class="rmd-back-button">
-                <i class="fas fa-arrow-left"></i>
-                Kembali ke Monitoring Mapel
-            </a>
         </div>
     </section>
 
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const search = document.getElementById('rmdSearch');
-    const rows = document.querySelectorAll('#rmdTable tbody .rmd-row');
-    const count = document.getElementById('rmdVisibleCount');
+(function () {
+    function initMonitoringDetail() {
+        const page = document.querySelector('.rmd-page');
+        if (!page || page.dataset.searchReady === 'true') return;
 
-    if (!search) return;
+        const search = page.querySelector('#rmdSearch');
+        const rows = page.querySelectorAll('#rmdTable tbody .rmd-row');
+        const count = page.querySelector('#rmdVisibleCount');
+        const empty = page.querySelector('#rmdSearchEmpty');
 
-    search.addEventListener('input', function () {
-        const keyword = this.value.toLowerCase().trim();
-        let visible = 0;
+        if (!search) return;
 
-        rows.forEach(function (row) {
-            const nama = row.querySelector('.rmd-student strong');
-            const cocok = nama && nama.textContent.toLowerCase().includes(keyword);
+        page.dataset.searchReady = 'true';
 
-            row.style.display = cocok ? '' : 'none';
+        search.addEventListener('input', function () {
+            const keyword = this.value.toLocaleLowerCase().trim();
+            let visible = 0;
 
-            if (cocok) visible++;
+            rows.forEach(function (row) {
+                const nama = row.querySelector('.rmd-student strong');
+                const cocok = nama &&
+                    nama.textContent.toLocaleLowerCase().includes(keyword);
+
+                row.hidden = !cocok;
+
+                if (cocok) visible++;
+            });
+
+            if (count) {
+                count.textContent = visible;
+            }
+
+            if (empty) {
+                empty.hidden = visible !== 0 || rows.length === 0;
+            }
         });
+    }
 
-        count.textContent = visible;
-    });
-});
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initMonitoringDetail);
+    } else {
+        initMonitoringDetail();
+    }
+
+    document.addEventListener('spa:page-loaded', initMonitoringDetail);
+})();
 </script>
 
 {% endblock %}

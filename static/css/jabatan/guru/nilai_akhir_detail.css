@@ -1,303 +1,1219 @@
 
-/* =====================================================
-   NILAI AKHIR — DETAIL REKAP SISWA
-===================================================== */
+/* =========================================================
+   REKAP NILAI AKHIR
+   EDITORIAL ACADEMIC — EMERALD / CHAMPAGNE
+========================================================= */
 
-.na-back-button {
+.nad-page {
+    --nad-green: #087653;
+    --nad-green-dark: #064c38;
+    --nad-green-deep: #174b37;
+    --nad-green-soft: #edf6f0;
+    --nad-gold: #b89552;
+    --nad-text: #293a30;
+    --nad-muted: #849087;
+    --nad-line: #e6ece7;
+
+    width: 100%;
+    color: var(--nad-text);
+    font-family: inherit;
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.nad-header {
+    position: relative;
+    margin: 0 0 22px;
+    padding: 3px 0 19px;
+    border-bottom: 1px solid #e5ebe6;
+}
+
+.nad-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 27px;
+}
+
+.nad-back {
     display: inline-flex;
     align-items: center;
     gap: 9px;
-    padding: 11px 16px;
-    border: 1px solid var(--na-border);
-    border-radius: 11px;
-    background: #fff;
-    color: var(--na-primary);
+    color: #87938b;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 650;
     text-decoration: none;
-    white-space: nowrap;
-    transition: .2s ease;
+    transition: color .2s ease;
 }
 
-.na-back-button:hover {
-    background: #edf6f1;
-    color: var(--na-primary-dark);
+.nad-back:hover {
+    color: var(--nad-green);
 }
 
-/* ASSIGNMENT INFORMATION */
+.nad-back i {
+    font-size: 11px;
+    transition: transform .2s ease;
+}
 
-.na-assignment-info {
+.nad-back:hover i {
+    transform: translateX(-3px);
+}
+
+.nad-period {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    border: 1px solid #e1e9e3;
+    border-radius: 5px;
+    color: #66776b;
+    background: #fff;
+    font-size: 10px;
+    font-weight: 750;
+}
+
+.nad-period i {
+    color: var(--nad-gold);
+}
+
+.nad-heading {
     display: flex;
     align-items: center;
-    gap: 17px;
-    padding: 22px;
-    margin-bottom: 22px;
-    border-radius: 17px;
-    background: linear-gradient(120deg, #104b3b, #176b52);
-    color: #fff;
-    position: relative;
-    overflow: hidden;
+    justify-content: space-between;
+    gap: 25px;
 }
 
-.na-assignment-info::after {
-    content: "";
-    position: absolute;
-    width: 180px;
-    height: 180px;
-    right: -45px;
-    top: -95px;
-    border: 25px solid rgba(255,255,255,.06);
-    border-radius: 50%;
+.nad-heading-main {
+    min-width: 0;
 }
 
-.na-info-icon {
-    width: 53px;
-    height: 53px;
-    display: grid;
-    place-items: center;
-    border-radius: 15px;
-    background: rgba(255,255,255,.14);
-    font-size: 21px;
-    flex-shrink: 0;
-}
-
-.na-info-content {
-    position: relative;
-    z-index: 1;
-}
-
-.na-info-content > span {
-    display: block;
-    color: rgba(255,255,255,.7);
+.nad-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 10px;
+    color: #9b8357;
     font-size: 9px;
     font-weight: 800;
-    letter-spacing: 1.5px;
-    margin-bottom: 5px;
+    letter-spacing: 1.7px;
 }
 
-.na-info-content h3 {
-    margin: 0 0 9px;
-    font-size: 19px;
+.nad-eyebrow-line {
+    width: 25px;
+    height: 2px;
+    background: var(--nad-gold);
+}
+
+.nad-heading h1 {
+    margin: 0;
+    color: #20392c;
+    font-size: clamp(25px, 3vw, 31px);
     font-weight: 800;
-    color: #fff;
+    line-height: 1.2;
+    letter-spacing: -1px;
 }
 
-.na-info-meta {
+.nad-heading h1 span {
+    color: var(--nad-gold);
+    font-weight: 500;
+}
+
+.nad-heading-description {
+    max-width: 570px;
+    margin: 9px 0 0;
+    color: #859188;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.nad-heading-mark {
     display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    flex-shrink: 0;
+    padding-right: 3px;
+    color: #dce8df;
+    line-height: .9;
+    user-select: none;
+}
+
+.nad-mark-top {
+    font-family: Georgia, serif;
+    font-size: 43px;
+    font-weight: 700;
+    letter-spacing: -3px;
+}
+
+.nad-mark-bottom {
+    margin-top: 5px;
+    color: #b5c8ba;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+/* METADATA */
+
+.nad-metadata {
+    display: flex;
+    align-items: center;
     flex-wrap: wrap;
-    gap: 16px;
-    color: rgba(255,255,255,.82);
+    gap: 17px;
+    margin-top: 23px;
+    padding-top: 15px;
+    border-top: 1px solid #edf1ed;
+}
+
+.nad-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.nad-meta-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 27px;
+    height: 27px;
+    flex-shrink: 0;
+    border: 1px solid #e3ece5;
+    border-radius: 5px;
+    color: var(--nad-green);
+    background: #f5f9f6;
     font-size: 11px;
 }
 
-.na-info-meta span {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+.nad-meta-label {
+    color: #9aa49d;
+    font-size: 10px;
+    font-weight: 550;
 }
 
-/* STUDENT LIST */
-
-.na-student-list {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
+.nad-meta-item strong {
+    color: #42554a;
+    font-size: 11px;
+    font-weight: 750;
 }
 
-.na-student-card {
-    padding: 20px;
-    border: 1px solid var(--na-border);
-    border-radius: 17px;
-    background: #fff;
-    box-shadow: 0 5px 20px rgba(22,55,42,.035);
-    transition: .2s ease;
+.nad-meta-separator {
+    width: 1px;
+    height: 19px;
+    background: #e6ece7;
 }
 
-.na-student-card:hover {
-    border-color: rgba(23,107,82,.25);
-    box-shadow: 0 10px 25px rgba(22,55,42,.065);
-}
+/* =========================================================
+   STATISTICS — EDITORIAL STRIP
+========================================================= */
 
-.na-student-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid #edf1ee;
-}
-
-.na-student-identity {
+.nad-statistics {
     display: flex;
     align-items: center;
+    gap: 23px;
+    padding: 17px 20px;
+    margin-bottom: 23px;
+    border: 1px solid #e2e9e3;
+    border-radius: 7px;
+    background: linear-gradient(105deg, #fff, #fbfdfb);
+    box-shadow: 0 4px 16px rgba(30, 61, 42, .035);
+}
+
+.nad-stat-item {
+    display: flex;
+    align-items: center;
+    flex: 1;
     gap: 12px;
     min-width: 0;
 }
 
-.na-student-avatar {
-    width: 43px;
-    height: 43px;
-    display: grid;
-    place-items: center;
-    border-radius: 13px;
-    background: #eaf5ef;
-    color: var(--na-primary);
-    font-size: 17px;
-    font-weight: 800;
+.nad-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 37px;
+    height: 37px;
     flex-shrink: 0;
-}
-
-.na-student-identity h4 {
-    margin: 0 0 4px;
+    border: 1px solid #e3ece5;
+    border-radius: 6px;
+    color: #668172;
+    background: #f2f7f3;
     font-size: 14px;
-    font-weight: 800;
-    color: var(--na-text);
 }
 
-.na-student-identity span {
-    color: var(--na-muted);
+.nad-stat-icon-green {
+    border-color: #dcece1;
+    color: #087653;
+    background: #eff8f2;
+}
+
+.nad-stat-icon-gold {
+    border-color: #eee5d3;
+    color: #a1844e;
+    background: #fbf8f0;
+}
+
+.nad-stat-content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.nad-stat-label {
+    color: #8a968e;
     font-size: 10px;
+    font-weight: 650;
 }
 
-.na-status {
+.nad-stat-content strong {
+    margin: 2px 0;
+    color: #294334;
+    font-family: Georgia, serif;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.nad-stat-caption {
+    color: #a0aaa3;
+    font-size: 9px;
+}
+
+.nad-stat-divider {
+    width: 1px;
+    height: 39px;
+    flex-shrink: 0;
+    background: #e6ece7;
+}
+
+/* =========================================================
+   MAIN SECTION
+========================================================= */
+
+.nad-section {
+    overflow: hidden;
+    border: 1px solid #e2e9e3;
+    border-radius: 7px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(30, 61, 42, .035);
+}
+
+.nad-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 19px 21px;
+    border-bottom: 1px solid #e7ede8;
+    background: linear-gradient(105deg, #fff 0%, #fbfdfb 100%);
+}
+
+.nad-toolbar-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.nad-section-index {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 37px;
+    flex-shrink: 0;
+    border-left: 2px solid var(--nad-gold);
+    color: #668172;
+    background: #f2f7f3;
+    font-family: Georgia, serif;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.nad-section-kicker {
+    margin-bottom: 4px;
+    color: #a38a5d;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+
+.nad-toolbar h2 {
+    margin: 0;
+    color: #2a4033;
+    font-size: 15px;
+    font-weight: 780;
+    letter-spacing: -.25px;
+}
+
+.nad-toolbar p {
+    margin: 5px 0 0;
+    color: #8a958d;
+    font-size: 10.5px;
+}
+
+.nad-total-badge {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 7px 10px;
-    border-radius: 20px;
+    gap: 7px;
+    flex-shrink: 0;
+    padding: 7px 11px;
+    border: 1px solid #dce9df;
+    border-radius: 5px;
+    color: #668172;
+    background: #f5f9f6;
     font-size: 10px;
-    font-weight: 800;
+}
+
+.nad-total-badge strong {
+    color: #087653;
+    font-family: Georgia, serif;
+    font-size: 17px;
+}
+
+/* =========================================================
+   TABLE
+========================================================= */
+
+.nad-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #c6d6ca #f5f8f5;
+}
+
+.nad-table {
+    width: 100%;
+    min-width: 1030px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.nad-table thead th {
+    position: relative;
+    padding: 13px 13px;
+    border-bottom: 1px solid #dce7df;
+    color: #e9f2ec;
+    background: #174b37;
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: .8px;
+    text-align: left;
+    text-transform: uppercase;
     white-space: nowrap;
 }
 
-.na-status.complete {
-    color: #14734f;
-    background: #e9f7ef;
+.nad-table thead th:first-child {
+    padding-left: 19px;
 }
 
-.na-status.incomplete {
-    color: #a56a16;
-    background: #fff5e4;
+.nad-table thead th:last-child {
+    padding-right: 18px;
 }
 
-/* GRADE AND CATEGORY */
-
-.na-student-result {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    padding: 17px 0;
+.nad-table tbody tr {
+    background: #fff;
+    transition: background .18s ease;
 }
 
-.na-grade-box,
-.na-category-box {
-    padding: 13px 15px;
-    border-radius: 12px;
-    background: #f7faf8;
+.nad-table tbody tr:nth-child(even) {
+    background: #fbfcfb;
 }
 
-.na-grade-box span,
-.na-category-box span {
-    display: block;
-    margin-bottom: 6px;
-    color: var(--na-muted);
-    font-size: 10px;
-    font-weight: 600;
+.nad-table tbody tr:hover {
+    background: #f3f9f5;
 }
 
-.na-grade-box strong {
-    display: block;
-    color: var(--na-primary);
-    font-size: 23px;
-    font-weight: 800;
+.nad-table tbody td {
+    padding: 15px 13px;
+    border-bottom: 1px solid #edf1ee;
+    color: #405047;
+    font-size: 11px;
+    vertical-align: middle;
+    transition: background .18s ease;
 }
 
-.na-category-box strong {
-    display: block;
-    color: var(--na-text);
-    font-size: 15px;
-    font-weight: 800;
+.nad-table tbody tr:last-child td {
+    border-bottom: 0;
 }
 
-/* REPORT DESCRIPTION */
-
-.na-description {
-    padding: 15px;
-    border-radius: 13px;
-    background: #f8faf9;
-    border: 1px solid #edf1ee;
+.nad-table tbody tr:hover td:first-child {
+    box-shadow: inset 3px 0 0 #16805a;
 }
 
-.na-description-heading {
+/* COLUMN WIDTH */
+
+.nad-col-no {
+    width: 55px;
+    text-align: center !important;
+}
+
+.nad-col-siswa {
+    width: 205px;
+}
+
+.nad-col-nilai {
+    width: 105px;
+}
+
+.nad-col-kategori {
+    width: 160px;
+}
+
+.nad-col-status {
+    width: 135px;
+}
+
+.nad-col-deskripsi {
+    min-width: 390px;
+}
+
+/* NUMBER */
+
+.nad-no {
+    text-align: center;
+}
+
+.nad-no span {
+    color: #a1aca4;
+    font-family: Georgia, serif;
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* STUDENT */
+
+.nad-student {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 10px;
-    color: var(--na-primary);
-    font-size: 12px;
+    gap: 10px;
+    min-width: 0;
 }
 
-.na-description p {
-    margin: 0;
-    color: #45574f;
-    font-size: 12px;
-    line-height: 1.85;
-    text-align: justify;
-}
-
-.na-description-warning {
+.nad-student-number {
     display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 31px;
+    height: 31px;
+    flex-shrink: 0;
+    border: 1px solid #e1eae3;
+    border-radius: 5px;
+    color: #638071;
+    background: #f3f8f4;
+    font-family: Georgia, serif;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.nad-student-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 4px;
+}
+
+.nad-student-info strong {
+    color: #2d4034;
+    font-size: 11px;
+    font-weight: 750;
+    line-height: 1.45;
+}
+
+.nad-student-info > span {
+    color: #9aa49d;
+    font-size: 9px;
+}
+
+/* GRADE */
+
+.nad-grade {
+    color: #24583d;
+    font-family: Georgia, serif;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.nad-grade-empty {
+    color: #b2bbb4;
+    font-size: 17px;
+}
+
+/* CATEGORY */
+
+.nad-category {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 9px;
+    border: 1px solid #e0eae2;
+    border-radius: 4px;
+    color: #456b51;
+    background: #f2f8f3;
+    font-size: 9.5px;
+    font-weight: 750;
+    line-height: 1.4;
+}
+
+.nad-category-empty {
+    color: #a3aca5;
+    font-size: 10px;
+}
+
+/* STATUS */
+
+.nad-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 9px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font-size: 9.5px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.nad-status-dot {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+.nad-status-complete {
+    border-color: #dcece1;
+    color: #087653;
+    background: #f0f8f2;
+}
+
+.nad-status-complete .nad-status-dot {
+    background: #15966b;
+    box-shadow: 0 0 0 3px rgba(21, 150, 107, .10);
+}
+
+.nad-status-pending {
+    border-color: #eee5d3;
+    color: #9b7b3e;
+    background: #fbf8f0;
+}
+
+.nad-status-pending .nad-status-dot {
+    background: #c29c52;
+}
+
+/* DESCRIPTION */
+
+.nad-description-cell {
+    min-width: 390px;
+}
+
+.nad-description {
+    position: relative;
+    max-width: 570px;
+    padding-left: 11px;
+    color: #536259;
+    font-size: 10.5px;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+}
+
+.nad-description::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 0;
+    width: 2px;
+    border-radius: 3px;
+    background: #b8d3c0;
+}
+
+.nad-description-empty {
+    color: #a3aca5;
+    font-size: 10px;
+    font-style: italic;
+}
+
+
+/* =========================================================
+   DESCRIPTION STATUS
+========================================================= */
+
+.nad-description-content {
+    display: flex;
+    flex-direction: column;
     align-items: flex-start;
-    gap: 8px;
-    color: #93641d;
+    gap: 10px;
+    min-width: 0;
+}
+
+.nad-description-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: .2px;
+    white-space: nowrap;
+    min-height: 31px;
+}
+
+.nad-description-status i {
+    font-size: 9px;
+}
+
+.nad-status-ai {
+    color: #087653;
+    border-color: #dcece1;
+    background: #f0f8f2;
+}
+
+.nad-status-edited {
+    color: #92713b;
+    border-color: #eee5d3;
+    background: #fbf8f0;
+}
+
+.nad-status-manual {
+    color: #64748b;
+    border-color: #e1e7ee;
+    background: #f5f7fa;
+}
+
+/* =========================================================
+   DESCRIPTION EDITOR
+========================================================= */
+
+.nad-description-editor {
+    width: 100%;
+    max-width: 570px;
+    border: 1px solid #e5ebe6;
+    border-radius: 5px;
+    background: #fbfdfb;
+    transition:
+        border-color .2s ease,
+        background .2s ease,
+        box-shadow .2s ease;
+}
+
+.nad-description-editor[open] {
+    border-color: #c9ddcf;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(30, 61, 42, .055);
+}
+
+.nad-description-editor summary {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 11px;
+    color: #527261;
+    font-size: 10px;
+    font-weight: 750;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    transition:
+        color .2s ease,
+        background .2s ease;
+}
+
+.nad-description-editor summary::-webkit-details-marker {
+    display: none;
+}
+
+.nad-description-editor summary::after {
+    content: "\f107";
+    margin-left: auto;
+    color: #a1b2a5;
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    transition: transform .2s ease;
+}
+
+.nad-description-editor[open] summary::after {
+    transform: rotate(180deg);
+}
+
+.nad-description-editor summary:hover {
+    color: #087653;
+    background: #f4f8f5;
+}
+
+.nad-description-editor summary i {
+    color: #b89552;
+    font-size: 11px;
+}
+
+/* EDITOR FORM */
+
+.nad-description-editor form {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 12px;
+    border-top: 1px solid #edf1ee;
+    animation: nadEditorReveal .22s ease both;
+}
+
+@keyframes nadEditorReveal {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* TEXTAREA */
+
+.nad-description-editor textarea {
+    display: block;
+    width: 100%;
+    min-height: 105px;
+    padding: 11px 12px;
+    border: 1px solid #dfe8e1;
+    border-radius: 4px;
+    outline: none;
+    resize: vertical;
+    color: #405348;
+    background: #fff;
+    font-family: inherit;
+    font-size: 11px;
+    line-height: 1.75;
+    transition:
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+.nad-description-editor textarea::placeholder {
+    color: #adb7af;
+    font-size: 10px;
+}
+
+.nad-description-editor textarea:hover {
+    border-color: #b9d1c0;
+}
+
+.nad-description-editor textarea:focus {
+    border-color: #16805a;
+    box-shadow: 0 0 0 3px rgba(22, 128, 90, .09);
+}
+
+/* SELECT LABEL */
+
+.nad-description-editor label {
+    margin-top: 2px;
+    color: #78887d;
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: .3px;
+}
+
+/* SELECT */
+
+.nad-description-editor select {
+    width: 100%;
+    min-height: 36px;
+    padding: 0 10px;
+    border: 1px solid #dfe8e1;
+    border-radius: 4px;
+    outline: none;
+    color: #42584a;
+    background-color: #fff;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color .2s ease;
+}
+
+.nad-description-editor select:focus {
+    border-color: #16805a;
+    box-shadow: 0 0 0 3px rgba(22, 128, 90, .08);
+}
+
+/* SAVE BUTTON */
+
+.nad-description-editor button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    gap: 7px;
+    min-height: 34px;
+    padding: 0 13px;
+    border: 1px solid #087653;
+    border-radius: 4px;
+    color: #fff;
+    background: #087653;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 750;
+    cursor: pointer;
+    transition:
+        background .2s ease,
+        border-color .2s ease,
+        transform .2s ease,
+        box-shadow .2s ease;
+}
+
+.nad-description-editor button:hover {
+    border-color: #064c38;
+    background: #064c38;
+    box-shadow: 0 4px 10px rgba(8, 118, 83, .15);
+    transform: translateY(-1px);
+}
+
+.nad-description-editor button:active {
+    transform: translateY(0);
+}
+
+.nad-description-editor button i {
+    font-size: 10px;
+}
+
+/* =========================================================
+   DESCRIPTION ACTIONS — STATUS + GENERATE
+========================================================= */
+
+.nad-description-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 2px;
+}
+
+.nad-description-actions .nad-regenerate-form {
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+.nad-description-actions .nad-description-status {
+    margin: 0;
+}
+
+/* =========================================================
+   REGENERATE DESCRIPTION
+========================================================= */
+
+.nad-regenerate-form {
+    display: flex;
+    align-items: center;
+    margin: -2px 0 0;
+}
+
+.nad-regenerate-form button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 31px;
+    padding: 0 10px;
+    border: 1px solid #e8dfca;
+    border-radius: 4px;
+    color: #947642;
+    background: #fcfaf5;
+    font-family: inherit;
+    font-size: 9px;
+    font-weight: 750;
+    cursor: pointer;
+    transition:
+        color .2s ease,
+        background .2s ease,
+        border-color .2s ease,
+        box-shadow .2s ease,
+        transform .2s ease;
+}
+
+.nad-regenerate-form button:hover {
+    border-color: #c8ad77;
+    color: #fff;
+    background: #a78a50;
+    box-shadow: 0 4px 11px rgba(167, 138, 80, .16);
+    transform: translateY(-1px);
+}
+
+.nad-regenerate-form button:active {
+    transform: translateY(0);
+}
+
+.nad-regenerate-form button i {
+    font-size: 10px;
+    transition: transform .3s ease;
+}
+
+.nad-regenerate-form button:hover i {
+    transform: rotate(45deg);
+}
+
+/* =========================================================
+   RESPONSIVE EDITOR
+========================================================= */
+@media (max-width: 600px) {
+
+    .nad-description-content {
+        gap: 9px;
+    }
+
+    .nad-description-editor {
+        max-width: none;
+    }
+
+    .nad-description-editor form {
+        padding: 10px;
+    }
+
+    .nad-description-editor textarea {
+        min-height: 115px;
+        font-size: 11px;
+    }
+
+    .nad-description-editor button {
+        width: 100%;
+    }
+
+    .nad-description-actions {
+        gap: 7px;
+    }
+
+    .nad-description-actions .nad-regenerate-form {
+        width: auto;
+    }
+
+    .nad-description-actions .nad-regenerate-form button {
+        width: auto;
+        min-height: 35px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .nad-description-editor,
+    .nad-description-editor *,
+    .nad-regenerate-form *,
+    .nad-description-editor form {
+        animation: none !important;
+        transition: none !important;
+    }
+
+}
+
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+.nad-table-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 39px;
+    padding: 0 17px;
+    border-top: 1px solid #e9efea;
+    color: #98a39b;
+    background: #fbfdfb;
+    font-size: 10px;
+}
+
+.nad-table-footer > span:first-child {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.nad-table-footer i {
+    color: #8ba996;
+}
+
+.nad-footer-label {
+    color: #b1a078;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.nad-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 310px;
+    padding: 38px 22px;
+    text-align: center;
+    background: radial-gradient(
+        ellipse at center,
+        #f4f9f5 0%,
+        #fff 65%
+    );
+}
+
+.nad-empty-art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    margin-bottom: 17px;
+    border: 1px solid #dcebe0;
+    border-radius: 15px;
+    color: #087653;
+    background: #f0f8f3;
+    font-size: 22px;
+}
+
+.nad-empty-kicker {
+    margin-bottom: 7px;
+    color: #a38a5d;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.nad-empty h3 {
+    margin: 0 0 8px;
+    color: #2b4034;
+    font-size: 16px;
+    font-weight: 750;
+}
+
+.nad-empty p {
+    max-width: 390px;
+    margin: 0;
+    color: #89958d;
     font-size: 11px;
     line-height: 1.7;
 }
 
-.na-description-warning i {
-    margin-top: 3px;
-    flex-shrink: 0;
-}
+/* =========================================================
+   RESPONSIVE
+========================================================= */
 
-/* RESPONSIVE DETAIL */
+@media (max-width: 768px) {
 
-@media (max-width: 650px) {
-    .na-assignment-info {
-        padding: 17px;
-        gap: 12px;
-    }
-
-    .na-info-content h3 {
-        font-size: 16px;
-    }
-
-    .na-student-card {
+    .nad-statistics {
+        gap: 13px;
         padding: 15px;
     }
 
-    .na-student-header {
-        align-items: flex-start;
-    }
-
-    .na-student-identity h4 {
-        font-size: 12px;
-    }
-
-    .na-status {
-        font-size: 9px;
-        padding: 6px 8px;
-    }
-
-    .na-student-result {
+    .nad-stat-item {
         gap: 8px;
     }
 
-    .na-grade-box,
-    .na-category-box {
-        padding: 11px;
+    .nad-stat-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 12px;
     }
 
-    .na-category-box strong {
-        font-size: 13px;
+    .nad-stat-content strong {
+        font-size: 21px;
     }
+
+    .nad-stat-caption {
+        font-size: 8px;
+    }
+
+    .nad-toolbar {
+        padding: 16px;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .nad-header-top {
+        margin-bottom: 22px;
+    }
+
+    .nad-heading-mark {
+        display: none;
+    }
+
+    .nad-heading h1 {
+        font-size: 26px;
+    }
+
+    .nad-heading-description {
+        font-size: 11px;
+    }
+
+    .nad-metadata {
+        gap: 11px;
+    }
+
+    .nad-meta-item {
+        flex-wrap: wrap;
+    }
+
+    .nad-meta-separator {
+        display: none;
+    }
+
+    .nad-statistics {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 0;
+        padding: 5px 15px;
+    }
+
+    .nad-stat-item {
+        padding: 12px 0;
+    }
+
+    .nad-stat-divider {
+        width: 100%;
+        height: 1px;
+    }
+
+    .nad-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 13px;
+    }
+
+    .nad-total-badge {
+        align-self: flex-start;
+    }
+
+    .nad-table-footer {
+        align-items: flex-start;
+        flex-direction: column;
+        justify-content: center;
+        gap: 6px;
+        padding: 10px 14px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .nad-page *,
+    .nad-page *::before,
+    .nad-page *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+    }
+
 }

@@ -4,7 +4,8 @@ from flask import (
     render_template,
     redirect,
     url_for,
-    flash
+    flash,
+    request
 )
 
 from sqlalchemy.orm import joinedload
@@ -14,8 +15,12 @@ from models import (
     PengaturanMapelKelas,
     MataPelajaran,
     Siswa,
-    RiwayatKelas
+    RiwayatKelas,
+    DeskripsiRaporMapel
 )
+
+import hashlib
+import json
 
 from routes.sections.guru.input_nilai import (
     get_guru_penilaian_context,
@@ -31,6 +36,106 @@ nilai_akhir_bp = Blueprint(
     url_prefix='/guru/nilai-akhir'
 )
 
+def buat_hash_sumber_deskripsi(data_rapor):
+
+    sumber = {
+        'hasil_akhir': data_rapor.get('hasil_akhir', {}),
+        'capaian_tp': data_rapor.get('capaian_tp', {}),
+        'identitas': {
+            'nama_mata_pelajaran': (
+                data_rapor.get('identitas', {}).get(
+                    'nama_mata_pelajaran'
+                )
+            )
+        }
+    }
+
+    data_json = json.dumps(
+        sumber,
+        ensure_ascii=False,
+        sort_keys=True,
+        default=str
+    )
+
+    return hashlib.sha256(
+        data_json.encode('utf-8')
+    ).hexdigest()
+
+def ambil_atau_perbarui_deskripsi(
+    penugasan,
+    siswa,
+    data_rapor,
+    user
+):
+
+    deskripsi_db = (
+        DeskripsiRaporMapel.query
+        .filter_by(
+            pengaturan_mapel_kelas_id=penugasan.id,
+            siswa_id=siswa.id
+        )
+        .first()
+    )
+
+    hash_sumber = buat_hash_sumber_deskripsi(
+        data_rapor
+    )
+
+    # -------------------------------------------------
+    # 1. DESKRIPSI SUDAH DIEDIT ATAU DIBUAT MANUAL
+    # -------------------------------------------------
+
+    if deskripsi_db and deskripsi_db.status_deskripsi in (
+        'diedit_guru',
+        'manual'
+    ):
+
+        return deskripsi_db.deskripsi
+
+    # -------------------------------------------------
+    # 2. DESKRIPSI OTOMATIS MASIH SAMA DENGAN SUMBER
+    # -------------------------------------------------
+
+    if (
+        deskripsi_db
+        and deskripsi_db.status_deskripsi == 'ai'
+        and deskripsi_db.sumber_data_hash == hash_sumber
+    ):
+
+        return deskripsi_db.deskripsi
+
+    # -------------------------------------------------
+    # 3. BUAT ATAU PERBARUI DESKRIPSI OTOMATIS
+    # -------------------------------------------------
+
+    deskripsi_baru = generate_deskripsi_otomatis(
+        data_rapor
+    )
+
+    if deskripsi_db:
+
+        deskripsi_db.deskripsi = deskripsi_baru
+        deskripsi_db.sumber_data_hash = hash_sumber
+        deskripsi_db.status_deskripsi = 'ai'
+        deskripsi_db.diperbarui_oleh = user.id
+
+    else:
+
+        deskripsi_db = DeskripsiRaporMapel(
+            pengaturan_mapel_kelas_id=penugasan.id,
+            siswa_id=siswa.id,
+            deskripsi=deskripsi_baru,
+            sumber_data_hash=hash_sumber,
+            status_deskripsi='ai',
+            dibuat_oleh=user.id,
+            diperbarui_oleh=user.id
+        )
+
+        db.session.add(deskripsi_db)
+
+    db.session.commit()
+
+    return deskripsi_baru
 
 # =========================================================
 # HALAMAN DAFTAR PENUGASAN NILAI AKHIR
@@ -175,6 +280,7 @@ def detail(penugasan_id):
             'data_rapor': None,
             'hasil_akhir': None,
             'deskripsi': None,
+            'status_deskripsi': None,
             'pesan': None,
             'lengkap': False
         }
@@ -212,16 +318,34 @@ def detail(penugasan_id):
                 total_belum_lengkap += 1
 
             # ---------------------------------------------
-            # GENERATE DESKRIPSI OTOMATIS
+            # AMBIL ATAU PERBARUI DESKRIPSI RAPOR
             # ---------------------------------------------
 
             try:
 
-                deskripsi = generate_deskripsi_otomatis(
-                    data_rapor
+                deskripsi = ambil_atau_perbarui_deskripsi(
+                    penugasan=penugasan,
+                    siswa=siswa,
+                    data_rapor=data_rapor,
+                    user=user
                 )
 
                 item_rekap['deskripsi'] = deskripsi
+
+                deskripsi_db = (
+                    DeskripsiRaporMapel.query
+                    .filter_by(
+                        pengaturan_mapel_kelas_id=penugasan.id,
+                        siswa_id=siswa.id
+                    )
+                    .first()
+                )
+
+                item_rekap['status_deskripsi'] = (
+                    deskripsi_db.status_deskripsi
+                    if deskripsi_db else None
+                )
+
                 total_deskripsi_berhasil += 1
 
             except ValueError as e:
@@ -267,4 +391,275 @@ def detail(penugasan_id):
         total_deskripsi_berhasil=total_deskripsi_berhasil,
         active_page='nilai_akhir',
         halaman_aktif='utama'
+    )
+
+# =========================================================
+# SIMPAN DESKRIPSI RAPOR HASIL EDIT GURU
+# =========================================================
+
+@nilai_akhir_bp.route(
+    '/<int:penugasan_id>/<int:siswa_id>/simpan-deskripsi',
+    methods=['POST']
+)
+def simpan_deskripsi(penugasan_id, siswa_id):
+
+    user, guru, tahun_aktif, response = (
+        get_guru_penilaian_context()
+    )
+
+    if response:
+        return response
+
+    if not tahun_aktif:
+        flash('Tahun pelajaran belum aktif.', 'warning')
+        return redirect(url_for('nilai_akhir.index'))
+
+    penugasan = get_penugasan_valid(
+        penugasan_id,
+        guru,
+        tahun_aktif
+    )
+
+    if not penugasan:
+        flash('Penugasan tidak valid.', 'danger')
+        return redirect(url_for('nilai_akhir.index'))
+
+    siswa = (
+        Siswa.query
+        .join(
+            RiwayatKelas,
+            RiwayatKelas.siswa_id == Siswa.id
+        )
+        .filter(
+            Siswa.id == siswa_id,
+            RiwayatKelas.kelas_id == penugasan.kelas_id,
+            RiwayatKelas.tahun_pelajaran == penugasan.tahun_pelajaran
+        )
+        .first()
+    )
+
+    if not siswa:
+        flash('Peserta didik tidak ditemukan.', 'danger')
+        return redirect(
+            url_for(
+                'nilai_akhir.detail',
+                penugasan_id=penugasan.id
+            )
+        )
+
+    deskripsi = request.form.get(
+        'deskripsi', ''
+    ).strip()
+
+    mode = request.form.get(
+        'mode_deskripsi', 'diedit_guru'
+    )
+
+    if not deskripsi:
+        flash('Deskripsi tidak boleh kosong.', 'warning')
+        return redirect(
+            url_for(
+                'nilai_akhir.detail',
+                penugasan_id=penugasan.id
+            )
+        )
+
+    if mode not in ('diedit_guru', 'manual'):
+        mode = 'diedit_guru'
+
+    deskripsi_db = (
+        DeskripsiRaporMapel.query
+        .filter_by(
+            pengaturan_mapel_kelas_id=penugasan.id,
+            siswa_id=siswa.id
+        )
+        .first()
+    )
+
+    if not deskripsi_db:
+
+        deskripsi_db = DeskripsiRaporMapel(
+            pengaturan_mapel_kelas_id=penugasan.id,
+            siswa_id=siswa.id,
+            deskripsi=deskripsi,
+            status_deskripsi=mode,
+            dibuat_oleh=user.id,
+            diperbarui_oleh=user.id
+        )
+
+        db.session.add(deskripsi_db)
+
+    else:
+
+        deskripsi_db.deskripsi = deskripsi
+        deskripsi_db.status_deskripsi = mode
+        deskripsi_db.diperbarui_oleh = user.id
+
+    try:
+
+        db.session.commit()
+
+        flash(
+            'Deskripsi capaian berhasil disimpan.',
+            'success'
+        )
+
+    except Exception as e:
+
+        db.session.rollback()
+
+        print(
+            'ERROR SIMPAN DESKRIPSI RAPOR:',
+            repr(e)
+        )
+
+        flash(
+            'Deskripsi gagal disimpan.',
+            'danger'
+        )
+
+    return redirect(
+        url_for(
+            'nilai_akhir.detail',
+            penugasan_id=penugasan.id
+        )
+    )
+
+# =========================================================
+# GENERATE ULANG DESKRIPSI RAPOR
+# =========================================================
+
+@nilai_akhir_bp.route(
+    '/<int:penugasan_id>/<int:siswa_id>/generate-deskripsi',
+    methods=['POST']
+)
+def generate_ulang_deskripsi(penugasan_id, siswa_id):
+
+    user, guru, tahun_aktif, response = (
+        get_guru_penilaian_context()
+    )
+
+    if response:
+        return response
+
+    if not tahun_aktif:
+        flash('Tahun pelajaran belum aktif.', 'warning')
+        return redirect(url_for('nilai_akhir.index'))
+
+    penugasan = get_penugasan_valid(
+        penugasan_id,
+        guru,
+        tahun_aktif
+    )
+
+    if not penugasan:
+        flash('Penugasan tidak valid.', 'danger')
+        return redirect(url_for('nilai_akhir.index'))
+
+    siswa = (
+        Siswa.query
+        .join(
+            RiwayatKelas,
+            RiwayatKelas.siswa_id == Siswa.id
+        )
+        .filter(
+            Siswa.id == siswa_id,
+            RiwayatKelas.kelas_id == penugasan.kelas_id,
+            RiwayatKelas.tahun_pelajaran == penugasan.tahun_pelajaran
+        )
+        .first()
+    )
+
+    if not siswa:
+        flash('Peserta didik tidak ditemukan.', 'danger')
+        return redirect(
+            url_for(
+                'nilai_akhir.detail',
+                penugasan_id=penugasan.id
+            )
+        )
+
+    try:
+
+        data_rapor = kumpulkan_data_rapor_mapel(
+            penugasan_id=penugasan.id,
+            siswa_id=siswa.id
+        )
+
+        data_rapor.setdefault(
+            'identitas', {}
+        )['pengaturan_mapel_kelas_id'] = penugasan.id
+
+        # Buat deskripsi berdasarkan nilai terbaru.
+        deskripsi_baru = generate_deskripsi_otomatis(
+            data_rapor
+        )
+
+        hash_sumber = buat_hash_sumber_deskripsi(
+            data_rapor
+        )
+
+        deskripsi_db = (
+            DeskripsiRaporMapel.query
+            .filter_by(
+                pengaturan_mapel_kelas_id=penugasan.id,
+                siswa_id=siswa.id
+            )
+            .first()
+        )
+
+        if not deskripsi_db:
+
+            deskripsi_db = DeskripsiRaporMapel(
+                pengaturan_mapel_kelas_id=penugasan.id,
+                siswa_id=siswa.id,
+                deskripsi=deskripsi_baru,
+                sumber_data_hash=hash_sumber,
+                status_deskripsi='ai',
+                dibuat_oleh=user.id,
+                diperbarui_oleh=user.id
+            )
+
+            db.session.add(deskripsi_db)
+
+        else:
+
+            # Timpa deskripsi sebelumnya, termasuk hasil edit manual.
+            deskripsi_db.deskripsi = deskripsi_baru
+            deskripsi_db.sumber_data_hash = hash_sumber
+            deskripsi_db.status_deskripsi = 'ai'
+            deskripsi_db.diperbarui_oleh = user.id
+
+        db.session.commit()
+
+        flash(
+            f'Deskripsi {siswa.nama} berhasil dibuat ulang berdasarkan nilai terbaru.',
+            'success'
+        )
+
+    except ValueError as e:
+
+        db.session.rollback()
+
+        flash(str(e), 'warning')
+
+    except Exception as e:
+
+        db.session.rollback()
+
+        print(
+            'ERROR GENERATE ULANG DESKRIPSI:',
+            repr(e)
+        )
+
+        flash(
+            'Terjadi kesalahan saat membuat ulang deskripsi.',
+            'danger'
+        )
+
+    return redirect(
+        url_for(
+            'nilai_akhir.detail',
+            penugasan_id=penugasan.id
+        )
     )

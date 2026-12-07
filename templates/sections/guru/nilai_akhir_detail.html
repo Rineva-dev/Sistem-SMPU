@@ -1,218 +1,442 @@
 
 {% extends "layout.html" %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/jabatan/guru/nilai_akhir_detail.css') }}">
-{% endblock %}
-
 {% block content %}
 
-<div class="na-page">
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/jabatan/guru/nilai_akhir_detail.css') }}">
 
-    <!-- HEADER -->
-    <div class="na-header">
-        <div>
-            <div class="na-eyebrow">ACADEMIC PERFORMANCE</div>
-            <h2>Rekap Nilai Akhir</h2>
-            <p>
-                Rekap hasil belajar dan deskripsi rapor seluruh peserta didik.
-            </p>
+<div class="nad-page">
+
+    <!-- EDITORIAL HEADER -->
+    <header class="nad-header">
+
+        <div class="nad-header-top">
+            <a href="{{ url_for('nilai_akhir.index') }}" class="nad-back">
+                <i class="fas fa-arrow-left"></i>
+                <span>Kembali ke Rekap Nilai</span>
+            </a>
+
+            <span class="nad-period">
+                <i class="fas fa-calendar-days"></i>
+                {{ tahun_aktif }}
+            </span>
         </div>
 
-        <a href="{{ url_for('nilai_akhir.index') }}"
-           class="na-back-button">
-            <i class="fas fa-arrow-left"></i>
-            Kembali
-        </a>
-    </div>
+        <div class="nad-heading">
+            <div class="nad-heading-main">
 
-    <!-- IDENTITAS PENUGASAN -->
-    <div class="na-assignment-info">
-        <div class="na-info-icon">
-            <i class="fas fa-book-open"></i>
-        </div>
+                <div class="nad-eyebrow">
+                    <span class="nad-eyebrow-line"></span>
+                    PENGELOLAAN HASIL BELAJAR
+                </div>
 
-        <div class="na-info-content">
-            <span>MATA PELAJARAN</span>
-            <h3>
-                {{ penugasan.mata_pelajaran.nama_pelajaran
-                   if penugasan.mata_pelajaran else 'Mata Pelajaran' }}
-            </h3>
+                <h1>Rekap Nilai <span>Akhir</span></h1>
 
-            <div class="na-info-meta">
-                <span>
-                    <i class="fas fa-users"></i>
-                    {{ penugasan.kelas.nama_kelas
-                       if penugasan.kelas else 'Kelas tidak tersedia' }}
-                </span>
+                <p class="nad-heading-description">
+                    Ringkasan hasil penilaian akademik peserta didik
+                    berdasarkan komponen penilaian pembelajaran.
+                </p>
 
-                <span>
-                    <i class="fas fa-calendar-alt"></i>
-                    {{ tahun_aktif }}
-                </span>
+            </div>
+
+            <div class="nad-heading-mark" aria-hidden="true">
+                <span class="nad-mark-top">NA</span>
+                <span class="nad-mark-bottom">ACADEMIC</span>
             </div>
         </div>
-    </div>
+
+        <div class="nad-metadata">
+
+            <div class="nad-meta-item">
+                <span class="nad-meta-icon">
+                    <i class="fas fa-book-open"></i>
+                </span>
+
+                <span class="nad-meta-label">Mata Pelajaran</span>
+
+                <strong>
+                    {{ penugasan.mata_pelajaran.nama_pelajaran }}
+                </strong>
+            </div>
+
+            <span class="nad-meta-separator"></span>
+
+            <div class="nad-meta-item">
+                <span class="nad-meta-icon">
+                    <i class="fas fa-users"></i>
+                </span>
+
+                <span class="nad-meta-label">Kelas</span>
+
+                <strong>
+                    {{ penugasan.kelas.jenjang }}
+                    {{ penugasan.kelas.nama_kelas }}
+                </strong>
+            </div>
+
+        </div>
+
+    </header>
+
 
     <!-- STATISTIK -->
-    <div class="na-stats">
+    <section class="nad-statistics">
 
-        <div class="na-stat-card">
-            <div class="na-stat-icon blue">
-                <i class="fas fa-user-graduate"></i>
+        <div class="nad-stat-item">
+            <div class="nad-stat-icon">
+                <i class="fas fa-users"></i>
             </div>
-            <div>
-                <span>Total Siswa</span>
+
+            <div class="nad-stat-content">
+                <span class="nad-stat-label">Total Peserta Didik</span>
                 <strong>{{ total_siswa }}</strong>
+                <span class="nad-stat-caption">Peserta didik terdaftar</span>
             </div>
         </div>
 
-        <div class="na-stat-card">
-            <div class="na-stat-icon green">
-                <i class="fas fa-check-circle"></i>
+        <span class="nad-stat-divider"></span>
+
+        <div class="nad-stat-item">
+            <div class="nad-stat-icon nad-stat-icon-green">
+                <i class="fas fa-circle-check"></i>
             </div>
-            <div>
-                <span>Nilai Lengkap</span>
+
+            <div class="nad-stat-content">
+                <span class="nad-stat-label">Nilai Lengkap</span>
                 <strong>{{ total_lengkap }}</strong>
+                <span class="nad-stat-caption">Komponen penilaian terpenuhi</span>
             </div>
         </div>
 
-        <div class="na-stat-card">
-            <div class="na-stat-icon purple">
-                <i class="fas fa-file-alt"></i>
+        <span class="nad-stat-divider"></span>
+
+        <div class="nad-stat-item">
+            <div class="nad-stat-icon nad-stat-icon-gold">
+                <i class="fas fa-file-lines"></i>
             </div>
-            <div>
-                <span>Deskripsi Berhasil</span>
+
+            <div class="nad-stat-content">
+                <span class="nad-stat-label">Deskripsi Tersedia</span>
                 <strong>{{ total_deskripsi_berhasil }}</strong>
+                <span class="nad-stat-caption">Deskripsi capaian berhasil dibuat</span>
             </div>
         </div>
 
-    </div>
+    </section>
 
-    <!-- DAFTAR SISWA -->
-    <div class="na-section-heading">
-        <div>
-            <h3>Hasil Belajar Peserta Didik</h3>
+
+    <!-- DAFTAR REKAP -->
+    <main class="nad-section">
+
+        <div class="nad-toolbar">
+
+            <div class="nad-toolbar-heading">
+
+                <div class="nad-section-index">01</div>
+
+                <div>
+                    <div class="nad-section-kicker">
+                        HASIL PENILAIAN
+                    </div>
+
+                    <h2>Daftar Rekap Nilai Peserta Didik</h2>
+
+                    <p>
+                        Rekapitulasi nilai akhir dan deskripsi capaian
+                        pembelajaran setiap peserta didik.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="nad-total-badge">
+                <strong>{{ daftar_rekap|length }}</strong>
+                <span>Peserta Didik</span>
+            </div>
+
+        </div>
+
+
+        {% if daftar_rekap %}
+
+        <div class="nad-table-wrap">
+
+            <table class="nad-table">
+
+                <thead>
+                    <tr>
+                        <th class="nad-col-no">No.</th>
+                        <th class="nad-col-siswa">Peserta Didik</th>
+                        <th class="nad-col-nilai">Nilai Akhir</th>
+                        <th class="nad-col-kategori">Kategori</th>
+                        <th class="nad-col-status">Kelengkapan</th>
+                        <th class="nad-col-deskripsi">Deskripsi Capaian</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in daftar_rekap %}
+
+                    <tr>
+
+                        <td class="nad-no">
+                            <span>{{ "%02d"|format(loop.index) }}</span>
+                        </td>
+
+
+                        <!-- IDENTITAS SISWA -->
+                        <td class="nad-student-cell">
+
+                            <div class="nad-student">
+
+                                <div class="nad-student-info">
+
+                                    <strong>
+                                        {{ item.siswa.nama }}
+                                    </strong>
+
+                                    <span>
+                                        {% if item.siswa.nisn %}
+                                            NISN {{ item.siswa.nisn }}
+                                        {% elif item.siswa.nis %}
+                                            NIS {{ item.siswa.nis }}
+                                        {% else %}
+                                            Identitas peserta didik
+                                        {% endif %}
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- NILAI AKHIR -->
+                        <td>
+
+                            {% if item.hasil_akhir and item.hasil_akhir.nilai is not none %}
+
+                            <div class="nad-grade">
+                                {{ "%.2f"|format(item.hasil_akhir.nilai) }}
+                            </div>
+
+                            {% else %}
+
+                            <span class="nad-grade-empty">—</span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- KATEGORI -->
+                        <td>
+
+                            {% if item.hasil_akhir and item.hasil_akhir.kategori %}
+
+                            <span class="nad-category">
+                                {{ item.hasil_akhir.kategori }}
+                            </span>
+
+                            {% else %}
+
+                            <span class="nad-category-empty">
+                                Belum tersedia
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- KELENGKAPAN -->
+                        <td>
+
+                            {% if item.lengkap %}
+
+                            <span class="nad-status nad-status-complete">
+                                <span class="nad-status-dot"></span>
+                                Lengkap
+                            </span>
+
+                            {% else %}
+
+                            <span class="nad-status nad-status-pending">
+                                <span class="nad-status-dot"></span>
+                                Belum lengkap
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <!-- DESKRIPSI -->
+                        <td class="nad-description-cell">
+
+                            <div class="nad-description-content">
+
+                                {% if item.deskripsi %}
+                                    <div class="nad-description">
+                                        {{ item.deskripsi }}
+                                    </div>
+                                {% elif item.pesan %}
+                                    <div class="nad-description-empty">
+                                        {{ item.pesan }}
+                                    </div>
+                                {% else %}
+                                    <div class="nad-description-empty">
+                                        Deskripsi belum tersedia.
+                                    </div>
+                                {% endif %}
+
+                                <details class="nad-description-editor">
+
+                                    <summary>
+                                        <i class="fas fa-pen-to-square"></i>
+                                        Edit Deskripsi
+                                    </summary>
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for(
+                                            'nilai_akhir.simpan_deskripsi',
+                                            penugasan_id=penugasan.id,
+                                            siswa_id=item.siswa.id
+                                        ) }}"
+                                    >
+
+                                        <textarea
+                                            name="deskripsi"
+                                            rows="5"
+                                            required
+                                            placeholder="Tuliskan deskripsi capaian peserta didik..."
+                                        >{{ item.deskripsi or '' }}</textarea>
+
+                                        <label>Jenis deskripsi</label>
+
+                                        <select name="mode_deskripsi">
+                                            <option value="diedit_guru"
+                                                {% if item.status_deskripsi != 'manual' %}
+                                                    selected
+                                                {% endif %}>
+                                                Sunting deskripsi otomatis
+                                            </option>
+
+                                            <option value="manual"
+                                                {% if item.status_deskripsi == 'manual' %}
+                                                    selected
+                                                {% endif %}>
+                                                Deskripsi manual
+                                            </option>
+                                        </select>
+
+                                        <button type="submit">
+                                            <i class="fas fa-save"></i>
+                                            Simpan Deskripsi
+                                        </button>
+
+                                    </form>
+
+                                </details>
+
+                                <div class="nad-description-actions">
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for(
+                                            'nilai_akhir.generate_ulang_deskripsi',
+                                            penugasan_id=penugasan.id,
+                                            siswa_id=item.siswa.id
+                                        ) }}"
+                                        onsubmit="return confirm('Generate ulang deskripsi peserta didik ini? Deskripsi yang sudah diedit atau dibuat manual akan diganti.');"
+                                        class="nad-regenerate-form"
+                                    >
+
+                                        <button type="submit">
+                                            <i class="fas fa-rotate"></i>
+                                            Generate Ulang
+                                        </button>
+
+                                    </form>
+
+                                    {% if item.status_deskripsi == 'ai' %}
+                                        <span class="nad-description-status nad-status-ai">
+                                            <i class="fas fa-wand-magic-sparkles"></i>
+                                            Otomatis
+                                        </span>
+
+                                    {% elif item.status_deskripsi == 'diedit_guru' %}
+                                        <span class="nad-description-status nad-status-edited">
+                                            <i class="fas fa-pen"></i>
+                                            Diedit Guru
+                                        </span>
+
+                                    {% elif item.status_deskripsi == 'manual' %}
+                                        <span class="nad-description-status nad-status-manual">
+                                            <i class="fas fa-user-edit"></i>
+                                            Manual
+                                        </span>
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <div class="nad-table-footer">
+
+            <span>
+                <i class="fas fa-circle-info"></i>
+                Nilai akhir dihitung berdasarkan komponen dan bobot
+                penilaian yang berlaku.
+            </span>
+
+            <span class="nad-footer-label">
+                AKADEMIK
+            </span>
+
+        </div>
+
+
+        {% else %}
+
+        <div class="nad-empty">
+
+            <div class="nad-empty-art">
+                <i class="fas fa-chart-column"></i>
+            </div>
+
+            <div class="nad-empty-kicker">
+                BELUM ADA DATA
+            </div>
+
+            <h3>Belum Ada Rekap Nilai</h3>
+
             <p>
-                Nilai akhir dan deskripsi capaian pembelajaran setiap siswa.
+                Belum terdapat peserta didik yang dapat ditampilkan
+                dalam rekap nilai akhir penugasan ini.
             </p>
-        </div>
-    </div>
-
-    {% if daftar_rekap %}
-
-    <div class="na-student-list">
-
-        {% for item in daftar_rekap %}
-
-        <div class="na-student-card">
-
-            <div class="na-student-header">
-
-                <div class="na-student-identity">
-                    <div class="na-student-avatar">
-                        {{ item.siswa.nama[:1]|upper }}
-                    </div>
-
-                    <div>
-                        <h4>{{ item.siswa.nama }}</h4>
-                        <span>Peserta Didik</span>
-                    </div>
-                </div>
-
-                {% if item.lengkap %}
-                    <span class="na-status complete">
-                        <i class="fas fa-check-circle"></i>
-                        Nilai Lengkap
-                    </span>
-                {% else %}
-                    <span class="na-status incomplete">
-                        <i class="fas fa-clock"></i>
-                        Belum Lengkap
-                    </span>
-                {% endif %}
-
-            </div>
-
-            <div class="na-student-result">
-
-                <div class="na-grade-box">
-                    <span>Nilai Akhir</span>
-
-                    <strong>
-                        {% if item.hasil_akhir and item.hasil_akhir.nilai is not none %}
-                            {{ item.hasil_akhir.nilai }}
-                        {% else %}
-                            —
-                        {% endif %}
-                    </strong>
-                </div>
-
-                <div class="na-category-box">
-                    <span>Kategori Capaian</span>
-
-                    <strong>
-                        {% if item.hasil_akhir %}
-                            {{ item.hasil_akhir.kategori or 'Belum tersedia' }}
-                        {% else %}
-                            Belum tersedia
-                        {% endif %}
-                    </strong>
-                </div>
-
-            </div>
-
-            <div class="na-description">
-
-                <div class="na-description-heading">
-                    <i class="fas fa-file-signature"></i>
-                    <strong>Deskripsi Rapor</strong>
-                </div>
-
-                {% if item.deskripsi %}
-
-                    <p>{{ item.deskripsi }}</p>
-
-                {% elif item.pesan %}
-
-                    <div class="na-description-warning">
-                        <i class="fas fa-info-circle"></i>
-                        <span>{{ item.pesan }}</span>
-                    </div>
-
-                {% else %}
-
-                    <div class="na-description-warning">
-                        <i class="fas fa-info-circle"></i>
-                        <span>Deskripsi rapor belum tersedia.</span>
-                    </div>
-
-                {% endif %}
-
-            </div>
 
         </div>
 
-        {% endfor %}
+        {% endif %}
 
-    </div>
-
-    {% else %}
-
-    <div class="na-empty">
-        <div class="na-empty-icon">
-            <i class="fas fa-user-graduate"></i>
-        </div>
-
-        <h3>Belum Ada Peserta Didik</h3>
-
-        <p>
-            Belum ditemukan peserta didik yang terdaftar
-            pada kelas dan tahun pelajaran ini.
-        </p>
-    </div>
-
-    {% endif %}
+    </main>
 
 </div>
 

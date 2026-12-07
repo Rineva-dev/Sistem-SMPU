@@ -16,11 +16,11 @@ from models import (
     JurnalMengajar,
     AbsensiJurnalMengajar,
     ProfilSekolah,
+    DeskripsiRaporMapel,
 )
 
 from routes.sections.guru.input_nilai import (
-    kumpulkan_data_rapor_mapel,
-    generate_deskripsi_otomatis
+    kumpulkan_data_rapor_mapel
 )
 
 from routes.sections.wali_kelas.rapor.rapor_absensi import (
@@ -803,10 +803,13 @@ def pratinjau_dokumen(kelas_id):
     data_rapor_massal = []
 
 
-    def siapkan_data_mapel_rapor(penugasan, siswa_id):
+    
+    def siapkan_data_mapel_rapor(penugasan, siswa_id, deskripsi_by_siswa):
         """
-        Menyiapkan nilai dan deskripsi rapor.
-        Jika komponen penilaian belum lengkap, tampilkan tanda —.
+        Mengambil nilai dari mekanisme Nilai Akhir dan deskripsi
+        dari database DeskripsiRaporMapel.
+
+        Tidak membuat atau memperbarui deskripsi otomatis.
         """
 
         data_rapor = kumpulkan_data_rapor_mapel(
@@ -814,51 +817,31 @@ def pratinjau_dokumen(kelas_id):
             siswa_id
         )
 
-        hasil_akhir = data_rapor.get('hasil_akhir') or {}
+        hasil_akhir = (
+            data_rapor.get('hasil_akhir') or {}
+            if data_rapor else {}
+        )
 
         lengkap = bool(hasil_akhir.get('lengkap'))
 
-        # Default jika belum dinilai atau belum lengkap
-        nilai = '—'
-        kategori = '—'
-        deskripsi = '—'
+        # Ambil nilai dan kategori dari hasil Nilai Akhir
+        nilai = hasil_akhir.get('nilai')
+        kategori = hasil_akhir.get('kategori')
 
-        if lengkap:
-            nilai_asli = hasil_akhir.get('nilai')
-            kategori_asli = hasil_akhir.get('kategori')
+        # Ambil deskripsi yang benar-benar tersimpan
+        record_deskripsi = deskripsi_by_siswa.get(
+            (penugasan.id, siswa_id)
+        )
 
-            nilai = (
-                nilai_asli
-                if nilai_asli is not None
-                else '—'
+        deskripsi = (
+            record_deskripsi.deskripsi.strip()
+            if (
+                record_deskripsi
+                and record_deskripsi.deskripsi
+                and record_deskripsi.deskripsi.strip()
             )
-
-            kategori = (
-                kategori_asli
-                if kategori_asli
-                else '—'
-            )
-
-            try:
-                hasil_deskripsi = generate_deskripsi_otomatis(
-                    data_rapor
-                )
-
-                if isinstance(hasil_deskripsi, dict):
-                    deskripsi = hasil_deskripsi.get('deskripsi')
-
-                elif isinstance(hasil_deskripsi, str):
-                    deskripsi = hasil_deskripsi
-
-                if not deskripsi or not deskripsi.strip():
-                    deskripsi = '—'
-
-            except ValueError as e:
-                print(
-                    f"DESKRIPSI RAPOR TIDAK DAPAT DIBUAT "
-                    f"(penugasan={penugasan.id}, siswa={siswa_id}): {e}"
-                )
-                deskripsi = '—'
+            else None
+        )
 
         return {
             'mata_pelajaran': penugasan.mata_pelajaran,
@@ -867,12 +850,15 @@ def pratinjau_dokumen(kelas_id):
                 if penugasan.mata_pelajaran
                 else '—'
             ),
-            'nilai': nilai,
-            'kategori': kategori,
+            'nilai': nilai if nilai is not None else None,
+            'kategori': kategori or '—',
             'deskripsi': deskripsi,
+            'status_deskripsi': (
+                record_deskripsi.status_deskripsi
+                if record_deskripsi else None
+            ),
             'lengkap': lengkap
         }
-
 
     if jenis == 'isi_rapor':
 
@@ -903,6 +889,49 @@ def pratinjau_dokumen(kelas_id):
         )
 
         # --------------------------------------------------
+        # AMBIL DESKRIPSI RAPOR YANG SUDAH TERSIMPAN
+        # --------------------------------------------------
+
+        seluruh_siswa = (
+            daftar_siswa_preview
+            if mode == 'massal'
+            else [siswa]
+        )
+
+        seluruh_siswa_ids = [
+            item.id for item in seluruh_siswa
+        ]
+
+        seluruh_penugasan_ids = [
+            item.id for item in daftar_penugasan
+        ]
+
+        deskripsi_by_siswa = {}
+
+        if seluruh_siswa_ids and seluruh_penugasan_ids:
+
+            daftar_deskripsi_tersimpan = (
+                DeskripsiRaporMapel.query
+                .filter(
+                    DeskripsiRaporMapel.pengaturan_mapel_kelas_id.in_(
+                        seluruh_penugasan_ids
+                    ),
+                    DeskripsiRaporMapel.siswa_id.in_(
+                        seluruh_siswa_ids
+                    )
+                )
+                .all()
+            )
+
+            deskripsi_by_siswa = {
+                (
+                    item.pengaturan_mapel_kelas_id,
+                    item.siswa_id
+                ): item
+                for item in daftar_deskripsi_tersimpan
+            }
+
+        # --------------------------------------------------
         # MODE SINGLE
         # --------------------------------------------------
         
@@ -912,7 +941,8 @@ def pratinjau_dokumen(kelas_id):
 
                 item_mapel = siapkan_data_mapel_rapor(
                     penugasan,
-                    siswa.id
+                    siswa.id,
+                    deskripsi_by_siswa
                 )
 
                 daftar_mapel_rapor.append(item_mapel)
@@ -944,7 +974,8 @@ def pratinjau_dokumen(kelas_id):
 
                     item_mapel = siapkan_data_mapel_rapor(
                         penugasan,
-                        siswa_item.id
+                        siswa_item.id,
+                        deskripsi_by_siswa
                     )
 
                     mapel_siswa.append(item_mapel)
@@ -1242,7 +1273,35 @@ def monitoring_detail(kelas_id, penugasan_id):
         .all()
     )
 
-    
+    # -----------------------------------------
+    # 7. AMBIL DESKRIPSI YANG SUDAH TERSIMPAN
+    #    TIDAK MEMBUAT ULANG DESKRIPSI
+    # -----------------------------------------
+
+    siswa_ids = [siswa.id for siswa in daftar_siswa]
+
+    daftar_deskripsi = []
+
+    if siswa_ids:
+        daftar_deskripsi = (
+            DeskripsiRaporMapel.query
+            .filter(
+                DeskripsiRaporMapel.pengaturan_mapel_kelas_id == penugasan.id,
+                DeskripsiRaporMapel.siswa_id.in_(siswa_ids)
+            )
+            .all()
+        )
+
+    # Petakan berdasarkan ID siswa agar mudah diambil
+    deskripsi_by_siswa = {
+        item.siswa_id: item
+        for item in daftar_deskripsi
+    }
+
+    # -----------------------------------------
+    # 8. SUSUN DATA MONITORING
+    # -----------------------------------------
+
     daftar_hasil = []
 
     for siswa in daftar_siswa:
@@ -1252,57 +1311,38 @@ def monitoring_detail(kelas_id, penugasan_id):
             siswa.id
         )
 
-        # Jika data rapor belum tersedia
-        if not data_rapor:
-            daftar_hasil.append({
-                'siswa': siswa,
-                'data': None,
-                'hasil_akhir': {},
-                'deskripsi': '—',
-                'status': 'belum_lengkap'
-            })
-            continue
+        hasil_akhir = (
+            data_rapor.get('hasil_akhir') or {}
+            if data_rapor else {}
+        )
 
-        hasil_akhir = data_rapor.get('hasil_akhir') or {}
         lengkap = bool(hasil_akhir.get('lengkap'))
 
-        # Nilai awal jika komponen penilaian belum lengkap
-        deskripsi = '—'
+        # Ambil deskripsi yang sudah tersimpan
+        record_deskripsi = deskripsi_by_siswa.get(siswa.id)
 
-        # Deskripsi hanya dibuat jika nilai sudah lengkap
-        if lengkap:
-            try:
-                hasil_deskripsi = generate_deskripsi_otomatis(
-                    data_rapor
-                )
+        deskripsi = (
+            record_deskripsi.deskripsi.strip()
+            if record_deskripsi and record_deskripsi.deskripsi
+            else ''
+        )
 
-                if isinstance(hasil_deskripsi, dict):
-                    deskripsi = hasil_deskripsi.get('deskripsi')
-                elif isinstance(hasil_deskripsi, str):
-                    deskripsi = hasil_deskripsi
-
-                deskripsi = (
-                    str(deskripsi).strip()
-                    if deskripsi and str(deskripsi).strip()
-                    else '—'
-                )
-
-            except ValueError as e:
-                print(
-                    f"DESKRIPSI MONITORING TIDAK DAPAT DIBUAT "
-                    f"(penugasan={penugasan.id}, siswa={siswa.id}): {e}"
-                )
-                deskripsi = '—'
+        status_deskripsi = (
+            record_deskripsi.status_deskripsi
+            if record_deskripsi else None
+        )
 
         daftar_hasil.append({
             'siswa': siswa,
             'data': data_rapor,
             'hasil_akhir': hasil_akhir,
             'deskripsi': deskripsi,
+            'status_deskripsi': status_deskripsi,
             'status': (
                 'lengkap' if lengkap else 'belum_lengkap'
             )
         })
+
 
     jumlah_lengkap = sum(
         1 for item in daftar_hasil
