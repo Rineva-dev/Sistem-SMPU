@@ -300,16 +300,14 @@ def edit_jurnal(jurnal_id):
         # 2. VALIDASI DATA JURNAL
         # -------------------------------------------------
         if not tanggal_raw:
-            raise ValueError('Tanggal jurnal wajib diisi.')
+            raise ValueError('Tanggal jurnal tidak valid.')
 
         if not jam_mulai_raw or not jam_selesai_raw:
-            raise ValueError('Waktu pembelajaran wajib diisi.')
+            raise ValueError('Waktu pembelajaran tidak valid.')
 
         if not materi:
             raise ValueError('Materi pembelajaran wajib diisi.')
 
-        if not kegiatan:
-            raise ValueError('Kegiatan pembelajaran wajib diisi.')
 
         tanggal_baru = date.fromisoformat(tanggal_raw)
 
