@@ -2387,6 +2387,98 @@ class Penilaian(db.Model):
         return f"<Penilaian {self.judul} - {self.tahun_pelajaran}>"
 
 
+class PenilaianSikapRapor(db.Model):
+    __tablename__ = 'penilaian_sikap_rapor'
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+
+    siswa_id = db.Column(
+        db.Integer,
+        db.ForeignKey('siswa.id'),
+        nullable=False
+    )
+
+    kelas_id = db.Column(
+        db.Integer,
+        db.ForeignKey('kelas.id'),
+        nullable=False
+    )
+
+    tahun_pelajaran = db.Column(
+        db.String(30),
+        nullable=False,
+        index=True
+    )
+
+    # Hasil setiap indikator dalam format JSON
+    spiritual = db.Column(db.Text, nullable=False, default='{}')
+    sosial = db.Column(db.Text, nullable=False, default='{}')
+
+    # Kesimpulan akhir
+    kesimpulan_spiritual = db.Column(
+        db.String(5),
+        nullable=True
+    )
+
+    kesimpulan_sosial = db.Column(
+        db.String(5),
+        nullable=True
+    )
+
+    # Catatan pengamatan
+    catatan_spiritual = db.Column(db.Text, nullable=True)
+    catatan_sosial = db.Column(db.Text, nullable=True)
+
+    # Deskripsi akhir yang dapat diedit
+    deskripsi_spiritual = db.Column(db.Text, nullable=True)
+    deskripsi_sosial = db.Column(db.Text, nullable=True)
+
+    status = db.Column(
+        db.String(20),
+        nullable=False,
+        default='draf'
+    )
+
+    dibuat_oleh = db.Column(
+        db.Integer,
+        db.ForeignKey('users.id'),
+        nullable=False
+    )
+
+    ditetapkan_oleh = db.Column(
+        db.Integer,
+        db.ForeignKey('users.id'),
+        nullable=True
+    )
+
+    dibuat_pada = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
+    diperbarui_pada = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow,
+        nullable=False
+    )
+
+    ditetapkan_pada = db.Column(db.DateTime, nullable=True)
+
+    siswa = db.relationship('Siswa')
+    kelas = db.relationship('Kelas')
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            'siswa_id',
+            'kelas_id',
+            'tahun_pelajaran',
+            name='uq_penilaian_sikap_siswa_kelas_semester'
+        ),
+    )
+
+
 class NilaiSiswa(db.Model):
     __tablename__ = 'nilai_siswa'
 

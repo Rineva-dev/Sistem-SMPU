@@ -1,0 +1,305 @@
+
+{% extends "layout.html" %}
+
+{% block extra_css %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/wali_kelas/rapor/penilaian_sikap.css') }}"
+    data-spa-page-style
+>
+{% endblock %}
+
+{% block content %}
+
+<div
+    class="ps-page"
+    id="penilaianSikapPage"
+    data-kelas-id="{{ kelas.id }}"
+    data-simpan-url="{{ url_for('penilaian_sikap.simpan', kelas_id=kelas.id) }}"
+    data-buka-url="{{ url_for('penilaian_sikap.buka_kembali', kelas_id=kelas.id) }}"
+>
+    <div class="ps-header">
+        <div>
+            <div class="ps-eyebrow">RAPOR PESERTA DIDIK</div>
+            <h2>Penilaian Sikap</h2>
+            <p>
+                {{ kelas.nama_kelas }}
+                <span>•</span>
+                Semester {{ tahun_pelajaran.semester }}
+                <span>•</span>
+                {{ tahun_pelajaran.kode }}
+            </p>
+        </div>
+
+        <a href="{{ url_for('rapor_wali.daftar_siswa', kelas_id=kelas.id) }}"
+           class="ps-back">
+            <i class="fas fa-arrow-left"></i>
+            Kembali ke Daftar Siswa
+        </a>
+    </div>
+
+    <div class="ps-summary">
+        <div>
+            <span class="ps-summary-label">Jumlah Peserta Didik</span>
+            <strong>{{ daftar_siswa|length }}</strong>
+        </div>
+        <div>
+            <span class="ps-summary-label">Sudah Ditetapkan</span>
+            <strong id="psTotalTetap">0</strong>
+        </div>
+        <div>
+            <span class="ps-summary-label">Belum Ditetapkan</span>
+            <strong id="psTotalBelum">0</strong>
+        </div>
+    </div>
+
+    <div class="ps-workspace">
+        <aside class="ps-student-panel">
+            <div class="ps-panel-heading">
+                <div>
+                    <h3>Peserta Didik</h3>
+                    <p>Pilih siswa untuk mengisi penilaian</p>
+                </div>
+            </div>
+
+            <input
+                type="search"
+                id="psSearchStudent"
+                class="ps-search"
+                placeholder="Cari nama peserta didik..."
+            >
+
+            <div class="ps-student-list" id="psStudentList">
+                {% for siswa in daftar_siswa %}
+                <button
+                    type="button"
+                    class="ps-student-item {% if loop.first %}active{% endif %}"
+                    data-student-id="{{ siswa.id }}"
+                    data-student-name="{{ siswa.nama|e }}"
+                >
+                    <span class="ps-student-avatar">
+                        {{ siswa.nama[:1]|upper }}
+                    </span>
+                    <span class="ps-student-info">
+                        <strong>{{ siswa.nama }}</strong>
+                        <small>{{ siswa.nis or 'NIS belum tersedia' }}</small>
+                    </span>
+                    <span class="ps-student-status" data-status-for="{{ siswa.id }}">
+                        Belum
+                    </span>
+                </button>
+                {% endfor %}
+            </div>
+        </aside>
+
+        <main class="ps-editor">
+            {% if daftar_siswa %}
+            <div class="ps-editor-heading">
+                <div>
+                    <span class="ps-eyebrow">LEMBAR PENILAIAN</span>
+                    <h3 id="psCurrentStudent">{{ daftar_siswa[0].nama }}</h3>
+                    <p id="psCurrentStatus">Status: Belum dinilai</p>
+                </div>
+
+                <span class="ps-lock-indicator" id="psLockIndicator">
+                    <i class="fas fa-pen"></i>
+                    Mode pengisian
+                </span>
+            </div>
+
+            <div class="ps-tabs">
+                <button type="button" class="active" data-tab="spiritual">
+                    <i class="fas fa-heart"></i>
+                    Sikap Spiritual
+                </button>
+                <button type="button" data-tab="sosial">
+                    <i class="fas fa-users"></i>
+                    Sikap Sosial
+                </button>
+            </div>
+
+            <!-- SIKAP SPIRITUAL -->
+            <section class="ps-tab-content active" id="psTab-spiritual">
+                <div class="ps-section-intro">
+                    <h4>Sikap Spiritual</h4>
+                    <p>
+                        Penilaian berdasarkan pengamatan terhadap perilaku
+                        peserta didik dalam kehidupan sehari-hari.
+                    </p>
+                </div>
+
+                <div id="psIndicatorsSpiritual"></div>
+
+                <div class="ps-conclusion">
+                    <div class="ps-conclusion-heading">
+                        <div>
+                            <span class="ps-eyebrow">HASIL AKHIR</span>
+                            <h4>Kesimpulan Sikap Spiritual</h4>
+                            <p>
+                                Rekomendasi berdasarkan kategori indikator.
+                                Wali Kelas dapat menentukan hasil akhirnya.
+                            </p>
+                        </div>
+                        <span class="ps-recommendation" id="psRecommendationSpiritual">
+                            Belum tersedia
+                        </span>
+                    </div>
+
+                    <div class="ps-conclusion-options" id="psConclusionSpiritual"></div>
+                </div>
+
+                <div class="ps-note-field">
+                    <label for="psNoteSpiritual">Catatan pengamatan (opsional)</label>
+                    <textarea
+                        id="psNoteSpiritual"
+                        rows="3"
+                        maxlength="1000"
+                        placeholder="Tuliskan catatan berdasarkan pengamatan nyata..."
+                    ></textarea>
+                </div>
+
+                <div class="ps-description">
+                    <div class="ps-description-heading">
+                        <label for="psDescriptionSpiritual">
+                            Deskripsi Sikap Spiritual
+                        </label>
+                        <button
+                            type="button"
+                            class="ps-generate-btn"
+                            data-generate="spiritual"
+                        >
+                            <i class="fas fa-sync-alt"></i>
+                            Perbarui otomatis
+                        </button>
+                    </div>
+                    <textarea
+                        id="psDescriptionSpiritual"
+                        rows="3"
+                        maxlength="2000"
+                        placeholder="Deskripsi akan disusun berdasarkan hasil pengamatan..."
+                    ></textarea>
+                    <small>
+                        Deskripsi otomatis dapat disunting. Perubahan manual
+                        tidak akan ditimpa saat menyimpan.
+                    </small>
+                </div>
+            </section>
+
+            <!-- SIKAP SOSIAL -->
+            <section class="ps-tab-content" id="psTab-sosial">
+                <div class="ps-section-intro">
+                    <h4>Sikap Sosial</h4>
+                    <p>
+                        Penilaian berdasarkan perilaku peserta didik dalam
+                        berinteraksi dan menjalankan tanggung jawab.
+                    </p>
+                </div>
+
+                <div id="psIndicatorsSosial"></div>
+
+                <div class="ps-conclusion">
+                    <div class="ps-conclusion-heading">
+                        <div>
+                            <span class="ps-eyebrow">HASIL AKHIR</span>
+                            <h4>Kesimpulan Sikap Sosial</h4>
+                            <p>
+                                Rekomendasi berdasarkan kategori indikator.
+                                Wali Kelas dapat menentukan hasil akhirnya.
+                            </p>
+                        </div>
+                        <span class="ps-recommendation" id="psRecommendationSosial">
+                            Belum tersedia
+                        </span>
+                    </div>
+
+                    <div class="ps-conclusion-options" id="psConclusionSosial"></div>
+                </div>
+
+                <div class="ps-note-field">
+                    <label for="psNoteSosial">Catatan pengamatan (opsional)</label>
+                    <textarea
+                        id="psNoteSosial"
+                        rows="3"
+                        maxlength="1000"
+                        placeholder="Tuliskan catatan berdasarkan pengamatan nyata..."
+                    ></textarea>
+                </div>
+
+                <div class="ps-description">
+                    <div class="ps-description-heading">
+                        <label for="psDescriptionSosial">
+                            Deskripsi Sikap Sosial
+                        </label>
+                        <button
+                            type="button"
+                            class="ps-generate-btn"
+                            data-generate="sosial"
+                        >
+                            <i class="fas fa-sync-alt"></i>
+                            Perbarui otomatis
+                        </button>
+                    </div>
+                    <textarea
+                        id="psDescriptionSosial"
+                        rows="3"
+                        maxlength="2000"
+                        placeholder="Deskripsi akan disusun berdasarkan hasil pengamatan..."
+                    ></textarea>
+                    <small>
+                        Deskripsi otomatis dapat disunting. Perubahan manual
+                        tidak akan ditimpa saat menyimpan.
+                    </small>
+                </div>
+            </section>
+
+            <div class="ps-actions">
+                <div class="ps-save-info" id="psSaveInfo">
+                    Perubahan belum disimpan
+                </div>
+                <div class="ps-action-buttons">
+                    <button type="button" class="ps-btn ps-btn-light" id="psSaveDraft">
+                        Simpan Draf
+                    </button>
+                    <button type="button" class="ps-btn ps-btn-primary" id="psFinalize">
+                        <i class="fas fa-check-circle"></i>
+                        Tetapkan Penilaian
+                    </button>
+                    <button
+                        type="button"
+                        class="ps-btn ps-btn-warning"
+                        id="psReopen"
+                        hidden
+                    >
+                        Buka Kembali
+                    </button>
+                </div>
+            </div>
+
+            {% else %}
+            <div class="ps-empty">
+                <i class="fas fa-user-graduate"></i>
+                <h3>Belum ada peserta didik</h3>
+                <p>Daftar peserta didik untuk semester ini belum tersedia.</p>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+</div>
+
+<script id="psInitialData" type="application/json">
+    {{ data_penilaian|tojson }}
+</script>
+
+<script id="psIndicatorData" type="application/json">
+    {{
+        {
+            'spiritual': indikator_spiritual,
+            'sosial': indikator_sosial,
+            'predikat': predikat
+        }|tojson
+    }}
+</script>
+
+<script src="{{ url_for('static', filename='js/wali_kelas/rapor/penilaian_sikap.js') }}"></script>
+
+{% endblock %}
