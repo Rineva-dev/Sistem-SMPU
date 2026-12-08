@@ -232,31 +232,87 @@ def edit_jurnal(jurnal_id):
 
     try:
         # -------------------------------------------------
-        # 1. AMBIL DAN VALIDASI DATA JURNAL
+        # 1. AMBIL DATA FORM DENGAN FALLBACK NILAI LAMA
         # -------------------------------------------------
-        tanggal_raw = (request.form.get('tanggal') or '').strip()
-        jam_mulai_raw = (request.form.get('jam_mulai') or '').strip()
-        jam_selesai_raw = (request.form.get('jam_selesai') or '').strip()
+        # Jika suatu field tidak dikirim oleh form,
+        # gunakan nilai sebelumnya dari database.
+        #
+        # Jika field dikirim tetapi kosong, nilai kosong
+        # tetap diproses sesuai aturan masing-masing field.
 
-        materi = (request.form.get('materi') or '').strip()
-        kegiatan = (request.form.get('kegiatan') or '').strip()
-        metode = (request.form.get('metode') or '').strip()
-        catatan = (request.form.get('catatan') or '').strip()
+        form = request.form
 
-        if not all([
-            tanggal_raw,
-            jam_mulai_raw,
-            jam_selesai_raw,
-            materi,
-            kegiatan
-        ]):
-            raise ValueError(
-                'Tanggal, waktu, materi, dan kegiatan wajib diisi.'
+        tanggal_raw = (
+            form.get('tanggal')
+            if 'tanggal' in form
+            else (
+                jurnal.tanggal.isoformat()
+                if jurnal.tanggal else ''
             )
+        )
+
+        jam_mulai_raw = (
+            form.get('jam_mulai')
+            if 'jam_mulai' in form
+            else str(jurnal.jam_mulai or '')[:5]
+        )
+
+        jam_selesai_raw = (
+            form.get('jam_selesai')
+            if 'jam_selesai' in form
+            else str(jurnal.jam_selesai or '')[:5]
+        )
+
+        materi = (
+            form.get('materi')
+            if 'materi' in form
+            else jurnal.materi
+        )
+
+        kegiatan = (
+            form.get('kegiatan')
+            if 'kegiatan' in form
+            else jurnal.kegiatan
+        )
+
+        metode = (
+            form.get('metode')
+            if 'metode' in form
+            else jurnal.metode
+        )
+
+        catatan = (
+            form.get('catatan')
+            if 'catatan' in form
+            else jurnal.catatan
+        )
+
+        tanggal_raw = (tanggal_raw or '').strip()
+        jam_mulai_raw = (jam_mulai_raw or '').strip()
+        jam_selesai_raw = (jam_selesai_raw or '').strip()
+
+        materi = (materi or '').strip()
+        kegiatan = (kegiatan or '').strip()
+        metode = (metode or '').strip()
+        catatan = (catatan or '').strip()
+
+        # -------------------------------------------------
+        # 2. VALIDASI DATA JURNAL
+        # -------------------------------------------------
+        if not tanggal_raw:
+            raise ValueError('Tanggal jurnal wajib diisi.')
+
+        if not jam_mulai_raw or not jam_selesai_raw:
+            raise ValueError('Waktu pembelajaran wajib diisi.')
+
+        if not materi:
+            raise ValueError('Materi pembelajaran wajib diisi.')
+
+        if not kegiatan:
+            raise ValueError('Kegiatan pembelajaran wajib diisi.')
 
         tanggal_baru = date.fromisoformat(tanggal_raw)
 
-        # Validasi format waktu.
         jam_mulai_obj = time.fromisoformat(jam_mulai_raw)
         jam_selesai_obj = time.fromisoformat(jam_selesai_raw)
 
@@ -265,12 +321,12 @@ def edit_jurnal(jurnal_id):
                 'Jam selesai harus lebih besar daripada jam mulai.'
             )
 
-        # Simpan sebagai STRING sesuai tipe kolom database.
+        # Kolom model berupa String(10), bukan TIME.
         jam_mulai_baru = jam_mulai_obj.strftime('%H:%M')
         jam_selesai_baru = jam_selesai_obj.strftime('%H:%M')
 
         # -------------------------------------------------
-        # 2. CEK JURNAL GANDA
+        # 3. CEK JURNAL GANDA
         # -------------------------------------------------
         jurnal_ganda = JurnalMengajar.query.filter(
             JurnalMengajar.jadwal_id == jurnal.jadwal_id,
@@ -284,7 +340,7 @@ def edit_jurnal(jurnal_id):
             )
 
         # -------------------------------------------------
-        # 3. AMBIL PENILAIAN LAMA
+        # 4. AMBIL PENILAIAN YANG TERHUBUNG
         # -------------------------------------------------
         penilaian = Penilaian.query.filter_by(
             jurnal_id=jurnal.id
@@ -292,32 +348,63 @@ def edit_jurnal(jurnal_id):
 
         ada_nilai_lama = penilaian_memiliki_nilai(penilaian)
 
-        pilihan_tugas = (
-            request.form.get('ada_tugas') or 'tidak'
-        ).strip().lower()
+        # -------------------------------------------------
+        # 5. TENTUKAN PILIHAN TUGAS
+        # -------------------------------------------------
+        # Jika field ada_tugas tidak dikirim, pertahankan
+        # kondisi tugas yang sudah tersimpan.
+
+        if 'ada_tugas' in form:
+            pilihan_tugas = (
+                form.get('ada_tugas') or ''
+            ).strip().lower()
+        else:
+            pilihan_tugas = 'ya' if penilaian else 'tidak'
 
         if pilihan_tugas not in {'ya', 'tidak'}:
             raise ValueError('Pilihan penugasan tidak valid.')
 
         # -------------------------------------------------
-        # 4. VALIDASI DATA TUGAS
+        # 6. AMBIL DATA TUGAS DENGAN FALLBACK
         # -------------------------------------------------
         tugas_judul = (
-            request.form.get('tugas_judul') or ''
-        ).strip()
+            form.get('tugas_judul')
+            if 'tugas_judul' in form
+            else (penilaian.judul if penilaian else '')
+        )
 
         tugas_jenis = (
-            request.form.get('tugas_jenis') or 'tugas'
-        ).strip().lower()
+            form.get('tugas_jenis')
+            if 'tugas_jenis' in form
+            else (penilaian.jenis if penilaian else 'tugas')
+        )
 
         tugas_bentuk = (
-            request.form.get('tugas_bentuk') or 'individu'
-        ).strip().lower()
+            form.get('tugas_bentuk')
+            if 'tugas_bentuk' in form
+            else (
+                penilaian.bentuk_tugas
+                if penilaian else 'individu'
+            )
+        )
 
         tugas_deskripsi = (
-            request.form.get('tugas_deskripsi') or ''
-        ).strip()
+            form.get('tugas_deskripsi')
+            if 'tugas_deskripsi' in form
+            else (
+                penilaian.deskripsi
+                if penilaian else ''
+            )
+        )
 
+        tugas_judul = (tugas_judul or '').strip()
+        tugas_jenis = (tugas_jenis or '').strip().lower()
+        tugas_bentuk = (tugas_bentuk or '').strip().lower()
+        tugas_deskripsi = (tugas_deskripsi or '').strip()
+
+        # -------------------------------------------------
+        # 7. VALIDASI TUGAS
+        # -------------------------------------------------
         if pilihan_tugas == 'ya':
 
             if not tugas_judul:
@@ -335,7 +422,7 @@ def edit_jurnal(jurnal_id):
                 raise ValueError('Bentuk tugas tidak valid.')
 
         # -------------------------------------------------
-        # 5. LINDUNGI TUGAS YANG SUDAH MEMILIKI NILAI
+        # 8. LINDUNGI PENILAIAN YANG SUDAH MEMILIKI NILAI
         # -------------------------------------------------
         if pilihan_tugas == 'tidak' and ada_nilai_lama:
             raise ValueError(
@@ -344,7 +431,7 @@ def edit_jurnal(jurnal_id):
             )
 
         # -------------------------------------------------
-        # 6. PERBARUI JURNAL
+        # 9. PERBARUI JURNAL
         # -------------------------------------------------
         jurnal.tanggal = tanggal_baru
         jurnal.jam_mulai = jam_mulai_baru
@@ -355,13 +442,14 @@ def edit_jurnal(jurnal_id):
         jurnal.catatan = catatan or None
 
         # -------------------------------------------------
-        # 7. PERBARUI / TAMBAH / HAPUS PENILAIAN
+        # 10. PERBARUI / TAMBAH / HAPUS PENILAIAN
         # -------------------------------------------------
         if pilihan_tugas == 'ya':
 
             if penilaian:
-                # Update metadata saja.
-                # ID penilaian dan daftar nilai tetap dipertahankan.
+                # Pertahankan ID penilaian dan seluruh nilai siswa.
+                # Hanya metadata yang diperbarui.
+
                 penilaian.judul = tugas_judul
                 penilaian.jenis = tugas_jenis
                 penilaian.bentuk_tugas = tugas_bentuk
@@ -369,7 +457,9 @@ def edit_jurnal(jurnal_id):
                 penilaian.tanggal = tanggal_baru
 
             else:
-                # Cari pengaturan mapel dan kelas untuk jurnal ini.
+                # Buat tugas baru berdasarkan pengaturan mapel
+                # milik guru, kelas, dan tahun pelajaran jurnal.
+
                 pengaturan = PengaturanMapelKelas.query.filter_by(
                     guru_id=jurnal.guru_id,
                     mata_pelajaran_id=jurnal.mata_pelajaran_id,
@@ -400,7 +490,8 @@ def edit_jurnal(jurnal_id):
 
                 db.session.add(penilaian_baru)
 
-        elif penilaian:
+        elif pilihan_tugas == 'tidak' and penilaian:
+            # Hanya boleh menghapus jika belum ada nilai siswa.
             if ada_nilai_lama:
                 raise ValueError(
                     'Tugas tidak dapat dihapus karena sudah memiliki '
@@ -410,7 +501,7 @@ def edit_jurnal(jurnal_id):
             db.session.delete(penilaian)
 
         # -------------------------------------------------
-        # 8. SIMPAN PERUBAHAN
+        # 11. SIMPAN PERUBAHAN
         # -------------------------------------------------
         db.session.commit()
 
@@ -444,6 +535,7 @@ def edit_jurnal(jurnal_id):
             jurnal_id=jurnal_id
         )
     )
+
 
 
 # =========================================================
