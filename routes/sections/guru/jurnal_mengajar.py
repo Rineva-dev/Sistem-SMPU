@@ -159,6 +159,7 @@ def halaman_jurnal():
             'nama_mapel': mapel.nama_pelajaran,
             'kode_mapel': mapel.kode,
             'kelas': kelas.nama_kelas,
+            'jenjang': kelas.jenjang,
             'kelas_id': kelas.id,
             'jadwal': jadwal_formatted,
             'total_jurnal': total_jurnal,
@@ -845,6 +846,7 @@ def daftar_jurnal(mapel_id):
         # --------------------------------------
         kelas = Kelas.query.get(jurnal.kelas_id)
         nama_kelas = kelas.nama_kelas if kelas else '-'
+        jenjang = kelas.jenjang if kelas else '-'
 
         # --------------------------------------
         # Jumlah siswa dalam kelas pada tahun
@@ -938,6 +940,7 @@ def daftar_jurnal(mapel_id):
         riwayat_data.append({
             'jurnal': jurnal,
             'nama_kelas': nama_kelas,
+            'jenjang': jenjang,
 
             'jumlah_siswa': jumlah_siswa,
             'jumlah_terisi': jumlah_terisi,

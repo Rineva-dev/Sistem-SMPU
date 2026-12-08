@@ -32,6 +32,7 @@ from models import (
     CapaianTP,
     Siswa,
     RiwayatKelas,
+    Kelas,
 )
 
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
@@ -1436,6 +1437,17 @@ def daftar_input_nilai_tp(penugasan_id, penilaian_id):
         return redirect(url_for('input_nilai_guru.index'))
 
     # -----------------------------------------------------
+    # INFORMASI KELAS
+    # -----------------------------------------------------
+
+    kelas = Kelas.query.get(penugasan.kelas_id)
+
+    nama_kelas_lengkap = (
+        f"{kelas.jenjang} {kelas.nama_kelas}"
+        if kelas else '-'
+    )
+
+    # -----------------------------------------------------
     # 3. VALIDASI KEGIATAN PENILAIAN
     # -----------------------------------------------------
 
@@ -1876,6 +1888,9 @@ def daftar_input_nilai_tp(penugasan_id, penilaian_id):
 
         daftar_tp=daftar_tp,
         daftar_siswa=daftar_siswa,
+
+        kelas=kelas,
+        nama_kelas_lengkap=nama_kelas_lengkap,
 
         nilai_matriks=nilai_matriks,
         progres_tp=progres_tp,
