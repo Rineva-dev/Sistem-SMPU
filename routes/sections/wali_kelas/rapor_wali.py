@@ -19,6 +19,8 @@ from models import (
     DeskripsiRaporMapel,
     PenilaianSikapRapor,
     CatatanWaliKelas,
+    Ekstrakurikuler,
+    Peminatan
 )
 
 from routes.sections.guru.input_nilai import (
@@ -825,9 +827,9 @@ def pratinjau_dokumen(kelas_id):
 
     # Data khusus untuk cetak massal isi rapor.
     data_rapor_massal = []
+    daftar_ekskul_rapor = []
+    daftar_peminatan_rapor = []
 
-
-    
     def siapkan_data_mapel_rapor(penugasan, siswa_id, deskripsi_by_siswa):
         """
         Mengambil nilai dari mekanisme Nilai Akhir dan deskripsi
@@ -929,6 +931,80 @@ def pratinjau_dokumen(kelas_id):
             item.id for item in seluruh_siswa
         ]
 
+        # --------------------------------------------------
+        # AMBIL KEGIATAN EKSTRAKURIKULER DAN PEMINATAN
+        # BERDASARKAN KEANGGOTAAN SISWA
+        # --------------------------------------------------
+
+        ekskul_by_siswa = {
+            siswa_id: []
+            for siswa_id in seluruh_siswa_ids
+        }
+
+        peminatan_by_siswa = {
+            siswa_id: []
+            for siswa_id in seluruh_siswa_ids
+        }
+
+        if seluruh_siswa_ids:
+
+            # ----------------------------------------------
+            # EKSTRAKURIKULER
+            # ----------------------------------------------
+
+            data_ekskul = (
+                db.session.query(
+                    Siswa.id,
+                    Ekstrakurikuler
+                )
+                .join(Siswa.ekstrakurikuler)
+                .filter(
+                    Siswa.id.in_(seluruh_siswa_ids),
+                    Ekstrakurikuler.tahun_pelajaran == kode_tp
+                )
+                .order_by(
+                    Siswa.id.asc(),
+                    Ekstrakurikuler.nama.asc()
+                )
+                .all()
+            )
+
+            for siswa_id, ekskul in data_ekskul:
+                ekskul_by_siswa[siswa_id].append({
+                    'nama': ekskul.nama,
+                    'nilai': None,
+                    'deskripsi': None
+                })
+
+            # ----------------------------------------------
+            # PEMINATAN
+            # ----------------------------------------------
+
+            data_peminatan = (
+                db.session.query(
+                    Siswa.id,
+                    Peminatan
+                )
+                .join(Siswa.peminatan_diikuti)
+                .filter(
+                    Siswa.id.in_(seluruh_siswa_ids),
+                    Peminatan.tahun_pelajaran == kode_tp
+                )
+                .order_by(
+                    Siswa.id.asc(),
+                    Peminatan.nama.asc()
+                )
+                .all()
+            )
+
+            for siswa_id, peminatan in data_peminatan:
+                peminatan_by_siswa[siswa_id].append({
+                    'nama': peminatan.nama,
+                    'nilai': None,
+                    'deskripsi': None
+                })
+
+
         seluruh_penugasan_ids = [
             item.id for item in daftar_penugasan
         ]
@@ -942,7 +1018,6 @@ def pratinjau_dokumen(kelas_id):
 
         if seluruh_siswa_ids:
 
-            # Hanya penilaian sikap yang sudah ditetapkan
             daftar_penilaian_sikap = (
                 PenilaianSikapRapor.query
                 .filter(
@@ -951,7 +1026,9 @@ def pratinjau_dokumen(kelas_id):
                     ),
                     PenilaianSikapRapor.kelas_id == kelas.id,
                     PenilaianSikapRapor.tahun_pelajaran == kode_tp,
-                    PenilaianSikapRapor.status == 'ditetapkan'
+
+                    PenilaianSikapRapor.status_spiritual == 'ditetapkan',
+                    PenilaianSikapRapor.status_sosial == 'ditetapkan'
                 )
                 .all()
             )
@@ -1042,6 +1119,14 @@ def pratinjau_dokumen(kelas_id):
                 catatan_wali_by_siswa.get(siswa.id, '')
             )
 
+            daftar_ekskul_rapor = ekskul_by_siswa.get(
+                siswa.id, []
+            )
+
+            daftar_peminatan_rapor = peminatan_by_siswa.get(
+                siswa.id, []
+            )
+
             rekap_final = ambil_rekap_absensi_final(
                 kelas.id,
                 kode_tp,
@@ -1106,7 +1191,15 @@ def pratinjau_dokumen(kelas_id):
                     # Catatan wali kelas
                     'catatan_wali': (
                         catatan_wali_by_siswa.get(siswa_item.id, '')
-                    )
+                    ),
+
+                    'daftar_ekskul_rapor': (
+                        ekskul_by_siswa.get(siswa_item.id, [])
+                    ),
+
+                    'daftar_peminatan_rapor': (
+                        peminatan_by_siswa.get(siswa_item.id, [])
+                    ),
                 })
 
 
@@ -1126,6 +1219,8 @@ def pratinjau_dokumen(kelas_id):
         nama_kepala_sekolah=nama_kepala_sekolah,
         nama_wali_kelas=nama_wali_kelas,
         daftar_mapel_rapor=daftar_mapel_rapor,
+        daftar_ekskul_rapor=daftar_ekskul_rapor,
+        daftar_peminatan_rapor=daftar_peminatan_rapor,
         rekap_kehadiran=rekap_kehadiran_siswa,
         page_size=ukuran_paper[ukuran_kertas],
         profil=profil_sekolah,

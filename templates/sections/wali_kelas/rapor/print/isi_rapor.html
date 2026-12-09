@@ -724,13 +724,19 @@
         }
 
         /* =====================================================
-            EKSTRAKURIKULER & PRESTASI
+            TABEL EKSTRAKURIKULER, PEMINATAN & PRESTASI
         ===================================================== */
 
-        .information-panel {
-            margin-bottom: 12px;
-            page-break-inside: avoid;
-            break-inside: avoid;
+        .rapor-section {
+            width: 100%;
+            margin-top: 18px;
+            page-break-inside: auto;
+            break-inside: auto;
+        }
+
+        .rapor-section .section-title {
+            margin-top: 19px;
+            margin-bottom: 9px;
         }
 
         .rapor-table {
@@ -746,27 +752,43 @@
             border: 1px solid var(--border);
             padding: 7px 8px;
             vertical-align: top;
-            line-height: 1.4;
+            line-height: 1.45;
+            overflow-wrap: break-word;
         }
 
         .rapor-table th {
-            background: var(--green-soft);
-            color: var(--green-dark);
+            background: var(--green);
+            color: #fff;
             text-align: center;
-            font-weight: 800;
+            font-weight: 700;
+            vertical-align: middle;
         }
 
-        .rapor-table th .english,
-        .rapor-table td .english {
+        .rapor-table th .english {
             display: block;
+            color: #e0eee7;
             font-size: 7pt;
             font-weight: 400;
             font-style: italic;
             margin-top: 2px;
         }
 
+        .rapor-table td {
+            color: var(--text);
+        }
+
+        .rapor-table tbody tr:nth-child(even) {
+            background: #f8faf8;
+        }
+
         .rapor-table .text-center {
             text-align: center;
+            vertical-align: middle;
+        }
+
+        .rapor-table .activity-name {
+            font-weight: 700;
+            color: var(--green-dark);
         }
 
         .rapor-table .empty-data {
@@ -774,6 +796,7 @@
             color: var(--muted);
             font-style: italic;
             padding: 12px 8px;
+            line-height: 1.6;
         }
 
         .rapor-table .empty-data .english {
@@ -782,10 +805,35 @@
             font-size: 7.5pt;
         }
 
+        @media screen and (max-width: 600px) {
+            .rapor-table {
+                font-size: 8pt;
+            }
+
+            .rapor-table th,
+            .rapor-table td {
+                padding: 6px 5px;
+            }
+        }
+
         @media print {
+            .rapor-section {
+                page-break-inside: auto;
+                break-inside: auto;
+            }
+
+            .rapor-table thead {
+                display: table-header-group;
+            }
+
             .rapor-table tr {
-                break-inside: avoid;
                 page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            .rapor-table th {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
         }
 
@@ -848,7 +896,9 @@
         'daftar_mapel_rapor': daftar_mapel_rapor,
         'rekap_kehadiran': rekap_kehadiran,
         'penilaian_sikap': penilaian_sikap,
-        'catatan_wali': catatan_wali
+        'catatan_wali': catatan_wali,
+        'daftar_ekskul_rapor': daftar_ekskul_rapor,
+        'daftar_peminatan_rapor': daftar_peminatan_rapor
     }] %}
 {% endif %}
 
@@ -859,6 +909,8 @@
     {% set rekap_kehadiran = item_rapor.rekap_kehadiran %}
     {% set penilaian_sikap = item_rapor.penilaian_sikap %}
     {% set catatan_wali = item_rapor.catatan_wali %}
+    {% set ekskul_siswa = item_rapor.daftar_ekskul_rapor|default([], true) %}
+    {% set peminatan_siswa = item_rapor.daftar_peminatan_rapor|default([], true) %}
 
     <div
         class="rapor-page{% if mode_massal %} massal-document{% endif %}"
@@ -1065,7 +1117,6 @@
 
     </div>
 
-
     <!-- =================================================
         C. CAPAIAN HASIL BELAJAR
     ================================================== -->
@@ -1267,59 +1318,130 @@
     </table>
 
     <!-- =================================================
-        E. KEGIATAN EKSTRAKURIKULER
+        E. EKSTRAKURIKULER DAN KELAS PEMINATAN
     ================================================== -->
 
-    <h3 class="section-title">
-        E. Kegiatan Ekstrakurikuler
-        <span class="english">/ Extracurricular Activities</span>
-    </h3>
+    <div class="rapor-section">
 
-    <div class="information-panel">
-
-        <p>
-            Kegiatan ekstrakurikuler yang diikuti peserta didik beserta
-            nilai dan deskripsi pencapaiannya.
+        <h3 class="section-title">
+            E. Ekstrakurikuler dan Kelas Peminatan
             <span class="english">
-                / Extracurricular activities followed by the student,
-                including grades and achievement descriptions.
+                / Extracurricular Activities and Specialization Classes
+            </span>
+        </h3>
+
+        <p class="section-description">
+            Daftar kegiatan ekstrakurikuler dan kelas peminatan yang diikuti
+            peserta didik pada semester berjalan.
+            <span class="english">
+                A list of extracurricular activities and specialization
+                classes attended by the student during the current semester.
             </span>
         </p>
 
         <table class="rapor-table">
+
             <thead>
                 <tr>
-                    <th style="width: 7%;">No.</th>
-                    <th style="width: 28%;">
-                        Kegiatan Ekstrakurikuler
-                        <span class="english">Extracurricular Activity</span>
+                    <th style="width: 7%;">
+                        No.
                     </th>
+
+                    <th style="width: 48%;">
+                        Kegiatan
+                        <span class="english">Activity</span>
+                    </th>
+
                     <th style="width: 15%;">
                         Nilai
                         <span class="english">Grade</span>
                     </th>
-                    <th style="width: 50%;">
-                        Deskripsi
+
+                    <th style="width: 30%;">
+                        Keterangan
                         <span class="english">Description</span>
                     </th>
                 </tr>
             </thead>
 
             <tbody>
-                <tr>
-                    <td class="text-center">—</td>
-                    <td colspan="3" class="empty-data">
-                        Belum ada data kegiatan ekstrakurikuler.
-                        <span class="english">
-                            No extracurricular activity data available.
-                        </span>
-                    </td>
-                </tr>
+
+                {% set nomor_kegiatan = namespace(value=0) %}
+
+                {% for kegiatan in ekskul_siswa %}
+                    {% set nomor_kegiatan.value = nomor_kegiatan.value + 1 %}
+
+                    <tr>
+                        <td class="text-center">
+                            {{ nomor_kegiatan.value }}
+                        </td>
+
+                        <td>
+                            <div class="activity-name">
+                                {{ kegiatan.nama }}
+                            </div>
+                            <span class="english">
+                                Ekstrakurikuler / Extracurricular
+                            </span>
+                        </td>
+
+                        <td class="text-center">
+                            {{ kegiatan.nilai or '—' }}
+                        </td>
+
+                        <td>
+                            {{ kegiatan.deskripsi or '—' }}
+                        </td>
+                    </tr>
+                {% endfor %}
+
+                {% for kegiatan in peminatan_siswa %}
+                    {% set nomor_kegiatan.value = nomor_kegiatan.value + 1 %}
+
+                    <tr>
+                        <td class="text-center">
+                            {{ nomor_kegiatan.value }}
+                        </td>
+
+                        <td>
+                            <div class="activity-name">
+                                {{ kegiatan.nama }}
+                            </div>
+                            <span class="english">
+                                Kelas Peminatan / Specialization Class
+                            </span>
+                        </td>
+
+                        <td class="text-center">
+                            {{ kegiatan.nilai or '—' }}
+                        </td>
+
+                        <td>
+                            {{ kegiatan.deskripsi or '—' }}
+                        </td>
+                    </tr>
+                {% endfor %}
+
+                {% if nomor_kegiatan.value == 0 %}
+                    <tr>
+                        <td class="text-center">—</td>
+
+                        <td colspan="3" class="empty-data">
+                            Belum ada kegiatan ekstrakurikuler atau
+                            kelas peminatan yang diikuti peserta didik.
+                            <span class="english">
+                                No extracurricular activities or
+                                specialization classes have been joined.
+                            </span>
+                        </td>
+                    </tr>
+                {% endif %}
+
             </tbody>
+
         </table>
 
     </div>
-
 
     <!-- =================================================
         F. PRESTASI PESERTA DIDIK
@@ -1503,11 +1625,9 @@
 
 {% endfor %}
 
-
 <!-- =====================================================
      PAGED.JS CONFIGURATION
 ===================================================== -->
-
 
 <script>
     window.PagedConfig = {
