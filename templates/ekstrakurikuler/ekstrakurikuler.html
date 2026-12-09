@@ -1,318 +1,364 @@
-<div class="page-header mb-4">
-    <h3><i class="fas fa-futbol"></i> Ekstrakurikuler</h3>
-    <p class="text-muted">Kelola data, jadwal, jurnal kegiatan, dan status pembayaran</p>
-</div>
 
-<div class="mb-3 d-flex gap-2">
-    {% if jabatan in ["Admin", "Tata Usaha", "TU", "Waka Kesiswaan"] or "Admin Sistem" in daftar_tugas %}
-    <button class="btn btn-primary" 
-            data-bs-toggle="modal" 
-            data-bs-target="#modalTambah"
-            data-bs-backdrop="static" 
-            data-bs-keyboard="false">
-        <i class="fas fa-plus"></i> Tambah Ekskul
-    </button>
-    {% endif %}
-</div>
+<div class="ekskul-page">
 
-<div class="card">
-    <div class="card-body">
+    {% set ns_ekskul = namespace(total=0) %}
+    {% for ekskul in daftar_ekskul %}
+        {% if jabatan != "Pembina Ekstrakurikuler" or ekskul.pembina_id == session.user_id %}
+            {% set ns_ekskul.total = ns_ekskul.total + 1 %}
+        {% endif %}
+    {% endfor %}
+
+    <!-- HEADER -->
+    <section class="ekskul-hero">
+        <div class="ekskul-hero-content">
+            <div class="ekskul-eyebrow">
+                <span class="ekskul-eyebrow-icon"><i class="fas fa-shapes"></i></span>
+                MANAJEMEN KESISWAAN
+            </div>
+
+            <h2>Ekstrakurikuler</h2>
+            <p>
+                Kelola kegiatan, pembina, keanggotaan, dan periode ekstrakurikuler
+                peserta didik dalam satu ruang kerja.
+            </p>
+
+            <div class="ekskul-hero-meta">
+                <span><i class="fas fa-calendar-alt"></i> Tahun Pelajaran {{ tahun_dipilih }}</span>
+                <span><i class="fas fa-layer-group"></i> {{ ns_ekskul.total }} kegiatan terdaftar</span>
+            </div>
+        </div>
+
+        <div class="ekskul-hero-art" aria-hidden="true">
+            <div class="ekskul-art-circle ekskul-art-circle-one"></div>
+            <div class="ekskul-art-circle ekskul-art-circle-two"></div>
+            <div class="ekskul-art-icon">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <span class="ekskul-art-star star-one">✦</span>
+            <span class="ekskul-art-star star-two">✧</span>
+        </div>
+    </section>
+
+    <!-- RINGKASAN -->
+    <section class="ekskul-summary">
+        <div class="ekskul-summary-card">
+            <div class="ekskul-summary-icon icon-total">
+                <i class="fas fa-layer-group"></i>
+            </div>
+            <div class="ekskul-summary-info">
+                <span class="ekskul-summary-label">Total Kegiatan</span>
+                <strong>{{ ns_ekskul.total }}</strong>
+                <small>Ekstrakurikuler terdaftar</small>
+            </div>
+        </div>
+
+        <div class="ekskul-summary-card">
+            <div class="ekskul-summary-icon icon-active">
+                <i class="fas fa-circle-check"></i>
+            </div>
+            <div class="ekskul-summary-info">
+                <span class="ekskul-summary-label">Kegiatan Aktif</span>
+                <strong>
+                    {% set ns_aktif = namespace(total=0) %}
+                    {% for ekskul in daftar_ekskul %}
+                        {% if (jabatan != "Pembina Ekstrakurikuler" or ekskul.pembina_id == session.user_id) and ekskul.status_kegiatan == 'aktif' %}
+                            {% set ns_aktif.total = ns_aktif.total + 1 %}
+                        {% endif %}
+                    {% endfor %}
+                    {{ ns_aktif.total }}
+                </strong>
+                <small>Sedang berjalan</small>
+            </div>
+        </div>
+
+        <div class="ekskul-summary-card">
+            <div class="ekskul-summary-icon icon-members">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="ekskul-summary-info">
+                <span class="ekskul-summary-label">Total Anggota</span>
+                <strong>
+                    {% set ns_anggota = namespace(total=0) %}
+                    {% for ekskul in daftar_ekskul %}
+                        {% if jabatan != "Pembina Ekstrakurikuler" or ekskul.pembina_id == session.user_id %}
+                            {% set ns_anggota.total = ns_anggota.total + ekskul.anggota|length %}
+                        {% endif %}
+                    {% endfor %}
+                    {{ ns_anggota.total }}
+                </strong>
+                <small>Keanggotaan kegiatan</small>
+            </div>
+        </div>
+
+        <div class="ekskul-summary-card">
+            <div class="ekskul-summary-icon icon-rest">
+                <i class="fas fa-pause-circle"></i>
+            </div>
+            <div class="ekskul-summary-info">
+                <span class="ekskul-summary-label">Belum Aktif / Libur</span>
+                <strong>
+                    {% set ns_lain = namespace(total=0) %}
+                    {% for ekskul in daftar_ekskul %}
+                        {% if (jabatan != "Pembina Ekstrakurikuler" or ekskul.pembina_id == session.user_id) and ekskul.status_kegiatan != 'aktif' %}
+                            {% set ns_lain.total = ns_lain.total + 1 %}
+                        {% endif %}
+                    {% endfor %}
+                    {{ ns_lain.total }}
+                </strong>
+                <small>Menunggu atau tidak berjalan</small>
+            </div>
+        </div>
+    </section>
+
+    <!-- TOOLBAR -->
+    <section class="ekskul-toolbar">
+        <div class="ekskul-toolbar-heading">
+            <div>
+                <span class="ekskul-section-kicker">DATA KEGIATAN</span>
+                <h3>Daftar Ekstrakurikuler</h3>
+                <p>Pantau dan kelola seluruh kegiatan ekstrakurikuler.</p>
+            </div>
+        </div>
+
+        <div class="ekskul-toolbar-actions">
+            <div class="ekskul-search">
+                <i class="fas fa-search"></i>
+                <input type="search" id="ekskulSearch" placeholder="Cari nama ekskul atau pembina...">
+                <kbd>/</kbd>
+            </div>
+
+            {% if jabatan in ["Admin", "Tata Usaha", "TU", "Waka Kesiswaan"] or "Admin Sistem" in daftar_tugas %}
+            <button type="button" class="ekskul-primary-btn"
+                    data-bs-toggle="modal" data-bs-target="#modalTambah">
+                <i class="fas fa-plus"></i>
+                <span>Tambah Ekskul</span>
+            </button>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- TABEL -->
+    <section class="ekskul-table-card">
+        <div class="ekskul-table-topline">
+            <div class="ekskul-table-caption">
+                <span class="ekskul-live-dot"></span>
+                Data Tahun Pelajaran {{ tahun_dipilih }}
+            </div>
+            <span class="ekskul-record-count">{{ ns_ekskul.total }} kegiatan</span>
+        </div>
 
         <div class="table-responsive">
-            <table class="table table-hover table-striped align-middle">
-                <thead class="table-light">
+            <table class="table ekskul-main-table align-middle">
+                <thead>
                     <tr>
-                        <th width="50">No</th>
-                        <th>Nama Ekstrakurikuler</th>
-                        <th>Pembina</th>
-                        <th>Periode Kegiatan</th>
-                        <th>Jumlah Anggota</th>
-                        <th>Status Kegiatan</th>
-                        <th width="240">Aksi</th>
+                        <th class="col-number">NO</th>
+                        <th>EKSTRAKURIKULER</th>
+                        <th>PEMBINA</th>
+                        <th>PERIODE KEGIATAN</th>
+                        <th class="text-center">ANGGOTA</th>
+                        <th>STATUS</th>
+                        <th class="text-end col-action">AKSI</th>
                     </tr>
                 </thead>
-                <tbody>
-                    {% if daftar_ekskul %}
-                        {% for ekskul in daftar_ekskul %}
-                        <!-- Filter: Pembina hanya lihat ekskul yang dipegangnya -->
+                <tbody id="ekskulTableBody">
+                    {% set ns_nomor = namespace(value=0) %}
+
+                    {% for ekskul in daftar_ekskul %}
                         {% set tampilkan = true %}
                         {% if jabatan == "Pembina Ekstrakurikuler" and ekskul.pembina_id != session.user_id %}
                             {% set tampilkan = false %}
                         {% endif %}
+
                         {% if tampilkan %}
-                        <tr>
-                            <td>{{ loop.index }}</td>
-                            <td><strong>{{ ekskul.nama }}</strong></td>
-                            <td>{{ ekskul.pembina.nama if ekskul.pembina else '<span class="text-muted">Belum ada</span>'|safe }}</td>
-                            <td class="small">
-                                Mulai: {{ ekskul.tgl_mulai.strftime('%d/%m/%Y') if ekskul.tgl_mulai else '-' }}<br>
-                                Selesai: {{ ekskul.tgl_selesai.strftime('%d/%m/%Y') if ekskul.tgl_selesai else '-' }}
-                            </td>
-                            <td><span class="badge bg-info">{{ ekskul.anggota|length }} siswa</span></td>
-                            <td>
-                                {% if ekskul.status_kegiatan == 'aktif' %}
-                                    <span class="badge bg-success">Aktif</span>
-                                {% elif ekskul.status_kegiatan == 'libur' %}
-                                    <span class="badge bg-warning text-dark">Libur</span>
-                                {% elif ekskul.status_kegiatan == 'berhenti' %}
-                                    <span class="badge bg-secondary">Berhenti</span>
-                                {% else %}
-                                    <span class="badge bg-light text-dark">Belum Mulai</span>
-                                {% endif %}
-                            </td>
-                            <td>
-                                <button class="btn btn-sm btn-primary me-1 btn-anggota" 
-                                        data-id="{{ ekskul.id }}"
-                                        data-nama="{{ ekskul.nama }}"
-                                        title="Anggota">
-                                    <i class="fas fa-users"></i>
-                                </button>
-                                <button class="btn btn-sm btn-info me-1 btn-jurnal" 
-                                        data-id="{{ ekskul.id }}"
-                                        data-nama="{{ ekskul.nama }}"
-                                        title="Kegiatan">
-                                    <i class="fas fa-book"></i>
-                                </button>
-                                {% if jabatan in ["Admin", "Tata Usaha", "TU", "Waka Kesiswaan", "Pembina Ekstrakurikuler"] or "Admin Sistem" in daftar_tugas %}
-                                <button class="btn btn-sm btn-warning me-1 btn-edit" 
-                                        data-id="{{ ekskul.id }}"
-                                        data-nama="{{ ekskul.nama }}"
-                                        data-pembina="{{ ekskul.pembina_id or '' }}"
-                                        data-keterangan="{{ ekskul.keterangan or '' }}"
-                                        data-tgl_mulai="{{ ekskul.tgl_mulai.strftime('%Y-%m-%d') if ekskul.tgl_mulai is not none else '' }}"
-                                        data-tgl_selesai="{{ ekskul.tgl_selesai.strftime('%Y-%m-%d') if ekskul.tgl_selesai is not none else '' }}"
-                                        title="Edit">
-                                    <i class="fas fa-pencil-alt"></i>
-                                </button>
-                                {% endif %}
-                                {% if jabatan in ["Admin", "Tata Usaha", "TU", "Admin Sistem"] %}
-                                <button class="btn btn-sm btn-danger btn-hapus"
-                                        data-id="{{ ekskul.id }}"
-                                        title="Hapus">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                                {% endif %}
-                            </td>
-                        </tr>
+                            {% set ns_nomor.value = ns_nomor.value + 1 %}
+                            <tr class="ekskul-data-row"
+                                data-search="{{ ekskul.nama|lower }} {{ ekskul.pembina.nama|lower if ekskul.pembina else '' }}">
+                                <td class="ekskul-number">{{ "%02d"|format(ns_nomor.value) }}</td>
+
+                                <td>
+                                    <div class="ekskul-name-cell">
+                                        <div class="ekskul-name-icon">
+                                            <i class="fas fa-running"></i>
+                                        </div>
+                                        <div>
+                                            <strong>{{ ekskul.nama }}</strong>
+                                            <small>
+                                                {{ ekskul.keterangan or 'Kegiatan ekstrakurikuler' }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="ekskul-advisor">
+                                        <div class="ekskul-advisor-avatar">
+                                            <i class="fas fa-user-tie"></i>
+                                        </div>
+                                        <span>{{ ekskul.pembina.nama if ekskul.pembina else 'Belum ditentukan' }}</span>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="ekskul-period">
+                                        <span><i class="far fa-calendar-check"></i>
+                                            {{ ekskul.tgl_mulai.strftime('%d %b %Y') if ekskul.tgl_mulai else 'Belum ditentukan' }}
+                                        </span>
+                                        <span><i class="far fa-calendar"></i>
+                                            {{ ekskul.tgl_selesai.strftime('%d %b %Y') if ekskul.tgl_selesai else 'Belum ditentukan' }}
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <td class="text-center">
+                                    <span class="ekskul-member-count">
+                                        <i class="fas fa-users"></i>
+                                        {{ ekskul.anggota|length }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if ekskul.status_kegiatan == 'aktif' %}
+                                        <span class="ekskul-status status-active"><span></span>Aktif</span>
+                                    {% elif ekskul.status_kegiatan == 'libur' %}
+                                        <span class="ekskul-status status-holiday"><span></span>Libur</span>
+                                    {% elif ekskul.status_kegiatan == 'berhenti' %}
+                                        <span class="ekskul-status status-stopped"><span></span>Berhenti</span>
+                                    {% else %}
+                                        <span class="ekskul-status status-pending"><span></span>Belum Mulai</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <div class="ekskul-row-actions">
+                                        <button type="button" class="ekskul-action-btn action-members btn-anggota"
+                                                data-id="{{ ekskul.id }}" data-nama="{{ ekskul.nama }}"
+                                                title="Kelola Anggota" aria-label="Kelola Anggota">
+                                            <i class="fas fa-users"></i>
+                                        </button>
+
+                                        <button type="button" class="ekskul-action-btn action-journal btn-jurnal"
+                                                data-id="{{ ekskul.id }}" title="Jurnal Kegiatan"
+                                                aria-label="Jurnal Kegiatan">
+                                            <i class="fas fa-book-open"></i>
+                                        </button>
+
+                                        {% if jabatan in ["Admin", "Tata Usaha", "TU", "Waka Kesiswaan", "Pembina Ekstrakurikuler"] or "Admin Sistem" in daftar_tugas %}
+                                        <button type="button" class="ekskul-action-btn action-edit btn-edit"
+                                                data-id="{{ ekskul.id }}"
+                                                data-nama="{{ ekskul.nama }}"
+                                                data-pembina="{{ ekskul.pembina_id or '' }}"
+                                                data-keterangan="{{ ekskul.keterangan or '' }}"
+                                                data-tgl_mulai="{{ ekskul.tgl_mulai.strftime('%Y-%m-%d') if ekskul.tgl_mulai else '' }}"
+                                                data-tgl_selesai="{{ ekskul.tgl_selesai.strftime('%Y-%m-%d') if ekskul.tgl_selesai else '' }}"
+                                                title="Ubah Data" aria-label="Ubah Data">
+                                            <i class="fas fa-pen"></i>
+                                        </button>
+                                        {% endif %}
+
+                                        {% if jabatan in ["Admin", "Tata Usaha", "TU", "Admin Sistem"] %}
+                                        <button type="button" class="ekskul-action-btn action-delete btn-hapus"
+                                                data-id="{{ ekskul.id }}" data-nama="{{ ekskul.nama }}"
+                                                title="Hapus Data" aria-label="Hapus Data">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
                         {% endif %}
-                        {% endfor %}
-                    {% else %}
-                        <tr>
-                            <td colspan="8" class="text-center py-4 text-muted">
-                                Belum ada data ekstrakurikuler. Silakan tambahkan data baru.
-                            </td>
-                        </tr>
-                    {% endif %}
+                    {% endfor %}
+
+                    <tr id="ekskulEmptySearch" class="ekskul-empty-row" {% if ns_ekskul.total > 0 %}hidden{% endif %}>
+                        <td colspan="7">
+                            <div class="ekskul-empty-state">
+                                <div class="ekskul-empty-icon"><i class="fas fa-folder-open"></i></div>
+                                <strong>Belum ada ekstrakurikuler</strong>
+                                <p>Data kegiatan ekstrakurikuler untuk tahun pelajaran ini belum tersedia.</p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr id="ekskulNoSearch" class="ekskul-empty-row" hidden>
+                        <td colspan="7">
+                            <div class="ekskul-empty-state">
+                                <div class="ekskul-empty-icon"><i class="fas fa-search"></i></div>
+                                <strong>Data tidak ditemukan</strong>
+                                <p>Coba gunakan kata kunci pencarian yang berbeda.</p>
+                            </div>
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>
-    </div>
+    </section>
+
 </div>
 
-<!-- MODAL TAMBAH (DITAMBAH TANGGAL & STATUS) -->
-<div class="modal fade" id="modalTambah" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
-    <div class="modal-dialog">
+
+<!-- =====================================================
+     MODAL TAMBAH
+===================================================== -->
+<div class="modal fade ekskul-modal" id="modalTambah" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <form action="{{ url_for('data_ekskul.tambah') }}" method="POST">
                 <input type="hidden" name="tahun_pelajaran" value="{{ tahun_dipilih }}">
+
                 <div class="modal-header">
-                    <h5 class="modal-title">Tambah Ekstrakurikuler</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">Nama Ekstrakurikuler <span class="text-danger">*</span></label>
-                        <input type="text" name="nama" class="form-control" required placeholder="Contoh: Pramuka, PMR, Futsal">
+                    <div class="ekskul-modal-heading">
+                        <div class="ekskul-modal-icon"><i class="fas fa-plus"></i></div>
+                        <div>
+                            <h5 class="modal-title">Tambah Ekstrakurikuler</h5>
+                            <p>Daftarkan kegiatan baru pada tahun pelajaran ini.</p>
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label">Pembina</label>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="ekskul-form-group">
+                        <label>Nama Ekstrakurikuler <span>*</span></label>
+                        <input type="text" name="nama" class="form-control"
+                               required maxlength="100"
+                               placeholder="Contoh: Pramuka, PMR, Futsal">
+                    </div>
+
+                    <div class="ekskul-form-group">
+                        <label>Guru Pembina</label>
                         <select name="pembina_id" class="form-select">
-                            <option value="">-- Pilih Guru Pembina --</option>
+                            <option value="">Pilih guru pembina</option>
                             {% for guru in daftar_guru %}
                             <option value="{{ guru.id }}">{{ guru.nama }}</option>
                             {% endfor %}
                         </select>
                     </div>
-                    <div class="row g-2 mb-3">
-                        <div class="col-md-6">
-                            <label class="form-label">Tanggal Mulai Kegiatan</label>
-                            <div class="custom-date">
-                                <input type="date" name="tgl_mulai" class="form-control"
-                                    {% if tgl_min %}min="{{ tgl_min }}"{% endif %}
-                                    {% if tgl_max %}max="{{ tgl_max }}"{% endif %}>
-                            </div>
+
+                    <div class="ekskul-form-row">
+                        <div class="ekskul-form-group">
+                            <label>Tanggal Mulai</label>
+                            <input type="date" name="tgl_mulai" class="form-control"
+                                   {% if tgl_min %}min="{{ tgl_min }}"{% endif %}
+                                   {% if tgl_max %}max="{{ tgl_max }}"{% endif %}>
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Rencana Selesai</label>
-                            <div class="custom-date">
-                                <input type="date" name="tgl_selesai" class="form-control"
-                                    {% if tgl_min %}min="{{ tgl_min }}"{% endif %}
-                                    {% if tgl_max %}max="{{ tgl_max }}"{% endif %}>
-                            </div>
+                        <div class="ekskul-form-group">
+                            <label>Rencana Selesai</label>
+                            <input type="date" name="tgl_selesai" class="form-control"
+                                   {% if tgl_min %}min="{{ tgl_min }}"{% endif %}
+                                   {% if tgl_max %}max="{{ tgl_max }}"{% endif %}>
                         </div>
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label">Keterangan</label>
-                        <textarea name="keterangan" class="form-control" rows="2" placeholder="Keterangan singkat (opsional)"></textarea>
+                    <div class="ekskul-form-group">
+                        <label>Keterangan <small>(Opsional)</small></label>
+                        <textarea name="keterangan" class="form-control" rows="3"
+                                  placeholder="Tambahkan informasi singkat mengenai kegiatan..."></textarea>
                     </div>
                 </div>
+
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<!-- MODAL EDIT (SAMA DENGAN TAMBAH) -->
-<div class="modal fade" id="modalEdit" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <form id="formEdit" method="POST">
-                <input type="hidden" name="tahun_pelajaran" value="{{ tahun_dipilih }}">
-                <div class="modal-header">
-                    <h5 class="modal-title">Ubah Ekstrakurikuler</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">Nama Ekstrakurikuler <span class="text-danger">*</span></label>
-                        <input type="text" name="nama" id="editNama" class="form-control" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Pembina</label>
-                        <select name="pembina_id" id="editPembina" class="form-select">
-                            <option value="">-- Pilih Guru Pembina --</option>
-                            {% for guru in daftar_guru %}
-                            <option value="{{ guru.id }}">{{ guru.nama }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="row g-2 mb-3">
-                        <div class="col-md-6">
-                            <label class="form-label">Tanggal Mulai</label>
-                            <div class="custom-date">
-                                <input type="date" name="tgl_mulai" id="editTglMulai" class="form-control"
-                                    {% if tgl_min %}min="{{ tgl_min }}"{% endif %}
-                                    {% if tgl_max %}max="{{ tgl_max }}"{% endif %}>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Rencana Selesai</label>
-                            <div class="custom-date">
-                                <input type="date" name="tgl_selesai" id="editTglSelesai" class="form-control"
-                                    {% if tgl_min %}min="{{ tgl_min }}"{% endif %}
-                                    {% if tgl_max %}max="{{ tgl_max }}"{% endif %}>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Keterangan</label>
-                        <textarea name="keterangan" id="editKeterangan" class="form-control" rows="2"></textarea>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Perbarui</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<!-- MODAL KELOLA ANGGOTA -->
-<div class="modal fade" id="modalAnggota" tabindex="-1">
-    <div class="modal-dialog modal-xl">
-        <div class="modal-content">
-            <form id="formAnggota" method="POST">
-                <div class="modal-header border-bottom-0 pb-0">
-                    <div>
-                        <h5 class="modal-title">Kelola Anggota Ekstrakurikuler</h5>
-                        <p class="text-muted mb-1" id="namaEkskul"></p>
-                    </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body pt-3">
-                    <div class="row g-4">
-                        <!-- KOLOM KIRI: BELUM ANGGOTA -->
-                        <div class="col-md-5">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <h6 class="fw-semibold text-secondary mb-0">Daftar Siswa</h6>
-                                <span class="badge bg-light text-dark" id="jmlBelum">0 siswa</span>
-                            </div>
-                            <div class="card border shadow-sm">
-                                <div class="card-body-anggota p-0">
-                                    <div class="table-responsive">
-                                        <table class="table table-sm table-hover mb-0">
-                                            <thead class="table-light small">
-                                                <tr>
-                                                    <th width="90">NISN</th>
-                                                    <th>Nama Lengkap</th>
-                                                    <th width="70">Kelas</th>
-                                                    <th width="90">Rombel</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody id="daftarBelum">
-                                                {% for siswa in semua_siswa %}
-                                                <tr role="button" class="pilih-siswa" data-id="{{ siswa.id }}">
-                                                    <td class="font-monospace text-muted">{{ siswa.nisn or '-' }}</td>
-                                                    <td class="fw-medium">{{ siswa.nama }}</td>
-                                                    <td>{{ siswa.kelas or '-' }}</td>
-                                                    <td>{{ siswa.rombel or '-' }}</td>
-                                                </tr>
-                                                {% endfor %}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- TOMBOL PINDAH -->
-                        <div class="col-md-2 d-flex flex-column align-items-center justify-content-center gap-3">
-                            <button type="button" id="btnTambahSiswa" class="btn btn-primary shadow-sm">
-                                Masukkan <i class="fas fa-angle-double-right"></i>
-                            </button>
-                            <button type="button" id="btnKeluarkanSiswa" class="btn btn-danger shadow-sm">
-                                <i class="fas fa-angle-double-left"></i> Keluarkan
-                            </button>
-                        </div>
-
-                        <!-- KOLOM KANAN: SUDAH ANGGOTA -->
-                        <div class="col-md-5">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <h6 class="fw-semibold text-secondary mb-0">Anggota Terdaftar</h6>
-                                <span class="badge bg-primary" id="jmlSudah">0 siswa</span>
-                            </div>
-                            <div class="card border shadow-sm">
-                                <div class="card-body-anggota p-0">
-                                    <div class="table-responsive">
-                                        <table class="table table-sm table-hover mb-0">
-                                            <thead class="table-light small">
-                                                <tr>
-                                                    <th width="90">NISN</th>
-                                                    <th>Nama Lengkap</th>
-                                                    <th width="70">Kelas</th>
-                                                    <th width="90">Rombel</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody id="daftarSudah">
-                                                <!-- Diisi otomatis saat klik tombol Anggota -->
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer border-top-0 pt-0">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save"></i> Simpan Perubahan
+                    <button type="button" class="ekskul-btn-light" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="ekskul-btn-primary">
+                        <i class="fas fa-save"></i> Simpan Kegiatan
                     </button>
                 </div>
             </form>
@@ -320,26 +366,227 @@
     </div>
 </div>
 
-<!-- MODAL HAPUS -->
-<div class="modal fade" id="modalHapus" tabindex="-1">
-    <div class="modal-dialog">
+
+<!-- =====================================================
+     MODAL EDIT
+===================================================== -->
+<div class="modal fade ekskul-modal" id="modalEdit" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <form id="formHapus" method="POST">
+            <form id="formEdit" method="POST">
+                <input type="hidden" name="tahun_pelajaran" value="{{ tahun_dipilih }}">
+
                 <div class="modal-header">
-                    <h5 class="modal-title">Konfirmasi Hapus</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <div class="ekskul-modal-heading">
+                        <div class="ekskul-modal-icon"><i class="fas fa-pen"></i></div>
+                        <div>
+                            <h5 class="modal-title">Ubah Ekstrakurikuler</h5>
+                            <p>Perbarui informasi kegiatan yang dipilih.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
+
                 <div class="modal-body">
-                    Apakah Anda yakin ingin menghapus data ini? Tindakan ini tidak dapat dibatalkan.
+                    <div class="ekskul-form-group">
+                        <label>Nama Ekstrakurikuler <span>*</span></label>
+                        <input type="text" name="nama" id="editNama" class="form-control" required maxlength="100">
+                    </div>
+
+                    <div class="ekskul-form-group">
+                        <label>Guru Pembina</label>
+                        <select name="pembina_id" id="editPembina" class="form-select">
+                            <option value="">Pilih guru pembina</option>
+                            {% for guru in daftar_guru %}
+                            <option value="{{ guru.id }}">{{ guru.nama }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="ekskul-form-row">
+                        <div class="ekskul-form-group">
+                            <label>Tanggal Mulai</label>
+                            <input type="date" name="tgl_mulai" id="editTglMulai" class="form-control"
+                                   {% if tgl_min %}min="{{ tgl_min }}"{% endif %}
+                                   {% if tgl_max %}max="{{ tgl_max }}"{% endif %}>
+                        </div>
+                        <div class="ekskul-form-group">
+                            <label>Rencana Selesai</label>
+                            <input type="date" name="tgl_selesai" id="editTglSelesai" class="form-control"
+                                   {% if tgl_min %}min="{{ tgl_min }}"{% endif %}
+                                   {% if tgl_max %}max="{{ tgl_max }}"{% endif %}>
+                        </div>
+                    </div>
+
+                    <div class="ekskul-form-group">
+                        <label>Keterangan <small>(Opsional)</small></label>
+                        <textarea name="keterangan" id="editKeterangan" class="form-control" rows="3"></textarea>
+                    </div>
                 </div>
+
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-danger">Ya, Hapus</button>
+                    <button type="button" class="ekskul-btn-light" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="ekskul-btn-primary">
+                        <i class="fas fa-check"></i> Simpan Perubahan
+                    </button>
                 </div>
             </form>
         </div>
     </div>
 </div>
+
+
+<!-- =====================================================
+     MODAL KELOLA ANGGOTA
+===================================================== -->
+<div class="modal fade ekskul-modal ekskul-member-modal" id="modalAnggota" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <form id="formAnggota" method="POST">
+
+                <div class="modal-header">
+                    <div class="ekskul-modal-heading">
+                        <div class="ekskul-modal-icon"><i class="fas fa-users"></i></div>
+                        <div>
+                            <h5 class="modal-title">Kelola Anggota</h5>
+                            <p id="namaEkskul">Ekstrakurikuler</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="ekskul-member-info">
+                        <i class="fas fa-info-circle"></i>
+                        Pilih peserta didik dari daftar sebelah kiri, lalu masukkan ke daftar anggota di sebelah kanan.
+                    </div>
+
+                    <div class="ekskul-member-layout">
+
+                        <!-- BELUM MENJADI ANGGOTA -->
+                        <div class="ekskul-member-panel">
+                            <div class="ekskul-member-panel-head">
+                                <div>
+                                    <h6>Daftar Peserta Didik</h6>
+                                    <p>Belum menjadi anggota</p>
+                                </div>
+                                <span class="ekskul-member-counter" id="jmlBelum">0</span>
+                            </div>
+
+                            <div class="ekskul-member-search">
+                                <i class="fas fa-search"></i>
+                                <input type="search" id="cariBelum" placeholder="Cari nama atau NISN...">
+                            </div>
+
+                            <div class="ekskul-member-table-wrap">
+                                <table class="table ekskul-member-table">
+                                    <thead>
+                                        <tr>
+                                            <th>NISN</th>
+                                            <th>Nama Peserta Didik</th>
+                                            <th>Kelas</th>
+                                            <th>Rombel</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="daftarBelum">
+                                        {% for siswa in semua_siswa %}
+                                        <tr class="pilih-siswa" role="button" tabindex="0"
+                                            data-id="{{ siswa.id }}"
+                                            data-search="{{ (siswa.nisn or '')|lower }} {{ siswa.nama|lower }} {{ (siswa.kelas or '')|lower }} {{ (siswa.rombel or '')|lower }}">
+                                            <td class="ekskul-nisn">{{ siswa.nisn or '-' }}</td>
+                                            <td class="ekskul-student-name">{{ siswa.nama }}</td>
+                                            <td>{{ siswa.kelas or '-' }}</td>
+                                            <td>{{ siswa.rombel or '-' }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- TOMBOL PEMINDAH -->
+                        <div class="ekskul-member-transfer">
+                            <button type="button" id="btnTambahSiswa" class="ekskul-transfer-btn transfer-add"
+                                    title="Masukkan siswa terpilih">
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                            <button type="button" id="btnKeluarkanSiswa" class="ekskul-transfer-btn transfer-remove"
+                                    title="Keluarkan siswa terpilih">
+                                <i class="fas fa-arrow-left"></i>
+                            </button>
+                            <span>Pindahkan</span>
+                        </div>
+
+                        <!-- SUDAH MENJADI ANGGOTA -->
+                        <div class="ekskul-member-panel is-selected">
+                            <div class="ekskul-member-panel-head">
+                                <div>
+                                    <h6>Anggota Terdaftar</h6>
+                                    <p>Peserta didik yang mengikuti kegiatan</p>
+                                </div>
+                                <span class="ekskul-member-counter selected-counter" id="jmlSudah">0</span>
+                            </div>
+
+                            <div class="ekskul-member-search">
+                                <i class="fas fa-search"></i>
+                                <input type="search" id="cariSudah" placeholder="Cari nama atau NISN...">
+                            </div>
+
+                            <div class="ekskul-member-table-wrap">
+                                <table class="table ekskul-member-table">
+                                    <thead>
+                                        <tr>
+                                            <th>NISN</th>
+                                            <th>Nama Peserta Didik</th>
+                                            <th>Kelas</th>
+                                            <th>Rombel</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="daftarSudah"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="ekskul-btn-light" data-bs-dismiss="modal">Tutup</button>
+                    <button type="submit" class="ekskul-btn-primary" id="btnSimpanAnggota">
+                        <i class="fas fa-save"></i> Simpan Keanggotaan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<!-- =====================================================
+     MODAL HAPUS
+===================================================== -->
+<div class="modal fade ekskul-modal" id="modalHapus" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content ekskul-delete-content">
+            <form id="formHapus" method="POST">
+                <div class="ekskul-delete-body">
+                    <div class="ekskul-delete-icon"><i class="fas fa-trash-alt"></i></div>
+                    <h5>Hapus Ekstrakurikuler?</h5>
+                    <p>
+                        Anda akan menghapus kegiatan
+                        <strong id="namaHapus">ini</strong>.
+                        Tindakan ini tidak dapat dibatalkan.
+                    </p>
+                </div>
+                <div class="ekskul-delete-footer">
+                    <button type="button" class="ekskul-btn-light" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="ekskul-btn-danger">Ya, Hapus</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 
 <link rel="stylesheet" href="{{ url_for('static', filename='css/ekstrakurikuler/ekstrakurikuler.css') }}">
 <script src="{{ url_for('static', filename='js/ekstrakurikuler/ekstrakurikuler.js') }}"></script>
