@@ -1,0 +1,234 @@
+
+{% extends "layout.html" %}
+
+{% block extra_css %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/wali_kelas/rapor/rekap_penilaian_sikap.css') }}"
+    data-spa-page-style
+>
+{% endblock %}
+
+{% block content %}
+
+<div
+    class="ps-rekap-page"
+    id="psRekapPage"
+    data-kelas-id="{{ kelas.id }}"
+    data-url-spiritual="{{ url_spiritual }}"
+    data-url-sosial="{{ url_sosial }}"
+    data-default-url="{{ url_spiritual }}"
+    data-default-page="spiritual"
+
+    data-url-template-spiritual="{{ url_template_spiritual }}"
+    data-url-template-sosial="{{ url_template_sosial }}"
+    data-url-preview-spiritual="{{ url_preview_spiritual }}"
+    data-url-preview-sosial="{{ url_preview_sosial }}"
+    data-url-confirm-spiritual="{{ url_confirm_spiritual }}"
+    data-url-confirm-sosial="{{ url_confirm_sosial }}"
+>
+
+    <!-- EDITORIAL HEADER -->
+    <header class="ps-rekap-header">
+
+        <div class="ps-rekap-header-top">
+            <a
+                href="{{ url_for('rapor_wali.monitoring_mapel', kelas_id=kelas.id) }}"
+                class="ps-rekap-back"
+            >
+                <i class="fas fa-arrow-left"></i>
+                Kembali ke Monitoring Rapor
+            </a>
+
+            <span class="ps-rekap-context">
+                <i class="fas fa-graduation-cap"></i>
+                RAPOR PESERTA DIDIK
+            </span>
+        </div>
+
+        <div class="ps-rekap-heading">
+
+            <div class="ps-rekap-heading-main">
+
+                <span class="ps-rekap-eyebrow">
+                    PENGELOLAAN PERKEMBANGAN PESERTA DIDIK
+                </span>
+
+                <h1>
+                    Rekapitulasi
+                    <span>Penilaian Sikap</span>
+                </h1>
+
+                <p class="ps-rekap-description">
+                    Rekap hasil penilaian sikap spiritual dan sosial
+                    seluruh peserta didik dalam satu kelas.
+                </p>
+
+                <div class="ps-rekap-metadata">
+
+                    <span>
+                        <i class="fas fa-chalkboard"></i>
+                        {{ kelas.jenjang }} {{ kelas.nama_kelas }}
+                    </span>
+
+                    <span class="ps-rekap-metadata-divider"></span>
+
+                    <span>
+                        <i class="far fa-calendar-alt"></i>
+                        Semester {{ tp.semester }}
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="ps-rekap-heading-mark">
+                <strong>PS</strong>
+                <small>STUDENT DEVELOPMENT</small>
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- SUMMARY -->
+    <section class="ps-rekap-summary">
+
+        <article class="ps-rekap-summary-item">
+
+            <div class="ps-summary-icon">
+                <i class="fas fa-users"></i>
+            </div>
+
+            <div class="ps-summary-content">
+                <span>Jumlah Peserta Didik</span>
+                <strong>{{ total_siswa }}</strong>
+                <small>Terdaftar dalam kelas</small>
+            </div>
+
+        </article>
+
+        <article class="ps-rekap-summary-item is-green">
+
+            <div class="ps-summary-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+
+            <div class="ps-summary-content">
+                <span>Sudah Ditetapkan</span>
+                <strong id="psRekapTetap">{{ total_ditetapkan }}</strong>
+                <small>Penilaian telah final</small>
+            </div>
+
+        </article>
+
+        <article class="ps-rekap-summary-item is-gold">
+
+            <div class="ps-summary-icon">
+                <i class="fas fa-hourglass-half"></i>
+            </div>
+
+            <div class="ps-summary-content">
+                <span>Belum Ditetapkan</span>
+                <strong id="psRekapBelum">{{ total_belum }}</strong>
+                <small>Menunggu penyelesaian</small>
+            </div>
+
+        </article>
+
+    </section>
+
+
+    <!-- REKAP WORKSPACE -->
+    <section class="ps-rekap-workspace">
+
+        <div class="ps-rekap-toolbar">
+
+            <div class="ps-rekap-toolbar-heading">
+                <div class="ps-rekap-section-index">01</div>
+
+                <div class="ps-rekap-toolbar-copy">
+                    <span class="ps-rekap-toolbar-kicker">
+                        HASIL PENILAIAN
+                    </span>
+
+                    <h3>Rekapitulasi Kelas</h3>
+
+                    <p>
+                        Pantau hasil akhir penilaian sikap setiap peserta didik.
+                    </p>
+                </div>
+            </div>
+
+            <div class="ps-rekap-toolbar-actions">
+
+                <button
+                    type="button"
+                    class="ps-rekap-import-btn"
+                    id="psOpenImport"
+                >
+                    <i class="fas fa-file-import"></i>
+                    <span>Import Penilaian</span>
+                </button>
+
+                <a
+                    href="{{ url_pengisian }}"
+                    class="ps-rekap-action"
+                >
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Isi / Kelola Penilaian</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- LOCAL TABS -->
+        <nav class="ps-rekap-tabs" id="psRekapTabs">
+
+            <a
+                href="{{ url_spiritual }}"
+                class="ps-rekap-tab active"
+                data-page="spiritual"
+                data-url="{{ url_spiritual }}"
+                data-no-spa
+            >
+                <i class="fas fa-heart"></i>
+                Sikap Spiritual
+            </a>
+
+            <a
+                href="{{ url_sosial }}"
+                class="ps-rekap-tab"
+                data-page="sosial"
+                data-url="{{ url_sosial }}"
+                data-no-spa
+            >
+                <i class="fas fa-users"></i>
+                Sikap Sosial
+            </a>
+
+        </nav>
+
+
+        <!-- AJAX CONTENT -->
+        <div
+            id="psRekapContent"
+            class="ps-rekap-content"
+            aria-live="polite"
+        >
+            <div class="ps-rekap-loading">
+                <i class="fas fa-circle-notch fa-spin"></i>
+                <span>Memuat rekapitulasi...</span>
+            </div>
+        </div>
+
+    </section>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/wali_kelas/rapor/rekap_penilaian_sikap.js') }}"></script>
+
+{% endblock %}

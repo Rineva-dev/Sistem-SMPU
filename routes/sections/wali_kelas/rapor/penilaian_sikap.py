@@ -1,4 +1,13 @@
+from io import BytesIO
 
+from openpyxl import Workbook, load_workbook
+from openpyxl.styles import (
+    Font, PatternFill, Border, Side, Alignment, Protection
+)
+from openpyxl.worksheet.protection import SheetProtection
+from openpyxl.worksheet.datavalidation import DataValidation
+from openpyxl.utils import get_column_letter
+from openpyxl.comments import Comment
 import json
 from datetime import datetime
 
@@ -137,6 +146,77 @@ def konteks_penilaian(kelas_id):
         'daftar_siswa': daftar_siswa
     }
 
+# =========================================================
+# DATA REKAPITULASI
+# =========================================================
+
+def ambil_data_rekap_sikap(konteks):
+
+    tp = konteks['tp']
+    kelas = konteks['kelas']
+    daftar_siswa = konteks['daftar_siswa']
+
+    records = PenilaianSikapRapor.query.filter_by(
+        kelas_id=kelas.id,
+        tahun_pelajaran=tp.kode
+    ).all()
+
+    record_map = {
+        record.siswa_id: record
+        for record in records
+    }
+
+    rekap_siswa = []
+
+    for nomor, siswa in enumerate(daftar_siswa, start=1):
+
+        record = record_map.get(siswa.id)
+
+        ditetapkan = (
+            record is not None
+            and record.status == 'ditetapkan'
+        )
+
+        rekap_siswa.append({
+            'nomor': nomor,
+            'siswa': siswa,
+
+            'status': 'ditetapkan' if ditetapkan else 'belum',
+
+            'kesimpulan_spiritual': (
+                record.kesimpulan_spiritual
+                if ditetapkan else None
+            ),
+
+            'deskripsi_spiritual': (
+                record.deskripsi_spiritual or ''
+                if ditetapkan else ''
+            ),
+
+            'kesimpulan_sosial': (
+                record.kesimpulan_sosial
+                if ditetapkan else None
+            ),
+
+            'deskripsi_sosial': (
+                record.deskripsi_sosial or ''
+                if ditetapkan else ''
+            )
+        })
+
+    total_siswa = len(rekap_siswa)
+
+    total_ditetapkan = sum(
+        1 for item in rekap_siswa
+        if item['status'] == 'ditetapkan'
+    )
+
+    return {
+        'rekap_siswa': rekap_siswa,
+        'total_siswa': total_siswa,
+        'total_ditetapkan': total_ditetapkan,
+        'total_belum': total_siswa - total_ditetapkan
+    }
 
 def rekomendasi_kesimpulan(indikator):
     """
@@ -331,11 +411,876 @@ def validasi_deskripsi(nilai):
 
 
 # =========================================================
-# HALAMAN PENILAIAN
+# IMPORT PENILAIAN SIKAP - EXCEL
+# =========================================================
+
+WARNA_EMERALD = '087653'
+WARNA_EMERALD_GELAP = '075B40'
+WARNA_CHAMPAGNE = 'D8C39A'
+WARNA_PUTIH = 'FFFFFF'
+WARNA_ABU = 'F2F5F3'
+WARNA_GARIS = 'DCE5DF'
+
+
+def normalisasi_teks(nilai):
+    if nilai is None:
+        return ''
+    return str(nilai).strip()
+
+
+def nama_kelas_excel(kelas):
+    return (
+        getattr(kelas, 'nama_kelas', None)
+        or getattr(kelas, 'nama', None)
+        or str(kelas.id)
+    )
+
+
+def semester_excel(tp):
+    kode = normalisasi_teks(tp.kode)
+    bagian = kode.rsplit('-', 1)
+
+    if len(bagian) == 2:
+        return 'Ganjil' if bagian[-1] == '1' else 'Genap'
+
+    return '-'
+
+
+def buat_formula_deskripsi(jenis, nomor_baris, indikator):
+    """
+    Membuat formula Excel untuk menghasilkan deskripsi otomatis
+    berdasarkan indikator dan kesimpulan.
+    """
+
+    konfigurasi = {
+        'spiritual': {
+            'nama': 'sikap spiritual',
+            'frasa': {
+                'ketaatan_beribadah': 'ketaatan menjalankan ibadah sesuai agama dan kepercayaan',
+                'berdoa': 'kebiasaan berdoa sebelum dan sesudah kegiatan',
+                'bersyukur': 'pembiasaan bersyukur',
+                'toleransi': 'sikap menghormati orang lain'
+            }
+        },
+        'sosial': {
+            'nama': 'sikap sosial',
+            'frasa': {
+                'jujur': 'perilaku jujur',
+                'disiplin': 'kedisiplinan',
+                'tanggung_jawab': 'tanggung jawab dalam melaksanakan tugas',
+                'peduli': 'kepedulian dan kesediaan membantu orang lain',
+                'santun': 'kesantunan dalam berinteraksi',
+                'percaya_diri': 'rasa percaya diri',
+                'gotong_royong': 'kemampuan bekerja sama dan bergotong royong',
+                'menghargai_perbedaan': 'sikap menghargai perbedaan'
+            }
+        }
+    }
+
+    pengaturan = konfigurasi[jenis]
+    nama_aspek = pengaturan['nama']
+
+    kolom_awal = 4
+    kolom_kesimpulan = kolom_awal + len(indikator)
+
+    ref_kesimpulan = (
+        f'{get_column_letter(kolom_kesimpulan)}{nomor_baris}'
+    )
+
+    positif = []
+    pengembangan = []
+    referensi_kosong = []
+
+    for indeks, kode in enumerate(indikator):
+        kolom = get_column_letter(kolom_awal + indeks)
+        sel = f'{kolom}{nomor_baris}'
+        frasa = pengaturan['frasa'][kode]
+
+        referensi_kosong.append(f'{sel}=""')
+
+        positif.append(
+            f'IF(OR({sel}="SAB",{sel}="BSH"),'
+            f'"{frasa}","")'
+        )
+
+        pengembangan.append(
+            f'IF(OR({sel}="SB",{sel}="MB"),'
+            f'"{frasa}","")'
+        )
+
+    referensi_kosong.append(f'{ref_kesimpulan}=""')
+
+    formula_positif = (
+        f'TEXTJOIN(", ",TRUE,{",".join(positif)})'
+    )
+
+    formula_pengembangan = (
+        f'TEXTJOIN(", ",TRUE,{",".join(pengembangan)})'
+    )
+
+    pembuka = (
+        f'IF({ref_kesimpulan}="SAB",'
+        f'"Peserta didik menunjukkan perkembangan {nama_aspek} yang sangat baik.",'
+        f'IF({ref_kesimpulan}="BSH",'
+        f'"Peserta didik telah menunjukkan perkembangan {nama_aspek} sesuai harapan.",'
+        f'IF({ref_kesimpulan}="SB",'
+        f'"Peserta didik sedang mengembangkan {nama_aspek} secara bertahap.",'
+        f'IF({ref_kesimpulan}="MB",'
+        f'"Peserta didik mulai menunjukkan perkembangan {nama_aspek}.",""))))'
+    )
+
+    formula = (
+        f'=IF(OR({",".join(referensi_kosong)}),"",'
+        f'{pembuka}'
+        f'&IF({formula_positif}<>"",'
+        f'" Capaian positif terlihat pada "&{formula_positif}&".","")'
+        f'&IF({formula_pengembangan}<>"",'
+        f'" Sementara itu, "&{formula_pengembangan}'
+        f'&" masih perlu dikembangkan melalui pembiasaan dan pendampingan secara berkelanjutan.",""))'
+    )
+
+    return formula
+
+
+def buat_template_import(konteks, jenis):
+
+    kelas = konteks['kelas']
+    tp = konteks['tp']
+    daftar_siswa = konteks['daftar_siswa']
+
+    if jenis == 'spiritual':
+        indikator = INDIKATOR_SPIRITUAL
+        judul_jenis = 'SPIRITUAL'
+    else:
+        indikator = INDIKATOR_SOSIAL
+        judul_jenis = 'SOSIAL'
+
+    wb = Workbook()
+
+    ws = wb.active
+    ws.title = 'Import Penilaian'
+
+    petunjuk = wb.create_sheet('Petunjuk')
+
+    jumlah_indikator = len(indikator)
+
+    kolom_kesimpulan = 4 + jumlah_indikator
+    kolom_deskripsi = kolom_kesimpulan + 1
+    kolom_id = kolom_deskripsi + 1
+
+    kolom_terakhir = kolom_deskripsi
+
+        # -----------------------------------------------------
+    # AMBIL PENILAIAN YANG SUDAH TERSIMPAN
+    # -----------------------------------------------------
+
+    records_lama = PenilaianSikapRapor.query.filter_by(
+        kelas_id=kelas.id,
+        tahun_pelajaran=tp.kode
+    ).all()
+
+    record_map = {
+        record.siswa_id: record
+        for record in records_lama
+    }
+
+    # -----------------------------------------------------
+    # JUDUL DAN IDENTITAS
+    # -----------------------------------------------------
+
+    ws.merge_cells(
+        start_row=1,
+        start_column=1,
+        end_row=1,
+        end_column=kolom_terakhir
+    )
+
+    judul = ws.cell(1, 1, 'IMPORT PENILAIAN SIKAP')
+    judul.fill = PatternFill('solid', fgColor=WARNA_EMERALD_GELAP)
+    judul.font = Font(
+        name='Arial',
+        size=16,
+        bold=True,
+        color=WARNA_PUTIH
+    )
+    judul.alignment = Alignment(
+        horizontal='center',
+        vertical='center'
+    )
+
+    ws.row_dimensions[1].height = 34
+
+    identitas = [
+        ('Jenis Penilaian', judul_jenis),
+        ('Kelas', nama_kelas_excel(kelas)),
+        ('Tahun Pelajaran', tp.kode),
+        ('Semester', semester_excel(tp))
+    ]
+
+    for nomor, (label, nilai) in enumerate(identitas, start=2):
+
+        ws.cell(nomor, 1, label)
+        ws.cell(nomor, 1).font = Font(bold=True, color=WARNA_EMERALD_GELAP)
+
+        ws.cell(nomor, 2, nilai)
+        ws.cell(nomor, 2).font = Font(bold=True)
+        ws.cell(nomor, 2).fill = PatternFill(
+            'solid',
+            fgColor=WARNA_ABU
+        )
+
+    # -----------------------------------------------------
+    # HEADER TABEL
+    # -----------------------------------------------------
+
+    baris_header = 7
+
+    headers = ['No', 'NISN', 'Nama']
+    headers.extend(indikator.values())
+    headers.extend(['Kesimpulan', 'Deskripsi'])
+
+    for nomor, header in enumerate(headers, start=1):
+
+        cell = ws.cell(baris_header, nomor, header)
+
+        cell.fill = PatternFill(
+            'solid',
+            fgColor=WARNA_EMERALD
+        )
+
+        cell.font = Font(
+            bold=True,
+            color=WARNA_PUTIH,
+            size=10
+        )
+
+        cell.alignment = Alignment(
+            horizontal='center',
+            vertical='center',
+            wrap_text=True
+        )
+
+        cell.border = Border(
+            bottom=Side(style='medium', color=WARNA_CHAMPAGNE)
+        )
+
+    ws.row_dimensions[baris_header].height = 42
+
+    
+    # -----------------------------------------------------
+    # DATA SISWA DAN NILAI YANG SUDAH TERSIMPAN
+    # -----------------------------------------------------
+
+    baris_awal = 8
+
+    for nomor, siswa in enumerate(daftar_siswa, start=1):
+
+        baris = baris_awal + nomor - 1
+
+        nisn = normalisasi_teks(
+            getattr(siswa, 'nisn', '')
+        )
+
+        nama = normalisasi_teks(
+            getattr(siswa, 'nama', '')
+        )
+
+        record = record_map.get(siswa.id)
+
+        # Ambil nilai sesuai jenis template.
+        if record:
+            if jenis == 'spiritual':
+                indikator_lama = parse_json(record.spiritual)
+                kesimpulan_lama = record.kesimpulan_spiritual or ''
+                deskripsi_lama = record.deskripsi_spiritual or ''
+            else:
+                indikator_lama = parse_json(record.sosial)
+                kesimpulan_lama = record.kesimpulan_sosial or ''
+                deskripsi_lama = record.deskripsi_sosial or ''
+        else:
+            indikator_lama = {}
+            kesimpulan_lama = ''
+            deskripsi_lama = ''
+
+        # Identitas siswa
+        ws.cell(baris, 1, nomor)
+        ws.cell(baris, 2, nisn)
+        ws.cell(baris, 3, nama)
+
+        ws.cell(baris, 2).number_format = '@'
+
+        # Kolom No, NISN, Nama dikunci.
+        for kolom in range(1, 4):
+
+            cell = ws.cell(baris, kolom)
+
+            cell.fill = PatternFill(
+                'solid',
+                fgColor='EDF3EF'
+            )
+
+            cell.protection = cell.protection.copy(
+                locked=True
+            )
+
+        # Kolom indikator diisi dengan nilai lama.
+        for indeks, kode in enumerate(indikator):
+
+            kolom = 4 + indeks
+            nilai = indikator_lama.get(kode, '')
+
+            cell = ws.cell(
+                baris,
+                kolom,
+                nilai
+            )
+
+            cell.alignment = Alignment(
+                horizontal='center',
+                vertical='center'
+            )
+
+            cell.protection = cell.protection.copy(
+                locked=False
+            )
+
+            cell.fill = PatternFill(
+                'solid',
+                fgColor='FFFDF7'
+            )
+
+        # Kolom kesimpulan diisi dengan nilai lama.
+        sel_kesimpulan = ws.cell(
+            baris,
+            kolom_kesimpulan,
+            kesimpulan_lama
+        )
+
+        sel_kesimpulan.alignment = Alignment(
+            horizontal='center',
+            vertical='center'
+        )
+
+        sel_kesimpulan.protection = (
+            sel_kesimpulan.protection.copy(locked=False)
+        )
+
+        sel_kesimpulan.fill = PatternFill(
+            'solid',
+            fgColor='FFFDF7'
+        )
+
+        # Jika deskripsi lama kosong, buat dari nilai indikator.
+        
+        # -------------------------------------------------
+        # DESKRIPSI OTOMATIS BERDASARKAN INDIKATOR
+        # -------------------------------------------------
+
+        formula_deskripsi = buat_formula_deskripsi(
+            jenis=jenis,
+            nomor_baris=baris,
+            indikator=indikator
+        )
+
+        # Jika deskripsi lama tersedia, pertahankan teksnya.
+        # Jika belum tersedia, gunakan formula otomatis.
+        if deskripsi_lama:
+            nilai_deskripsi = deskripsi_lama
+        else:
+            nilai_deskripsi = formula_deskripsi
+
+        sel_deskripsi = ws.cell(
+            baris,
+            kolom_deskripsi,
+            nilai_deskripsi
+        )
+
+        sel_deskripsi.alignment = Alignment(
+            vertical='top',
+            wrap_text=True
+        )
+
+        sel_deskripsi.fill = PatternFill(
+            'solid',
+            fgColor='F7FAF8'
+        )
+
+        sel_deskripsi.protection = Protection(
+            locked=False,
+            hidden=False
+        )
+
+
+        # ID siswa tersembunyi untuk pencocokan database.
+        sel_id = ws.cell(
+            baris,
+            kolom_id,
+            siswa.id
+        )
+
+        sel_id.protection = (
+            sel_id.protection.copy(locked=True)
+        )
+
+        ws.row_dimensions[baris].height = 65
+
+        if nomor % 2 == 0:
+            for kolom in range(1, kolom_terakhir + 1):
+                if kolom not in range(4, kolom_deskripsi + 1):
+                    ws.cell(baris, kolom).fill = PatternFill(
+                        'solid',
+                        fgColor=WARNA_ABU
+                    )
+
+
+    # -----------------------------------------------------
+    # DROPDOWN PREDIKAT
+    # -----------------------------------------------------
+
+    pilihan_predikat = '"MB,SB,BSH,SAB"'
+
+    validasi = DataValidation(
+        type='list',
+        formula1=pilihan_predikat,
+        allow_blank=True
+    )
+
+    validasi.error = (
+        'Pilih predikat melalui daftar pilihan yang tersedia.'
+    )
+    validasi.errorTitle = 'Predikat tidak valid'
+    validasi.prompt = 'Pilih MB, SB, BSH, atau SAB.'
+    validasi.promptTitle = 'Pilih Predikat'
+
+    ws.add_data_validation(validasi)
+
+    if daftar_siswa:
+        baris_akhir = baris_awal + len(daftar_siswa) - 1
+
+        for kolom in range(4, kolom_kesimpulan + 1):
+            huruf = get_column_letter(kolom)
+
+            validasi.add(
+                f'{huruf}{baris_awal}:{huruf}{baris_akhir}'
+            )
+
+    # -----------------------------------------------------
+    # FORMAT TABEL
+    # -----------------------------------------------------
+
+    ws.column_dimensions['A'].width = 7
+    ws.column_dimensions['B'].width = 18
+    ws.column_dimensions['C'].width = 28
+
+    for kolom in range(4, kolom_kesimpulan + 1):
+        ws.column_dimensions[get_column_letter(kolom)].width = 22
+
+    ws.column_dimensions[
+        get_column_letter(kolom_deskripsi)
+    ].width = 65
+
+    ws.column_dimensions[
+        get_column_letter(kolom_id)
+    ].hidden = True
+
+    ws.freeze_panes = 'D8'
+
+    ws.auto_filter.ref = (
+        f'A7:{get_column_letter(kolom_deskripsi)}'
+        f'{baris_awal + len(daftar_siswa) - 1}'
+        if daftar_siswa else
+        f'A7:{get_column_letter(kolom_deskripsi)}7'
+    )
+
+    ws.sheet_view.showGridLines = False
+
+    # -----------------------------------------------------
+    # PROTEKSI SHEET
+    # -----------------------------------------------------
+    ws.protection = SheetProtection(
+        sheet=True,
+        objects=True,
+        scenarios=True,
+        selectLockedCells=False,
+        selectUnlockedCells=False,
+        autoFilter=False,
+        sort=False
+    )
+
+    # -----------------------------------------------------
+    # SHEET PETUNJUK
+    # -----------------------------------------------------
+
+    petunjuk.sheet_view.showGridLines = False
+    petunjuk.column_dimensions['A'].width = 25
+    petunjuk.column_dimensions['B'].width = 95
+
+    petunjuk.merge_cells('A1:B1')
+    petunjuk['A1'] = 'PETUNJUK PENGISIAN PENILAIAN SIKAP'
+
+    petunjuk['A1'].fill = PatternFill(
+        'solid',
+        fgColor=WARNA_EMERALD_GELAP
+    )
+
+    petunjuk['A1'].font = Font(
+        size=15,
+        bold=True,
+        color=WARNA_PUTIH
+    )
+
+    petunjuk['A1'].alignment = Alignment(
+        horizontal='center',
+        vertical='center'
+    )
+
+    petunjuk.row_dimensions[1].height = 35
+
+    isi_petunjuk = [
+        ('JENIS PENILAIAN', judul_jenis),
+        ('MB', 'Mulai Berkembang'),
+        ('SB', 'Sedang Berkembang'),
+        ('BSH', 'Berkembang Sesuai Harapan'),
+        ('SAB', 'Sangat Berkembang'),
+        ('', ''),
+        ('CARA PENGISIAN', 'Pilih predikat pada setiap kolom indikator melalui dropdown.'),
+        ('KESIMPULAN', 'Pilih satu predikat yang menggambarkan perkembangan sikap peserta didik secara keseluruhan.'),
+        (
+            'DESKRIPSI',
+            'Deskripsi dibuat otomatis setelah seluruh indikator dan kesimpulan diisi. Jika diperlukan, deskripsi dapat diedit secara manual.'
+        ),
+        ('IDENTITAS', 'Jangan mengubah nomor, NISN, nama, maupun identitas kelas.'),
+        ('BARIS SISWA', 'Jangan menghapus, menambah, atau menukar baris peserta didik.'),
+        ('PENYIMPANAN', 'Simpan file dalam format Excel Workbook (.xlsx).'),
+        ('PENGUNGGAHAN', 'Unggah kembali file melalui halaman Rekapitulasi Penilaian Sikap.'),
+        ('STATUS', 'Data hasil import akan masuk sebagai DRAF dan belum ditetapkan.')
+    ]
+
+    for nomor, (label, keterangan) in enumerate(isi_petunjuk, start=3):
+
+        petunjuk.cell(nomor, 1, label)
+        petunjuk.cell(nomor, 2, keterangan)
+
+        petunjuk.cell(nomor, 1).font = Font(
+            bold=True,
+            color=WARNA_EMERALD_GELAP
+        )
+
+        petunjuk.cell(nomor, 2).alignment = Alignment(
+            vertical='top',
+            wrap_text=True
+        )
+
+        petunjuk.cell(nomor, 1).fill = PatternFill(
+            'solid',
+            fgColor=WARNA_ABU
+        )
+
+        petunjuk.row_dimensions[nomor].height = 32
+
+    petunjuk.freeze_panes = 'A3'
+
+    # Minta Excel menghitung ulang formula ketika file dibuka.
+    try:
+        wb.calculation.fullCalcOnLoad = True
+        wb.calculation.forceFullCalc = True
+        wb.calculation.calcMode = 'auto'
+    except AttributeError:
+        pass
+
+    output = BytesIO()
+    wb.save(output)
+    output.seek(0)
+
+    return output
+
+
+def baca_file_import(file_bytes, konteks, jenis):
+
+    if jenis == 'spiritual':
+        indikator_konfigurasi = INDIKATOR_SPIRITUAL
+        nama_jenis = 'SPIRITUAL'
+    elif jenis == 'sosial':
+        indikator_konfigurasi = INDIKATOR_SOSIAL
+        nama_jenis = 'SOSIAL'
+    else:
+        raise ValueError('Jenis penilaian tidak valid.')
+
+    wb = load_workbook(
+        BytesIO(file_bytes),
+        data_only=True
+    )
+
+    if 'Import Penilaian' not in wb.sheetnames:
+        raise ValueError('Sheet Import Penilaian tidak ditemukan.')
+
+    ws = wb['Import Penilaian']
+
+    # Validasi identitas template
+    if normalisasi_teks(ws['B2'].value).upper() != nama_jenis:
+        raise ValueError('Jenis penilaian pada file tidak sesuai.')
+
+    if normalisasi_teks(ws['B3'].value) != nama_kelas_excel(konteks['kelas']):
+        raise ValueError('Kelas pada file tidak sesuai.')
+
+    if normalisasi_teks(ws['B4'].value) != normalisasi_teks(konteks['tp'].kode):
+        raise ValueError('Tahun pelajaran pada file tidak sesuai.')
+
+    if normalisasi_teks(ws['B5'].value) != semester_excel(konteks['tp']):
+        raise ValueError('Semester pada file tidak sesuai.')
+
+    # Validasi header
+    header_diharapkan = [
+        'No', 'NISN', 'Nama',
+        *indikator_konfigurasi.values(),
+        'Kesimpulan', 'Deskripsi'
+    ]
+
+    header_aktual = [
+        normalisasi_teks(ws.cell(7, kolom).value)
+        for kolom in range(1, len(header_diharapkan) + 1)
+    ]
+
+    if header_aktual != header_diharapkan:
+        raise ValueError('Struktur kolom template telah berubah.')
+
+    kolom_awal = 4
+    kolom_kesimpulan = kolom_awal + len(indikator_konfigurasi)
+    kolom_deskripsi = kolom_kesimpulan + 1
+    kolom_id = kolom_deskripsi + 1
+
+    siswa_map = {
+        int(siswa.id): siswa
+        for siswa in konteks['daftar_siswa']
+    }
+
+    siswa_ditemukan = set()
+    rows = []
+    errors = []
+
+    for nomor_baris in range(8, ws.max_row + 1):
+
+        siswa_id_raw = ws.cell(nomor_baris, kolom_id).value
+
+        nilai_baris = [
+            ws.cell(nomor_baris, kolom).value
+            for kolom in range(1, kolom_deskripsi + 1)
+        ]
+
+        # Lewati baris yang benar-benar kosong
+        if siswa_id_raw is None and not any(
+            nilai is not None for nilai in nilai_baris
+        ):
+            continue
+
+        try:
+            siswa_id = int(siswa_id_raw)
+        except (TypeError, ValueError):
+            errors.append(
+                f'Baris {nomor_baris}: identitas siswa tidak valid.'
+            )
+            continue
+
+        if siswa_id not in siswa_map:
+            errors.append(
+                f'Baris {nomor_baris}: siswa tidak terdaftar di kelas ini.'
+            )
+            continue
+
+        if siswa_id in siswa_ditemukan:
+            errors.append(
+                f'Baris {nomor_baris}: siswa tercantum lebih dari satu kali.'
+            )
+            continue
+
+        siswa_ditemukan.add(siswa_id)
+
+        siswa = siswa_map[siswa_id]
+
+        nisn_file = normalisasi_teks(
+            ws.cell(nomor_baris, 2).value
+        )
+
+        nama_file = normalisasi_teks(
+            ws.cell(nomor_baris, 3).value
+        )
+
+        nisn_database = normalisasi_teks(
+            getattr(siswa, 'nisn', '')
+        )
+
+        nama_database = normalisasi_teks(
+            getattr(siswa, 'nama', '')
+        )
+
+        if nisn_file != nisn_database or nama_file != nama_database:
+            errors.append(
+                f'Baris {nomor_baris}: NISN atau nama siswa berubah.'
+            )
+            continue
+
+        nilai_indikator = {}
+
+        for indeks, kode in enumerate(indikator_konfigurasi):
+            kolom = kolom_awal + indeks
+
+            nilai = normalisasi_teks(
+                ws.cell(nomor_baris, kolom).value
+            ).upper()
+
+            nilai_indikator[kode] = nilai
+
+            if nilai not in KODE_PREDIKAT:
+                errors.append(
+                    f'Baris {nomor_baris}: indikator '
+                    f'"{list(indikator_konfigurasi.values())[indeks]}" '
+                    f'belum diisi atau predikat tidak valid.'
+                )
+
+        kesimpulan = normalisasi_teks(
+            ws.cell(nomor_baris, kolom_kesimpulan).value
+        ).upper()
+
+        if kesimpulan not in KODE_PREDIKAT:
+            errors.append(
+                f'Baris {nomor_baris}: kesimpulan belum diisi '
+                f'atau tidak valid.'
+            )
+
+        deskripsi = normalisasi_teks(
+            ws.cell(nomor_baris, kolom_deskripsi).value
+        )
+
+        if len(deskripsi) > 2000:
+            errors.append(
+                f'Baris {nomor_baris}: deskripsi melebihi 2.000 karakter.'
+            )
+
+        # Jika formula belum dihitung Excel, gunakan generator backend.
+        if not deskripsi and validasi_indikator(
+            nilai_indikator,
+            indikator_konfigurasi
+        ):
+            deskripsi = buat_deskripsi(
+                indikator=nilai_indikator,
+                jenis=jenis,
+                kesimpulan=kesimpulan
+            )
+
+        rows.append({
+            'siswa_id': siswa_id,
+            'nisn': nisn_database,
+            'nama': nama_database,
+            'indikator': nilai_indikator,
+            'kesimpulan': kesimpulan,
+            'deskripsi': deskripsi
+        })
+
+    # Pastikan semua siswa dalam template tetap ada.
+    siswa_hilang = set(siswa_map.keys()) - siswa_ditemukan
+
+    if siswa_hilang:
+        errors.append(
+            f'{len(siswa_hilang)} peserta didik tidak ditemukan '
+            f'dalam file. Jangan menghapus baris siswa.'
+        )
+
+    return rows, errors
+
+# =========================================================
+# HALAMAN UTAMA REKAPITULASI
 # =========================================================
 
 @penilaian_sikap_bp.route('/kelas/<int:kelas_id>')
 def index(kelas_id):
+
+    konteks = konteks_penilaian(kelas_id)
+
+    if not konteks:
+        abort(403)
+
+    # Ambil ringkasan data penilaian
+    data = ambil_data_rekap_sikap(konteks)
+
+    return render_template(
+        'sections/wali_kelas/rapor/rekap_penilaian_sikap.html',
+
+        user=konteks['user'],
+        guru=konteks['guru'],
+        tp=konteks['tp'],
+        tahun_pelajaran=konteks['tp'],
+        kelas=konteks['kelas'],
+
+        # Ringkasan
+        total_siswa=data['total_siswa'],
+        total_ditetapkan=data['total_ditetapkan'],
+        total_belum=data['total_belum'],
+
+        # URL navigasi lokal
+        url_spiritual=url_for(
+            'penilaian_sikap.rekap_spiritual',
+            kelas_id=kelas_id
+        ),
+
+        url_sosial=url_for(
+            'penilaian_sikap.rekap_sosial',
+            kelas_id=kelas_id
+        ),
+
+        # URL halaman pengisian
+        url_pengisian=url_for(
+            'penilaian_sikap.isi',
+            kelas_id=kelas_id
+        ),
+
+        halaman_aktif='wali_kelas',
+        active_page='rapor_wali',
+        # URL template Excel
+        url_template_spiritual=url_for(
+            'penilaian_sikap.unduh_template_import',
+            kelas_id=kelas_id,
+            jenis='spiritual'
+        ),
+
+        url_template_sosial=url_for(
+            'penilaian_sikap.unduh_template_import',
+            kelas_id=kelas_id,
+            jenis='sosial'
+        ),
+
+        # URL preview import
+        url_preview_spiritual=url_for(
+            'penilaian_sikap.preview_import',
+            kelas_id=kelas_id,
+            jenis='spiritual'
+        ),
+
+        url_preview_sosial=url_for(
+            'penilaian_sikap.preview_import',
+            kelas_id=kelas_id,
+            jenis='sosial'
+        ),
+
+        # URL konfirmasi import
+        url_confirm_spiritual=url_for(
+            'penilaian_sikap.konfirmasi_import',
+            kelas_id=kelas_id,
+            jenis='spiritual'
+        ),
+
+        url_confirm_sosial=url_for(
+            'penilaian_sikap.konfirmasi_import',
+            kelas_id=kelas_id,
+            jenis='sosial'
+        ),
+    )
+
+# =========================================================
+# HALAMAN PENGISIAN PENILAIAN SIKAP
+# =========================================================
+
+@penilaian_sikap_bp.route('/kelas/<int:kelas_id>/isi')
+def isi(kelas_id):
 
     konteks = konteks_penilaian(kelas_id)
 
@@ -370,20 +1315,23 @@ def index(kelas_id):
 
     return render_template(
         'sections/wali_kelas/rapor/penilaian_sikap.html',
+
         user=user,
         guru=guru,
         tp=tp,
         tahun_pelajaran=tp,
         kelas=kelas,
         daftar_siswa=daftar_siswa,
+
         data_penilaian=data_penilaian,
+
         indikator_spiritual=INDIKATOR_SPIRITUAL,
         indikator_sosial=INDIKATOR_SOSIAL,
         predikat=PREDIKAT,
+
         halaman_aktif='wali_kelas',
         active_page='rapor_wali'
     )
-
 
 # =========================================================
 # SIMPAN PENILAIAN
@@ -710,3 +1658,427 @@ def buka_kembali(kelas_id):
         'message': 'Penilaian berhasil dibuka kembali.',
         'status': 'draf'
     })
+
+
+# =========================================================
+# UNDUH TEMPLATE IMPORT
+# =========================================================
+
+@penilaian_sikap_bp.route(
+    '/kelas/<int:kelas_id>/import/template/<jenis>'
+)
+def unduh_template_import(kelas_id, jenis):
+
+    konteks = konteks_penilaian(kelas_id)
+
+    if not konteks:
+        abort(403)
+
+    if jenis not in ('spiritual', 'sosial'):
+        abort(404)
+
+    output = buat_template_import(konteks, jenis)
+
+    nama_file = (
+        f'Template_Import_{jenis.capitalize()}_'
+        f'{nama_kelas_excel(konteks["kelas"])}.xlsx'
+    )
+
+    from flask import send_file
+
+    return send_file(
+        output,
+        as_attachment=True,
+        download_name=nama_file,
+        mimetype=(
+            'application/vnd.openxmlformats-officedocument.'
+            'spreadsheetml.sheet'
+        )
+    )
+
+
+# =========================================================
+# UNGGAH DAN PRATINJAU IMPORT
+# =========================================================
+
+@penilaian_sikap_bp.route(
+    '/kelas/<int:kelas_id>/import/preview/<jenis>',
+    methods=['POST']
+)
+def preview_import(kelas_id, jenis):
+
+    konteks = konteks_penilaian(kelas_id)
+
+    if not konteks:
+        return jsonify({
+            'success': False,
+            'message': 'Anda tidak memiliki akses ke kelas ini.'
+        }), 403
+
+    if jenis not in ('spiritual', 'sosial'):
+        return jsonify({
+            'success': False,
+            'message': 'Jenis penilaian tidak valid.'
+        }), 400
+
+    file = request.files.get('file')
+
+    if not file or not file.filename:
+        return jsonify({
+            'success': False,
+            'message': 'Pilih file Excel terlebih dahulu.'
+        }), 400
+
+    if not file.filename.lower().endswith('.xlsx'):
+        return jsonify({
+            'success': False,
+            'message': 'File harus menggunakan format .xlsx.'
+        }), 400
+
+    file_bytes = file.read()
+
+    if len(file_bytes) > 5 * 1024 * 1024:
+        return jsonify({
+            'success': False,
+            'message': 'Ukuran file maksimal 5 MB.'
+        }), 400
+
+    try:
+        rows, errors = baca_file_import(
+            file_bytes,
+            konteks,
+            jenis
+        )
+
+    except Exception as error:
+        return jsonify({
+            'success': False,
+            'message': str(error) or 'File Excel tidak dapat dibaca.'
+        }), 400
+
+    # Jangan izinkan import jika ada data yang sudah ditetapkan.
+    siswa_ids = [
+        row['siswa_id']
+        for row in rows
+    ]
+
+    records = PenilaianSikapRapor.query.filter(
+        PenilaianSikapRapor.kelas_id == konteks['kelas'].id,
+        PenilaianSikapRapor.tahun_pelajaran == konteks['tp'].kode,
+        PenilaianSikapRapor.siswa_id.in_(siswa_ids)
+    ).all() if siswa_ids else []
+
+    siswa_final = {
+        record.siswa_id
+        for record in records
+        if record.status == 'ditetapkan'
+    }
+
+    if siswa_final:
+        errors.append(
+            'Terdapat penilaian yang sudah ditetapkan. '
+            'Buka kembali penilaian tersebut sebelum melakukan import.'
+        )
+
+    return jsonify({
+        'success': True,
+        'valid': len(errors) == 0,
+        'jenis': jenis,
+        'total': len(rows),
+        'errors': errors,
+        'rows': rows
+    })
+
+
+# =========================================================
+# KONFIRMASI DAN SIMPAN IMPORT
+# =========================================================
+
+@penilaian_sikap_bp.route(
+    '/kelas/<int:kelas_id>/import/confirm/<jenis>',
+    methods=['POST']
+)
+def konfirmasi_import(kelas_id, jenis):
+
+    konteks = konteks_penilaian(kelas_id)
+
+    if not konteks:
+        return jsonify({
+            'success': False,
+            'message': 'Anda tidak memiliki akses ke kelas ini.'
+        }), 403
+
+    if jenis not in ('spiritual', 'sosial'):
+        return jsonify({
+            'success': False,
+            'message': 'Jenis penilaian tidak valid.'
+        }), 400
+
+    konfigurasi = (
+        INDIKATOR_SPIRITUAL
+        if jenis == 'spiritual'
+        else INDIKATOR_SOSIAL
+    )
+
+    payload = request.get_json(silent=True) or {}
+    rows = payload.get('rows')
+
+    if not isinstance(rows, list) or not rows:
+        return jsonify({
+            'success': False,
+            'message': 'Data import tidak ditemukan.'
+        }), 400
+
+    siswa_map = {
+        int(siswa.id): siswa
+        for siswa in konteks['daftar_siswa']
+    }
+
+    if len(rows) != len(siswa_map):
+        return jsonify({
+            'success': False,
+            'message': 'Jumlah peserta didik dalam file tidak sesuai.'
+        }), 400
+
+    siswa_diproses = set()
+    data_valid = []
+
+    # Validasi semua data sebelum menyentuh database.
+    for row in rows:
+
+        try:
+            siswa_id = int(row.get('siswa_id'))
+        except (TypeError, ValueError):
+            return jsonify({
+                'success': False,
+                'message': 'Identitas peserta didik tidak valid.'
+            }), 400
+
+        if siswa_id not in siswa_map or siswa_id in siswa_diproses:
+            return jsonify({
+                'success': False,
+                'message': 'Terdapat identitas siswa yang tidak valid atau ganda.'
+            }), 400
+
+        siswa_diproses.add(siswa_id)
+
+        siswa = siswa_map[siswa_id]
+
+        if (
+            normalisasi_teks(row.get('nisn'))
+            != normalisasi_teks(getattr(siswa, 'nisn', ''))
+            or normalisasi_teks(row.get('nama'))
+            != normalisasi_teks(getattr(siswa, 'nama', ''))
+        ):
+            return jsonify({
+                'success': False,
+                'message': 'Identitas siswa tidak sesuai dengan database.'
+            }), 400
+
+        indikator = row.get('indikator')
+
+        if not validasi_indikator(indikator, konfigurasi):
+            return jsonify({
+                'success': False,
+                'message': f'Indikator {siswa.nama} belum lengkap atau tidak valid.'
+            }), 400
+
+        kesimpulan = normalisasi_teks(
+            row.get('kesimpulan')
+        ).upper()
+
+        if kesimpulan not in KODE_PREDIKAT:
+            return jsonify({
+                'success': False,
+                'message': f'Kesimpulan {siswa.nama} belum diisi atau tidak valid.'
+            }), 400
+
+        deskripsi = validasi_deskripsi(
+            row.get('deskripsi')
+        )
+
+        if deskripsi is None:
+            return jsonify({
+                'success': False,
+                'message': f'Deskripsi {siswa.nama} melebihi 2.000 karakter.'
+            }), 400
+
+        if not deskripsi:
+            deskripsi = buat_deskripsi(
+                indikator=indikator,
+                jenis=jenis,
+                kesimpulan=kesimpulan
+            )
+
+        data_valid.append({
+            'siswa_id': siswa_id,
+            'indikator': indikator,
+            'kesimpulan': kesimpulan,
+            'deskripsi': deskripsi
+        })
+
+    if siswa_diproses != set(siswa_map.keys()):
+        return jsonify({
+            'success': False,
+            'message': 'Daftar peserta didik dalam file tidak lengkap.'
+        }), 400
+
+    # Ambil record lama sekaligus.
+    records = PenilaianSikapRapor.query.filter(
+        PenilaianSikapRapor.kelas_id == konteks['kelas'].id,
+        PenilaianSikapRapor.tahun_pelajaran == konteks['tp'].kode,
+        PenilaianSikapRapor.siswa_id.in_(siswa_diproses)
+    ).all()
+
+    record_map = {
+        record.siswa_id: record
+        for record in records
+    }
+
+    # Cegah penimpaan penilaian yang sudah ditetapkan.
+    if any(
+        record.status == 'ditetapkan'
+        for record in records
+    ):
+        return jsonify({
+            'success': False,
+            'message': (
+                'Import dibatalkan. Ada penilaian yang sudah ditetapkan. '
+                'Buka kembali penilaian tersebut terlebih dahulu.'
+            )
+        }), 409
+
+    user = konteks['user']
+
+    try:
+
+        for item in data_valid:
+
+            siswa_id = item['siswa_id']
+
+            record = record_map.get(siswa_id)
+
+            if not record:
+                record = PenilaianSikapRapor(
+                    siswa_id=siswa_id,
+                    kelas_id=konteks['kelas'].id,
+                    tahun_pelajaran=konteks['tp'].kode,
+                    dibuat_oleh=user.id
+                )
+
+                db.session.add(record)
+
+            if jenis == 'spiritual':
+
+                record.spiritual = json.dumps(
+                    item['indikator'],
+                    ensure_ascii=False
+                )
+
+                record.kesimpulan_spiritual = item['kesimpulan']
+                record.deskripsi_spiritual = item['deskripsi']
+
+            else:
+
+                record.sosial = json.dumps(
+                    item['indikator'],
+                    ensure_ascii=False
+                )
+
+                record.kesimpulan_sosial = item['kesimpulan']
+                record.deskripsi_sosial = item['deskripsi']
+
+            # Status import selalu draf.
+            record.status = 'draf'
+            record.diperbarui_pada = datetime.utcnow()
+
+            # Import tidak menetapkan nilai.
+            record.ditetapkan_oleh = None
+            record.ditetapkan_pada = None
+
+        db.session.commit()
+
+    except Exception:
+        db.session.rollback()
+        raise
+
+    return jsonify({
+        'success': True,
+        'message': (
+            f'Import penilaian {jenis.capitalize()} berhasil. '
+            f'{len(data_valid)} peserta didik disimpan sebagai draf.'
+        ),
+        'total': len(data_valid),
+        'status': 'draf'
+    })
+
+# =========================================================
+# PARTIAL REKAP SPIRITUAL
+# =========================================================
+
+@penilaian_sikap_bp.route(
+    '/kelas/<int:kelas_id>/rekap/spiritual'
+)
+def rekap_spiritual(kelas_id):
+
+    konteks = konteks_penilaian(kelas_id)
+
+    if not konteks:
+        abort(403)
+
+    if request.headers.get('X-Requested-With') != 'XMLHttpRequest':
+        return redirect(
+            url_for(
+                'penilaian_sikap.index',
+                kelas_id=kelas_id
+            )
+        )
+
+    data = ambil_data_rekap_sikap(konteks)
+
+    return render_template(
+        'sections/wali_kelas/rapor/partials/rekap_spiritual.html',
+
+        kelas=konteks['kelas'],
+        tp=konteks['tp'],
+
+        **data,
+
+        predikat=PREDIKAT
+    )
+
+
+# =========================================================
+# PARTIAL REKAP SOSIAL
+# =========================================================
+
+@penilaian_sikap_bp.route(
+    '/kelas/<int:kelas_id>/rekap/sosial'
+)
+def rekap_sosial(kelas_id):
+
+    konteks = konteks_penilaian(kelas_id)
+
+    if not konteks:
+        abort(403)
+
+    if request.headers.get('X-Requested-With') != 'XMLHttpRequest':
+        return redirect(
+            url_for(
+                'penilaian_sikap.index',
+                kelas_id=kelas_id
+            )
+        )
+
+    data = ambil_data_rekap_sikap(konteks)
+
+    return render_template(
+        'sections/wali_kelas/rapor/partials/rekap_sosial.html',
+
+        kelas=konteks['kelas'],
+        tp=konteks['tp'],
+
+        **data,
+
+        predikat=PREDIKAT
+    )
