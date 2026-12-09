@@ -110,7 +110,6 @@ class SuratKeluar(db.Model):
 
     pembuat = db.relationship('User', foreign_keys=[dibuat_oleh], backref='surat_keluar_dibuat', lazy=True)
 
-
 class PenandatanganSurat(db.Model):
     __tablename__ = 'penandatangan_surat'
 
@@ -385,7 +384,6 @@ class LogSiklusAkademik(db.Model):
         nullable=False,
         default=datetime.utcnow
     )
-
 
 class KalenderPendidikan(db.Model):
     __tablename__ = 'kalender_pendidikan'
@@ -2386,7 +2384,6 @@ class Penilaian(db.Model):
     def __repr__(self):
         return f"<Penilaian {self.judul} - {self.tahun_pelajaran}>"
 
-
 class PenilaianSikapRapor(db.Model):
     __tablename__ = 'penilaian_sikap_rapor'
 
@@ -2478,7 +2475,105 @@ class PenilaianSikapRapor(db.Model):
         ),
     )
 
+# ==========================================
+# CATATAN WALI KELAS - RAPOR SEMESTER
+# ==========================================
+class CatatanWaliKelas(db.Model):
+    __tablename__ = 'catatan_wali_kelas'
 
+    id = db.Column(
+        db.Integer,
+        primary_key=True,
+        autoincrement=True
+    )
+
+    siswa_id = db.Column(
+        db.Integer,
+        db.ForeignKey('siswa.id'),
+        nullable=False,
+        index=True
+    )
+
+    kelas_id = db.Column(
+        db.Integer,
+        db.ForeignKey('kelas.id'),
+        nullable=False,
+        index=True
+    )
+
+    guru_id = db.Column(
+        db.String(6),
+        db.ForeignKey('guru.id'),
+        nullable=False,
+        index=True
+    )
+
+    # Contoh: 2026/2027-1
+    tahun_pelajaran = db.Column(
+        db.String(20),
+        nullable=False,
+        index=True
+    )
+
+    catatan = db.Column(
+        db.Text,
+        nullable=False
+    )
+
+    dibuat_pada = db.Column(
+        db.DateTime,
+        nullable=False,
+        default=datetime.utcnow
+    )
+
+    diperbarui_pada = db.Column(
+        db.DateTime,
+        nullable=False,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow
+    )
+
+    siswa = db.relationship(
+        'Siswa',
+        backref=db.backref(
+            'catatan_wali_rapor',
+            lazy=True
+        )
+    )
+
+    kelas = db.relationship(
+        'Kelas',
+        backref=db.backref(
+            'catatan_wali_rapor',
+            lazy=True
+        )
+    )
+
+    guru = db.relationship(
+        'Guru',
+        backref=db.backref(
+            'catatan_wali_rapor_dibuat',
+            lazy=True
+        )
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            'siswa_id',
+            'kelas_id',
+            'tahun_pelajaran',
+            name='uq_catatan_wali_siswa_kelas_semester'
+        ),
+    )
+
+    def __repr__(self):
+        return (
+            f"<CatatanWaliKelas "
+            f"Siswa:{self.siswa_id} "
+            f"Kelas:{self.kelas_id} "
+            f"Semester:{self.tahun_pelajaran}>"
+        )
+    
 class NilaiSiswa(db.Model):
     __tablename__ = 'nilai_siswa'
 

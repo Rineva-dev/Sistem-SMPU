@@ -377,8 +377,7 @@
      // ==========================================
      // SIDEBAR ACTIVE MENU
      // ==========================================
-
-    function updateSidebarActive(url) {
+    function updateSidebarActive(url, sourceDocument = null) {
 
         const sidebar = document.querySelector(
             "#mainSidebar .sidebar-menu-wrapper"
@@ -398,15 +397,55 @@
             )
         );
 
-        // Bersihkan status aktif sebelumnya.
-        menuLinks.forEach(link => {
-            link.classList.remove("active");
-        });
+        // Ambil menu aktif dari HTML hasil server.
+        const source = sourceDocument || document;
 
-        // Cari menu dengan URL paling sesuai.
+        const serverActiveLink = source.querySelector(
+            "#mainSidebar .sidebar-menu .menu-link.active"
+        );
+
+        // Jika server sudah menentukan menu aktif,
+        // prioritaskan hasil tersebut.
+        if (serverActiveLink) {
+
+            const serverActivePath = normalizePath(
+                getPageUrl(serverActiveLink.href).pathname
+            );
+
+            const matchingLink = menuLinks.find(link => {
+
+                const linkPath = normalizePath(
+                    getPageUrl(link.href).pathname
+                );
+
+                return linkPath === serverActivePath;
+
+            });
+
+            if (matchingLink) {
+
+                menuLinks.forEach(link => {
+                    link.classList.toggle(
+                        "active",
+                        link === matchingLink
+                    );
+                });
+
+                if (sidebar) {
+                    sidebar.scrollTop = posisiScroll;
+                }
+
+                return;
+            }
+        }
+
+        // Fallback hanya jika server tidak memberikan
+        // menu aktif yang cocok.
         const kandidat = menuLinks
             .map(link => {
+
                 try {
+
                     const linkPath = normalizePath(
                         getPageUrl(link.href).pathname
                     );
@@ -423,6 +462,7 @@
                         : null;
 
                 } catch (error) {
+
                     console.warn(
                         "Gagal menentukan menu aktif:",
                         error
@@ -430,16 +470,19 @@
 
                     return null;
                 }
+
             })
             .filter(Boolean)
             .sort((a, b) => b.path.length - a.path.length);
 
-        // Aktifkan menu dengan kecocokan URL terpanjang.
+        menuLinks.forEach(link => {
+            link.classList.remove("active");
+        });
+
         if (kandidat.length > 0) {
             kandidat[0].link.classList.add("active");
         }
 
-        // Pertahankan posisi scroll sidebar.
         if (sidebar) {
             sidebar.scrollTop = posisiScroll;
         }
@@ -764,224 +807,220 @@
 
      }
 
-     // ==========================================
-     // FETCH + PARSE
-     // ==========================================
+    // ==========================================
+    // FETCH + PARSE
+    // ==========================================
 
-     async function fetchPage(url, signal) {
+    async function fetchPage(url, signal) {
 
-         const response = await fetch(url, {
-             method: "GET",
+        const response = await fetch(url, {
+            method: "GET",
 
-             headers: {
-                 "X-SPA-Request": "true",
-                 "X-Requested-With": "XMLHttpRequest"
-             },
+            headers: {
+                "X-SPA-Request": "true",
+                "X-Requested-With": "XMLHttpRequest"
+            },
 
-             credentials: "same-origin",
+            credentials: "same-origin",
 
-             signal
-         });
+            signal
+        });
 
-         if (!response.ok) {
+        if (!response.ok) {
 
-             const error = new Error(
-                 "HTTP " + response.status
-             );
+            const error = new Error(
+                "HTTP " + response.status
+            );
 
-             error.httpStatus = response.status;
+            error.httpStatus = response.status;
 
-             throw error;
+            throw error;
 
-         }
+        }
 
-         const html = await response.text();
+        const html = await response.text();
 
-         const parser = new DOMParser();
+        const parser = new DOMParser();
 
-         const doc = parser.parseFromString(
-             html,
-             "text/html"
-         );
+        const doc = parser.parseFromString(
+            html,
+            "text/html"
+        );
 
-         const newContent = doc.getElementById(
-             CONTENT_ID
-         );
+        const newContent = doc.getElementById(
+            CONTENT_ID
+        );
 
-         if (!newContent) {
+        if (!newContent) {
 
-             const error = new Error(
-                 "spa-content tidak ditemukan"
-             );
+            const error = new Error(
+                "spa-content tidak ditemukan"
+            );
 
-             error.fullPageFallback = true;
+            error.fullPageFallback = true;
 
-             throw error;
+            throw error;
 
-         }
+        }
 
-         // Layout baru menggunakan wrapper page-content.
-         const pageContent = newContent.querySelector(
-             "#" + PAGE_CONTENT_ID
-         );
+        // Layout baru menggunakan wrapper page-content.
+        const pageContent = newContent.querySelector(
+            "#" + PAGE_CONTENT_ID
+        );
 
-         return {
-             response,
-             doc,
-             newContent,
-             pageContent: pageContent || newContent
-         };
+        return {
+            response,
+            doc,
+            newContent,
+            pageContent: pageContent || newContent
+        };
 
-     }
+    }
 
-     // ==========================================
-     // NAVIGASI UTAMA
-     // ==========================================
+    // ==========================================
+    // NAVIGASI UTAMA
+    // ==========================================
 
-     async function navigateTo(url, options = {}) {
+    async function navigateTo(url, options = {}) {
 
-         if (navigating) {
+        if (navigating) {
 
-             // Navigasi terbaru menggantikan navigasi lama.
-             if (navigationController) {
-                 navigationController.abort();
-             }
+            // Navigasi terbaru menggantikan navigasi lama.
+            if (navigationController) {
+                navigationController.abort();
+            }
 
-         }
+        }
 
-         const currentContent = getContent();
+        const currentContent = getContent();
 
-         if (!currentContent) {
+        if (!currentContent) {
 
-             location.href = url;
+            location.href = url;
 
-             return;
+            return;
 
-         }
+        }
 
-         const targetUrl = getPageUrl(url);
+        const targetUrl = getPageUrl(url);
 
-         if (targetUrl.origin !== location.origin) {
+        if (targetUrl.origin !== location.origin) {
 
-             location.href = url;
+            location.href = url;
 
-             return;
+            return;
 
-         }
+        }
 
-         const sequence = ++navigationSequence;
+        const sequence = ++navigationSequence;
 
-         navigating = true;
+        navigating = true;
 
-         navigationController = new AbortController();
+        navigationController = new AbortController();
 
-         retryUrl = targetUrl.href;
+        retryUrl = targetUrl.href;
+        hideConnectionError();
 
-         hideConnectionError();
+        startLoading();
 
-         startLoading();
+        try {
 
-         try {
+            // ----------------------------------
+            // FETCH HTML
+            // ----------------------------------
+            const result = await fetchPage(
+                targetUrl.href,
+                navigationController.signal
+            );
 
-             // ----------------------------------
-             // FETCH HTML
-             // ----------------------------------
+            if (sequence !== navigationSequence) {
+                return;
+            }
 
-             const result = await fetchPage(
-                 targetUrl.href,
-                 navigationController.signal
-             );
+            const {
+                response,
+                doc,
+                newContent,
+                pageContent
+            } = result;
 
-             if (sequence !== navigationSequence) {
-                 return;
-             }
+            // ----------------------------------
+            // BEFORE PAGE UNLOAD
+            // ----------------------------------
 
-             const {
-                 response,
-                 doc,
-                 newContent,
-                 pageContent
-             } = result;
+            dispatchPageEvent(
+                "spa:before-page-unload",
+                {
+                    url: targetUrl.href
+                }
+            );
 
-             // ----------------------------------
-             // BEFORE PAGE UNLOAD
-             // ----------------------------------
-
-             dispatchPageEvent(
-                 "spa:before-page-unload",
-                 {
-                     url: targetUrl.href
-                 }
-             );
-
-             // ----------------------------------
-             // CSS
-             // ----------------------------------
-
-             updatePageStyles(
-                 doc,
-                 newContent
-             );
+            // ----------------------------------
+            // CSS
+            // ----------------------------------
+            updatePageStyles(
+                doc,
+                newContent
+            );
 
              // ----------------------------------
              // HTML
              // ----------------------------------
+            const currentPageContent = getPageContent();
 
-             const currentPageContent = getPageContent();
+            if (!currentPageContent) {
 
-             if (!currentPageContent) {
+                location.href = response.url || targetUrl.href;
 
-                 location.href = response.url || targetUrl.href;
+                return;
 
-                 return;
+            }
 
-             }
+            currentPageContent.innerHTML =
+                pageContent.innerHTML;
 
-             currentPageContent.innerHTML =
-                 pageContent.innerHTML;
+            // ----------------------------------
+            // TITLE
+            // ----------------------------------
 
-             // ----------------------------------
-             // TITLE
-             // ----------------------------------
+            if (doc.title) {
+                document.title = doc.title;
+            }
 
-             if (doc.title) {
-                 document.title = doc.title;
-             }
+            // ----------------------------------
+            // URL
+            // ----------------------------------
 
-             // ----------------------------------
-             // URL
-             // ----------------------------------
+            const finalUrl =
+                response.url || targetUrl.href;
 
-             const finalUrl =
-                 response.url || targetUrl.href;
+            const finalPath =
+                getPageUrl(finalUrl).pathname;
 
-             const finalPath =
-                 getPageUrl(finalUrl).pathname;
+            currentPagePath = finalPath;
 
-             currentPagePath = finalPath;
+            if (!options.popstate) {
 
-             if (!options.popstate) {
+                history.pushState(
+                    {
+                        spaPage: true,
+                        path: finalPath
+                    },
+                    "",
+                    finalUrl
+                );
 
-                 history.pushState(
-                     {
-                         spaPage: true,
-                         path: finalPath
-                     },
-                     "",
-                     finalUrl
-                 );
+            }
 
-             }
+            // ----------------------------------
+            // SIDEBAR
+            // ----------------------------------
 
-             // ----------------------------------
-             // SIDEBAR
-             // ----------------------------------
+            updateSidebarActive(finalUrl, doc);
 
-             updateSidebarActive(finalUrl);
-
-             // ----------------------------------
-             // PAGE SCROLL
-             // ----------------------------------
+            // ----------------------------------
+            // PAGE SCROLL
+            // ----------------------------------
 
              window.scrollTo({
                  top: 0,
@@ -1285,19 +1324,25 @@
      // ==========================================
     // INITIAL PAGE
     // ==========================================
-
     document.addEventListener(
         "DOMContentLoaded",
         function() {
 
-            // Atur posisi loader sesuai sidebar
+            // Atur posisi loader sesuai sidebar.
             observeSidebarPosition();
 
             currentPagePath = location.pathname;
 
-            updateSidebarActive(
-                location.href
+            // Pertahankan status aktif dari Flask/Jinja.
+            // Jangan hitung ulang menu berdasarkan URL
+            // apabila server sudah memberikan menu aktif.
+            const activeLink = document.querySelector(
+                "#mainSidebar .sidebar-menu .menu-link.active"
             );
+
+            if (!activeLink) {
+                updateSidebarActive(location.href);
+            }
 
             restoreSidebarScroll();
 
@@ -1312,6 +1357,7 @@
 
         }
     );
+
 
      // ==========================================
      // SIDEBAR SCROLL

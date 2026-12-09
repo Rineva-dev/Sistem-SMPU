@@ -1,0 +1,778 @@
+
+{% extends "layout.html" %}
+
+{% block title %}Catatan Wali Kelas | SMPU HAMZANWADI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/wali_kelas/rapor/catatan_wali.css') }}"
+      data-spa-page-style>
+{% endblock %}
+
+{% block content %}
+<div class="cwl-page">
+
+    <!-- HEADER -->
+    <header class="cwl-header">
+
+        <div class="cwl-header-main">
+
+            <nav class="cwl-breadcrumb">
+                <a href="{{ url_for('rapor_wali.monitoring_mapel', kelas_id=kelas.id) }}">
+                    <i class="fas fa-arrow-left"></i>
+                    Monitoring Rapor
+                </a>
+                <span class="cwl-breadcrumb-divider">/</span>
+                <span>Catatan Wali Kelas</span>
+            </nav>
+
+            <div class="cwl-heading">
+                <div>
+                    <span class="cwl-overline">PENGELOLAAN RAPOR</span>
+                    <h1>Catatan Wali Kelas</h1>
+                    <p>
+                        Kelola catatan akhir semester yang menggambarkan
+                        perkembangan dan arahan bagi setiap peserta didik.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="cwl-header-meta">
+
+            <div class="cwl-meta-item">
+                <span class="cwl-meta-label">KELAS</span>
+                <strong>{{ kelas.jenjang }} {{ kelas.nama_kelas }}</strong>
+            </div>
+
+            <div class="cwl-meta-divider"></div>
+
+            <div class="cwl-meta-item">
+                <span class="cwl-meta-label">TAHUN PELAJARAN</span>
+                <strong>{{ tahun_pelajaran.kode }}</strong>
+            </div>
+
+            <div class="cwl-meta-divider"></div>
+
+            <div class="cwl-meta-item">
+                <span class="cwl-meta-label">SEMESTER</span>
+                <strong>
+                    {{ 'Ganjil' if tahun_pelajaran.semester == 1 else 'Genap' }}
+                </strong>
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- RINGKASAN -->
+    <section class="cwl-overview">
+
+        <div class="cwl-overview-heading">
+            <div>
+                <span class="cwl-section-overline">RINGKASAN DATA</span>
+                <h2>Ikhtisar Catatan</h2>
+            </div>
+
+            <span class="cwl-overview-caption">
+                <i class="fas fa-clipboard-check"></i>
+                Status pengisian catatan
+            </span>
+        </div>
+
+        <div class="cwl-stats">
+
+            <article class="cwl-stat cwl-stat-total">
+                <div class="cwl-stat-top">
+                    <span class="cwl-stat-label">Peserta Didik</span>
+                    <span class="cwl-stat-symbol">
+                        <i class="fas fa-users"></i>
+                    </span>
+                </div>
+
+                <div class="cwl-stat-value">{{ total_siswa }}</div>
+
+                <div class="cwl-stat-description">
+                    Jumlah siswa di kelas
+                </div>
+            </article>
+
+            <article class="cwl-stat cwl-stat-complete">
+                <div class="cwl-stat-top">
+                    <span class="cwl-stat-label">Catatan Terisi</span>
+                    <span class="cwl-stat-symbol">
+                        <i class="fas fa-check"></i>
+                    </span>
+                </div>
+
+                <div class="cwl-stat-value">{{ total_terisi }}</div>
+
+                <div class="cwl-stat-description">
+                    Peserta didik sudah memiliki catatan
+                </div>
+            </article>
+
+            <article class="cwl-stat cwl-stat-pending">
+                <div class="cwl-stat-top">
+                    <span class="cwl-stat-label">Belum Diisi</span>
+                    <span class="cwl-stat-symbol">
+                        <i class="fas fa-clock"></i>
+                    </span>
+                </div>
+
+                <div class="cwl-stat-value">{{ total_belum }}</div>
+
+                <div class="cwl-stat-description">
+                    Catatan perlu dilengkapi
+                </div>
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- PROGRES -->
+    <section class="cwl-progress-panel">
+
+        <div class="cwl-progress-heading">
+            <div>
+                <span class="cwl-section-overline">PROGRES PENGISIAN</span>
+                <h2>Penyelesaian Catatan</h2>
+                <p>
+                    Rekap pengisian catatan wali kelas pada semester aktif.
+                </p>
+            </div>
+
+            <strong>
+                {{ ((total_terisi / total_siswa * 100)|round|int) if total_siswa else 0 }}%
+            </strong>
+        </div>
+
+        <div class="cwl-progress-track">
+            <div class="cwl-progress-fill"
+                 style="width: {{ ((total_terisi / total_siswa * 100)|round|int) if total_siswa else 0 }}%">
+            </div>
+        </div>
+
+        <div class="cwl-progress-caption">
+            <span>
+                <i class="fas fa-check-circle"></i>
+                {{ total_terisi }} dari {{ total_siswa }} peserta didik telah diisi
+            </span>
+
+            <span>
+                {{ total_belum }} belum diisi
+            </span>
+        </div>
+
+    </section>
+
+
+    <!-- DAFTAR PESERTA DIDIK -->
+    <section class="cwl-list-section">
+
+        <div class="cwl-section-heading">
+
+            <div class="cwl-section-title">
+                <span class="cwl-section-overline">
+                    PENGELOLAAN CATATAN
+                </span>
+
+                <h2>Daftar Peserta Didik</h2>
+
+                <p>
+                    Pilih peserta didik untuk mengisi atau memperbarui
+                    catatan akhir semester.
+                </p>
+            </div>
+    
+            <div class="cwl-heading-actions">
+
+                <button type="button"
+                        class="cwl-import-button"
+                        id="cwlOpenImport">
+                    <i class="fas fa-file-import"></i>
+                    <span>Import Catatan</span>
+                </button>
+
+                <div class="cwl-search">
+                    <i class="fas fa-search"></i>
+                    <input type="search"
+                        id="cwlSearch"
+                        placeholder="Cari nama, NISN, atau NIS..."
+                        autocomplete="off">
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="cwl-list-wrapper">
+
+            <div class="cwl-list-toolbar">
+
+                <div class="cwl-list-toolbar-info">
+                    <div class="cwl-toolbar-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+
+                    <div>
+                        <strong>Data Peserta Didik</strong>
+                        <span>
+                            {{ daftar_rekap|length }} peserta didik terdaftar
+                        </span>
+                    </div>
+                </div>
+
+                <div class="cwl-list-toolbar-note">
+                    <i class="fas fa-calendar-check"></i>
+                    Satu catatan untuk setiap peserta didik per semester
+                </div>
+
+            </div>
+
+            <div class="cwl-table-wrap">
+
+                <table class="cwl-table">
+
+                    <thead>
+                        <tr>
+                            <th class="cwl-col-number">NO.</th>
+                            <th>PESERTA DIDIK</th>
+                            <th>CATATAN WALI KELAS</th>
+                            <th class="cwl-col-status">STATUS</th>
+                            <th class="cwl-col-action">AKSI</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="cwlTableBody">
+
+                        {% for item in daftar_rekap %}
+
+                        <tr class="cwl-student-row"
+                            data-search="{{ (item.siswa.nama ~ ' ' ~ (item.siswa.nisn or '') ~ ' ' ~ (item.siswa.nis or '') ~ ' ' ~ (item.catatan or ''))|lower }}">
+
+                            <td class="cwl-number">
+                                {{ loop.index }}
+                            </td>
+
+                            <!-- IDENTITAS SISWA -->
+                            <td>
+                                <div class="cwl-student">
+
+                                    <div class="cwl-student-avatar">
+                                        {{ item.siswa.nama[:1]|upper }}
+                                    </div>
+
+                                    <div class="cwl-student-info">
+                                        <strong>{{ item.siswa.nama }}</strong>
+
+                                        <span>
+                                            NISN: {{ item.siswa.nisn or '-' }}
+                                            <span class="cwl-student-separator">·</span>
+                                            NIS: {{ item.siswa.nis or '-' }}
+                                        </span>
+                                    </div>
+
+                                </div>
+                            </td>
+
+                            <!-- ISI CATATAN -->
+                            <td class="cwl-note-cell">
+
+                                {% if item.sudah_diisi and item.catatan %}
+
+                                <div class="cwl-note-preview">
+                                    <i class="fas fa-quote-left"></i>
+                                    <p>{{ item.catatan }}</p>
+                                </div>
+
+                                {% else %}
+
+                                <div class="cwl-note-empty">
+                                    <i class="fas fa-pen-to-square"></i>
+                                    <span>Catatan belum ditulis.</span>
+                                </div>
+
+                                {% endif %}
+
+                            </td>
+
+                            <!-- STATUS -->
+                            <td>
+                                {% if item.sudah_diisi %}
+
+                                <span class="cwl-status cwl-status-complete">
+                                    <i class="fas fa-check-circle"></i>
+                                    Sudah Diisi
+                                </span>
+
+                                {% else %}
+
+                                <span class="cwl-status cwl-status-pending">
+                                    <i class="fas fa-clock"></i>
+                                    Belum Diisi
+                                </span>
+
+                                {% endif %}
+                            </td>
+
+                            <!-- AKSI -->
+                            <td class="cwl-action-cell">
+
+                                <a class="cwl-row-action {{ 'cwl-action-edit' if item.sudah_diisi else 'cwl-action-fill' }}"
+                                href="{{ url_for('catatan_wali.isi_catatan',
+                                                    kelas_id=kelas.id,
+                                                    siswa_id=item.siswa.id) }}">
+
+                                    {% if item.sudah_diisi %}
+                                        <i class="fas fa-pen-to-square"></i>
+                                        Edit Catatan
+                                    {% else %}
+                                        <i class="fas fa-pen"></i>
+                                        Isi Catatan
+                                    {% endif %}
+
+                                    <i class="fas fa-arrow-right cwl-action-arrow"></i>
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5">
+                                <div class="cwl-empty">
+                                    <div class="cwl-empty-icon">
+                                        <i class="fas fa-user-group"></i>
+                                    </div>
+
+                                    <strong>Belum Ada Peserta Didik</strong>
+
+                                    <span>
+                                        Data peserta didik untuk kelas dan
+                                        semester ini belum tersedia.
+                                    </span>
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+
+            <div class="cwl-no-result" id="cwlNoResult" hidden>
+                <i class="fas fa-search"></i>
+                <span>Tidak ditemukan peserta didik yang sesuai.</span>
+            </div>
+
+
+            <div class="cwl-list-footer">
+                <i class="fas fa-circle-info"></i>
+                <span>
+                    Catatan hanya dapat dikelola oleh Wali Kelas yang
+                    bertanggung jawab atas kelas ini.
+                </span>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- =====================================================
+     MODAL IMPORT CATATAN WALI KELAS
+     ===================================================== -->
+
+<div class="cwi-modal" id="cwiImportModal" hidden>
+
+    <div class="cwi-modal-backdrop" data-cwi-close></div>
+
+    <div class="cwi-modal-dialog"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="cwiModalTitle">
+
+        <div class="cwi-modal-header">
+
+            <div class="cwi-modal-heading">
+                <span class="cwi-modal-icon">
+                    <i class="fas fa-file-import"></i>
+                </span>
+
+                <div>
+                    <span class="cwi-modal-eyebrow">PENGELOLAAN RAPOR</span>
+                    <h2 id="cwiModalTitle">Import Catatan Wali Kelas</h2>
+                    <p>Kelola catatan peserta didik menggunakan Microsoft Excel.</p>
+                </div>
+            </div>
+
+            <button type="button"
+                    class="cwi-modal-close"
+                    data-cwi-close
+                    aria-label="Tutup modal">
+                <i class="fas fa-times"></i>
+            </button>
+
+        </div>
+
+        <div class="cwi-modal-body">
+
+            <div class="cwi-modal-context">
+                <div>
+                    <small>KELAS</small>
+                    <strong>{{ kelas.jenjang }} {{ kelas.nama_kelas }}</strong>
+                </div>
+
+                <div>
+                    <small>TAHUN PELAJARAN</small>
+                    <strong>{{ tahun_pelajaran.kode }}</strong>
+                </div>
+
+                <div>
+                    <small>SEMESTER</small>
+                    <strong>{{ 'Ganjil' if tahun_pelajaran.semester == 1 else 'Genap' }}</strong>
+                </div>
+
+            </div>
+
+            <!-- UNDUH TEMPLATE -->
+
+            <section class="cwi-modal-step">
+
+                <div class="cwi-step-heading">
+                    <span class="cwi-step-number">01</span>
+
+                    <div>
+                        <h3>Unduh Template Excel</h3>
+                        <p>
+                            Gunakan template resmi yang sudah berisi
+                            seluruh peserta didik dan catatan tersimpan.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="cwi-download-card">
+
+                    <div class="cwi-file-icon">
+                        <i class="fas fa-file-excel"></i>
+                    </div>
+
+                    <div class="cwi-file-info">
+                        <strong>Template Catatan Wali Kelas.xlsx</strong>
+                        <span>Format Excel · Data siswa otomatis</span>
+                    </div>
+
+                    <a
+                        href="{{ url_for('catatan_wali.unduh_template', kelas_id=kelas.id) }}"
+                        class="cwi-download-button"
+                        download
+                        data-no-spa
+                    >
+                        <i class="fas fa-download"></i>
+                        Unduh
+                    </a>
+
+                </div>
+
+                <div class="cwi-template-note">
+                    <i class="fas fa-circle-info"></i>
+                    <span>
+                        Catatan yang sudah tersimpan akan ikut dimasukkan
+                        ke template. Siswa yang belum memiliki catatan
+                        akan mendapatkan kolom kosong.
+                    </span>
+                </div>
+
+            </section>
+
+            <div class="cwi-modal-divider"></div>
+
+            <!-- UNGGAH EXCEL -->
+
+            <section class="cwi-modal-step">
+
+                <div class="cwi-step-heading">
+                    <span class="cwi-step-number">02</span>
+
+                    <div>
+                        <h3>Unggah File Excel</h3>
+                        <p>
+                            Unggah kembali template yang telah dilengkapi
+                            untuk menyimpan catatan peserta didik.
+                        </p>
+                    </div>
+                </div>
+
+                <form method="POST"
+                      enctype="multipart/form-data"
+                      action="{{ url_for('catatan_wali.import_catatan', kelas_id=kelas.id) }}"
+                      id="cwiImportForm">
+
+                    <label for="cwiExcelFile" class="cwi-upload-area">
+
+                        <input type="file"
+                               id="cwiExcelFile"
+                               name="file_excel"
+                               accept=".xlsx"
+                               required>
+
+                        <span class="cwi-upload-icon">
+                            <i class="fas fa-cloud-arrow-up"></i>
+                        </span>
+
+                        <strong id="cwiUploadTitle">
+                            Pilih file Excel untuk diunggah
+                        </strong>
+
+                        <span id="cwiUploadDescription">
+                            Klik untuk memilih file dari perangkat
+                        </span>
+
+                        <small>Format .xlsx · Maksimal 5 MB</small>
+
+                    </label>
+
+                    <div class="cwi-upload-warning">
+                        <i class="fas fa-shield-halved"></i>
+
+                        <div>
+                            <strong>Perlindungan data</strong>
+                            <p>
+                                Sistem akan memeriksa identitas kelas,
+                                semester, dan peserta didik sebelum
+                                menyimpan data.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="cwi-modal-actions">
+
+                        <button type="button"
+                                class="cwi-modal-cancel"
+                                data-cwi-close>
+                            Batal
+                        </button>
+
+                        <button type="submit"
+                                class="cwi-modal-submit"
+                                id="cwiImportSubmit"
+                                disabled>
+                            <i class="fas fa-cloud-arrow-up"></i>
+                            Import Catatan
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+        </div>
+
+        <div class="cwi-modal-footer">
+            <i class="fas fa-shield-halved"></i>
+
+            <span>
+                Data hanya dapat diimpor oleh Wali Kelas yang bertanggung jawab.
+            </span>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+
+(function () {
+
+    // ================================================
+    // PENCARIAN SISWA
+    // ================================================
+
+    function initCatatanWaliSearch() {
+        const search = document.getElementById('cwlSearch');
+        const body = document.getElementById('cwlTableBody');
+        const noResult = document.getElementById('cwlNoResult');
+
+        if (!search || !body || search.dataset.initialized === 'true') {
+            return;
+        }
+
+        search.dataset.initialized = 'true';
+
+        search.addEventListener('input', function () {
+            const keyword = this.value.trim().toLowerCase();
+            const rows = body.querySelectorAll('.cwl-student-row');
+            let visible = 0;
+
+            rows.forEach(function (row) {
+                const match = (row.dataset.search || '').includes(keyword);
+
+                row.hidden = !match;
+
+                if (match) visible++;
+            });
+
+            if (noResult) {
+                noResult.hidden = visible !== 0 || rows.length === 0;
+            }
+        });
+    }
+
+
+    // ================================================
+    // MODAL IMPORT EXCEL
+    // ================================================
+
+    function initCatatanWaliImport() {
+
+        const modal = document.getElementById('cwiImportModal');
+        const openButton = document.getElementById('cwlOpenImport');
+
+        if (!modal || !openButton || modal.dataset.initialized === 'true') {
+            return;
+        }
+
+        modal.dataset.initialized = 'true';
+
+        const closeButtons = modal.querySelectorAll('[data-cwi-close]');
+        const fileInput = document.getElementById('cwiExcelFile');
+        const uploadTitle = document.getElementById('cwiUploadTitle');
+        const uploadDescription = document.getElementById('cwiUploadDescription');
+        const submitButton = document.getElementById('cwiImportSubmit');
+        const form = document.getElementById('cwiImportForm');
+
+        let previousOverflow = '';
+
+        function openModal() {
+            previousOverflow = document.body.style.overflow;
+
+            modal.hidden = false;
+            document.body.style.overflow = 'hidden';
+
+            const closeButton = modal.querySelector('.cwi-modal-close');
+
+            if (closeButton) {
+                closeButton.focus();
+            }
+        }
+
+        function closeModal() {
+            modal.hidden = true;
+            document.body.style.overflow = previousOverflow;
+            openButton.focus();
+        }
+
+        openButton.addEventListener('click', openModal);
+
+        closeButtons.forEach(function (button) {
+            button.addEventListener('click', closeModal);
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && !modal.hidden) {
+                closeModal();
+            }
+        });
+
+        // ============================================
+        // PILIH FILE
+        // ============================================
+
+        if (fileInput) {
+            fileInput.addEventListener('change', function () {
+
+                const file = this.files[0];
+
+                if (!file) {
+                    uploadTitle.textContent =
+                        'Pilih file Excel untuk diunggah';
+
+                    uploadDescription.textContent =
+                        'Klik untuk memilih file dari perangkat';
+
+                    submitButton.disabled = true;
+                    return;
+                }
+
+                const validExtension = /\.xlsx$/i.test(file.name);
+                const validSize = file.size <= 5 * 1024 * 1024;
+
+                if (!validExtension) {
+                    alert('File harus menggunakan format Excel .xlsx');
+                    this.value = '';
+                    submitButton.disabled = true;
+                    return;
+                }
+
+                if (!validSize) {
+                    alert('Ukuran file maksimal 5 MB.');
+                    this.value = '';
+                    submitButton.disabled = true;
+                    return;
+                }
+
+                uploadTitle.textContent = file.name;
+
+                uploadDescription.textContent =
+                    (file.size / 1024).toFixed(1) + ' KB · Siap diunggah';
+
+                submitButton.disabled = false;
+            });
+        }
+
+        // ============================================
+        // SUBMIT IMPORT
+        // ============================================
+
+        if (form) {
+            form.addEventListener('submit', function () {
+
+                if (!fileInput || !fileInput.files.length) {
+                    return;
+                }
+
+                submitButton.disabled = true;
+
+                submitButton.innerHTML =
+                    '<i class="fas fa-spinner fa-spin"></i> Memproses Excel...';
+            });
+        }
+    }
+
+
+    // ================================================
+    // INIT
+    // ================================================
+
+    function initAll() {
+        initCatatanWaliSearch();
+        initCatatanWaliImport();
+    }
+
+    initAll();
+
+    document.addEventListener('spa:page-loaded', initAll);
+
+})();
+
+</script>
+{% endblock %}

@@ -1,0 +1,224 @@
+
+{% extends "layout.html" %}
+
+{% block title %}{{ 'Edit' if catatan else 'Isi' }} Catatan Wali Kelas | SMPU HAMZANWADI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/wali_kelas/rapor/isi_catatan.css') }}"
+      data-spa-page-style>
+{% endblock %}
+
+{% block content %}
+<div class="cwi-page">
+
+    <nav class="cwi-breadcrumb">
+        <a href="{{ url_for('rapor_wali.monitoring_mapel', kelas_id=kelas.id) }}">
+            <i class="fas fa-arrow-left"></i>
+            Monitoring Rapor
+        </a>
+        <span class="cwi-breadcrumb-separator">/</span>
+        <a href="{{ url_for('catatan_wali.index', kelas_id=kelas.id) }}">
+            Catatan Wali Kelas
+        </a>
+        <span class="cwi-breadcrumb-separator">/</span>
+        <span class="cwi-breadcrumb-current">
+            {{ 'Edit Catatan' if catatan else 'Isi Catatan' }}
+        </span>
+    </nav>
+
+    <header class="cwi-header">
+        <div class="cwi-heading">
+            <span class="cwi-overline">
+                <span class="cwi-overline-dot"></span>
+                PENGELOLAAN RAPOR
+            </span>
+
+            <h1>{{ 'Perbarui Catatan' if catatan else 'Isi Catatan Wali Kelas' }}</h1>
+
+            <p>
+                Tuliskan gambaran perkembangan peserta didik selama mengikuti
+                pembelajaran dan kehidupan sekolah.
+            </p>
+        </div>
+
+        <div class="cwi-header-meta">
+            <div class="cwi-meta-item">
+                <span class="cwi-meta-icon"><i class="fas fa-users"></i></span>
+                <span>
+                    <small>KELAS</small>
+                    <strong>{{ kelas.nama_kelas }}</strong>
+                </span>
+            </div>
+
+            <div class="cwi-meta-divider"></div>
+
+            <div class="cwi-meta-item">
+                <span class="cwi-meta-icon"><i class="fas fa-calendar-alt"></i></span>
+                <span>
+                    <small>TAHUN PELAJARAN</small>
+                    <strong>{{ tahun_pelajaran.kode }}</strong>
+                </span>
+            </div>
+
+            <div class="cwi-meta-divider"></div>
+
+            <div class="cwi-meta-item">
+                <span class="cwi-meta-icon"><i class="fas fa-book-open"></i></span>
+                <span>
+                    <small>SEMESTER</small>
+                    <strong>{{ 'Ganjil' if tahun_pelajaran.semester == 1 else 'Genap' }}</strong>
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <section class="cwi-student-panel">
+        <div class="cwi-student-main">
+            <div class="cwi-student-avatar">
+                {{ siswa.nama[:1]|upper }}
+            </div>
+
+            <div class="cwi-student-details">
+                <span class="cwi-section-eyebrow">PESERTA DIDIK</span>
+                <h2>{{ siswa.nama }}</h2>
+
+                <div class="cwi-student-meta">
+                    <span><i class="fas fa-id-card"></i> NISN: {{ siswa.nisn or '-' }}</span>
+                    <span><i class="fas fa-address-card"></i> NIS: {{ siswa.nis or '-' }}</span>
+                    <span><i class="fas fa-users"></i> Kelas {{ kelas.nama_kelas }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="cwi-student-status">
+            {% if catatan %}
+                <span class="cwi-status cwi-status-filled">
+                    <i class="fas fa-check-circle"></i>
+                    Catatan tersedia
+                </span>
+            {% else %}
+                <span class="cwi-status cwi-status-empty">
+                    <i class="fas fa-pen"></i>
+                    Belum diisi
+                </span>
+            {% endif %}
+        </div>
+    </section>
+
+    <form method="POST"
+          action="{{ url_for('catatan_wali.isi_catatan', kelas_id=kelas.id, siswa_id=siswa.id) }}"
+          class="cwi-form">
+
+        <div class="cwi-form-heading">
+            <div class="cwi-form-title">
+                <span class="cwi-form-icon">
+                    <i class="fas fa-file-lines"></i>
+                </span>
+
+                <div>
+                    <h2>Catatan Perkembangan</h2>
+                    <p>
+                        Gunakan bahasa yang objektif, santun, jelas, dan membangun.
+                    </p>
+                </div>
+            </div>
+
+            {% if catatan %}
+            <span class="cwi-edit-indicator">
+                <i class="fas fa-pen"></i>
+                Mode edit
+            </span>
+            {% endif %}
+        </div>
+
+        <div class="cwi-field">
+            <div class="cwi-label-row">
+                <label for="catatan">
+                    Catatan Wali Kelas
+                    <span class="cwi-required">*</span>
+                </label>
+
+                <span class="cwi-field-hint">Maksimal 2.000 karakter</span>
+            </div>
+
+            <textarea id="catatan"
+                      name="catatan"
+                      rows="8"
+                      maxlength="2000"
+                      required
+                      placeholder="Tuliskan catatan perkembangan peserta didik di sini...">{{ catatan.catatan if catatan else '' }}</textarea>
+
+            <div class="cwi-field-footer">
+                <span>
+                    Gambarkan perkembangan, potensi, sikap, serta hal yang perlu ditingkatkan.
+                </span>
+
+                <span class="cwi-counter">
+                    <strong id="cwiCharCount">{{ catatan.catatan|length if catatan else 0 }}</strong>
+                    / 2000
+                </span>
+            </div>
+        </div>
+
+        <div class="cwi-guidance">
+            <span class="cwi-guidance-icon">
+                <i class="fas fa-lightbulb"></i>
+            </span>
+
+            <div>
+                <strong>Panduan penulisan catatan</strong>
+                <p>
+                    Gunakan kalimat yang menggambarkan perkembangan nyata peserta didik.
+                    Hindari label negatif atau penilaian yang menghakimi.
+                    Sertakan dorongan positif dan arahan yang dapat membantu perkembangannya.
+                </p>
+            </div>
+        </div>
+
+        <div class="cwi-form-actions">
+            <a href="{{ url_for('catatan_wali.index', kelas_id=kelas.id) }}"
+               class="cwi-btn cwi-btn-back">
+                <i class="fas fa-arrow-left"></i>
+                Kembali ke Daftar
+            </a>
+
+            <button type="submit" class="cwi-btn cwi-btn-save">
+                <i class="fas fa-save"></i>
+                {{ 'Simpan Perubahan' if catatan else 'Simpan Catatan' }}
+            </button>
+        </div>
+    </form>
+
+    <footer class="cwi-footer">
+        <i class="fas fa-shield-halved"></i>
+        Catatan ini merupakan bagian dari dokumen rapor semester {{ tahun_pelajaran.kode }}.
+    </footer>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    function initCatatanWaliForm() {
+        const textarea = document.getElementById('catatan');
+        const counter = document.getElementById('cwiCharCount');
+
+        if (!textarea || !counter || textarea.dataset.initialized === 'true') return;
+
+        textarea.dataset.initialized = 'true';
+
+        function updateCounter() {
+            counter.textContent = textarea.value.length;
+        }
+
+        textarea.addEventListener('input', updateCounter);
+        updateCounter();
+    }
+
+    initCatatanWaliForm();
+    document.addEventListener('spa:page-loaded', initCatatanWaliForm);
+})();
+</script>
+{% endblock %}

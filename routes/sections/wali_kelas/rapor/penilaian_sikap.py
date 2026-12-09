@@ -381,7 +381,7 @@ def index(kelas_id):
         indikator_sosial=INDIKATOR_SOSIAL,
         predikat=PREDIKAT,
         halaman_aktif='wali_kelas',
-        active_page='rapor'
+        active_page='rapor_wali'
     )
 
 
