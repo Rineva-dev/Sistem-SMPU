@@ -74,13 +74,11 @@
         if (!table) return;
 
         if (totalTetap) {
-            totalTetap.textContent =
-                table.dataset.totalDitetapkan || '0';
+            totalTetap.textContent = table.dataset.totalSudah || '0';
         }
 
         if (totalBelum) {
-            totalBelum.textContent =
-                table.dataset.totalBelum || '0';
+            totalBelum.textContent = table.dataset.totalBelum || '0';
         }
     }
 
@@ -405,21 +403,20 @@
                         ></div>
 
                         <div class="ps-import-table-wrap">
-
                             <table class="ps-import-table">
                                 <thead>
-                                    <tr>
-                                        <th>No</th>
-                                        <th>NISN</th>
-                                        <th>Nama</th>
-                                        <th>Kesimpulan</th>
-                                        <th>Deskripsi</th>
-                                    </tr>
+                                    <tr id="psImportTableHead"></tr>
                                 </thead>
 
                                 <tbody id="psImportTableBody"></tbody>
                             </table>
+                        </div>
 
+                        <div class="ps-import-legend">
+                            <span><strong>MB</strong> Mulai Berkembang</span>
+                            <span><strong>SB</strong> Sedang Berkembang</span>
+                            <span><strong>BSH</strong> Berkembang Sesuai Harapan</span>
+                            <span><strong>SAB</strong> Sangat Berkembang</span>
                         </div>
 
                     </div>
@@ -667,27 +664,155 @@
 
     function tampilkanPreviewImport(result) {
         const preview = document.getElementById('psImportPreview');
+        const thead = document.getElementById('psImportTableHead');
         const tbody = document.getElementById('psImportTableBody');
         const errors = document.getElementById('psImportErrors');
 
-        document.getElementById('psImportCount').textContent =
-            `${result.total || 0} Siswa`;
+        const jenis = importJenis;
+
+        // =================================================
+        // KONFIGURASI INDIKATOR
+        // =================================================
+        const konfigurasiIndikator = {
+            spiritual: [
+                {
+                    kode: 'ketaatan_beribadah',
+                    nama: 'Ketaatan menjalankan ibadah sesuai agama dan kepercayaan'
+                },
+                {
+                    kode: 'berdoa',
+                    nama: 'Membiasakan berdoa sebelum dan sesudah kegiatan'
+                },
+                {
+                    kode: 'bersyukur',
+                    nama: 'Menunjukkan rasa syukur'
+                },
+                {
+                    kode: 'toleransi',
+                    nama: 'Menghormati orang lain'
+                }
+            ],
+
+            sosial: [
+                {
+                    kode: 'jujur',
+                    nama: 'Menunjukkan perilaku jujur'
+                },
+                {
+                    kode: 'disiplin',
+                    nama: 'Menunjukkan sikap disiplin'
+                },
+                {
+                    kode: 'tanggung_jawab',
+                    nama: 'Melaksanakan tanggung jawab'
+                },
+                {
+                    kode: 'peduli',
+                    nama: 'Menunjukkan kepedulian dan sikap suka menolong'
+                },
+                {
+                    kode: 'santun',
+                    nama: 'Bersikap santun dalam berinteraksi'
+                },
+                {
+                    kode: 'percaya_diri',
+                    nama: 'Menunjukkan rasa percaya diri'
+                },
+                {
+                    kode: 'gotong_royong',
+                    nama: 'Bekerja sama dan bergotong royong'
+                },
+                {
+                    kode: 'menghargai_perbedaan',
+                    nama: 'Menghargai perbedaan'
+                }
+            ]
+        };
+        const daftarIndikator = konfigurasiIndikator[jenis] || [];
+
+        const labelPredikat = {
+            MB: 'Mulai Berkembang',
+            SB: 'Sedang Berkembang',
+            BSH: 'Berkembang Sesuai Harapan',
+            SAB: 'Sangat Berkembang'
+        };
+
+        // =================================================
+        // HEADER TABEL DINAMIS
+        // =================================================
+
+        thead.innerHTML = `
+            <th>No</th>
+            <th>NISN</th>
+            <th class="ps-import-name-column">Nama Peserta Didik</th>
+
+            ${daftarIndikator.map(indikator => `
+                <th
+                    class="ps-import-indicator-column"
+                    title="${escapeHtml(indikator.nama)}"
+                >
+                    ${escapeHtml(indikator.nama)}
+                </th>
+            `).join('')}
+
+            <th>Kesimpulan</th>
+            <th class="ps-import-description-column">Deskripsi</th>
+        `;
+
+        // =================================================
+        // ISI TABEL
+        // =================================================
 
         tbody.innerHTML = '';
 
         (result.rows || []).forEach((row, index) => {
             const tr = document.createElement('tr');
 
+            const indikator = row.indikator || {};
+
+            const kolomIndikator = daftarIndikator.map(item => {
+                const nilai = String(indikator[item.kode] || '').toUpperCase();
+                const label = labelPredikat[nilai] || 'Belum valid';
+
+                return `
+                    <td class="ps-import-indicator-cell">
+                        <span
+                            class="ps-import-predikat ps-import-predikat-${escapeHtml(nilai.toLowerCase())}"
+                            title="${escapeHtml(label)}"
+                        >
+                            ${escapeHtml(nilai || '-')}
+                        </span>
+                    </td>
+                `;
+            }).join('');
+
+            const kesimpulan = String(row.kesimpulan || '').toUpperCase();
+            const labelKesimpulan =
+                labelPredikat[kesimpulan] || 'Belum valid';
+
             tr.innerHTML = `
-                <td>${index + 1}</td>
-                <td>${escapeHtml(row.nisn)}</td>
-                <td>${escapeHtml(row.nama)}</td>
+                <td class="ps-import-number">${index + 1}</td>
+
+                <td class="ps-import-nisn">
+                    ${escapeHtml(row.nisn)}
+                </td>
+
+                <td class="ps-import-name">
+                    ${escapeHtml(row.nama)}
+                </td>
+
+                ${kolomIndikator}
+
                 <td>
-                    <span class="ps-import-predikat">
-                        ${escapeHtml(row.kesimpulan)}
+                    <span
+                        class="ps-import-predikat ps-import-conclusion"
+                        title="${escapeHtml(labelKesimpulan)}"
+                    >
+                        ${escapeHtml(kesimpulan || '-')}
                     </span>
                 </td>
-                <td>
+
+                <td class="ps-import-description-cell">
                     <div class="ps-import-description">
                         ${escapeHtml(row.deskripsi)}
                     </div>
@@ -696,6 +821,17 @@
 
             tbody.appendChild(tr);
         });
+
+        // =================================================
+        // JUMLAH DATA
+        // =================================================
+
+        document.getElementById('psImportCount').textContent =
+            `${result.total || 0} Siswa`;
+
+        // =================================================
+        // DAFTAR KESALAHAN
+        // =================================================
 
         errors.innerHTML = '';
 

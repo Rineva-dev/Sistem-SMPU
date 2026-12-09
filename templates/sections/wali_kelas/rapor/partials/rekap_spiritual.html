@@ -1,24 +1,18 @@
-
 <div
     class="ps-rekap-table-page"
-    data-total-ditetapkan="{{ total_ditetapkan }}"
+    data-total-sudah="{{ total_sudah }}"
     data-total-belum="{{ total_belum }}"
 >
-
     <div class="ps-rekap-table-heading">
         <div>
             <span class="ps-rekap-table-eyebrow">01 · SPIRITUAL</span>
             <h3>Rekap Sikap Spiritual</h3>
-            <p>
-                Hasil akhir perkembangan sikap spiritual peserta didik.
-            </p>
+            <p>Hasil akhir perkembangan sikap spiritual peserta didik.</p>
         </div>
     </div>
 
     <div class="ps-rekap-table-scroll">
-
         <table class="ps-rekap-table">
-
             <thead>
                 <tr>
                     <th class="col-no">No.</th>
@@ -30,11 +24,8 @@
             </thead>
 
             <tbody>
-
                 {% for item in rekap_siswa %}
-
                 <tr>
-
                     <td class="col-no">{{ item.nomor }}</td>
 
                     <td class="col-student">
@@ -47,7 +38,7 @@
                     </td>
 
                     <td class="col-predicate">
-                        {% if item.status == 'ditetapkan' and item.kesimpulan_spiritual %}
+                        {% if item.status_spiritual == 'sudah' and item.kesimpulan_spiritual %}
                             <span class="ps-predicate ps-predicate-{{ item.kesimpulan_spiritual|lower }}">
                                 {{ item.kesimpulan_spiritual }}
                             </span>
@@ -57,49 +48,41 @@
                     </td>
 
                     <td class="col-description">
-                        {% if item.status == 'ditetapkan' %}
+                        {% if item.status_spiritual == 'sudah' %}
                             {{ item.deskripsi_spiritual or 'Deskripsi belum tersedia.' }}
                         {% else %}
                             <span class="ps-empty-value">
-                                Belum ada hasil penilaian final.
+                                Penilaian belum lengkap.
                             </span>
                         {% endif %}
                     </td>
 
                     <td class="col-status">
-                        {% if item.status == 'ditetapkan' %}
+                        {% if item.status_spiritual == 'sudah' %}
                             <span class="ps-status ps-status-done">
                                 <i class="fas fa-check-circle"></i>
-                                Ditetapkan
+                                Sudah
                             </span>
                         {% else %}
                             <span class="ps-status ps-status-pending">
                                 <i class="fas fa-clock"></i>
-                                Belum ditetapkan
+                                Belum
                             </span>
                         {% endif %}
                     </td>
-
                 </tr>
-
                 {% else %}
-
                 <tr>
                     <td colspan="5" class="ps-rekap-empty">
                         Belum ada peserta didik dalam kelas ini.
                     </td>
                 </tr>
-
                 {% endfor %}
-
             </tbody>
-
         </table>
-
     </div>
 
     <div class="ps-rekap-table-footer">
         Menampilkan {{ rekap_siswa|length }} peserta didik.
     </div>
-
 </div>

@@ -2430,10 +2430,41 @@ class PenilaianSikapRapor(db.Model):
     deskripsi_spiritual = db.Column(db.Text, nullable=True)
     deskripsi_sosial = db.Column(db.Text, nullable=True)
 
-    status = db.Column(
+    # Status penetapan masing-masing aspek
+    status_spiritual = db.Column(
         db.String(20),
         nullable=False,
-        default='draf'
+        default='belum'
+    )
+
+    status_sosial = db.Column(
+        db.String(20),
+        nullable=False,
+        default='belum'
+    )
+
+    # Riwayat penetapan Spiritual
+    ditetapkan_oleh_spiritual = db.Column(
+        db.Integer,
+        db.ForeignKey('users.id'),
+        nullable=True
+    )
+
+    ditetapkan_pada_spiritual = db.Column(
+        db.DateTime,
+        nullable=True
+    )
+
+    # Riwayat penetapan Sosial
+    ditetapkan_oleh_sosial = db.Column(
+        db.Integer,
+        db.ForeignKey('users.id'),
+        nullable=True
+    )
+
+    ditetapkan_pada_sosial = db.Column(
+        db.DateTime,
+        nullable=True
     )
 
     dibuat_oleh = db.Column(

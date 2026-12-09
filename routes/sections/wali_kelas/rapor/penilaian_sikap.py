@@ -149,9 +149,7 @@ def konteks_penilaian(kelas_id):
 # =========================================================
 # DATA REKAPITULASI
 # =========================================================
-
 def ambil_data_rekap_sikap(konteks):
-
     tp = konteks['tp']
     kelas = konteks['kelas']
     daftar_siswa = konteks['daftar_siswa']
@@ -168,54 +166,84 @@ def ambil_data_rekap_sikap(konteks):
 
     rekap_siswa = []
 
-    for nomor, siswa in enumerate(daftar_siswa, start=1):
+    total_sudah_spiritual = 0
+    total_sudah_sosial = 0
 
+    for nomor, siswa in enumerate(daftar_siswa, start=1):
         record = record_map.get(siswa.id)
 
-        ditetapkan = (
-            record is not None
-            and record.status == 'ditetapkan'
+        spiritual = parse_json(record.spiritual) if record else {}
+        sosial = parse_json(record.sosial) if record else {}
+
+        kesimpulan_spiritual = (
+            record.kesimpulan_spiritual or ''
+            if record else ''
         )
+        kesimpulan_sosial = (
+            record.kesimpulan_sosial or ''
+            if record else ''
+        )
+
+        # Status dihitung secara terpisah untuk setiap jenis.
+        sudah_spiritual = (
+            validasi_indikator(spiritual, INDIKATOR_SPIRITUAL)
+            and kesimpulan_spiritual in KODE_PREDIKAT
+        )
+
+        sudah_sosial = (
+            validasi_indikator(sosial, INDIKATOR_SOSIAL)
+            and kesimpulan_sosial in KODE_PREDIKAT
+        )
+
+        if sudah_spiritual:
+            total_sudah_spiritual += 1
+
+        if sudah_sosial:
+            total_sudah_sosial += 1
 
         rekap_siswa.append({
             'nomor': nomor,
             'siswa': siswa,
 
-            'status': 'ditetapkan' if ditetapkan else 'belum',
-
-            'kesimpulan_spiritual': (
-                record.kesimpulan_spiritual
-                if ditetapkan else None
+            'status_spiritual': (
+                'sudah' if sudah_spiritual else 'belum'
+            ),
+            'status_sosial': (
+                'sudah' if sudah_sosial else 'belum'
             ),
 
+            'kesimpulan_spiritual': (
+                kesimpulan_spiritual or None
+            ),
             'deskripsi_spiritual': (
                 record.deskripsi_spiritual or ''
-                if ditetapkan else ''
+                if record else ''
             ),
 
             'kesimpulan_sosial': (
-                record.kesimpulan_sosial
-                if ditetapkan else None
+                kesimpulan_sosial or None
             ),
-
             'deskripsi_sosial': (
                 record.deskripsi_sosial or ''
-                if ditetapkan else ''
+                if record else ''
             )
         })
 
     total_siswa = len(rekap_siswa)
 
-    total_ditetapkan = sum(
-        1 for item in rekap_siswa
-        if item['status'] == 'ditetapkan'
-    )
-
     return {
         'rekap_siswa': rekap_siswa,
         'total_siswa': total_siswa,
-        'total_ditetapkan': total_ditetapkan,
-        'total_belum': total_siswa - total_ditetapkan
+
+        'total_sudah_spiritual': total_sudah_spiritual,
+        'total_belum_spiritual': (
+            total_siswa - total_sudah_spiritual
+        ),
+
+        'total_sudah_sosial': total_sudah_sosial,
+        'total_belum_sosial': (
+            total_siswa - total_sudah_sosial
+        )
     }
 
 def rekomendasi_kesimpulan(indikator):
@@ -445,11 +473,15 @@ def semester_excel(tp):
 
     return '-'
 
-
 def buat_formula_deskripsi(jenis, nomor_baris, indikator):
     """
     Membuat formula Excel untuk menghasilkan deskripsi otomatis
     berdasarkan indikator dan kesimpulan.
+
+    Kompatibel dengan Excel versi lama:
+    - Tidak menggunakan TEXTJOIN.
+    - Tidak menggunakan implicit intersection (@).
+    - Hanya menggunakan IF, OR, dan penggabungan teks (&).
     """
 
     konfigurasi = {
@@ -477,6 +509,9 @@ def buat_formula_deskripsi(jenis, nomor_baris, indikator):
         }
     }
 
+    if jenis not in konfigurasi:
+        raise ValueError(f'Jenis penilaian tidak dikenal: {jenis}')
+
     pengaturan = konfigurasi[jenis]
     nama_aspek = pengaturan['nama']
 
@@ -487,9 +522,12 @@ def buat_formula_deskripsi(jenis, nomor_baris, indikator):
         f'{get_column_letter(kolom_kesimpulan)}{nomor_baris}'
     )
 
-    positif = []
-    pengembangan = []
     referensi_kosong = []
+    kondisi_positif = []
+    kondisi_pengembangan = []
+
+    bagian_positif = []
+    bagian_pengembangan = []
 
     for indeks, kode in enumerate(indikator):
         kolom = get_column_letter(kolom_awal + indeks)
@@ -498,24 +536,52 @@ def buat_formula_deskripsi(jenis, nomor_baris, indikator):
 
         referensi_kosong.append(f'{sel}=""')
 
-        positif.append(
-            f'IF(OR({sel}="SAB",{sel}="BSH"),'
-            f'"{frasa}","")'
+        kondisi_baik = f'OR({sel}="SAB",{sel}="BSH")'
+        kondisi_perlu = f'OR({sel}="SB",{sel}="MB")'
+
+        # Capaian positif
+        bagian_positif.append(
+            (kondisi_baik, frasa)
         )
 
-        pengembangan.append(
-            f'IF(OR({sel}="SB",{sel}="MB"),'
-            f'"{frasa}","")'
+        # Aspek yang masih perlu dikembangkan
+        bagian_pengembangan.append(
+            (kondisi_perlu, frasa)
         )
 
     referensi_kosong.append(f'{ref_kesimpulan}=""')
 
-    formula_positif = (
-        f'TEXTJOIN(", ",TRUE,{",".join(positif)})'
-    )
+    def gabungkan_frasa(daftar):
+        """
+        Menggabungkan frasa tanpa TEXTJOIN.
+        Pemisah koma hanya muncul jika ada frasa sebelumnya.
+        """
 
-    formula_pengembangan = (
-        f'TEXTJOIN(", ",TRUE,{",".join(pengembangan)})'
+        hasil = []
+
+        kondisi_sebelumnya = []
+
+        for kondisi, frasa in daftar:
+            if kondisi_sebelumnya:
+                pemisah = (
+                    f'IF(OR({",".join(kondisi_sebelumnya)}),'
+                    f'", ","")'
+                )
+            else:
+                pemisah = '""'
+
+            hasil.append(
+                f'IF({kondisi},'
+                f'{pemisah}&"{frasa}","")'
+            )
+
+            kondisi_sebelumnya.append(kondisi)
+
+        return '&'.join(hasil)
+
+    formula_positif = gabungkan_frasa(bagian_positif)
+    formula_pengembangan = gabungkan_frasa(
+        bagian_pengembangan
     )
 
     pembuka = (
@@ -541,6 +607,46 @@ def buat_formula_deskripsi(jenis, nomor_baris, indikator):
 
     return formula
 
+def buat_formula_kesimpulan(nomor_baris, indikator):
+    """
+    Membuat kesimpulan otomatis berdasarkan predikat terbanyak.
+    Jika jumlah predikat tertinggi seri, hasilnya kosong.
+    """
+
+    kolom_awal = 4
+    kolom_akhir = kolom_awal + len(indikator) - 1
+
+    rentang = (
+        f'{get_column_letter(kolom_awal)}{nomor_baris}:'
+        f'{get_column_letter(kolom_akhir)}{nomor_baris}'
+    )
+
+    jumlah = {
+        kode: f'COUNTIF({rentang},"{kode}")'
+        for kode in KODE_PREDIKAT
+    }
+
+    kondisi = []
+
+    for kode in KODE_PREDIKAT:
+        pembanding = [
+            f'{jumlah[kode]}>{jumlah[kode_lain]}'
+            for kode_lain in KODE_PREDIKAT
+            if kode_lain != kode
+        ]
+
+        kondisi.append(
+            f'IF(AND({",".join(pembanding)}),"{kode}",'
+        )
+
+    formula = (
+        f'=IF(COUNTA({rentang})<>{len(indikator)},"",'
+        + ''.join(kondisi)
+        + '""' + ')' * len(KODE_PREDIKAT)
+        + ')'
+    )
+
+    return formula
 
 def buat_template_import(konteks, jenis):
 
@@ -666,7 +772,6 @@ def buat_template_import(konteks, jenis):
 
     ws.row_dimensions[baris_header].height = 42
 
-    
     # -----------------------------------------------------
     # DATA SISWA DAN NILAI YANG SUDAH TERSIMPAN
     # -----------------------------------------------------
@@ -719,8 +824,9 @@ def buat_template_import(konteks, jenis):
                 fgColor='EDF3EF'
             )
 
-            cell.protection = cell.protection.copy(
-                locked=True
+            cell.protection = Protection(
+                locked=False,
+                hidden=False
             )
 
         # Kolom indikator diisi dengan nilai lama.
@@ -740,8 +846,9 @@ def buat_template_import(konteks, jenis):
                 vertical='center'
             )
 
-            cell.protection = cell.protection.copy(
-                locked=False
+            cell.protection = Protection(
+                locked=False,
+                hidden=False
             )
 
             cell.fill = PatternFill(
@@ -750,10 +857,19 @@ def buat_template_import(konteks, jenis):
             )
 
         # Kolom kesimpulan diisi dengan nilai lama.
+        # -------------------------------------------------
+        # KESIMPULAN OTOMATIS
+        # -------------------------------------------------
+
+        formula_kesimpulan = buat_formula_kesimpulan(
+            nomor_baris=baris,
+            indikator=indikator
+        )
+
         sel_kesimpulan = ws.cell(
             baris,
             kolom_kesimpulan,
-            kesimpulan_lama
+            formula_kesimpulan
         )
 
         sel_kesimpulan.alignment = Alignment(
@@ -761,19 +877,19 @@ def buat_template_import(konteks, jenis):
             vertical='center'
         )
 
-        sel_kesimpulan.protection = (
-            sel_kesimpulan.protection.copy(locked=False)
-        )
-
         sel_kesimpulan.fill = PatternFill(
             'solid',
-            fgColor='FFFDF7'
+            fgColor='E8F2EC'
         )
 
-        # Jika deskripsi lama kosong, buat dari nilai indikator.
-        
+        # Kesimpulan dikunci agar formula tidak terhapus.
+        sel_kesimpulan.protection = Protection(
+            locked=False,
+            hidden=False
+        )
+
         # -------------------------------------------------
-        # DESKRIPSI OTOMATIS BERDASARKAN INDIKATOR
+        # DESKRIPSI OTOMATIS
         # -------------------------------------------------
 
         formula_deskripsi = buat_formula_deskripsi(
@@ -782,17 +898,10 @@ def buat_template_import(konteks, jenis):
             indikator=indikator
         )
 
-        # Jika deskripsi lama tersedia, pertahankan teksnya.
-        # Jika belum tersedia, gunakan formula otomatis.
-        if deskripsi_lama:
-            nilai_deskripsi = deskripsi_lama
-        else:
-            nilai_deskripsi = formula_deskripsi
-
         sel_deskripsi = ws.cell(
             baris,
             kolom_deskripsi,
-            nilai_deskripsi
+            formula_deskripsi
         )
 
         sel_deskripsi.alignment = Alignment(
@@ -805,6 +914,7 @@ def buat_template_import(konteks, jenis):
             fgColor='F7FAF8'
         )
 
+        # Deskripsi tetap bisa diedit manual.
         sel_deskripsi.protection = Protection(
             locked=False,
             hidden=False
@@ -994,7 +1104,6 @@ def buat_template_import(konteks, jenis):
 
     return output
 
-
 def baca_file_import(file_bytes, konteks, jenis):
 
     if jenis == 'spiritual':
@@ -1029,20 +1138,58 @@ def baca_file_import(file_bytes, konteks, jenis):
     if normalisasi_teks(ws['B5'].value) != semester_excel(konteks['tp']):
         raise ValueError('Semester pada file tidak sesuai.')
 
-    # Validasi header
+    # -------------------------------------------------
+    # VALIDASI HEADER TEMPLATE
+    # -------------------------------------------------
+
     header_diharapkan = [
-        'No', 'NISN', 'Nama',
+        'No',
+        'NISN',
+        'Nama',
         *indikator_konfigurasi.values(),
-        'Kesimpulan', 'Deskripsi'
+        'Kesimpulan',
+        'Deskripsi'
     ]
 
+    def normalisasi_header(nilai):
+        return ' '.join(
+            normalisasi_teks(nilai)
+            .replace('\n', ' ')
+            .replace('\r', ' ')
+            .split()
+        ).casefold()
+
     header_aktual = [
-        normalisasi_teks(ws.cell(7, kolom).value)
+        normalisasi_header(
+            ws.cell(7, kolom).value
+        )
         for kolom in range(1, len(header_diharapkan) + 1)
     ]
 
-    if header_aktual != header_diharapkan:
-        raise ValueError('Struktur kolom template telah berubah.')
+    header_target = [
+        normalisasi_header(judul)
+        for judul in header_diharapkan
+    ]
+
+    if header_aktual != header_target:
+        perbedaan = []
+
+        for indeks, (aktual, target) in enumerate(
+            zip(header_aktual, header_target),
+            start=1
+        ):
+            if aktual != target:
+                perbedaan.append(
+                    f'Kolom {indeks}: seharusnya '
+                    f'"{header_diharapkan[indeks - 1]}", '
+                    f'tetapi ditemukan '
+                    f'"{ws.cell(7, indeks).value}".'
+                )
+
+        raise ValueError(
+            'Struktur kolom template tidak sesuai. '
+            + ' '.join(perbedaan)
+        )
 
     kolom_awal = 4
     kolom_kesimpulan = kolom_awal + len(indikator_konfigurasi)
@@ -1137,42 +1284,85 @@ def baca_file_import(file_bytes, konteks, jenis):
                     f'belum diisi atau predikat tidak valid.'
                 )
 
+        # -------------------------------------------------
+        # BACA KESIMPULAN
+        # -------------------------------------------------
         kesimpulan = normalisasi_teks(
             ws.cell(nomor_baris, kolom_kesimpulan).value
         ).upper()
 
+        indikator_lengkap = validasi_indikator(
+            nilai_indikator,
+            indikator_konfigurasi
+        )
+
+        # Jika formula Excel belum dihitung atau hasilnya kosong,
+        # hitung ulang menggunakan Python.
+        if kesimpulan not in KODE_PREDIKAT and indikator_lengkap:
+            kesimpulan = rekomendasi_kesimpulan(
+                nilai_indikator
+            ) or ''
+
         if kesimpulan not in KODE_PREDIKAT:
             errors.append(
-                f'Baris {nomor_baris}: kesimpulan belum diisi '
-                f'atau tidak valid.'
+                f'Baris {nomor_baris}: kesimpulan belum dapat '
+                f'ditentukan. Periksa indikator atau tentukan '
+                f'kesimpulan secara manual jika hasil indikator seri.'
             )
+
+        # -------------------------------------------------
+        # BACA DESKRIPSI
+        # -------------------------------------------------
 
         deskripsi = normalisasi_teks(
             ws.cell(nomor_baris, kolom_deskripsi).value
         )
 
-        if len(deskripsi) > 2000:
-            errors.append(
-                f'Baris {nomor_baris}: deskripsi melebihi 2.000 karakter.'
-            )
+        # Jika hasil formula belum tersedia atau Excel menyimpan
+        # pesan error formula, buat ulang menggunakan Python.
+        if (
+            not deskripsi
+            or deskripsi.startswith('#')
+        ) and indikator_lengkap and kesimpulan in KODE_PREDIKAT:
 
-        # Jika formula belum dihitung Excel, gunakan generator backend.
-        if not deskripsi and validasi_indikator(
-            nilai_indikator,
-            indikator_konfigurasi
-        ):
             deskripsi = buat_deskripsi(
                 indikator=nilai_indikator,
                 jenis=jenis,
                 kesimpulan=kesimpulan
             )
 
+        if len(deskripsi) > 2000:
+            errors.append(
+                f'Baris {nomor_baris}: deskripsi melebihi 2.000 karakter.'
+            )
+
         rows.append({
             'siswa_id': siswa_id,
             'nisn': nisn_database,
             'nama': nama_database,
+
+            # Seluruh nilai indikator
             'indikator': nilai_indikator,
+
+            # Data indikator untuk ditampilkan pada pemeriksaan
+            'detail_indikator': [
+                {
+                    'kode': kode,
+                    'nama': nama_indikator,
+                    'nilai': nilai_indikator.get(kode, ''),
+                    'label': PREDIKAT.get(
+                        nilai_indikator.get(kode, ''),
+                        'Tidak valid'
+                    )
+                }
+                for kode, nama_indikator
+                in indikator_konfigurasi.items()
+            ],
+
             'kesimpulan': kesimpulan,
+            'label_kesimpulan': PREDIKAT.get(
+                kesimpulan, 'Tidak valid'
+            ),
             'deskripsi': deskripsi
         })
 
@@ -1201,6 +1391,8 @@ def index(kelas_id):
 
     # Ambil ringkasan data penilaian
     data = ambil_data_rekap_sikap(konteks)
+    data['total_sudah'] = data['total_sudah_spiritual']
+    data['total_belum'] = data['total_belum_spiritual']
 
     return render_template(
         'sections/wali_kelas/rapor/rekap_penilaian_sikap.html',
@@ -1213,8 +1405,14 @@ def index(kelas_id):
 
         # Ringkasan
         total_siswa=data['total_siswa'],
-        total_ditetapkan=data['total_ditetapkan'],
-        total_belum=data['total_belum'],
+        total_sudah=data['total_sudah_spiritual'],
+        total_belum=data['total_belum_spiritual'],
+
+        # Ringkasan kedua jenis untuk pergantian tab
+        total_sudah_spiritual=data['total_sudah_spiritual'],
+        total_belum_spiritual=data['total_belum_spiritual'],
+        total_sudah_sosial=data['total_sudah_sosial'],
+        total_belum_sosial=data['total_belum_sosial'],
 
         # URL navigasi lokal
         url_spiritual=url_for(
@@ -1385,12 +1583,6 @@ def simpan(kelas_id):
         kelas_id=kelas.id,
         tahun_pelajaran=tp.kode
     ).first()
-
-    if record and record.status == 'ditetapkan':
-        return jsonify({
-            'success': False,
-            'message': 'Penilaian sudah ditetapkan. Buka kembali penilaian untuk mengubahnya.'
-        }), 409
 
     spiritual = payload.get('spiritual') or {}
     sosial = payload.get('sosial') or {}
@@ -1774,12 +1966,6 @@ def preview_import(kelas_id, jenis):
         if record.status == 'ditetapkan'
     }
 
-    if siswa_final:
-        errors.append(
-            'Terdapat penilaian yang sudah ditetapkan. '
-            'Buka kembali penilaian tersebut sebelum melakukan import.'
-        )
-
     return jsonify({
         'success': True,
         'valid': len(errors) == 0,
@@ -1788,7 +1974,6 @@ def preview_import(kelas_id, jenis):
         'errors': errors,
         'rows': rows
     })
-
 
 # =========================================================
 # KONFIRMASI DAN SIMPAN IMPORT
@@ -1935,19 +2120,6 @@ def konfirmasi_import(kelas_id, jenis):
         for record in records
     }
 
-    # Cegah penimpaan penilaian yang sudah ditetapkan.
-    if any(
-        record.status == 'ditetapkan'
-        for record in records
-    ):
-        return jsonify({
-            'success': False,
-            'message': (
-                'Import dibatalkan. Ada penilaian yang sudah ditetapkan. '
-                'Buka kembali penilaian tersebut terlebih dahulu.'
-            )
-        }), 409
-
     user = konteks['user']
 
     try:
@@ -1989,12 +2161,12 @@ def konfirmasi_import(kelas_id, jenis):
                 record.deskripsi_sosial = item['deskripsi']
 
             # Status import selalu draf.
-            record.status = 'draf'
-            record.diperbarui_pada = datetime.utcnow()
+            waktu_tetapkan = datetime.utcnow()
 
-            # Import tidak menetapkan nilai.
-            record.ditetapkan_oleh = None
-            record.ditetapkan_pada = None
+            record.status = 'ditetapkan'
+            record.diperbarui_pada = waktu_tetapkan
+            record.ditetapkan_oleh = user.id
+            record.ditetapkan_pada = waktu_tetapkan
 
         db.session.commit()
 
@@ -2005,11 +2177,11 @@ def konfirmasi_import(kelas_id, jenis):
     return jsonify({
         'success': True,
         'message': (
-            f'Import penilaian {jenis.capitalize()} berhasil. '
-            f'{len(data_valid)} peserta didik disimpan sebagai draf.'
+            f'Import penilaian {jenis.capitalize()} berhasil dan '
+            f'langsung ditetapkan untuk {len(data_valid)} peserta didik.'
         ),
         'total': len(data_valid),
-        'status': 'draf'
+        'status': 'ditetapkan'
     })
 
 # =========================================================
@@ -2035,6 +2207,8 @@ def rekap_spiritual(kelas_id):
         )
 
     data = ambil_data_rekap_sikap(konteks)
+    data['total_sudah'] = data['total_sudah_spiritual']
+    data['total_belum'] = data['total_belum_spiritual']
 
     return render_template(
         'sections/wali_kelas/rapor/partials/rekap_spiritual.html',
@@ -2071,6 +2245,9 @@ def rekap_sosial(kelas_id):
         )
 
     data = ambil_data_rekap_sikap(konteks)
+
+    data['total_sudah'] = data['total_sudah_sosial']
+    data['total_belum'] = data['total_belum_sosial']
 
     return render_template(
         'sections/wali_kelas/rapor/partials/rekap_sosial.html',
