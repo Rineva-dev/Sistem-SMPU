@@ -17,6 +17,8 @@ from models import (
     AbsensiJurnalMengajar,
     ProfilSekolah,
     DeskripsiRaporMapel,
+    PenilaianSikapRapor,
+    CatatanWaliKelas,
 )
 
 from routes.sections.guru.input_nilai import (
@@ -786,6 +788,29 @@ def pratinjau_dokumen(kelas_id):
     profil_sekolah = ProfilSekolah.query.first()
 
     # --------------------------------------------------
+    # SUSUN ALAMAT LENGKAP SEKOLAH
+    # --------------------------------------------------
+
+    alamat_sekolah = ''
+
+    if profil_sekolah:
+
+        komponen_alamat = [
+            profil_sekolah.alamat,
+            profil_sekolah.desa_kelurahan,
+            profil_sekolah.kecamatan,
+            profil_sekolah.kabupaten,
+            profil_sekolah.provinsi,
+            profil_sekolah.kode_pos
+        ]
+
+        alamat_sekolah = ', '.join(
+            str(item).strip()
+            for item in komponen_alamat
+            if item and str(item).strip()
+        )
+
+    # --------------------------------------------------
     # 8. DATA NILAI DAN KEHADIRAN RAPOR
     # --------------------------------------------------
 
@@ -859,6 +884,9 @@ def pratinjau_dokumen(kelas_id):
             'lengkap': lengkap
         }
 
+    penilaian_sikap_siswa = None
+    catatan_wali_siswa = ''
+
     if jenis == 'isi_rapor':
 
         # Ambil daftar penugasan mapel satu kali saja.
@@ -905,6 +933,65 @@ def pratinjau_dokumen(kelas_id):
             item.id for item in daftar_penugasan
         ]
 
+                # --------------------------------------------------
+        # AMBIL PENILAIAN SIKAP DAN CATATAN WALI KELAS
+        # --------------------------------------------------
+
+        penilaian_sikap_by_siswa = {}
+        catatan_wali_by_siswa = {}
+
+        if seluruh_siswa_ids:
+
+            # Hanya penilaian sikap yang sudah ditetapkan
+            daftar_penilaian_sikap = (
+                PenilaianSikapRapor.query
+                .filter(
+                    PenilaianSikapRapor.siswa_id.in_(
+                        seluruh_siswa_ids
+                    ),
+                    PenilaianSikapRapor.kelas_id == kelas.id,
+                    PenilaianSikapRapor.tahun_pelajaran == kode_tp,
+                    PenilaianSikapRapor.status == 'ditetapkan'
+                )
+                .all()
+            )
+
+            penilaian_sikap_by_siswa = {
+                item.siswa_id: {
+                    'deskripsi_spiritual': (
+                        item.deskripsi_spiritual or ''
+                    ),
+                    'deskripsi_sosial': (
+                        item.deskripsi_sosial or ''
+                    ),
+                    'kesimpulan_spiritual': (
+                        item.kesimpulan_spiritual or ''
+                    ),
+                    'kesimpulan_sosial': (
+                        item.kesimpulan_sosial or ''
+                    )
+                }
+                for item in daftar_penilaian_sikap
+            }
+
+            # Ambil catatan wali kelas per siswa
+            daftar_catatan_wali = (
+                CatatanWaliKelas.query
+                .filter(
+                    CatatanWaliKelas.siswa_id.in_(
+                        seluruh_siswa_ids
+                    ),
+                    CatatanWaliKelas.kelas_id == kelas.id,
+                    CatatanWaliKelas.tahun_pelajaran == kode_tp
+                )
+                .all()
+            )
+
+            catatan_wali_by_siswa = {
+                item.siswa_id: item.catatan or ''
+                for item in daftar_catatan_wali
+            }
+
         deskripsi_by_siswa = {}
 
         if seluruh_siswa_ids and seluruh_penugasan_ids:
@@ -945,6 +1032,15 @@ def pratinjau_dokumen(kelas_id):
                 )
 
                 daftar_mapel_rapor.append(item_mapel)
+
+            # Data sikap dan catatan wali kelas
+            penilaian_sikap_siswa = (
+                penilaian_sikap_by_siswa.get(siswa.id)
+            )
+
+            catatan_wali_siswa = (
+                catatan_wali_by_siswa.get(siswa.id, '')
+            )
 
             rekap_final = ambil_rekap_absensi_final(
                 kelas.id,
@@ -1000,7 +1096,17 @@ def pratinjau_dokumen(kelas_id):
                 data_rapor_massal.append({
                     'siswa': siswa_item,
                     'daftar_mapel_rapor': mapel_siswa,
-                    'rekap_kehadiran': rekap_siswa
+                    'rekap_kehadiran': rekap_siswa,
+
+                    # Penilaian sikap yang sudah ditetapkan
+                    'penilaian_sikap': (
+                        penilaian_sikap_by_siswa.get(siswa_item.id)
+                    ),
+
+                    # Catatan wali kelas
+                    'catatan_wali': (
+                        catatan_wali_by_siswa.get(siswa_item.id, '')
+                    )
                 })
 
 
@@ -1023,6 +1129,19 @@ def pratinjau_dokumen(kelas_id):
         rekap_kehadiran=rekap_kehadiran_siswa,
         page_size=ukuran_paper[ukuran_kertas],
         profil=profil_sekolah,
+        alamat_sekolah=alamat_sekolah,
+        penilaian_sikap=(
+        penilaian_sikap_siswa
+            if mode == 'single'
+            else None
+        ),
+        catatan_wali=(
+            catatan_wali_siswa
+            if mode == 'single'
+            else ''
+        ),
+        active_page='rapor_wali',
+        halaman_aktif='wali_kelas'
     )
 
 @rapor_wali_bp.route('/kelas/<int:kelas_id>/monitoring')

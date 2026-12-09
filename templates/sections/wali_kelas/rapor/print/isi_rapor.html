@@ -843,21 +843,22 @@
     {% set daftar_render_rapor = data_rapor_massal %}
 
 {% else %}
-
     {% set daftar_render_rapor = [{
         'siswa': siswa,
         'daftar_mapel_rapor': daftar_mapel_rapor,
-        'rekap_kehadiran': rekap_kehadiran
+        'rekap_kehadiran': rekap_kehadiran,
+        'penilaian_sikap': penilaian_sikap,
+        'catatan_wali': catatan_wali
     }] %}
-
 {% endif %}
-
 
 {% for item_rapor in daftar_render_rapor %}
 
     {% set siswa = item_rapor.siswa %}
     {% set daftar_mapel_rapor = item_rapor.daftar_mapel_rapor %}
     {% set rekap_kehadiran = item_rapor.rekap_kehadiran %}
+    {% set penilaian_sikap = item_rapor.penilaian_sikap %}
+    {% set catatan_wali = item_rapor.catatan_wali %}
 
     <div
         class="rapor-page{% if mode_massal %} massal-document{% endif %}"
@@ -929,9 +930,17 @@
                         Alamat Sekolah
                         <span class="english">School Address</span>
                     </td>
+
                     <td class="separator">:</td>
+
                     <td class="value">
-                        <span class="pending-text">Belum tersedia / Not available</span>
+                        {% if alamat_sekolah %}
+                            {{ alamat_sekolah }}
+                        {% else %}
+                            <span class="pending-text">
+                                Alamat sekolah belum diisi.
+                            </span>
+                        {% endif %}
                     </td>
                 </tr>
 
@@ -968,7 +977,11 @@
                         <span class="english">Class</span>
                     </td>
                     <td class="separator">:</td>
-                    <td class="value">{{ kelas.nama_kelas|default('—') }}</td>
+                    <td class="value">
+                        {% set tingkat = kelas.jenjang|default('', true)|trim %}
+                        {% set rombel = kelas.nama_kelas|default('', true)|trim %}
+                        {{ (tingkat ~ ' ' ~ rombel)|trim or '—' }}
+                    </td>
                 </tr>
 
                 <tr>
@@ -1007,44 +1020,51 @@
             An overview of the student's behavioral and character development.
         </span>
     </p>
-
+    
     <div class="attitude-grid">
 
+        <!-- SIKAP SPIRITUAL -->
         <div class="attitude-card">
 
             <div class="attitude-heading">
                 Sikap Spiritual /
-                <span class="english"> Spiritual Attitude</span>
+                <span class="english">Spiritual Attitude</span>
             </div>
 
             <div class="attitude-description">
-                <span class="pending-text">
-                    Deskripsi perkembangan sikap spiritual belum tersedia.
-                    Data akan ditampilkan setelah penilaian sikap spiritual
-                    diinput melalui sistem.
-                </span>
+                {% if penilaian_sikap and penilaian_sikap.deskripsi_spiritual and penilaian_sikap.deskripsi_spiritual|trim %}
+                    {{ penilaian_sikap.deskripsi_spiritual|trim }}
+                {% else %}
+                    <span class="pending-text">
+                        Belum ada deskripsi perkembangan sikap spiritual yang ditetapkan.
+                    </span>
+                {% endif %}
             </div>
 
         </div>
 
+        <!-- SIKAP SOSIAL -->
         <div class="attitude-card social">
 
             <div class="attitude-heading">
                 Sikap Sosial /
-                <span class="english"> Social Attitude</span>
+                <span class="english">Social Attitude</span>
             </div>
 
             <div class="attitude-description">
-                <span class="pending-text">
-                    Deskripsi perkembangan sikap sosial belum tersedia.
-                    Data akan ditampilkan setelah penilaian sikap sosial
-                    diinput melalui sistem.
-                </span>
+                {% if penilaian_sikap and penilaian_sikap.deskripsi_sosial and penilaian_sikap.deskripsi_sosial|trim %}
+                    {{ penilaian_sikap.deskripsi_sosial|trim }}
+                {% else %}
+                    <span class="pending-text">
+                        Belum ada deskripsi perkembangan sikap sosial yang ditetapkan.
+                    </span>
+                {% endif %}
             </div>
 
         </div>
 
     </div>
+
 
     <!-- =================================================
         C. CAPAIAN HASIL BELAJAR
@@ -1366,22 +1386,17 @@
 
     <div class="information-panel">
 
-        <p>
-            Catatan perkembangan, evaluasi, dan arahan wali kelas
-            terhadap peserta didik.
-        </p>
-
-        <span class="english">
-            Homeroom teacher's remarks on the student's development,
-            evaluation, and guidance.
-        </span>
-
-        <span class="pending-text">
-            Catatan wali kelas belum tersedia.
-        </span>
+        {% if catatan_wali and catatan_wali|trim %}
+            <p class="description">
+                {{ catatan_wali|trim }}
+            </p>
+        {% else %}
+            <span class="pending-text">
+                Belum ada catatan wali kelas untuk peserta didik ini.
+            </span>
+        {% endif %}
 
     </div>
-
 
     <!-- =================================================
          H. TANGGAPAN ORANG TUA / WALI
@@ -1493,13 +1508,35 @@
      PAGED.JS CONFIGURATION
 ===================================================== -->
 
+
 <script>
     window.PagedConfig = {
         auto: false
     };
+
+    /*
+     * SMPU RAPOR — FIX PAGED.JS RESIZE OBSERVER
+     *
+     * Menonaktifkan pemeriksaan ulang otomatis setelah
+     * pagination awal selesai.
+     *
+     * Pagination awal tetap berjalan normal.
+     */
+    window.ResizeObserver = class {
+        constructor(callback) {
+            this.callback = callback;
+        }
+
+        observe() {}
+
+        unobserve() {}
+
+        disconnect() {}
+    };
 </script>
 
 <script src="https://unpkg.com/pagedjs@0.4.3/dist/paged.polyfill.js"></script>
+
 
 
 <!-- =====================================================

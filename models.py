@@ -3294,7 +3294,6 @@ class DetailPengajuanPembayaran(db.Model):
 
     tagihan = db.relationship('TagihanSiswa')
 
-
 class ProfilSekolah(db.Model):
     __tablename__ = 'profil_sekolah'
 
