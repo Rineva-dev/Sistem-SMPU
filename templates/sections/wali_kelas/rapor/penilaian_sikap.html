@@ -31,10 +31,11 @@
                 <span>RAPOR PESERTA DIDIK</span>
             </div>
 
-            <span class="ps-year">
-                <i class="far fa-calendar-alt"></i>
-                {{ tahun_pelajaran.kode }}
-            </span>
+            <a href="{{ url_for('rapor_wali.monitoring_mapel', kelas_id=kelas.id) }}"
+                class="ps-year">
+                <i class="fas fa-arrow-left"></i>
+                Kembali ke Monitoring Rapor
+            </a>
         </div>
 
         <div class="ps-heading">
@@ -57,7 +58,7 @@
                 <div class="ps-class-context">
                     <span>
                         <i class="fas fa-chalkboard"></i>
-                        {{ kelas.nama_kelas }}
+                        {{ kelas.jenjang }} {{ kelas.nama_kelas }}
                     </span>
 
                     <span class="ps-context-divider"></span>
@@ -75,12 +76,6 @@
                 <span class="ps-mark-bottom">STUDENT DEVELOPMENT</span>
             </div>
         </div>
-
-        <a href="{{ url_for('rapor_wali.monitoring_mapel', kelas_id=kelas.id) }}"
-            class="ps-back">
-            <i class="fas fa-arrow-left"></i>
-            Kembali ke Monitoring Rapor
-        </a>
 
     </header>
 
@@ -184,7 +179,7 @@
 
                     <span class="ps-student-info">
                         <strong>{{ siswa.nama }}</strong>
-                        <small>{{ siswa.nis or 'NIS belum tersedia' }}</small>
+                        <small>{{ siswa.nisn or 'NISN belum tersedia' }}</small>
                     </span>
 
                     <span

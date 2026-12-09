@@ -1,8 +1,8 @@
-
 /* =========================================================
    SMPU HAMZANWADI
    PENILAIAN SIKAP
    EDITORIAL ACADEMIC — EMERALD & CHAMPAGNE
+   COMPACT STUDENT PANEL EDITION
 ========================================================= */
 
 .ps-page {
@@ -94,11 +94,20 @@
     padding: 7px 11px;
     border: 1px solid #e8e2d4;
     border-radius: 5px;
-    background: #fcfaf5;
-    color: #8d7445;
+    background: #fff;
+    color: #607168;
     font-size: 10px;
     font-weight: 700;
     white-space: nowrap;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.ps-year:hover {
+    border-color: #e0d1ae;
+    background: #fcfaf5;
+    color: #8c6d34;
+    transform: translateY(-1px);
 }
 
 .ps-heading {
@@ -145,7 +154,7 @@
 }
 
 .ps-heading-description {
-    max-width: 570px;
+    max-width: 770px;
     margin: 9px 0 12px;
     color: #78867d;
     font-size: 12px;
@@ -206,29 +215,6 @@
     font-size: 7px;
     font-weight: 800;
     letter-spacing: 1.4px;
-}
-
-.ps-back {
-    display: inline-flex;
-    align-items: center;
-    align-self: flex-start;
-    gap: 8px;
-    padding: 8px 12px;
-    border: 1px solid var(--ps-border);
-    border-radius: 5px;
-    background: #fff;
-    color: #607168;
-    text-decoration: none;
-    font-size: 10px;
-    font-weight: 700;
-    transition: .2s ease;
-}
-
-.ps-back:hover {
-    border-color: #b8d4c3;
-    background: var(--ps-green-pale);
-    color: var(--ps-green-dark);
-    transform: translateY(-1px);
 }
 
 /* =========================================================
@@ -332,19 +318,32 @@
 
 /* =========================================================
    04. STUDENT PANEL
+   COMPACT + INTERNAL SCROLL
 ========================================================= */
 
 .ps-student-panel {
     position: sticky;
     top: 16px;
-    padding: 16px;
+
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    height: min(640px, calc(100vh - 32px));
+    max-height: calc(100vh - 32px);
+
+    padding: 14px;
+    overflow: hidden;
 }
+
+/* Heading panel */
 
 .ps-panel-heading {
     display: flex;
+    flex: 0 0 auto;
     align-items: center;
     gap: 10px;
-    padding-bottom: 13px;
+    padding-bottom: 12px;
     border-bottom: 1px solid var(--ps-line);
 }
 
@@ -374,9 +373,12 @@
     line-height: 1.5;
 }
 
+/* Search */
+
 .ps-search-wrap {
     position: relative;
-    margin: 13px 0 15px;
+    flex: 0 0 auto;
+    margin: 11px 0 12px;
 }
 
 .ps-search-wrap > i {
@@ -392,7 +394,7 @@
 .ps-search {
     display: block;
     width: 100%;
-    min-height: 37px;
+    min-height: 36px;
     margin: 0;
     padding: 9px 10px 9px 31px;
     border: 1px solid var(--ps-border);
@@ -415,41 +417,66 @@
     box-shadow: 0 0 0 3px rgba(8, 118, 83, .07);
 }
 
+/* Caption */
+
 .ps-list-caption {
-    margin-bottom: 8px;
+    flex: 0 0 auto;
+    margin-bottom: 7px;
     color: #a0aaa2;
     font-size: 8px;
     font-weight: 800;
     letter-spacing: 1.1px;
 }
 
+/* Scroll area */
+
 .ps-student-list {
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     gap: 4px;
-    max-height: 570px;
+
+    min-height: 0;
+    max-height: none;
+    width: 100%;
+
+    overflow-x: hidden;
     overflow-y: auto;
-    padding-right: 3px;
+
+    padding: 0 4px 0 0;
+
+    overscroll-behavior: contain;
     scrollbar-width: thin;
-    scrollbar-color: #d5e2d8 transparent;
+    scrollbar-color: #cbdccf transparent;
 }
 
 .ps-student-list::-webkit-scrollbar {
     width: 4px;
 }
 
+.ps-student-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
 .ps-student-list::-webkit-scrollbar-thumb {
     border-radius: 10px;
-    background: #d5e2d8;
+    background: #cbdccf;
 }
+
+.ps-student-list::-webkit-scrollbar-thumb:hover {
+    background: #9dbba6;
+}
+
+/* Student item */
 
 .ps-student-item {
     display: flex;
+    flex: 0 0 auto;
     align-items: center;
     gap: 9px;
     width: 100%;
     min-width: 0;
-    padding: 9px 8px;
+    padding: 8px;
     border: 1px solid transparent;
     border-radius: 5px;
     background: transparent;
@@ -471,9 +498,9 @@
 .ps-student-avatar {
     display: grid;
     place-items: center;
-    flex: 0 0 34px;
-    width: 34px;
-    height: 34px;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
     border-radius: 6px;
     background: #eaf3ec;
     color: var(--ps-green-dark);
@@ -1187,6 +1214,8 @@
 
     .ps-student-panel {
         padding: 12px;
+        height: min(600px, calc(100vh - 24px));
+        max-height: calc(100vh - 24px);
     }
 
     .ps-editor {
@@ -1198,6 +1227,10 @@
         gap: 9px;
     }
 }
+
+/* =========================================================
+   16. SMALL TABLET
+========================================================= */
 
 @media (max-width: 800px) {
     .ps-heading-mark {
@@ -1231,22 +1264,35 @@
     }
 
     .ps-workspace {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
+
+    /* Panel siswa menjadi area ringkas di atas editor */
 
     .ps-student-panel {
         position: static;
+        height: 300px;
+        max-height: 300px;
+        padding: 12px;
     }
 
     .ps-student-list {
         display: grid;
+        flex: 1 1 auto;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        max-height: 260px;
+        align-content: start;
+        min-height: 0;
+        max-height: none;
+        overflow-y: auto;
+    }
+
+    .ps-editor {
+        min-width: 0;
     }
 }
 
 /* =========================================================
-   16. MOBILE
+   17. MOBILE
 ========================================================= */
 
 @media (max-width: 600px) {
@@ -1327,9 +1373,18 @@
         font-size: 21px;
     }
 
+    /* Panel siswa lebih pendek di layar ponsel */
+
+    .ps-student-panel {
+        height: 280px;
+        max-height: 280px;
+        padding: 11px;
+    }
+
     .ps-student-list {
         grid-template-columns: 1fr;
-        max-height: 240px;
+        min-height: 0;
+        max-height: none;
     }
 
     .ps-editor {
@@ -1414,4 +1469,3 @@
         min-height: 39px;
     }
 }
-
