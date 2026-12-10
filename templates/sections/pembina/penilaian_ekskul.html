@@ -78,9 +78,9 @@ Penilaian Ekstrakurikuler | SMPU Hamzanwadi
         <article class="pke-summary-card is-green">
             <span class="pke-summary-icon"><i class="fas fa-check-circle"></i></span>
             <div>
-                <small>Sudah Ditetapkan</small>
+                <small>Sudah Pernah Ditetapkan</small>
                 <strong>{{ sudah_dinilai }}</strong>
-                <span>Penilaian terkunci</span>
+                <span>Dapat diperbarui kembali</span>
             </div>
         </article>
 
@@ -103,14 +103,17 @@ Penilaian Ekstrakurikuler | SMPU Hamzanwadi
         novalidate
     >
 
-        <!-- WORKSPACE -->
         <section class="pke-workspace">
 
+            <!-- WORKSPACE HEADER -->
             <div class="pke-workspace-top">
                 <div>
                     <span class="pke-section-kicker">FORMULIR EVALUASI</span>
                     <h2>Penilaian Anggota</h2>
-                    <p>Pilih peserta didik, kemudian lengkapi seluruh indikator penilaian.</p>
+                    <p>
+                        Pilih peserta didik, kemudian lengkapi atau perbarui
+                        seluruh indikator penilaian.
+                    </p>
                 </div>
 
                 <span class="pke-fixed-badge">
@@ -123,13 +126,22 @@ Penilaian Ekstrakurikuler | SMPU Hamzanwadi
             <div class="pke-progress">
                 <div class="pke-progress-info">
                     <div>
-                        <strong id="pkeProgressText">0 dari {{ total_anggota }} anggota lengkap</strong>
+                        <strong id="pkeProgressText">
+                            0 dari {{ total_anggota }} anggota lengkap
+                        </strong>
                         <span>Progres pengisian formulir</span>
                     </div>
-                    <strong class="pke-progress-percent" id="pkeProgressPercent">0%</strong>
+
+                    <strong class="pke-progress-percent" id="pkeProgressPercent">
+                        0%
+                    </strong>
                 </div>
+
                 <div class="pke-progress-track">
-                    <span id="pkeProgressBar" style="width: {{ (sudah_dinilai / total_anggota * 100)|round|int if total_anggota else 0 }}%"></span>
+                    <span
+                        id="pkeProgressBar"
+                        style="width: 0%"
+                    ></span>
                 </div>
             </div>
 
@@ -137,22 +149,28 @@ Penilaian Ekstrakurikuler | SMPU Hamzanwadi
 
                 <!-- LEFT: STUDENT LIST -->
                 <aside class="pke-student-panel">
+
                     <div class="pke-student-panel-head">
                         <div>
                             <span class="pke-panel-kicker">DAFTAR PESERTA</span>
                             <h3>Anggota Kegiatan</h3>
                         </div>
-                        <span class="pke-student-total">{{ total_anggota }}</span>
+
+                        <span class="pke-student-total">
+                            {{ total_anggota }}
+                        </span>
                     </div>
 
                     <div class="pke-search">
                         <i class="fas fa-search"></i>
+
                         <input
                             type="search"
                             id="pkeStudentSearch"
                             placeholder="Cari nama peserta..."
                             autocomplete="off"
                         >
+
                         <kbd>/</kbd>
                     </div>
 
@@ -166,20 +184,30 @@ Penilaian Ekstrakurikuler | SMPU Hamzanwadi
                             data-student-name="{{ data.siswa.nama or 'Tanpa Nama' }}"
                             data-locked="{{ 'true' if data.terkunci else 'false' }}"
                         >
-                            <span class="pke-student-number">{{ "%02d"|format(loop.index) }}</span>
+                            <span class="pke-student-number">
+                                {{ "%02d"|format(loop.index) }}
+                            </span>
 
                             <span class="pke-student-avatar">
                                 {{ (data.siswa.nama or '?')[:1]|upper }}
                             </span>
 
                             <span class="pke-student-identity">
-                                <strong>{{ data.siswa.nama or 'Tanpa Nama' }}</strong>
-                                <small>NISN {{ data.siswa.nisn or '-' }}</small>
+                                <strong>
+                                    {{ data.siswa.nama or 'Tanpa Nama' }}
+                                </strong>
+
+                                <small>
+                                    NISN {{ data.siswa.nisn or '-' }}
+                                </small>
+
                                 <span class="pke-student-status">
                                     {% if data.terkunci %}
-                                    <i class="fas fa-lock"></i> Ditetapkan
+                                    <i class="fas fa-check-circle"></i>
+                                    Sudah Ditetapkan
                                     {% else %}
-                                    <i class="far fa-circle"></i> Belum lengkap
+                                    <i class="far fa-circle"></i>
+                                    Belum Lengkap
                                     {% endif %}
                                 </span>
                             </span>
@@ -192,11 +220,16 @@ Penilaian Ekstrakurikuler | SMPU Hamzanwadi
                             <i class="fas fa-search"></i>
                             <span>Peserta tidak ditemukan.</span>
                         </div>
+
                     </div>
 
                     <div class="pke-student-panel-foot">
-                        <span><i class="fas fa-lock"></i> Penilaian ditetapkan secara permanen.</span>
+                        <span>
+                            <i class="fas fa-edit"></i>
+                            Penilaian dapat diperbarui kapan diperlukan.
+                        </span>
                     </div>
+
                 </aside>
 
                 <!-- RIGHT: ASSESSMENT EDITOR -->
@@ -206,12 +239,15 @@ Penilaian Ekstrakurikuler | SMPU Hamzanwadi
                         <div>
                             <span class="pke-panel-kicker">LEMBAR PENILAIAN</span>
                             <h3 id="pkeEditorTitle">Pilih Peserta Didik</h3>
+
                             <p id="pkeEditorSubtitle">
                                 Lengkapi lima indikator dan tentukan predikat akhir.
                             </p>
                         </div>
 
-                        <span class="pke-editor-counter" id="pkeEditorCounter">01 / {{ "%02d"|format(total_anggota) }}</span>
+                        <span class="pke-editor-counter" id="pkeEditorCounter">
+                            01 / {{ "%02d"|format(total_anggota) }}
+                        </span>
                     </div>
 
                     <!-- PREDICATE GUIDE -->
@@ -236,6 +272,7 @@ Penilaian Ekstrakurikuler | SMPU Hamzanwadi
                         {% if not loop.first %}hidden{% endif %}
                     >
 
+                        <!-- STUDENT PROFILE -->
                         <div class="pke-profile">
                             <div class="pke-profile-avatar">
                                 {{ (data.siswa.nama or '?')[:1]|upper }}
@@ -244,6 +281,7 @@ Penilaian Ekstrakurikuler | SMPU Hamzanwadi
                             <div class="pke-profile-info">
                                 <span>PESERTA DIDIK</span>
                                 <h4>{{ data.siswa.nama or 'Tanpa Nama' }}</h4>
+
                                 <p>
                                     NISN: {{ data.siswa.nisn or '-' }}
                                     <span>·</span>
@@ -253,55 +291,57 @@ Penilaian Ekstrakurikuler | SMPU Hamzanwadi
 
                             {% if data.terkunci %}
                             <span class="pke-locked-badge">
-                                <i class="fas fa-lock"></i> Ditetapkan
+                                <i class="fas fa-check-circle"></i>
+                                Sudah Ditetapkan · Dapat Diedit
                             </span>
                             {% else %}
                             <span class="pke-editable-badge">
-                                <i class="fas fa-pen"></i> Belum ditetapkan
+                                <i class="fas fa-pen"></i>
+                                Belum Ditetapkan
                             </span>
                             {% endif %}
                         </div>
 
+                        <!-- INDICATOR HEADING -->
                         <div class="pke-indicator-heading">
                             <div>
-                                <span class="pke-section-kicker">ASPEK PERKEMBANGAN</span>
+                                <span class="pke-section-kicker">
+                                    ASPEK PERKEMBANGAN
+                                </span>
                                 <h4>Indikator Penilaian</h4>
                             </div>
+
                             <span>01 — 05</span>
                         </div>
 
-                        
+                        <!-- FIVE INDICATORS -->
                         <div class="pke-indicator-list">
+
                             {% for indikator in indikator_aktif %}
                             {% set nilai = data.predikat_indikator.get(indikator.id, '') %}
-                            {% set kode_terpilih = {
-                                'Berkembang Sangat Baik': 'BSB',
-                                'Berkembang Sesuai Harapan': 'BSH',
-                                'Mulai Berkembang': 'MB',
-                                'Perlu Bimbingan': 'PB'
-                            }.get(nilai, '') %}
 
                             <article class="pke-indicator-card">
+
                                 <div class="pke-indicator-number">
                                     {{ "%02d"|format(loop.index) }}
                                 </div>
 
                                 <div class="pke-indicator-info">
                                     <strong>{{ indikator.nama_indikator }}</strong>
-                                    <span>{{ keterangan_indikator.get(indikator.nama_indikator, '') }}</span>
+
+                                    <span>
+                                        {{ keterangan_indikator.get(indikator.nama_indikator, '') }}
+                                    </span>
                                 </div>
 
                                 <div class="pke-indicator-control">
-                                    {% if data.terkunci %}
-                                    <span class="pke-readonly-predicate">
-                                        {{ kode_terpilih or '-' }}
-                                    </span>
-                                    {% else %}
+
                                     <div
                                         class="pke-choice-group"
                                         data-predicate-group
                                         data-field-label="{{ indikator.nama_indikator }}"
                                     >
+
                                         <input
                                             type="hidden"
                                             name="predikat_{{ data.siswa.id }}_{{ indikator.id }}"
@@ -329,46 +369,42 @@ Penilaian Ekstrakurikuler | SMPU Hamzanwadi
                                             {{ kode }}
                                         </button>
                                         {% endfor %}
+
                                     </div>
-                                    {% endif %}
+
                                 </div>
                             </article>
                             {% endfor %}
+
                         </div>
 
-                        
                         <!-- FINAL PREDICATE -->
                         <div class="pke-final-section">
+
                             <div class="pke-final-heading">
                                 <div>
-                                    <span class="pke-section-kicker">KESIMPULAN EVALUASI</span>
+                                    <span class="pke-section-kicker">
+                                        KESIMPULAN EVALUASI
+                                    </span>
+
                                     <h4>Predikat Akhir</h4>
-                                    <p>Tentukan predikat umum perkembangan peserta didik.</p>
+
+                                    <p>
+                                        Tentukan predikat umum perkembangan peserta didik.
+                                    </p>
                                 </div>
+
                                 <span class="pke-final-icon">
                                     <i class="fas fa-award"></i>
                                 </span>
                             </div>
 
-                            {% if data.terkunci %}
-                            <div class="pke-final-readonly">
-                                <span>Predikat yang ditetapkan</span>
-                                <strong>
-                                    {{ {
-                                        'Berkembang Sangat Baik': 'BSB',
-                                        'Berkembang Sesuai Harapan': 'BSH',
-                                        'Mulai Berkembang': 'MB',
-                                        'Perlu Bimbingan': 'PB'
-                                    }.get(data.predikat_akhir, data.predikat_akhir or '-') }}
-                                </strong>
-                                <small>{{ data.predikat_akhir }}</small>
-                            </div>
-                            {% else %}
                             <div
                                 class="pke-final-options pke-choice-group"
                                 data-predicate-group
                                 data-field-label="Predikat Akhir"
                             >
+
                                 <input
                                     type="hidden"
                                     name="predikat_akhir_{{ data.siswa.id }}"
@@ -392,29 +428,90 @@ Penilaian Ekstrakurikuler | SMPU Hamzanwadi
                                     data-value="{{ predikat }}"
                                     aria-pressed="{{ 'true' if data.predikat_akhir == predikat else 'false' }}"
                                 >
-                                    <span class="pke-final-option-code">{{ kode }}</span>
-                                    <span class="pke-final-option-label">{{ predikat }}</span>
+                                    <span class="pke-final-option-code">
+                                        {{ kode }}
+                                    </span>
+
+                                    <span class="pke-final-option-label">
+                                        {{ predikat }}
+                                    </span>
+
                                     <i class="fas fa-check-circle"></i>
                                 </button>
                                 {% endfor %}
+
                             </div>
-                            {% endif %}
                         </div>
 
+                        <!-- REPORT DESCRIPTION -->
+                        <div class="pke-description-section">
 
+                            <div class="pke-description-heading">
+                                <div>
+                                    <span class="pke-section-kicker">
+                                        NARASI HASIL PENILAIAN
+                                    </span>
+
+                                    <h4>Deskripsi Rapor</h4>
+
+                                    <p>
+                                        Deskripsi dibuat otomatis berdasarkan perkembangan
+                                        peserta didik dan dapat disunting oleh Pembina.
+                                    </p>
+                                </div>
+
+                                <span class="pke-description-icon">
+                                    <i class="fas fa-file-alt"></i>
+                                </span>
+                            </div>
+
+                            <textarea
+                                class="pke-description-input"
+                                name="deskripsi_{{ data.siswa.id }}"
+                                data-description-input
+                                data-student-field="{{ data.siswa.id }}"
+                                rows="4"
+                                maxlength="1000"
+                                placeholder="Deskripsi akan dibuat otomatis setelah seluruh penilaian lengkap..."
+                            >{{ data.deskripsi or '' }}</textarea>
+
+                            <div class="pke-description-footer">
+                                <span data-description-status>
+                                    {% if data.deskripsi %}
+                                    <i class="fas fa-check-circle"></i>
+                                    Deskripsi tersimpan · Dapat disunting
+                                    {% else %}
+                                    <i class="fas fa-magic"></i>
+                                    Terisi otomatis · Dapat disunting
+                                    {% endif %}
+                                </span>
+
+                                <span data-description-counter>
+                                    0 / 1000
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <!-- STUDENT FORM FOOTER -->
                         <div class="pke-student-form-footer">
+
                             <span>
-                                <i class="fas fa-shield-alt"></i>
+                                <i class="fas fa-edit"></i>
+                                Penilaian dan deskripsi dapat diperbarui kembali.
+                            </span>
+
+                            <span
+                                class="pke-student-completion"
+                                data-completion="{{ data.siswa.id }}"
+                            >
                                 {% if data.terkunci %}
-                                Penilaian peserta didik ini telah dikunci.
+                                Telah ditetapkan
                                 {% else %}
-                                Perubahan tersimpan sementara di formulir ini.
+                                Belum lengkap
                                 {% endif %}
                             </span>
 
-                            <span class="pke-student-completion" data-completion="{{ data.siswa.id }}">
-                                {% if data.terkunci %}Telah ditetapkan{% else %}Belum lengkap{% endif %}
-                            </span>
                         </div>
 
                     </section>
@@ -422,7 +519,12 @@ Penilaian Ekstrakurikuler | SMPU Hamzanwadi
 
                     <!-- EDITOR NAVIGATION -->
                     <div class="pke-editor-navigation">
-                        <button type="button" class="pke-nav-button" id="pkePrevious">
+
+                        <button
+                            type="button"
+                            class="pke-nav-button"
+                            id="pkePrevious"
+                        >
                             <i class="fas fa-arrow-left"></i>
                             Sebelumnya
                         </button>
@@ -431,10 +533,15 @@ Penilaian Ekstrakurikuler | SMPU Hamzanwadi
                             1 / {{ total_anggota }}
                         </div>
 
-                        <button type="button" class="pke-nav-button is-next" id="pkeNext">
+                        <button
+                            type="button"
+                            class="pke-nav-button is-next"
+                            id="pkeNext"
+                        >
                             Berikutnya
                             <i class="fas fa-arrow-right"></i>
                         </button>
+
                     </div>
 
                 </main>
@@ -442,47 +549,63 @@ Penilaian Ekstrakurikuler | SMPU Hamzanwadi
 
             <!-- WORKSPACE FOOTER -->
             <footer class="pke-workspace-footer">
+
                 <div class="pke-submit-note">
-                    <span class="pke-submit-note-icon"><i class="fas fa-info"></i></span>
+                    <span class="pke-submit-note-icon">
+                        <i class="fas fa-info"></i>
+                    </span>
+
                     <div>
-                        <strong>Periksa sebelum menetapkan</strong>
-                        <span>Seluruh indikator dan predikat akhir setiap anggota harus lengkap. Setelah ditetapkan, data tidak dapat diubah.</span>
+                        <strong>Periksa sebelum menyimpan</strong>
+
+                        <span>
+                            Penilaian yang sudah ditetapkan tetap dapat disunting
+                            dan ditetapkan ulang. Perubahan akan memperbarui hasil
+                            penilaian sebelumnya.
+                        </span>
                     </div>
                 </div>
 
-                {% if not sudah_ditetapkan %}
                 <button
                     type="submit"
                     class="pke-submit-button"
                     id="btnTetapkanPenilaian"
                 >
-                    <i class="fas fa-check-circle"></i>
-                    Tetapkan Seluruh Penilaian
+                    <i class="fas fa-save"></i>
+                    Simpan dan Tetapkan Penilaian
                 </button>
-                {% else %}
-                <span class="pke-all-complete">
-                    <i class="fas fa-check-circle"></i>
-                    Seluruh penilaian telah ditetapkan
-                </span>
-                {% endif %}
+
             </footer>
 
         </section>
     </form>
 
     {% else %}
+
     <section class="pke-empty-state">
-        <div><i class="fas fa-users-slash"></i></div>
+        <div>
+            <i class="fas fa-users-slash"></i>
+        </div>
+
         <h3>Belum Ada Anggota</h3>
-        <p>Belum ada peserta didik yang terdaftar sebagai anggota kegiatan ekstrakurikuler ini.</p>
+
+        <p>
+            Belum ada peserta didik yang terdaftar sebagai anggota
+            kegiatan ekstrakurikuler ini.
+        </p>
+
         <a href="{{ url_for('penilaian_ekskul.daftar_penilaian_ekskul') }}">
             Kembali ke daftar penilaian
         </a>
     </section>
+
     {% endif %}
 
 </div>
 
-<script src="{{ url_for('static', filename='js/sections/pembina/penilaian_ekskul.js') }}" data-spa-page-script></script>
+<script
+    src="{{ url_for('static', filename='js/sections/pembina/penilaian_ekskul.js') }}"
+    data-spa-page-script
+></script>
 
 {% endblock %}

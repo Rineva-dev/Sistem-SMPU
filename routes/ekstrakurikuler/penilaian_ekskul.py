@@ -424,15 +424,12 @@ def _buat_file_template_penilaian(
             )
         )
 
-        # Deskripsi rapor otomatis (read-only)
+        # Deskripsi rapor otomatis menggunakan formula Excel.
+        # Formula muncul setelah seluruh indikator dan predikat akhir terisi.
         ws.cell(
             row=row,
             column=kolom_deskripsi_rapor,
-            value=(
-                penilaian.deskripsi
-                if penilaian and penilaian.deskripsi
-                else ''
-            )
+            value=_formula_deskripsi_excel(row)
         )
 
         for col in range(1, jumlah_kolom + 1):
@@ -556,7 +553,7 @@ def _buat_file_template_penilaian(
     # Buka hanya kolom C:H pada baris peserta didik.
     for row in range(data_start_row, baris_akhir + 1):
 
-        for col in range(3, kolom_akhir_predikat + 1):
+        for col in range(3, kolom_deskripsi_rapor + 1):
 
             cell = ws.cell(row=row, column=col)
 
@@ -622,7 +619,7 @@ def _buat_file_template_penilaian(
         ['3. Kolom ID siswa dan nama peserta didik tidak boleh diubah.'],
         ['4. Jangan menghapus, menambah, atau memindahkan baris anggota.'],
         ['5. Nama indikator dan deskripsinya tidak boleh diubah.'],
-        ['6. Kolom Deskripsi Rapor dibuat otomatis oleh sistem dan tidak perlu diisi.'],
+        ['6. Deskripsi Rapor muncul otomatis setelah seluruh nilai terisi. Pembina dapat mengubah deskripsi jika diperlukan.'],
         ['7. Sel kosong saat diunggah akan mengosongkan nilai lama siswa tersebut.'],
         ['8. Seluruh lima indikator dan predikat akhir harus terisi agar penilaian ditetapkan.'],
         ['9. Penilaian yang sudah ditetapkan dapat diperbarui melalui proses impor Excel.'],
@@ -1000,7 +997,6 @@ def _predikat_valid_ekskul(predikat):
         in PREDIKAT_INDIKATOR_EKSKUL
     )
 
-
 def _deskripsi_otomatis_ekskul(detail_nilai):
     """
     Membuat deskripsi rapor berdasarkan predikat indikator.
@@ -1112,6 +1108,126 @@ def _deskripsi_otomatis_ekskul(detail_nilai):
         )
 
     return ' '.join(kalimat)
+
+
+def _formula_deskripsi_excel(baris):
+    """
+    Formula deskripsi otomatis yang kompatibel dengan Excel versi lama.
+
+    Kolom C = Kehadiran (tidak masuk narasi).
+    Kolom D = Keaktifan.
+    Kolom E = Kedisiplinan.
+    Kolom F = Tanggung Jawab.
+    Kolom G = Keterampilan.
+    Kolom H = Predikat akhir.
+    Kolom I = Deskripsi otomatis.
+
+    Tidak menggunakan LET atau TEXTJOIN.
+    """
+
+    # Kondisi capaian positif
+    kondisi_positif = [
+        f'OR(D{baris}="Berkembang Sangat Baik",D{baris}="Berkembang Sesuai Harapan")',
+        f'OR(E{baris}="Berkembang Sangat Baik",E{baris}="Berkembang Sesuai Harapan")',
+        f'OR(F{baris}="Berkembang Sangat Baik",F{baris}="Berkembang Sesuai Harapan")',
+        f'OR(G{baris}="Berkembang Sangat Baik",G{baris}="Berkembang Sesuai Harapan")'
+    ]
+
+    # Kalimat capaian positif
+    frasa_positif = [
+        "aktif dan antusias dalam mengikuti kegiatan",
+        "disiplin dan tertib dalam mengikuti kegiatan",
+        "bertanggung jawab dalam melaksanakan tugas",
+        "terampil dalam melaksanakan kegiatan"
+    ]
+
+    bagian_positif = []
+
+    for i in range(4):
+        kondisi = kondisi_positif[i]
+
+        if i == 0:
+            bagian = (
+                f'IF({kondisi},"{frasa_positif[i]}","")'
+            )
+        else:
+            kondisi_sebelumnya = (
+                f'OR({",".join(kondisi_positif[:i])})'
+            )
+
+            bagian = (
+                f'IF({kondisi},'
+                f'IF({kondisi_sebelumnya},", ","")'
+                f'&"{frasa_positif[i]}",'
+                f'"")'
+            )
+
+        bagian_positif.append(bagian)
+
+    formula_positif = "&".join(bagian_positif)
+
+    # Kondisi aspek yang masih perlu dikembangkan
+    kondisi_pengembangan = [
+        f'OR(D{baris}="Mulai Berkembang",D{baris}="Perlu Bimbingan")',
+        f'OR(E{baris}="Mulai Berkembang",E{baris}="Perlu Bimbingan")',
+        f'OR(F{baris}="Mulai Berkembang",F{baris}="Perlu Bimbingan")',
+        f'OR(G{baris}="Mulai Berkembang",G{baris}="Perlu Bimbingan")'
+    ]
+
+    frasa_pengembangan = [
+        "keaktifan dan partisipasi",
+        "kedisiplinan",
+        "tanggung jawab",
+        "keterampilan"
+    ]
+
+    bagian_pengembangan = []
+
+    for i in range(4):
+        kondisi = kondisi_pengembangan[i]
+
+        if i == 0:
+            bagian = (
+                f'IF({kondisi},"{frasa_pengembangan[i]}","")'
+            )
+        else:
+            kondisi_sebelumnya = (
+                f'OR({",".join(kondisi_pengembangan[:i])})'
+            )
+
+            bagian = (
+                f'IF({kondisi},'
+                f'IF({kondisi_sebelumnya},", ","")'
+                f'&"{frasa_pengembangan[i]}",'
+                f'"")'
+            )
+
+        bagian_pengembangan.append(bagian)
+
+    formula_pengembangan = "&".join(bagian_pengembangan)
+
+    # Awalan kalimat capaian
+    kalimat_positif = (
+        f'IF({formula_positif}<>"",'
+        f'"Peserta didik menunjukkan sikap "&{formula_positif}&". ",'
+        f'"" )'
+    )
+
+    # Kalimat pengembangan
+    kalimat_pengembangan = (
+        f'IF({formula_pengembangan}<>"",'
+        f'IF(COUNTIF(D{baris}:G{baris},"Perlu Bimbingan")>0,'
+        f'"Kemampuan "&{formula_pengembangan}'
+        f'&" perlu ditingkatkan melalui latihan dan pendampingan.",'
+        f'"Kemampuan "&{formula_pengembangan}'
+        f'&" masih perlu dikembangkan secara konsisten."),'
+        f'"" )'
+    )
+
+    return (
+        f'=IF(OR(COUNTA(C{baris}:G{baris})<5,H{baris}=""),"",'
+        f'{kalimat_positif}&{kalimat_pengembangan})'
+    )
 
 
 def _validasi_pembina_ekskul(ekskul_id):
@@ -1330,6 +1446,7 @@ def form_penilaian_ekskul(ekskul_id):
 # =========================================================
 # TETAPKAN SELURUH PENILAIAN EKSTRAKURIKULER
 # =========================================================
+
 @penilaian_ekskul_bp.route(
     '/penilaian-ekskul/<int:ekskul_id>/tetapkan',
     methods=['POST']
@@ -1346,7 +1463,7 @@ def tetapkan_penilaian_ekskul(ekskul_id):
     kode_tp = tahun_aktif.kode
 
     try:
-        # 1. Pastikan indikator standar tersedia
+        # 1. Pastikan lima indikator standar tersedia.
         indikator = pastikan_indikator_ekskul(ekskul.id)
 
         if len(indikator) != 5:
@@ -1361,7 +1478,7 @@ def tetapkan_penilaian_ekskul(ekskul_id):
                 'Belum ada anggota ekstrakurikuler yang dapat dinilai.'
             )
 
-        # 2. Ambil penilaian yang sudah ada
+        # 2. Ambil seluruh penilaian sebelumnya.
         daftar_penilaian_lama = (
             PenilaianKegiatan.query
             .filter_by(
@@ -1372,34 +1489,24 @@ def tetapkan_penilaian_ekskul(ekskul_id):
             .all()
         )
 
-        penilaian_lama_per_siswa = {
+        penilaian_per_siswa = {
             item.siswa_id: item
             for item in daftar_penilaian_lama
         }
 
-        jumlah_draft_disimpan = 0
+        jumlah_draft = 0
         jumlah_ditetapkan = 0
         jumlah_dilewati = 0
 
-        waktu_penetapan = datetime.utcnow()
+        waktu_simpan = datetime.utcnow()
 
-        # 3. Proses setiap siswa secara mandiri
+        # 3. Proses setiap peserta didik.
         for siswa in anggota:
-
-            penilaian = penilaian_lama_per_siswa.get(siswa.id)
-
-            # Siswa yang sudah disahkan tidak boleh diubah
-            if (
-                penilaian
-                and (penilaian.status or '').strip().lower()
-                == 'disahkan'
-            ):
-                jumlah_dilewati += 1
-                continue
 
             nilai_indikator = {}
             jumlah_terisi = 0
 
+            # Ambil lima predikat indikator.
             for item in indikator:
 
                 field_name = f'predikat_{siswa.id}_{item.id}'
@@ -1408,17 +1515,18 @@ def tetapkan_penilaian_ekskul(ekskul_id):
                     request.form.get(field_name) or ''
                 ).strip()
 
-                # Kosong diperbolehkan
                 if predikat:
                     if not _predikat_valid_ekskul(predikat):
                         raise ValueError(
                             f'Predikat {item.nama_indikator} '
                             f'untuk {siswa.nama} tidak valid.'
                         )
+
                     jumlah_terisi += 1
 
                 nilai_indikator[item.id] = predikat
 
+            # Ambil predikat akhir.
             predikat_akhir = (
                 request.form.get(
                     f'predikat_akhir_{siswa.id}'
@@ -1433,17 +1541,27 @@ def tetapkan_penilaian_ekskul(ekskul_id):
                     f'Predikat akhir untuk {siswa.nama} tidak valid.'
                 )
 
-            # 4. Jika tidak ada pilihan sama sekali, lewati
+            # Ambil deskripsi dari textarea.
+            deskripsi_manual = (
+                request.form.get(
+                    f'deskripsi_{siswa.id}'
+                ) or ''
+            ).strip()
+
+            # Tidak ada isian sama sekali.
             ada_isian = (
                 jumlah_terisi > 0
                 or bool(predikat_akhir)
+                or bool(deskripsi_manual)
             )
 
             if not ada_isian:
                 jumlah_dilewati += 1
                 continue
 
-            # 5. Buat record jika belum tersedia
+            # 4. Ambil atau buat record penilaian.
+            penilaian = penilaian_per_siswa.get(siswa.id)
+
             if penilaian is None:
 
                 penilaian = PenilaianKegiatan(
@@ -1457,9 +1575,9 @@ def tetapkan_penilaian_ekskul(ekskul_id):
                 db.session.add(penilaian)
                 db.session.flush()
 
-                penilaian_lama_per_siswa[siswa.id] = penilaian
+                penilaian_per_siswa[siswa.id] = penilaian
 
-            # 6. Simpan detail indikator
+            # 5. Simpan detail seluruh indikator.
             detail_lama = {
                 detail.indikator_id: detail
                 for detail in penilaian.detail_nilai
@@ -1489,58 +1607,58 @@ def tetapkan_penilaian_ekskul(ekskul_id):
 
             db.session.flush()
 
-            # 7. Tentukan apakah siswa sudah lengkap
+            # 6. Periksa kelengkapan penilaian.
             lengkap = (
                 jumlah_terisi == len(indikator)
                 and predikat_akhir in PREDIKAT_AKHIR_EKSKUL
             )
 
-            if lengkap:
+            # 7. Simpan predikat akhir meskipun masih draft.
+            penilaian.nilai_akhir = None
+            penilaian.predikat = predikat_akhir or None
 
-                penilaian.nilai_akhir = None
-                penilaian.predikat = predikat_akhir
+            # 8. Simpan deskripsi.
+            # Deskripsi manual selalu diprioritaskan.
+            if deskripsi_manual:
+                penilaian.deskripsi = deskripsi_manual
 
+            elif lengkap:
                 penilaian.deskripsi = (
                     _deskripsi_otomatis_ekskul(
                         detail_untuk_deskripsi
                     )
                 )
 
+            else:
+                penilaian.deskripsi = None
+
+            # 9. Atur status sesuai kelengkapan.
+            if lengkap:
+
                 penilaian.status = 'disahkan'
                 penilaian.disahkan_oleh = user.id
-                penilaian.disahkan_pada = waktu_penetapan
+                penilaian.disahkan_pada = waktu_simpan
 
                 jumlah_ditetapkan += 1
 
             else:
-                # Isian belum lengkap: simpan sebagai draf
-                penilaian.predikat = None
-                penilaian.deskripsi = None
+
                 penilaian.status = 'draft'
                 penilaian.disahkan_oleh = None
                 penilaian.disahkan_pada = None
 
-                jumlah_draft_disimpan += 1
+                jumlah_draft += 1
 
-        # 8. Simpan semua perubahan sekaligus
+        # 10. Simpan semua perubahan sekaligus.
         db.session.commit()
 
-        if jumlah_ditetapkan or jumlah_draft_disimpan:
-
-            flash(
-                f'{jumlah_ditetapkan} siswa berhasil ditetapkan, '
-                f'{jumlah_draft_disimpan} siswa disimpan sebagai '
-                f'draf, dan {jumlah_dilewati} siswa belum memiliki '
-                'isian atau sudah ditetapkan sebelumnya.',
-                'success'
-            )
-
-        else:
-            flash(
-                'Belum ada perubahan. Pilih predikat untuk siswa '
-                'yang ingin dinilai terlebih dahulu.',
-                'info'
-            )
+        flash(
+            'Perubahan penilaian berhasil disimpan. '
+            f'{jumlah_ditetapkan} siswa ditetapkan, '
+            f'{jumlah_draft} siswa tersimpan sebagai draf, '
+            f'{jumlah_dilewati} siswa tidak mengalami perubahan.',
+            'success'
+        )
 
     except ValueError as exc:
         db.session.rollback()
@@ -1779,7 +1897,6 @@ def download_penilaian_ekskul_excel(ekskul_id):
             )
         )
 
-
 @penilaian_ekskul_bp.route(
     '/penilaian-ekskul/<int:ekskul_id>/upload-excel',
     methods=['POST']
@@ -2011,9 +2128,14 @@ def upload_penilaian_ekskul_excel(ekskul_id):
                     f'Predikat akhir pada baris {row} tidak valid.'
                 )
 
+            deskripsi_excel = _nilai_excel(
+                ws.cell(row=row, column=9).value
+            )
+
             data_excel[siswa_id] = {
                 'indikator': nilai_indikator,
-                'predikat_akhir': predikat_akhir
+                'predikat_akhir': predikat_akhir,
+                'deskripsi': deskripsi_excel
             }
 
         if daftar_id_excel != set(anggota_per_id):
@@ -2133,8 +2255,11 @@ def upload_penilaian_ekskul_excel(ekskul_id):
 
             if lengkap:
                 penilaian.predikat = predikat_akhir
-                penilaian.deskripsi = _deskripsi_otomatis_ekskul(
-                    detail_untuk_deskripsi
+                penilaian.deskripsi = (
+                    data['deskripsi']
+                    or _deskripsi_otomatis_ekskul(
+                        detail_untuk_deskripsi
+                    )
                 )
                 penilaian.status = 'disahkan'
                 penilaian.disahkan_oleh = user.id

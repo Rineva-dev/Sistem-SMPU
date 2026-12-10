@@ -8,18 +8,14 @@
         if (!root || root.dataset.initialized === 'true') return;
 
         const form = root.querySelector('#formPenilaianEkskul');
-        const studentItems = Array.from(
-            root.querySelectorAll('[data-student-target]')
-        );
-        const studentForms = Array.from(
-            root.querySelectorAll('[data-student-form]')
-        );
+        const studentItems = Array.from(root.querySelectorAll('[data-student-target]'));
+        const studentForms = Array.from(root.querySelectorAll('[data-student-form]'));
 
         if (!form || !studentItems.length || !studentForms.length) return;
 
         root.dataset.initialized = 'true';
 
-        const $ = (selector) => root.querySelector(selector);
+        const $ = selector => root.querySelector(selector);
 
         const searchInput = $('#pkeStudentSearch');
         const searchEmpty = $('#pkeSearchEmpty');
@@ -40,20 +36,28 @@
 
         const formById = new Map(
             studentForms.map(section => [
-                section.dataset.studentForm,
+                String(section.dataset.studentForm),
                 section
             ])
         );
 
         const itemById = new Map(
             studentItems.map(item => [
-                item.dataset.studentTarget,
+                String(item.dataset.studentTarget),
                 item
             ])
         );
 
+        function getSection(studentId) {
+            return formById.get(String(studentId));
+        }
+
+        function getItem(studentId) {
+            return itemById.get(String(studentId));
+        }
+
         function getFields(studentId) {
-            const section = formById.get(String(studentId));
+            const section = getSection(studentId);
             if (!section) return [];
 
             return Array.from(
@@ -61,18 +65,13 @@
             );
         }
 
-        function isLocked(studentId) {
-            return itemById.get(String(studentId))
-                ?.dataset.locked === 'true';
+        function getDescriptionInput(studentId) {
+            return getSection(studentId)
+                ?.querySelector('[data-description-input]') || null;
         }
 
-        function isComplete(studentId) {
-            if (isLocked(studentId)) return true;
-
-            const fields = getFields(studentId);
-
-            return fields.length === 6 &&
-                fields.every(field => field.value.trim() !== '');
+        function isPreviouslySet(studentId) {
+            return getItem(studentId)?.dataset.locked === 'true';
         }
 
         function getFilledCount(studentId) {
@@ -81,26 +80,175 @@
             ).length;
         }
 
-        function getStudentState(studentId) {
-            if (isLocked(studentId)) return 'disahkan';
+        function isComplete(studentId) {
+            const fields = getFields(studentId);
 
+            return fields.length === 6 &&
+                fields.every(field => field.value.trim() !== '');
+        }
+
+        function getStudentState(studentId) {
             const filled = getFilledCount(studentId);
 
             if (filled === 0) return 'belum';
-
             if (filled === 6) return 'siap';
 
             return 'draft';
         }
 
+        function gabungkanKalimat(items) {
+            if (items.length === 0) return '';
+            if (items.length === 1) return items[0];
+            if (items.length === 2) {
+                return `${items[0]} serta ${items[1]}`;
+            }
+
+            return `${items.slice(0, -1).join(', ')}, serta ${items[items.length - 1]}`;
+        }
+
+        function generateDescription(studentId) {
+            const section = getSection(studentId);
+            if (!section) return '';
+
+            const kelompok = {
+                baik: [],
+                berkembang: [],
+                bimbingan: []
+            };
+
+            const frasa = {
+                'Keaktifan': {
+                    baik: 'aktif dan antusias dalam mengikuti kegiatan',
+                    berkembang: 'keaktifan dan partisipasi dalam kegiatan',
+                    bimbingan: 'keaktifan dan partisipasi dalam kegiatan'
+                },
+                'Kedisiplinan': {
+                    baik: 'disiplin dan tertib dalam mengikuti kegiatan',
+                    berkembang: 'kedisiplinan dan kepatuhan terhadap aturan',
+                    bimbingan: 'kedisiplinan dan kepatuhan terhadap aturan'
+                },
+                'Tanggung Jawab': {
+                    baik: 'bertanggung jawab dalam melaksanakan tugas',
+                    berkembang: 'tanggung jawab dalam melaksanakan tugas',
+                    bimbingan: 'tanggung jawab dalam melaksanakan tugas'
+                },
+                'Keterampilan': {
+                    baik: 'terampil dalam melaksanakan kegiatan',
+                    berkembang: 'keterampilan dalam melaksanakan kegiatan',
+                    bimbingan: 'keterampilan dalam melaksanakan kegiatan'
+                }
+            };
+
+            const groups = section.querySelectorAll('[data-predicate-group]');
+
+            groups.forEach(group => {
+                const label = (group.dataset.fieldLabel || '').trim();
+                const input = group.querySelector('[data-pke-value]');
+
+                if (!input || label === 'Predikat Akhir') return;
+                if (label.toLowerCase() === 'kehadiran') return;
+
+                const nilai = input.value.trim();
+                const aspek = frasa[label];
+
+                if (!aspek || !nilai) return;
+
+                if (
+                    nilai === 'Berkembang Sangat Baik' ||
+                    nilai === 'Berkembang Sesuai Harapan'
+                ) {
+                    kelompok.baik.push(aspek.baik);
+                } else if (nilai === 'Mulai Berkembang') {
+                    kelompok.berkembang.push(aspek.berkembang);
+                } else if (nilai === 'Perlu Bimbingan') {
+                    kelompok.bimbingan.push(aspek.bimbingan);
+                }
+            });
+
+            // Narasi hanya dibuat jika empat aspek non-kehadiran lengkap.
+            const jumlahAspek =
+                kelompok.baik.length +
+                kelompok.berkembang.length +
+                kelompok.bimbingan.length;
+
+            if (jumlahAspek !== 4) return '';
+
+            const kalimat = [];
+
+            if (kelompok.baik.length) {
+                kalimat.push(
+                    `Peserta didik menunjukkan sikap ${gabungkanKalimat(kelompok.baik)}.`
+                );
+            }
+
+            const perluDikembangkan = [
+                ...kelompok.berkembang,
+                ...kelompok.bimbingan
+            ];
+
+            if (perluDikembangkan.length) {
+                kalimat.push(
+                    `Aspek ${gabungkanKalimat(perluDikembangkan)} masih perlu dikembangkan melalui latihan dan pendampingan.`
+                );
+            }
+
+            return kalimat.join(' ');
+        }
+
+        function updateDescriptionCounter(studentId) {
+            const section = getSection(studentId);
+            const input = getDescriptionInput(studentId);
+            const counter = section?.querySelector('[data-description-counter]');
+
+            if (input && counter) {
+                counter.textContent = `${input.value.length} / 1000`;
+            }
+        }
+
+        function updateDescriptionStatus(studentId, manual = false) {
+            const section = getSection(studentId);
+            const status = section?.querySelector('[data-description-status]');
+
+            if (!status) return;
+
+            if (manual) {
+                status.innerHTML =
+                    '<i class="fas fa-pen"></i> Deskripsi disunting Pembina';
+            } else {
+                status.innerHTML =
+                    '<i class="fas fa-magic"></i> Deskripsi otomatis · Dapat disunting';
+            }
+        }
+
+        function updateDescription(studentId) {
+            const input = getDescriptionInput(studentId);
+
+            if (!input || input.dataset.manualEdited === 'true') return;
+
+            if (isComplete(studentId)) {
+                const hasil = generateDescription(studentId);
+
+                if (hasil) {
+                    input.value = hasil;
+                    updateDescriptionStatus(studentId);
+                }
+            } else {
+                input.value = '';
+                updateDescriptionStatus(studentId);
+            }
+
+            updateDescriptionCounter(studentId);
+        }
+
         function updateStudentStatus(studentId) {
-            const item = itemById.get(String(studentId));
-            const section = formById.get(String(studentId));
+            const item = getItem(studentId);
+            const section = getSection(studentId);
 
             if (!item || !section) return;
 
             const state = getStudentState(studentId);
             const filled = getFilledCount(studentId);
+            const sebelumnyaDitetapkan = isPreviouslySet(studentId);
 
             const status = item.querySelector('.pke-student-status');
             const completion = section.querySelector('[data-completion]');
@@ -108,19 +256,17 @@
             if (status) {
                 status.classList.remove('is-complete', 'is-partial');
 
-                if (state === 'disahkan') {
-                    status.innerHTML =
-                        '<i class="fas fa-check-circle"></i> Ditetapkan';
-                    status.classList.add('is-complete');
+                if (state === 'siap') {
+                    status.innerHTML = sebelumnyaDitetapkan
+                        ? '<i class="fas fa-check-circle"></i> Siap Diperbarui'
+                        : '<i class="fas fa-check-circle"></i> Siap Ditetapkan';
 
-                } else if (state === 'siap') {
-                    status.innerHTML =
-                        '<i class="fas fa-check-circle"></i> Siap Ditetapkan';
                     status.classList.add('is-complete');
 
                 } else if (state === 'draft') {
                     status.innerHTML =
                         `<i class="fas fa-pen-circle"></i> ${filled}/6 terisi`;
+
                     status.classList.add('is-partial');
 
                 } else {
@@ -132,28 +278,28 @@
             if (completion) {
                 completion.classList.remove('is-complete', 'is-partial');
 
-                if (state === 'disahkan') {
-                    completion.textContent = 'Telah ditetapkan';
-                    completion.classList.add('is-complete');
+                if (state === 'siap') {
+                    completion.textContent = sebelumnyaDitetapkan
+                        ? 'Lengkap · Siap diperbarui'
+                        : 'Lengkap · Siap ditetapkan';
 
-                } else if (state === 'siap') {
-                    completion.textContent = 'Lengkap · Siap ditetapkan';
                     completion.classList.add('is-complete');
 
                 } else if (state === 'draft') {
                     completion.textContent =
                         `${filled} dari 6 pilihan terisi · Belum lengkap`;
+
                     completion.classList.add('is-partial');
 
                 } else {
-                    completion.textContent = 'Belum ada pilihan predikat';
+                    completion.textContent =
+                        'Belum ada pilihan predikat';
                 }
             }
         }
 
         function updateProgress() {
             let completed = 0;
-            let ready = 0;
             let draft = 0;
             let empty = 0;
 
@@ -161,10 +307,8 @@
                 const studentId = item.dataset.studentTarget;
                 const state = getStudentState(studentId);
 
-                if (state === 'disahkan') {
+                if (state === 'siap') {
                     completed++;
-                } else if (state === 'siap') {
-                    ready++;
                 } else if (state === 'draft') {
                     draft++;
                 } else {
@@ -180,7 +324,7 @@
 
             if (progressText) {
                 progressText.textContent =
-                    `${completed} dari ${total} anggota ditetapkan`;
+                    `${completed} dari ${total} anggota lengkap`;
             }
 
             if (progressPercent) {
@@ -195,17 +339,15 @@
                 pendingCount.textContent = total - completed;
             }
 
-            // Simpan ringkasan status agar dapat digunakan UI lain.
             root.dataset.completed = completed;
-            root.dataset.ready = ready;
             root.dataset.draft = draft;
             root.dataset.empty = empty;
         }
 
         function activateStudent(studentId) {
             const id = String(studentId);
-            const item = itemById.get(id);
-            const section = formById.get(id);
+            const item = getItem(id);
+            const section = getSection(id);
 
             if (!item || !section) return;
 
@@ -213,7 +355,7 @@
 
             studentItems.forEach(studentItem => {
                 const active =
-                    studentItem.dataset.studentTarget === id;
+                    String(studentItem.dataset.studentTarget) === id;
 
                 studentItem.classList.toggle('is-active', active);
                 studentItem.setAttribute(
@@ -224,17 +366,19 @@
 
             studentForms.forEach(studentForm => {
                 studentForm.hidden =
-                    studentForm.dataset.studentForm !== id;
+                    String(studentForm.dataset.studentForm) !== id;
             });
 
             const index = studentItems.indexOf(item);
             const name = item.dataset.studentName || 'Peserta Didik';
 
-            if (editorTitle) editorTitle.textContent = name;
+            if (editorTitle) {
+                editorTitle.textContent = name;
+            }
 
             if (editorSubtitle) {
-                editorSubtitle.textContent = isLocked(id)
-                    ? 'Penilaian peserta didik ini telah ditetapkan dan dikunci.'
+                editorSubtitle.textContent = isPreviouslySet(id)
+                    ? 'Penilaian ini sudah pernah ditetapkan. Anda tetap dapat mengubah dan menyimpan ulang seluruh nilainya.'
                     : 'Pilih satu predikat pada setiap indikator dan tentukan predikat akhir.';
             }
 
@@ -253,7 +397,7 @@
 
         function moveStudent(direction) {
             const index = studentItems.findIndex(
-                item => item.dataset.studentTarget === activeId
+                item => String(item.dataset.studentTarget) === activeId
             );
 
             const nextIndex = index + direction;
@@ -265,7 +409,7 @@
             );
         }
 
-        // Pilih predikat melalui tombol.
+        // Pilihan predikat indikator dan predikat akhir.
         root.addEventListener('click', function (event) {
             const button = event.target.closest('[data-predicate-choice]');
 
@@ -293,10 +437,26 @@
 
             const studentId = hiddenInput.dataset.studentField;
 
+            updateDescription(studentId);
             updateStudentStatus(studentId);
             updateProgress();
         });
 
+        // Penyuntingan deskripsi manual.
+        root.addEventListener('input', function (event) {
+            const input = event.target.closest('[data-description-input]');
+
+            if (!input || !root.contains(input)) return;
+
+            input.dataset.manualEdited = 'true';
+
+            const studentId = input.dataset.studentField;
+
+            updateDescriptionStatus(studentId, true);
+            updateDescriptionCounter(studentId);
+        });
+
+        // Navigasi daftar peserta.
         studentItems.forEach(item => {
             item.addEventListener('click', function () {
                 activateStudent(this.dataset.studentTarget);
@@ -308,9 +468,7 @@
 
         // Pencarian anggota.
         searchInput?.addEventListener('input', function () {
-            const keyword = this.value
-                .trim()
-                .toLocaleLowerCase('id');
+            const keyword = this.value.trim().toLocaleLowerCase('id');
 
             studentItems.forEach(item => {
                 const name = (
@@ -326,14 +484,14 @@
                 searchEmpty.hidden = visible.length > 0;
             }
 
-            const activeItem = itemById.get(activeId);
+            const activeItem = getItem(activeId);
 
             if (activeItem?.hidden && visible.length) {
                 activateStudent(visible[0].dataset.studentTarget);
             }
         });
 
-        // Shortcut "/" untuk membuka pencarian.
+        // Shortcut "/" untuk pencarian.
         root.addEventListener('keydown', function (event) {
             if (
                 event.key === '/' &&
@@ -346,25 +504,18 @@
             }
         });
 
-        // Simpan penilaian secara bertahap.
+        // Validasi dan konfirmasi penyimpanan.
         form.addEventListener('submit', function (event) {
-
             const jumlahSiap = studentItems.filter(item => {
-                return getStudentState(
-                    item.dataset.studentTarget
-                ) === 'siap';
+                return getStudentState(item.dataset.studentTarget) === 'siap';
             }).length;
 
             const jumlahDraft = studentItems.filter(item => {
-                return getStudentState(
-                    item.dataset.studentTarget
-                ) === 'draft';
+                return getStudentState(item.dataset.studentTarget) === 'draft';
             }).length;
 
             const jumlahBelum = studentItems.filter(item => {
-                return getStudentState(
-                    item.dataset.studentTarget
-                ) === 'belum';
+                return getStudentState(item.dataset.studentTarget) === 'belum';
             }).length;
 
             if (jumlahSiap === 0 && jumlahDraft === 0) {
@@ -372,7 +523,7 @@
 
                 window.alert(
                     'Belum ada perubahan penilaian yang dapat disimpan.\n\n' +
-                    'Silakan pilih predikat minimal pada satu siswa.'
+                    'Silakan isi atau perbarui minimal satu penilaian.'
                 );
 
                 return;
@@ -381,17 +532,15 @@
             let pesan =
                 'Apakah Anda yakin ingin menyimpan penilaian ini?\n\n';
 
-            pesan += `${jumlahSiap} siswa siap ditetapkan.\n`;
-            pesan += `${jumlahDraft} siswa disimpan sebagai draf.\n`;
-            pesan += `${jumlahBelum} siswa tetap belum diisi.\n\n`;
+            pesan += `${jumlahSiap} siswa memiliki penilaian lengkap.\n`;
+            pesan += `${jumlahDraft} siswa memiliki penilaian sebagian.\n`;
+            pesan += `${jumlahBelum} siswa belum memiliki penilaian.\n\n`;
 
             pesan +=
-                'Siswa yang sudah lengkap akan langsung ditetapkan dan dikunci. ' +
-                'Siswa yang belum lengkap masih dapat dilanjutkan nanti.';
+                'Penilaian yang sudah pernah ditetapkan dapat diperbarui. ' +
+                'Perubahan akan menggantikan data penilaian sebelumnya.';
 
-            const confirmed = window.confirm(pesan);
-
-            if (!confirmed) {
+            if (!window.confirm(pesan)) {
                 event.preventDefault();
                 return;
             }
@@ -401,20 +550,15 @@
                 submitButton.innerHTML =
                     '<i class="fas fa-spinner fa-spin"></i> Menyimpan Penilaian...';
             }
-
-            // Jangan panggil form.submit() di sini.
-            // Browser akan mengirim seluruh input form secara normal.
         });
 
-        // Awali dari anggota pertama yang belum dikunci.
-        const firstEditable = studentItems.find(
-            item => item.dataset.locked !== 'true'
-        );
+        // Inisialisasi tampilan.
+        studentForms.forEach(section => {
+            const studentId = section.dataset.studentForm;
+            updateDescriptionCounter(studentId);
+        });
 
-        activateStudent(
-            (firstEditable || studentItems[0]).dataset.studentTarget
-        );
-
+        activateStudent(studentItems[0].dataset.studentTarget);
         updateProgress();
     }
 
@@ -428,8 +572,5 @@
         initPenilaianEkskul();
     }
 
-    document.addEventListener(
-        'spa:page-loaded',
-        initPenilaianEkskul
-    );
+    document.addEventListener('spa:page-loaded', initPenilaianEkskul);
 })();
