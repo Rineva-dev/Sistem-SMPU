@@ -20,7 +20,8 @@ from models import (
     PenilaianSikapRapor,
     CatatanWaliKelas,
     Ekstrakurikuler,
-    Peminatan
+    Peminatan,
+    PenilaianKegiatan
 )
 
 from routes.sections.guru.input_nilai import (
@@ -969,12 +970,58 @@ def pratinjau_dokumen(kelas_id):
                 .all()
             )
 
+            # Susun daftar kegiatan per siswa.
+            # Predikat dan deskripsi diisi dari PenilaianKegiatan.
             for siswa_id, ekskul in data_ekskul:
                 ekskul_by_siswa[siswa_id].append({
+                    'ekskul_id': ekskul.id,
                     'nama': ekskul.nama,
                     'nilai': None,
+                    'predikat': None,
                     'deskripsi': None
                 })
+
+            # Ambil ID seluruh ekstrakurikuler yang diikuti siswa.
+            ekskul_ids = list({
+                ekskul.id
+                for _, ekskul in data_ekskul
+            })
+
+            # Ambil penilaian yang sudah ditetapkan Pembina.
+            penilaian_ekskul_by_key = {}
+
+            if ekskul_ids:
+                daftar_penilaian_ekskul = (
+                    PenilaianKegiatan.query
+                    .filter(
+                        PenilaianKegiatan.siswa_id.in_(seluruh_siswa_ids),
+                        PenilaianKegiatan.ekskul_id.in_(ekskul_ids),
+                        PenilaianKegiatan.tahun_pelajaran == kode_tp,
+                        PenilaianKegiatan.status == 'disahkan'
+                    )
+                    .all()
+                )
+
+                penilaian_ekskul_by_key = {
+                    (item.siswa_id, item.ekskul_id): item
+                    for item in daftar_penilaian_ekskul
+                }
+
+            # Masukkan predikat dan deskripsi ke masing-masing kegiatan.
+            for siswa_id, daftar_kegiatan in ekskul_by_siswa.items():
+
+                for kegiatan in daftar_kegiatan:
+
+                    penilaian = penilaian_ekskul_by_key.get(
+                        (siswa_id, kegiatan['ekskul_id'])
+                    )
+
+                    if not penilaian:
+                        continue
+
+                    kegiatan['predikat'] = penilaian.predikat or None
+                    kegiatan['deskripsi'] = penilaian.deskripsi or None
+
 
             # ----------------------------------------------
             # PEMINATAN

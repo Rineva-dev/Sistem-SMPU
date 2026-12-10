@@ -123,6 +123,14 @@
             color: var(--muted);
         }
 
+        .english-ekskul {
+            display: block;
+            font-size: 7pt;
+            font-weight: 400;
+            font-style: italic;
+            color: var(--muted);
+        }
+
         /* =====================================================
            JUDUL BAGIAN
         ===================================================== */
@@ -1343,21 +1351,21 @@
 
             <thead>
                 <tr>
-                    <th style="width: 7%;">
+                    <th style="width: 6%;">
                         No.
                     </th>
 
-                    <th style="width: 48%;">
+                    <th style="width: 24%;">
                         Kegiatan
                         <span class="english">Activity</span>
                     </th>
 
                     <th style="width: 15%;">
-                        Nilai
-                        <span class="english">Grade</span>
+                        Predikat
+                        <span class="english">Predicate</span>
                     </th>
 
-                    <th style="width: 30%;">
+                    <th style="width: 55%;">
                         Keterangan
                         <span class="english">Description</span>
                     </th>
@@ -1380,17 +1388,31 @@
                             <div class="activity-name">
                                 {{ kegiatan.nama }}
                             </div>
-                            <span class="english">
+                            <span class="english-ekskul">
                                 Ekstrakurikuler / Extracurricular
                             </span>
                         </td>
 
                         <td class="text-center">
-                            {{ kegiatan.nilai or '—' }}
+                            {% if kegiatan.predikat %}
+                                <strong style="color: var(--green);">
+                                    {{ kegiatan.predikat }}
+                                </strong>
+                            {% else %}
+                                <span class="empty-description">—</span>
+                            {% endif %}
                         </td>
 
                         <td>
-                            {{ kegiatan.deskripsi or '—' }}
+                            {% if kegiatan.deskripsi %}
+                                <div class="description">
+                                    {{ kegiatan.deskripsi }}
+                                </div>
+                            {% else %}
+                                <span class="empty-description">
+                                    Penilaian ekstrakurikuler belum ditetapkan.
+                                </span>
+                            {% endif %}
                         </td>
                     </tr>
                 {% endfor %}
@@ -1458,7 +1480,7 @@
             Prestasi akademik maupun nonakademik yang diperoleh
             peserta didik selama periode pembelajaran.
             <span class="english">
-                / Academic and non-academic achievements obtained
+                Academic and non-academic achievements obtained
                 by the student during the learning period.
             </span>
         </p>
