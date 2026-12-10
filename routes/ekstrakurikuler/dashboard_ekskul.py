@@ -5,7 +5,6 @@ from flask import (
 
 from datetime import datetime
 from zoneinfo import ZoneInfo
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from sqlalchemy import func, case
 
@@ -24,46 +23,6 @@ dashboard_ekskul_bp = Blueprint(
     __name__,
     url_prefix='/dashboard-pembina'
 )
-
-# =========================================================
-# KONSTANTA INDIKATOR PENILAIAN EKSTRAKURIKULER
-# =========================================================
-
-STANDAR_INDIKATOR_EKSKUL = [
-    {
-        'nama': 'Kehadiran',
-        'bobot': Decimal('20.00'),
-        'urutan': 1,
-        'deskripsi': 'Konsistensi mengikuti kegiatan'
-    },
-    {
-        'nama': 'Keaktifan',
-        'bobot': Decimal('25.00'),
-        'urutan': 2,
-        'deskripsi': 'Partisipasi dan antusiasme'
-    },
-    {
-        'nama': 'Kedisiplinan',
-        'bobot': Decimal('20.00'),
-        'urutan': 3,
-        'deskripsi': 'Ketertiban dan kepatuhan terhadap aturan'
-    },
-    {
-        'nama': 'Kerja Sama',
-        'bobot': Decimal('15.00'),
-        'urutan': 4,
-        'deskripsi': 'Kemampuan bekerja dalam kelompok'
-    },
-    {
-        'nama': 'Tanggung Jawab dan Keterampilan',
-        'bobot': Decimal('20.00'),
-        'urutan': 5,
-        'deskripsi': (
-            'Tanggung jawab serta penguasaan keterampilan kegiatan'
-        )
-    }
-]
-
 
 # =========================================================
 # HELPER UMUM
@@ -742,33 +701,83 @@ def anggota_kegiatan(ekskul_id):
         )
     )
 
-
 # =========================================================
 # HELPER PENILAIAN EKSTRAKURIKULER
 # =========================================================
+
+PREDIKAT_INDIKATOR_EKSKUL = [
+    'Berkembang Sangat Baik',
+    'Berkembang Sesuai Harapan',
+    'Mulai Berkembang',
+    'Perlu Bimbingan'
+]
+
+PREDIKAT_AKHIR_EKSKUL = PREDIKAT_INDIKATOR_EKSKUL.copy()
+
+
+STANDAR_INDIKATOR_EKSKUL = [
+    {
+        'nama': 'Kehadiran',
+        'bobot': 0,
+        'urutan': 1,
+        'deskripsi': 'Konsistensi mengikuti kegiatan'
+    },
+    {
+        'nama': 'Keaktifan',
+        'bobot': 0,
+        'urutan': 2,
+        'deskripsi': 'Partisipasi dan antusiasme dalam kegiatan'
+    },
+    {
+        'nama': 'Kedisiplinan',
+        'bobot': 0,
+        'urutan': 3,
+        'deskripsi': 'Ketertiban dan kepatuhan terhadap aturan'
+    },
+    {
+        'nama': 'Tanggung Jawab',
+        'bobot': 0,
+        'urutan': 4,
+        'deskripsi': 'Kesungguhan dalam melaksanakan tugas'
+    },
+    {
+        'nama': 'Keterampilan',
+        'bobot': 0,
+        'urutan': 5,
+        'deskripsi': 'Kemampuan dan perkembangan keterampilan sesuai kegiatan'
+    }
+]
 
 def pastikan_indikator_ekskul(ekskul_id):
     """
     Memastikan lima indikator standar tersedia.
 
-    Indikator lama yang bukan standar dinonaktifkan,
-    bukan dihapus.
+    Indikator lama dinonaktifkan apabila tidak termasuk
+    standar terbaru. Data indikator lama tidak dihapus.
     """
 
-    indikator_lama = IndikatorPenilaianKegiatan.query.filter_by(
-        ekskul_id=ekskul_id,
-        peminatan_id=None
-    ).all()
+    indikator_lama = (
+        IndikatorPenilaianKegiatan.query
+        .filter_by(
+            ekskul_id=ekskul_id,
+            peminatan_id=None
+        )
+        .all()
+    )
+
+    indikator_tersedia = {
+        (item.nama_indikator or '').strip().casefold(): item
+        for item in indikator_lama
+    }
 
     nama_standar = {
         item['nama'].strip().casefold()
         for item in STANDAR_INDIKATOR_EKSKUL
     }
 
-    indikator_tersedia = {
-        (item.nama_indikator or '').strip().casefold(): item
-        for item in indikator_lama
-    }
+    # Nonaktifkan seluruh indikator terlebih dahulu.
+    for item in indikator_lama:
+        item.aktif = False
 
     daftar_indikator = []
 
@@ -784,30 +793,29 @@ def pastikan_indikator_ekskul(ekskul_id):
                 ekskul_id=ekskul_id,
                 peminatan_id=None,
                 nama_indikator=nama,
-                bobot=standar['bobot'],
+                bobot=0,
                 urutan=standar['urutan'],
                 aktif=True
             )
-
             db.session.add(indikator)
 
         else:
-            indikator.nama_indikator = nama
-            indikator.bobot = standar['bobot']
-            indikator.urutan = standar['urutan']
             indikator.aktif = True
+            indikator.urutan = standar['urutan']
+
+            # Bobot tidak digunakan lagi untuk penilaian ekskul.
+            indikator.bobot = 0
 
         daftar_indikator.append(indikator)
 
-    # Nonaktifkan indikator lama yang bukan standar.
-    for indikator in indikator_lama:
-
+    # Pastikan indikator lama di luar standar tetap nonaktif.
+    for item in indikator_lama:
         nama_lama = (
-            indikator.nama_indikator or ''
-        ).strip().casefold()
+            (item.nama_indikator or '').strip().casefold()
+        )
 
         if nama_lama not in nama_standar:
-            indikator.aktif = False
+            item.aktif = False
 
     db.session.flush()
 
@@ -830,17 +838,6 @@ def _indikator_ekskul(ekskul_id):
     )
 
 
-def _total_bobot_indikator(daftar_indikator):
-    return sum(
-        (
-            Decimal(str(item.bobot or 0))
-            for item in daftar_indikator
-            if item.aktif
-        ),
-        Decimal('0.00')
-    )
-
-
 def _anggota_ekskul_urut(ekskul):
     return sorted(
         ekskul.anggota,
@@ -850,103 +847,79 @@ def _anggota_ekskul_urut(ekskul):
     )
 
 
-def _predikat_ekskul(nilai):
+def _predikat_valid_ekskul(predikat):
+    """Memastikan predikat termasuk pilihan resmi sekolah."""
 
-    if nilai is None:
-        return '-'
+    if not predikat:
+        return False
 
-    nilai = Decimal(str(nilai))
-
-    if nilai < Decimal('60'):
-        return 'Perlu Pendampingan'
-
-    if nilai < Decimal('70'):
-        return 'Mulai Berkembang'
-
-    if nilai < Decimal('80'):
-        return 'Cukup Berkembang'
-
-    if nilai < Decimal('90'):
-        return 'Berkembang Sesuai Harapan'
-
-    return 'Sangat Cakap/Mahir'
+    return predikat.strip() in PREDIKAT_INDIKATOR_EKSKUL
 
 
-
-def _deskripsi_otomatis_ekskul(nilai_akhir, detail_nilai):
+def _deskripsi_otomatis_ekskul(detail_nilai):
     """
-    Menghasilkan deskripsi penilaian ekstrakurikuler yang ringkas,
-    alami, dan sesuai gaya bahasa rapor.
+    Membuat deskripsi rapor berdasarkan predikat indikator.
 
-    Kehadiran tetap diperhitungkan dalam nilai akhir, tetapi
-    tidak ditampilkan dalam narasi.
+    Kehadiran sengaja tidak dimasukkan dalam narasi.
+    Kalimat dibuat ringkas dan menghindari pengulangan kata.
     """
 
-    nilai_akhir = Decimal(str(nilai_akhir or 0))
-
-    # Indikator yang dinilai dalam narasi.
-    # Kehadiran sengaja tidak dimasukkan.
-    indikator = {
+    konfigurasi = {
         'keaktifan': {
-            'positif': 'antusias dalam mengikuti kegiatan',
+            'positif': 'aktif dan antusias dalam mengikuti kegiatan',
             'pengembangan': 'keaktifan dan partisipasi'
         },
         'kedisiplinan': {
-            'positif': 'disiplin dalam menaati aturan',
+            'positif': 'disiplin dan tertib dalam mengikuti kegiatan',
             'pengembangan': 'kedisiplinan'
         },
-        'kerja sama': {
-            'positif': 'mampu bekerja sama dalam kelompok',
-            'pengembangan': 'kemampuan bekerja sama'
-        },
-        'tanggung jawab dan keterampilan': {
+        'tanggung jawab': {
             'positif': 'bertanggung jawab dalam melaksanakan tugas',
-            'pengembangan': 'tanggung jawab dan keterampilan'
+            'pengembangan': 'tanggung jawab'
+        },
+        'keterampilan': {
+            'positif': 'terampil dalam melaksanakan kegiatan',
+            'pengembangan': 'keterampilan'
         }
     }
 
     capaian = []
-    perlu_ditingkatkan = []
-    perlu_pendampingan = []
+    pengembangan = []
+    perlu_bimbingan = []
 
     for detail in detail_nilai:
-        if detail.nilai is None:
+
+        nama = (
+            (detail.nama_indikator or '').strip().casefold()
+        )
+
+        # Kehadiran tidak dimasukkan ke deskripsi.
+        if nama == 'kehadiran':
             continue
 
-        nama = (detail.nama_indikator or '').strip().lower()
-        nilai = Decimal(str(detail.nilai))
+        data = konfigurasi.get(nama)
 
-        # Abaikan kehadiran dalam penyusunan deskripsi.
-        if 'kehadiran' in nama:
+        if not data:
             continue
 
-        konfigurasi = None
+        predikat = (detail.predikat or '').strip()
 
-        for kunci, data in indikator.items():
-            if kunci in nama:
-                konfigurasi = data
-                break
+        if predikat in (
+            'Berkembang Sangat Baik',
+            'Berkembang Sesuai Harapan'
+        ):
+            capaian.append(data['positif'])
 
-        if not konfigurasi:
-            continue
+        elif predikat == 'Mulai Berkembang':
+            pengembangan.append(data['pengembangan'])
 
-        if nilai >= Decimal('80'):
-            capaian.append(konfigurasi['positif'])
+        elif predikat == 'Perlu Bimbingan':
+            perlu_bimbingan.append(data['pengembangan'])
 
-        elif nilai >= Decimal('70'):
-            perlu_ditingkatkan.append(
-                konfigurasi['pengembangan']
-            )
-
-        else:
-            perlu_pendampingan.append(
-                konfigurasi['pengembangan']
-            )
-
-    def gabungkan_daftar(daftar):
+    def gabungkan(daftar):
         daftar = list(dict.fromkeys(daftar))
 
-        if len(daftar) == 0:
+        if not daftar:
             return ''
 
         if len(daftar) == 1:
@@ -955,54 +928,51 @@ def _deskripsi_otomatis_ekskul(nilai_akhir, detail_nilai):
         if len(daftar) == 2:
             return f'{daftar[0]} dan {daftar[1]}'
 
-        return (
-            ', '.join(daftar[:-1])
-            + ', dan '
-            + daftar[-1]
-        )
+        return ', '.join(daftar[:-1]) + ', dan ' + daftar[-1]
 
     kalimat = []
 
-    # Kalimat capaian.
     if capaian:
         kalimat.append(
-            'Peserta didik menunjukkan '
-            + gabungkan_daftar(capaian)
+            'Peserta didik menunjukkan sikap '
+            + gabungkan(capaian)
             + '.'
         )
 
-    # Gabungkan aspek yang perlu dikembangkan dan pendampingan.
-    aspek_pengembangan = list(dict.fromkeys(
-        perlu_ditingkatkan + perlu_pendampingan
+    aspek_perlu_dikembangkan = list(dict.fromkeys(
+        pengembangan + perlu_bimbingan
     ))
 
-    if aspek_pengembangan:
-        daftar = gabungkan_daftar(aspek_pengembangan)
+    if aspek_perlu_dikembangkan:
 
-        if perlu_pendampingan:
+        daftar_aspek = gabungkan(aspek_perlu_dikembangkan)
+
+        if perlu_bimbingan:
             kalimat.append(
-                'Peserta didik masih memerlukan pendampingan '
-                f'untuk meningkatkan {daftar} dalam kegiatan.'
+                'Kemampuan '
+                + daftar_aspek
+                + ' perlu ditingkatkan melalui latihan dan pendampingan.'
             )
         else:
             kalimat.append(
-                f'Kemampuan {daftar} masih perlu dikembangkan '
-                'melalui latihan dan pembiasaan.'
+                'Kemampuan '
+                + daftar_aspek
+                + ' masih perlu dikembangkan secara konsisten.'
             )
 
-    # Jika seluruh indikator belum memiliki nilai.
     if not kalimat:
         return (
-            'Penilaian kegiatan ekstrakurikuler belum '
-            'memiliki data yang cukup untuk menyusun deskripsi.'
+            'Peserta didik menunjukkan perkembangan dalam mengikuti '
+            'kegiatan ekstrakurikuler.'
         )
 
     return ' '.join(kalimat)
 
+
 def _validasi_pembina_ekskul(ekskul_id):
     """
     Memastikan akun adalah Pembina Ekskul yang berhak
-    mengelola ekstrakurikuler tersebut pada periode aktif.
+    mengelola ekstrakurikuler pada periode aktif.
     """
 
     if not (
@@ -1088,21 +1058,33 @@ def penilaian_ekskul(ekskul_id):
         aktif=True
     ).first()
 
-    # Pastikan lima indikator standar tersedia.
-    indikator_aktif = pastikan_indikator_ekskul(
-        ekskul.id
-    )
+    if not tahun_aktif:
+        flash(
+            'Tahun pelajaran aktif belum tersedia.',
+            'warning'
+        )
+        return _redirect_penilaian_ekskul(ekskul.id)
 
-    db.session.commit()
+    try:
+        indikator_aktif = pastikan_indikator_ekskul(
+            ekskul.id
+        )
 
-    total_bobot = _total_bobot_indikator(
-        indikator_aktif
-    )
+        db.session.commit()
 
-    bobot_valid = (
-        len(indikator_aktif) == 5
-        and total_bobot == Decimal('100.00')
-    )
+    except Exception:
+        db.session.rollback()
+
+        current_app.logger.exception(
+            'Gagal memastikan indikator penilaian ekskul.'
+        )
+
+        flash(
+            'Indikator penilaian belum dapat dimuat.',
+            'danger'
+        )
+
+        return _redirect_penilaian_ekskul(ekskul.id)
 
     anggota = _anggota_ekskul_urut(ekskul)
 
@@ -1127,44 +1109,70 @@ def penilaian_ekskul(ekskul_id):
 
         penilaian = penilaian_per_siswa.get(siswa.id)
 
-        nilai_indikator = {}
+        predikat_indikator = {}
+        detail_per_indikator = {}
 
+        # Ambil predikat dari detail penilaian
         if penilaian:
+
             for detail in penilaian.detail_nilai:
 
-                if detail.indikator_id:
-                    nilai_indikator[detail.indikator_id] = (
-                        float(detail.nilai)
-                        if detail.nilai is not None
-                        else None
-                    )
+                if detail.indikator_id is None:
+                    continue
+
+                predikat_indikator[detail.indikator_id] = (
+                    detail.predikat or ''
+                )
+
+                detail_per_indikator[detail.indikator_id] = detail
+
+        status_penilaian = (
+            (penilaian.status or '').strip().lower()
+            if penilaian else 'belum'
+        )
+
+        terkunci = (
+            penilaian is not None
+            and status_penilaian == 'disahkan'
+        )
 
         data_siswa.append({
             'siswa': siswa,
+
             'penilaian': penilaian,
-            'nilai_indikator': nilai_indikator,
-            'nilai_akhir': (
-                float(penilaian.nilai_akhir)
-                if (
-                    penilaian
-                    and penilaian.nilai_akhir is not None
-                )
-                else None
+
+            # Predikat setiap indikator
+            'predikat_indikator': predikat_indikator,
+
+            # Detail indikator untuk kebutuhan tampilan
+            'detail_per_indikator': detail_per_indikator,
+
+            # Predikat akhir yang ditetapkan Pembina
+            'predikat_akhir': (
+                penilaian.predikat or ''
+                if penilaian else ''
             ),
-            'predikat': (
-                _predikat_ekskul(penilaian.nilai_akhir)
-                if (
-                    penilaian
-                    and penilaian.nilai_akhir is not None
-                )
-                else '-'
-            )
+
+            'deskripsi': (
+                penilaian.deskripsi or ''
+                if penilaian else ''
+            ),
+
+            'status': status_penilaian,
+
+            # Penilaian disahkan tidak boleh diubah
+            'terkunci': terkunci,
+
+            # Kompatibilitas dengan template lama
+            'sudah_ditetapkan': terkunci
         })
 
     jumlah_sudah_dinilai = sum(
-        1 for item in daftar_penilaian
-        if (item.status or '').strip().lower() == 'disahkan'
+        1 for item in data_siswa
+        if item['terkunci']
     )
+
+    total_anggota = len(anggota)
 
     context = {
         'user': user,
@@ -1173,9 +1181,13 @@ def penilaian_ekskul(ekskul_id):
         'ekskul': ekskul,
 
         'tahun_ajaran': tahun_aktif.nama,
+
         'semester': (
-            'Ganjil' if tahun_aktif.semester == 1 else 'Genap'
+            'Ganjil'
+            if tahun_aktif.semester == 1
+            else 'Genap'
         ),
+
         'kode_tahun_pelajaran': tahun_aktif.kode,
 
         'daftar_indikator': indikator_aktif,
@@ -1188,18 +1200,30 @@ def penilaian_ekskul(ekskul_id):
             for item in STANDAR_INDIKATOR_EKSKUL
         },
 
-        'total_bobot': total_bobot,
-        'bobot_valid': bobot_valid,
+        'daftar_predikat': PREDIKAT_INDIKATOR_EKSKUL,
+        'daftar_predikat_akhir': PREDIKAT_AKHIR_EKSKUL,
 
-        # Tidak ada penguncian meskipun sudah disahkan.
-        'sudah_ditetapkan': False,
+        # True hanya jika seluruh anggota sudah disahkan
+        'sudah_ditetapkan': (
+            total_anggota > 0
+            and jumlah_sudah_dinilai == total_anggota
+        ),
 
         'data_siswa': data_siswa,
-        'total_anggota': len(anggota),
-        'jumlah_sudah_dinilai': jumlah_sudah_dinilai
+
+        'total_anggota': total_anggota,
+
+        'jumlah_sudah_dinilai': jumlah_sudah_dinilai,
+
+        'jumlah_belum_dinilai': (
+            total_anggota - jumlah_sudah_dinilai
+        )
     }
 
-    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+    if request.headers.get(
+        'X-Requested-With'
+    ) == 'XMLHttpRequest':
+
         return render_template(
             'sections/pembina/penilaian_ekskul.html',
             active_page='penilaian_ekskul',
@@ -1208,13 +1232,8 @@ def penilaian_ekskul(ekskul_id):
 
     return _redirect_penilaian_ekskul(ekskul.id)
 
-
 # =========================================================
-# SIMPAN DAN TETAPKAN NILAI EKSTRAKURIKULER
-# =========================================================
-
-# =========================================================
-# SIMPAN PROGRES DAN TETAPKAN NILAI EKSTRAKURIKULER
+# TETAPKAN SELURUH PENILAIAN EKSTRAKURIKULER
 # =========================================================
 
 @dashboard_ekskul_bp.route(
@@ -1234,19 +1253,14 @@ def tetapkan_penilaian_ekskul(ekskul_id):
 
     try:
         # -------------------------------------------------
-        # 1. PASTIKAN INDIKATOR STANDAR VALID
+        # 1. PASTIKAN INDIKATOR STANDAR
         # -------------------------------------------------
 
         indikator = pastikan_indikator_ekskul(ekskul.id)
 
-        total_bobot = _total_bobot_indikator(indikator)
-
-        if (
-            len(indikator) != 5
-            or total_bobot != Decimal('100.00')
-        ):
+        if len(indikator) != 5:
             raise ValueError(
-                'Standar indikator penilaian belum valid.'
+                'Lima indikator penilaian standar belum tersedia.'
             )
 
         anggota = _anggota_ekskul_urut(ekskul)
@@ -1257,147 +1271,116 @@ def tetapkan_penilaian_ekskul(ekskul_id):
             )
 
         # -------------------------------------------------
-        # 2. SIAPKAN STATISTIK PENYIMPANAN
+        # 2. CEK STATUS PENILAIAN SEBELUMNYA
         # -------------------------------------------------
 
-        jumlah_disimpan = 0
-        jumlah_ditetapkan = 0
-        jumlah_draft = 0
-        jumlah_dilewati = 0
-
-        # -------------------------------------------------
-        # 3. PROSES SETIAP SISWA SECARA INDEPENDEN
-        # -------------------------------------------------
-
-        for siswa in anggota:
-
-            penilaian = PenilaianKegiatan.query.filter_by(
-                siswa_id=siswa.id,
+        daftar_penilaian_lama = (
+            PenilaianKegiatan.query
+            .filter_by(
                 ekskul_id=ekskul.id,
                 peminatan_id=None,
                 tahun_pelajaran=kode_tp
-            ).first()
+            )
+            .all()
+        )
 
-            # Detail lama digunakan untuk mempertahankan nilai
-            # jika suatu field tidak dikirim oleh form.
-            detail_lama = {}
+        penilaian_lama_per_siswa = {
+            item.siswa_id: item
+            for item in daftar_penilaian_lama
+        }
 
-            if penilaian:
-                detail_lama = {
-                    detail.indikator_id: detail
-                    for detail in penilaian.detail_nilai
-                    if detail.indikator_id is not None
-                }
+        sudah_final = [
+            item for item in daftar_penilaian_lama
+            if (item.status or '').strip().lower() == 'disahkan'
+        ]
+
+        if sudah_final:
+            raise ValueError(
+                'Penilaian sudah pernah ditetapkan. '
+                'Data yang telah disahkan tidak dapat diubah '
+                'melalui formulir penilaian biasa.'
+            )
+
+        # -------------------------------------------------
+        # 3. VALIDASI SELURUH FORM SEBELUM MENYIMPAN
+        # -------------------------------------------------
+
+        data_valid = []
+
+        for siswa in anggota:
 
             nilai_indikator = {}
 
-            # ---------------------------------------------
-            # 4. BACA DAN VALIDASI NILAI SISWA
-            # ---------------------------------------------
-
             for item in indikator:
 
-                field_name = f'nilai_{siswa.id}_{item.id}'
+                field_name = f'predikat_{siswa.id}_{item.id}'
 
-                if field_name in request.form:
+                predikat = (
+                    request.form.get(field_name) or ''
+                ).strip()
 
-                    nilai_raw = (
-                        request.form.get(field_name) or ''
-                    ).strip()
-
-                    if not nilai_raw:
-                        nilai = None
-                    else:
-                        try:
-                            nilai = Decimal(
-                                nilai_raw.replace(',', '.')
-                            )
-                        except (InvalidOperation, ValueError):
-                            raise ValueError(
-                                f'Nilai {item.nama_indikator} '
-                                f'untuk {siswa.nama} tidak valid.'
-                            )
-
-                        if (
-                            not nilai.is_finite()
-                            or nilai < Decimal('0')
-                            or nilai > Decimal('100')
-                        ):
-                            raise ValueError(
-                                f'Nilai {item.nama_indikator} '
-                                f'untuk {siswa.nama} harus '
-                                'antara 0 sampai 100.'
-                            )
-
-                        nilai = nilai.quantize(
-                            Decimal('0.01'),
-                            rounding=ROUND_HALF_UP
-                        )
-
-                else:
-                    # Jika field tidak dikirim, pertahankan nilai lama.
-                    detail_sebelumnya = detail_lama.get(item.id)
-
-                    nilai = (
-                        Decimal(str(detail_sebelumnya.nilai))
-                        if (
-                            detail_sebelumnya
-                            and detail_sebelumnya.nilai is not None
-                        )
-                        else None
+                if not _predikat_valid_ekskul(predikat):
+                    raise ValueError(
+                        f'Predikat {item.nama_indikator} '
+                        f'untuk {siswa.nama} belum dipilih '
+                        'atau tidak valid.'
                     )
 
-                nilai_indikator[item.id] = nilai
+                nilai_indikator[item.id] = predikat
 
-            # ---------------------------------------------
-            # 5. PERIKSA APAKAH SISWA MEMILIKI NILAI
-            # ---------------------------------------------
-
-            ada_nilai = any(
-                nilai is not None
-                for nilai in nilai_indikator.values()
+            field_predikat_akhir = (
+                f'predikat_akhir_{siswa.id}'
             )
 
-            # Siswa yang belum pernah dinilai dan seluruh
-            # kolomnya kosong tidak perlu dibuatkan record.
-            if not penilaian and not ada_nilai:
-                jumlah_dilewati += 1
-                continue
+            predikat_akhir = (
+                request.form.get(field_predikat_akhir) or ''
+            ).strip()
 
-            # ---------------------------------------------
-            # 6. BUAT RECORD JIKA BELUM ADA
-            # ---------------------------------------------
+            if predikat_akhir not in PREDIKAT_AKHIR_EKSKUL:
+                raise ValueError(
+                    f'Predikat akhir untuk {siswa.nama} '
+                    'belum dipilih atau tidak valid.'
+                )
 
-            if not penilaian:
+            data_valid.append({
+                'siswa': siswa,
+                'nilai_indikator': nilai_indikator,
+                'predikat_akhir': predikat_akhir
+            })
 
+        # -------------------------------------------------
+        # 4. SIMPAN SELURUH PENILAIAN
+        # -------------------------------------------------
+
+        waktu_penetapan = datetime.utcnow()
+
+        for data in data_valid:
+
+            siswa = data['siswa']
+
+            penilaian = penilaian_lama_per_siswa.get(
+                siswa.id
+            )
+
+            if penilaian is None:
                 penilaian = PenilaianKegiatan(
                     siswa_id=siswa.id,
                     ekskul_id=ekskul.id,
                     peminatan_id=None,
                     tahun_pelajaran=kode_tp,
-                    dibuat_oleh=user.id,
-                    status='draft'
+                    dibuat_oleh=user.id
                 )
 
                 db.session.add(penilaian)
                 db.session.flush()
 
-            # ---------------------------------------------
-            # 7. PERBARUI DETAIL PENILAIAN
-            # ---------------------------------------------
-
-            id_indikator_aktif = {
-                item.id for item in indikator
+            detail_lama = {
+                detail.indikator_id: detail
+                for detail in penilaian.detail_nilai
+                if detail.indikator_id is not None
             }
 
-            # Hapus detail yang tidak lagi termasuk
-            # indikator standar aktif.
-            for detail in list(penilaian.detail_nilai):
-
-                if detail.indikator_id not in id_indikator_aktif:
-                    penilaian.detail_nilai.remove(detail)
-
-            detail_baru = []
+            detail_untuk_deskripsi = []
 
             for item in indikator:
 
@@ -1409,106 +1392,38 @@ def tetapkan_penilaian_ekskul(ekskul_id):
                         indikator_id=item.id
                     )
 
-                # Simpan snapshot indikator.
+                    db.session.add(detail)
+
                 detail.nama_indikator = item.nama_indikator
-                detail.bobot = item.bobot
-                detail.nilai = nilai_indikator[item.id]
+                detail.bobot = 0
+                detail.nilai = None
+                detail.predikat = data['nilai_indikator'][item.id]
                 detail.urutan = item.urutan
 
-                detail_baru.append(detail)
+                detail_untuk_deskripsi.append(detail)
 
-            db.session.add_all(detail_baru)
             db.session.flush()
 
-            # ---------------------------------------------
-            # 8. TENTUKAN STATUS SISWA
-            # ---------------------------------------------
-
-            semua_lengkap = all(
-                nilai_indikator[item.id] is not None
-                for item in indikator
+            penilaian.nilai_akhir = None
+            penilaian.predikat = data['predikat_akhir']
+            penilaian.deskripsi = _deskripsi_otomatis_ekskul(
+                detail_untuk_deskripsi
             )
-
-            jumlah_disimpan += 1
-
-            if semua_lengkap:
-
-                # Hitung nilai akhir berdasarkan bobot.
-                nilai_akhir = sum(
-                    (
-                        nilai_indikator[item.id]
-                        * Decimal(str(item.bobot))
-                        / Decimal('100')
-                    )
-                    for item in indikator
-                ).quantize(
-                    Decimal('0.01'),
-                    rounding=ROUND_HALF_UP
-                )
-
-                penilaian.nilai_akhir = nilai_akhir
-                penilaian.status = 'disahkan'
-                penilaian.disahkan_oleh = user.id
-                penilaian.disahkan_pada = datetime.utcnow()
-
-                penilaian.deskripsi = (
-                    _deskripsi_otomatis_ekskul(
-                        nilai_akhir,
-                        detail_baru
-                    )
-                )
-
-                jumlah_ditetapkan += 1
-
-            else:
-
-                # Nilai parsial tetap tersimpan sebagai draft.
-                penilaian.nilai_akhir = None
-                penilaian.status = 'draft'
-                penilaian.disahkan_oleh = None
-                penilaian.disahkan_pada = None
-                penilaian.deskripsi = None
-
-                jumlah_draft += 1
+            penilaian.status = 'disahkan'
+            penilaian.disahkan_oleh = user.id
+            penilaian.disahkan_pada = waktu_penetapan
 
         # -------------------------------------------------
-        # 9. SIMPAN SELURUH PERUBAHAN
+        # 5. COMMIT ATOMIK
         # -------------------------------------------------
 
         db.session.commit()
 
-        # -------------------------------------------------
-        # 10. PESAN HASIL PENYIMPANAN
-        # -------------------------------------------------
-
-        if jumlah_disimpan == 0:
-
-            flash(
-                'Belum ada nilai yang diisi. '
-                'Silakan isi nilai terlebih dahulu sebelum menyimpan.',
-                'info'
-            )
-
-        else:
-
-            pesan = (
-                f'{jumlah_disimpan} data siswa berhasil disimpan. '
-                f'{jumlah_ditetapkan} siswa telah ditetapkan.'
-            )
-
-            if jumlah_draft:
-                pesan += (
-                    f' {jumlah_draft} siswa masih dalam progres '
-                    'dan dapat dilanjutkan nanti.'
-                )
-
-            if jumlah_dilewati:
-                pesan += (
-                    f' {jumlah_dilewati} siswa belum diisi '
-                    'dan belum dibuatkan data penilaian.'
-                )
-
-            flash(pesan, 'success')
+        flash(
+            f'Penilaian {len(data_valid)} anggota '
+            'berhasil ditetapkan. Seluruh data telah dikunci.',
+            'success'
+        )
 
     except ValueError as exc:
 
@@ -1520,138 +1435,14 @@ def tetapkan_penilaian_ekskul(ekskul_id):
         db.session.rollback()
 
         current_app.logger.exception(
-            'Gagal menyimpan penilaian ekstrakurikuler.'
+            'Gagal menetapkan penilaian ekstrakurikuler.'
         )
 
         flash(
-            'Terjadi kesalahan saat menyimpan penilaian. '
-            'Periksa kembali data dan coba lagi.',
+            'Terjadi kesalahan saat menetapkan penilaian. '
+            'Tidak ada perubahan yang disimpan. '
+            'Silakan periksa kembali dan coba lagi.',
             'danger'
         )
 
     return _redirect_penilaian_ekskul(ekskul.id)
-
-# =========================================================
-# REKAP PENILAIAN EKSTRAKURIKULER
-# =========================================================
-
-@dashboard_ekskul_bp.route(
-    '/kegiatan/<int:ekskul_id>/rekap-penilaian',
-    methods=['GET']
-)
-def rekap_penilaian_ekskul(ekskul_id):
-
-    user, guru, ekskul, error = _validasi_pembina_ekskul(
-        ekskul_id
-    )
-
-    if error:
-        return error
-
-    tahun_aktif = TahunPelajaran.query.filter_by(
-        aktif=True
-    ).first()
-
-    anggota = _anggota_ekskul_urut(ekskul)
-
-    daftar_penilaian = (
-        PenilaianKegiatan.query
-        .filter_by(
-            ekskul_id=ekskul.id,
-            peminatan_id=None,
-            tahun_pelajaran=tahun_aktif.kode
-        )
-        .all()
-    )
-
-    penilaian_per_siswa = {
-        item.siswa_id: item
-        for item in daftar_penilaian
-    }
-
-    daftar_rekap = []
-
-    for nomor, siswa in enumerate(anggota, start=1):
-
-        item = penilaian_per_siswa.get(siswa.id)
-
-        nilai_akhir = (
-            float(item.nilai_akhir)
-            if item and item.nilai_akhir is not None
-            else None
-        )
-
-        status = (
-            (item.status or '').strip().lower()
-            if item else 'belum'
-        )
-
-        daftar_rekap.append({
-            'nomor': nomor,
-            'siswa': siswa,
-            'penilaian': item,
-            'nilai_akhir': nilai_akhir,
-            'predikat': (
-                _predikat_ekskul(nilai_akhir)
-                if nilai_akhir is not None
-                else 'Belum Dinilai'
-            ),
-            'status': status,
-            'deskripsi': (
-                item.deskripsi if item else None
-            )
-        })
-
-    jumlah_ditetapkan = sum(
-        1 for item in daftar_rekap
-        if item['status'] == 'disahkan'
-    )
-
-    nilai_tersedia = [
-        item['nilai_akhir']
-        for item in daftar_rekap
-        if item['nilai_akhir'] is not None
-    ]
-
-    rata_rata = (
-        round(
-            sum(nilai_tersedia) / len(nilai_tersedia),
-            2
-        )
-        if nilai_tersedia else 0
-    )
-
-    context = {
-        'user': user,
-        'guru': guru,
-        'nama_guru': guru.nama,
-        'ekskul': ekskul,
-
-        'tahun_ajaran': tahun_aktif.nama,
-        'semester': (
-            'Ganjil' if tahun_aktif.semester == 1 else 'Genap'
-        ),
-        'kode_tahun_pelajaran': tahun_aktif.kode,
-
-        'daftar_rekap': daftar_rekap,
-        'total_anggota': len(anggota),
-        'jumlah_ditetapkan': jumlah_ditetapkan,
-        'jumlah_belum_dinilai': (
-            len(anggota) - jumlah_ditetapkan
-        ),
-        'rata_rata': rata_rata
-    }
-
-    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-        return render_template(
-            'sections/pembina/rekap_penilaian_ekskul.html',
-            active_page='rekap_penilaian_ekskul',
-            **context
-        )
-
-    return redirect(
-        url_for(
-            'dashboard_ekskul.detail_kegiatan',
-            ekskul_id=ekskul.id
-        )
-    )

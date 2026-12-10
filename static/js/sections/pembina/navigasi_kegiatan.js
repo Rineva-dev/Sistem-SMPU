@@ -101,112 +101,174 @@
     }
 
     
-    function initPenilaianEditor() {
+        function initPenilaianEditor() {
+        const form = content.querySelector('#pkeAssessmentForm');
+
+        if (!form || form.dataset.ready === 'true') return;
+
+        form.dataset.ready = 'true';
+
+        const rows = [
+            ...form.querySelectorAll('[data-student-row]')
+        ];
+
+        const pendingRows = rows.filter(row => {
+            return row.dataset.locked !== 'true';
+        });
+
+        const submitButton = form.querySelector(
+            '.pke-submit-button'
+        );
+
+        const validPredicates = [
+            'Berkembang Sangat Baik',
+            'Berkembang Sesuai Harapan',
+            'Mulai Berkembang',
+            'Perlu Bimbingan'
+        ];
+
         // =========================================
-        // EDITOR NILAI PER SISWA
+        // VALIDASI PILIHAN PREDIKAT
         // =========================================
 
-        content.querySelectorAll('.pke-score-input').forEach(input => {
-            if (input.dataset.ready === 'true') return;
+        function validateRow(row) {
+            const indicatorSelects = [
+                ...row.querySelectorAll('.pke-predicate-select')
+            ];
 
-            input.dataset.ready = 'true';
+            const finalSelect = row.querySelector(
+                '.pke-final-predicate-select'
+            );
 
-            input.addEventListener('input', () => {
-                const row = input.closest('tr');
+            if (!finalSelect || indicatorSelects.length === 0) {
+                return false;
+            }
 
-                if (!row) return;
+            const indicatorsComplete = indicatorSelects.every(select => {
+                return validPredicates.includes(select.value);
+            });
 
-                let total = 0;
-                let lengkap = true;
-                let adaNilai = false;
+            const finalComplete = validPredicates.includes(
+                finalSelect.value
+            );
 
-                row.querySelectorAll('.pke-score-input').forEach(field => {
-                    const value = field.value.trim();
-                    const weight = parseFloat(field.dataset.weight || 0);
+            return indicatorsComplete && finalComplete;
+        }
 
-                    // Kolom kosong diperbolehkan.
-                    // Tidak dianggap sebagai nilai 0.
-                    if (value === '') {
-                        lengkap = false;
-                        return;
-                    }
+        // =========================================
+        // STATUS KELENGKAPAN PER SISWA
+        // =========================================
 
-                    const score = Number(value);
+        pendingRows.forEach(row => {
+            const selects = row.querySelectorAll(
+                '.pke-predicate-select, .pke-final-predicate-select'
+            );
 
-                    // Nilai harus angka antara 0 sampai 100.
-                    if (
-                        !Number.isFinite(score) ||
-                        score < 0 ||
-                        score > 100
-                    ) {
-                        lengkap = false;
-                        return;
-                    }
+            selects.forEach(select => {
+                if (select.dataset.ready === 'true') return;
 
-                    adaNilai = true;
-                    total += score * weight / 100;
+                select.dataset.ready = 'true';
+
+                select.addEventListener('change', () => {
+                    const complete = validateRow(row);
+
+                    row.classList.toggle(
+                        'pke-row-complete',
+                        complete
+                    );
+
+                    row.classList.toggle(
+                        'pke-row-incomplete',
+                        !complete
+                    );
                 });
-
-                const output = row.querySelector('.pke-final-score');
-
-                if (output) {
-                    if (lengkap && adaNilai) {
-                        output.textContent = total.toFixed(2);
-                    } else {
-                        output.textContent = '—';
-                    }
-                }
             });
         });
 
         // =========================================
-        // VALIDASI FORM PENILAIAN
+        // VALIDASI SEBELUM PENETAPAN
         // =========================================
 
-        const form = content.querySelector('#pkeAssessmentForm');
+        if (form.dataset.submitReady === 'true') return;
 
-        if (form && form.dataset.ready !== 'true') {
-            form.dataset.ready = 'true';
+        form.dataset.submitReady = 'true';
 
-            form.addEventListener('submit', event => {
-                const inputs = [
-                    ...form.querySelectorAll('.pke-score-input')
-                ];
+        form.addEventListener('submit', event => {
+            if (form.dataset.submitting === 'true') {
+                event.preventDefault();
+                return;
+            }
 
-                const nilaiTidakValid = inputs.some(input => {
-                    const value = input.value.trim();
+            if (pendingRows.length === 0) {
+                event.preventDefault();
 
-                    // Nilai kosong diperbolehkan.
-                    if (value === '') {
-                        return false;
-                    }
+                alert(
+                    'Seluruh anggota sudah memiliki penilaian yang ditetapkan.'
+                );
 
-                    const number = Number(value);
+                return;
+            }
 
-                    // Jika diisi, harus berupa angka 0–100.
-                    return (
-                        !Number.isFinite(number) ||
-                        number < 0 ||
-                        number > 100
-                    );
+            const incompleteRows = pendingRows.filter(row => {
+                return !validateRow(row);
+            });
+
+            if (incompleteRows.length > 0) {
+                event.preventDefault();
+
+                incompleteRows.forEach(row => {
+                    row.classList.add('pke-row-incomplete');
+                    row.classList.remove('pke-row-complete');
                 });
 
-                if (nilaiTidakValid) {
-                    event.preventDefault();
+                incompleteRows[0].scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center'
+                });
 
-                    alert(
-                        'Ada nilai yang tidak valid. ' +
-                        'Pastikan setiap nilai yang diisi berada pada rentang 0 sampai 100.'
-                    );
+                alert(
+                    `Masih ada ${incompleteRows.length} peserta didik ` +
+                    'yang penilaiannya belum lengkap. ' +
+                    'Lengkapi seluruh indikator dan predikat akhir sebelum menetapkan penilaian.'
+                );
 
-                    return;
+                return;
+            }
+
+            const confirmed = window.confirm(
+                'Apakah Anda yakin ingin menetapkan penilaian seluruh anggota yang belum ditetapkan?\n\n' +
+                'Pastikan seluruh predikat sudah benar. ' +
+                'Penilaian yang telah ditetapkan akan terkunci dan tidak dapat diubah melalui halaman ini.'
+            );
+
+            if (!confirmed) {
+                event.preventDefault();
+                return;
+            }
+
+            // Cegah pengiriman form berulang kali.
+            form.dataset.submitting = 'true';
+
+            if (submitButton) {
+                submitButton.disabled = true;
+
+                const label = submitButton.querySelector(
+                    'strong'
+                );
+
+                const sublabel = submitButton.querySelector(
+                    'small'
+                );
+
+                if (label) {
+                    label.textContent = 'Memproses Penetapan...';
                 }
 
-                // Semua nilai kosong juga tidak menghalangi
-                // pengiriman form. Backend akan menangani
-                // penyimpanan progres dan status draft.
-            });
-        }
+                if (sublabel) {
+                    sublabel.textContent = 'Mohon tunggu';
+                }
+            }
+        });
     }
 
     function pkeEditIndicator(button) {

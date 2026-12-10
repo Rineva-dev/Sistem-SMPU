@@ -1405,6 +1405,8 @@ class PenilaianKegiatan(db.Model):
         nullable=True
     )
 
+    predikat = db.Column(db.String(50), nullable=True)
+
     deskripsi = db.Column(
         db.Text,
         nullable=True
@@ -1564,6 +1566,11 @@ class DetailPenilaianKegiatan(db.Model):
 
     nilai = db.Column(
         db.Numeric(5, 2),
+        nullable=True
+    )
+
+    predikat = db.Column(
+        db.String(50),
         nullable=True
     )
 

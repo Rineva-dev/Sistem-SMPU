@@ -1,234 +1,339 @@
 
-<div class="pk-rekap-content">
+{% extends "layout.html" %}
 
-    {% set progress = (jumlah_ditetapkan / total_anggota * 100) if total_anggota else 0 %}
+{% block title %}
+Rekap Penilaian Ekstrakurikuler | SMPU Hamzanwadi
+{% endblock %}
 
-    <!-- STATISTICS -->
-    <section class="pkr-stats">
+{% block extra_css %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/jabatan/pembina/rekap_penilaian_ekskul.css') }}"
+    data-spa-page-style
+>
 
-        <article class="pkr-stat-card">
-            <div class="pkr-stat-top">
-                <div class="pkr-stat-icon pkr-icon-green">
-                    <i class="fas fa-users"></i>
-                </div>
-                <span class="pkr-stat-caption">KEANGGOTAAN</span>
-            </div>
-            <div class="pkr-stat-value">{{ total_anggota }}</div>
-            <div class="pkr-stat-label">Jumlah Anggota</div>
-            <div class="pkr-stat-bottom">
-                <i class="fas fa-user-friends"></i>
-                <span>Peserta didik terdaftar</span>
-            </div>
-        </article>
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/jabatan/pembina/rekap_penilaian_ekskul_import.css') }}"
+    data-spa-page-style
+>
+{% endblock %}
 
-        <article class="pkr-stat-card">
-            <div class="pkr-stat-top">
-                <div class="pkr-stat-icon pkr-icon-blue">
-                    <i class="fas fa-check-circle"></i>
-                </div>
-                <span class="pkr-stat-caption">SELESAI</span>
-            </div>
-            <div class="pkr-stat-value">{{ jumlah_ditetapkan }}</div>
-            <div class="pkr-stat-label">Sudah Ditetapkan</div>
-            <div class="pkr-stat-bottom pkr-text-success">
-                <i class="fas fa-check"></i>
-                <span>Penilaian telah diselesaikan</span>
-            </div>
-        </article>
+{% block content %}
 
-        <article class="pkr-stat-card">
-            <div class="pkr-stat-top">
-                <div class="pkr-stat-icon pkr-icon-orange">
-                    <i class="fas fa-hourglass-half"></i>
-                </div>
-                <span class="pkr-stat-caption">PENDING</span>
-            </div>
-            <div class="pkr-stat-value">{{ jumlah_belum_dinilai }}</div>
-            <div class="pkr-stat-label">Belum Dinilai</div>
-            <div class="pkr-stat-bottom pkr-text-warning">
-                <i class="fas fa-clock"></i>
-                <span>Menunggu penilaian Pembina</span>
-            </div>
-        </article>
+{% set progress = (jumlah_ditetapkan / total_anggota * 100) if total_anggota else 0 %}
 
-        <article class="pkr-stat-card pkr-average-card">
-            <div class="pkr-stat-top">
-                <div class="pkr-stat-icon pkr-icon-gold">
-                    <i class="fas fa-award"></i>
-                </div>
-                <span class="pkr-stat-caption">PERFORMA</span>
-            </div>
-            <div class="pkr-stat-value">
-                {{ '%.2f'|format(rata_rata) }}
-            </div>
-            <div class="pkr-stat-label">Rata-rata Nilai</div>
-            <div class="pkr-stat-bottom">
-                <i class="fas fa-chart-bar"></i>
-                <span>Rata-rata nilai anggota</span>
-            </div>
-        </article>
+<div class="pkr-page" id="pkrPage">
 
-    </section>
+    <!-- =====================================================
+         EDITORIAL HEADER
+    ====================================================== -->
+    <header class="pkr-header">
 
-    <!-- PROGRESS -->
-    <section class="pkr-progress-panel">
-        <div class="pkr-progress-heading">
-            <div>
-                <span class="pkr-section-eyebrow">PROGRES PENILAIAN</span>
-                <h3>Penyelesaian Evaluasi Anggota</h3>
-                <p>Pantau jumlah anggota yang telah memperoleh penilaian akhir.</p>
-            </div>
+        <div class="pkr-header-top">
+            <a
+                href="{{ url_for('penilaian_ekskul.daftar_penilaian_ekskul') }}"
+                class="pkr-back-link"
+            >
+                <i class="fas fa-arrow-left"></i>
+                Kembali ke Penilaian Ekskul
+            </a>
 
-            <div class="pkr-progress-percentage">
-                {{ '%.0f'|format(progress) }}<small>%</small>
-            </div>
-        </div>
-
-        <div class="pkr-progress-track">
-            <div class="pkr-progress-fill"
-                 style="width: {{ progress }}%;">
-            </div>
-        </div>
-
-        <div class="pkr-progress-footer">
-            <span>
-                <strong>{{ jumlah_ditetapkan }}</strong>
-                dari
-                <strong>{{ total_anggota }}</strong>
-                anggota telah dinilai
+            <span class="pkr-context">
+                <i class="fas fa-graduation-cap"></i>
+                PENGELOLAAN EKSTRAKURIKULER
             </span>
-            <span>{{ jumlah_belum_dinilai }} anggota tersisa</span>
         </div>
-    </section>
 
-    <!-- TABLE PANEL -->
-    <section class="pkr-table-panel">
+        <div class="pkr-heading">
 
-        <div class="pkr-table-header">
-            <div class="pkr-table-title">
-                <div class="pkr-table-title-icon">
-                    <i class="fas fa-clipboard-list"></i>
+            <div class="pkr-heading-main">
+
+                <span class="pkr-eyebrow">
+                    EVALUASI PERKEMBANGAN PESERTA DIDIK
+                </span>
+
+                <h1>
+                    Rekapitulasi
+                    <span>Penilaian Ekskul</span>
+                </h1>
+
+                <p class="pkr-description">
+                    Rekap hasil evaluasi perkembangan dan capaian
+                    peserta didik dalam kegiatan ekstrakurikuler.
+                </p>
+
+                <div class="pkr-metadata">
+
+                    <span>
+                        <i class="fas fa-running"></i>
+                        {{ ekskul.nama }}
+                    </span>
+
+                    <span class="pkr-metadata-divider"></span>
+
+                    <span>
+                        <i class="far fa-calendar-alt"></i>
+                        {{ tahun_ajaran }}
+                    </span>
+
+                    <span class="pkr-metadata-divider"></span>
+
+                    <span>
+                        <i class="fas fa-book-open"></i>
+                        Semester {{ semester }}
+                    </span>
+
                 </div>
-                <div>
-                    <span class="pkr-section-eyebrow">DATA HASIL EVALUASI</span>
-                    <h3>Hasil Penilaian Anggota</h3>
-                    <p>Daftar nilai akhir seluruh anggota ekstrakurikuler.</p>
-                </div>
+
             </div>
 
-            <button type="button"
-                    class="pkr-print-button"
-                    onclick="window.print()">
-                <i class="fas fa-print"></i>
-                <span>Cetak Rekap</span>
-            </button>
+            <div class="pkr-heading-mark">
+                <strong>EK</strong>
+                <small>STUDENT DEVELOPMENT</small>
+            </div>
+
         </div>
 
+    </header>
+
+
+    <!-- =====================================================
+         SUMMARY
+    ====================================================== -->
+    <section class="pkr-summary">
+
+        <article class="pkr-summary-card">
+
+            <div class="pkr-summary-icon">
+                <i class="fas fa-users"></i>
+            </div>
+
+            <div class="pkr-summary-content">
+                <span>Jumlah Anggota</span>
+                <strong>{{ total_anggota }}</strong>
+                <small>Peserta didik terdaftar</small>
+            </div>
+
+        </article>
+
+        <article class="pkr-summary-card is-green">
+
+            <div class="pkr-summary-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+
+            <div class="pkr-summary-content">
+                <span>Sudah Ditetapkan</span>
+                <strong>{{ jumlah_ditetapkan }}</strong>
+                <small>Evaluasi telah diselesaikan</small>
+            </div>
+
+        </article>
+
+        <article class="pkr-summary-card is-gold">
+
+            <div class="pkr-summary-icon">
+                <i class="fas fa-hourglass-half"></i>
+            </div>
+
+            <div class="pkr-summary-content">
+                <span>Belum Dinilai</span>
+                <strong>{{ jumlah_belum_dinilai }}</strong>
+                <small>Menunggu penilaian Pembina</small>
+            </div>
+
+        </article>
+
+    </section>
+
+    <!-- =====================================================
+         RESULT WORKSPACE
+    ====================================================== -->
+    <section class="pkr-workspace">
+
+        <div class="pkr-workspace-header">
+
+            <div class="pkr-workspace-title">
+
+                <div class="pkr-section-index">01</div>
+
+                <div>
+                    <span class="pkr-section-eyebrow">
+                        HASIL EVALUASI
+                    </span>
+
+                    <h3>Rekapitulasi Anggota</h3>
+
+                    <p>
+                        Hasil akhir penilaian perkembangan peserta didik
+                        pada kegiatan ini.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="pkr-workspace-actions">
+
+                <a
+                    href="{{ url_for(
+                        'penilaian_ekskul.form_penilaian_ekskul',
+                        ekskul_id=ekskul.id
+                    ) }}"
+                    class="pkr-action-button is-primary"
+                >
+                    <i class="fas fa-pen-to-square"></i>
+                    <span>Pengisian Nilai</span>
+                </a>
+
+                <button
+                    type="button"
+                    class="pkr-action-button is-import"
+                    id="btnImportNilaiEkskul"
+                    data-ekskul-id="{{ ekskul.id }}"
+                >
+                    <i class="fas fa-file-import"></i>
+                    <span>Import Nilai</span>
+                </button>
+
+                <button
+                    type="button"
+                    class="pkr-action-button is-print"
+                    onclick="window.print()"
+                >
+                    <i class="fas fa-print"></i>
+                    <span>Cetak Rekap</span>
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- TABLE TOOLBAR -->
         <div class="pkr-table-toolbar">
+
             <div class="pkr-table-count">
                 <i class="fas fa-database"></i>
-                Menampilkan <strong>{{ daftar_rekap|length }}</strong> data anggota
+                Menampilkan
+                <strong>{{ daftar_rekap|length }}</strong>
+                data anggota
             </div>
 
             <div class="pkr-legend">
                 <span>
-                    <i class="pkr-legend-dot pkr-dot-done"></i>
+                    <i class="pkr-legend-dot is-done"></i>
                     Ditetapkan
                 </span>
+
                 <span>
-                    <i class="pkr-legend-dot pkr-dot-pending"></i>
+                    <i class="pkr-legend-dot is-pending"></i>
                     Belum dinilai
                 </span>
             </div>
+
         </div>
 
-        <div class="pkr-table-wrap">
+
+        <!-- TABLE -->
+        <div class="pkr-table-scroll">
+
             <table class="pkr-table">
+
                 <thead>
                     <tr>
-                        <th class="pkr-col-number">NO.</th>
-                        <th class="pkr-col-student">PESERTA DIDIK</th>
-                        <th class="pkr-col-score">NILAI AKHIR</th>
-                        <th class="pkr-col-predicate">PREDIKAT</th>
-                        <th class="pkr-col-status">STATUS</th>
-                        <th class="pkr-col-description">DESKRIPSI CAPAIAN</th>
+                        <th class="col-number">NO.</th>
+                        <th class="col-student">PESERTA DIDIK</th>
+                        <th class="col-predicate">PREDIKAT</th>
+                        <th class="col-status">STATUS</th>
+                        <th class="col-description">DESKRIPSI CAPAIAN</th>
                     </tr>
                 </thead>
 
                 <tbody>
+
                     {% for item in daftar_rekap %}
                     <tr>
-                        <td class="pkr-number-cell">
+
+                        <td class="col-number pkr-number-cell">
                             {{ item.nomor }}
                         </td>
 
-                        <td class="pkr-student-cell">
-                            <div class="pkr-student-avatar">
-                                {{ (item.siswa.nama or '?')[:1]|upper }}
-                            </div>
+                        <td class="col-student">
+                            <div class="pkr-student">
 
-                            <div class="pkr-student-info">
-                                <strong>{{ item.siswa.nama }}</strong>
-                                <span>
-                                    <i class="fas fa-id-card"></i>
-                                    NISN: {{ item.siswa.nisn or '-' }}
-                                </span>
+                                <div class="pkr-student-avatar">
+                                    {{ (item.siswa.nama or '?')[:1]|upper }}
+                                </div>
+
+                                <div class="pkr-student-info">
+                                    <strong>{{ item.siswa.nama or 'Tanpa Nama' }}</strong>
+
+                                    <small>
+                                        <i class="fas fa-id-card"></i>
+                                        NISN: {{ item.siswa.nisn or '-' }}
+                                    </small>
+                                </div>
+
                             </div>
                         </td>
 
-                        <td class="pkr-score-cell">
-                            {% if item.nilai_akhir is not none %}
-                                <span class="pkr-score-value">
-                                    {{ '%.2f'|format(item.nilai_akhir) }}
-                                </span>
-                            {% else %}
-                                <span class="pkr-score-empty">—</span>
-                            {% endif %}
-                        </td>
+                        <td class="col-predicate">
 
-                        <td class="pkr-predicate-cell">
                             {% if item.predikat %}
-                                <span class="pkr-predicate-badge">
+                                <span class="pkr-predicate">
                                     {{ item.predikat }}
                                 </span>
                             {% else %}
-                                <span class="pkr-muted">Belum tersedia</span>
+                                <span class="pkr-empty-value">
+                                    Belum tersedia
+                                </span>
                             {% endif %}
+
                         </td>
 
-                        <td class="pkr-status-cell">
+                        <td class="col-status">
+
                             {% if item.status == 'disahkan' %}
-                                <span class="pkr-status pkr-status-done">
+                                <span class="pkr-status is-done">
                                     <i class="fas fa-check-circle"></i>
                                     Ditetapkan
                                 </span>
                             {% else %}
-                                <span class="pkr-status pkr-status-pending">
+                                <span class="pkr-status is-pending">
                                     <i class="fas fa-clock"></i>
                                     Belum dinilai
                                 </span>
                             {% endif %}
+
                         </td>
 
-                        <td class="pkr-description-cell">
+                        <td class="col-description">
+
                             {% if item.deskripsi %}
-                                {{ item.deskripsi }}
+                                <p class="pkr-description-text">
+                                    {{ item.deskripsi }}
+                                </p>
                             {% else %}
-                                <span class="pkr-description-empty">
-                                    Belum tersedia.
+                                <span class="pkr-empty-value">
+                                    Deskripsi belum tersedia.
                                 </span>
                             {% endif %}
+
                         </td>
+
                     </tr>
 
                     {% else %}
                     <tr>
-                        <td colspan="6">
+                        <td colspan="5">
                             <div class="pkr-empty-state">
                                 <div class="pkr-empty-icon">
                                     <i class="fas fa-folder-open"></i>
                                 </div>
-                                <h4>Belum Ada Data Anggota</h4>
+
+                                <h4>Belum Ada Anggota</h4>
+
                                 <p>
                                     Belum terdapat anggota ekstrakurikuler
                                     yang dapat ditampilkan dalam rekap penilaian.
@@ -237,29 +342,245 @@
                         </td>
                     </tr>
                     {% endfor %}
+
                 </tbody>
+
             </table>
+
         </div>
 
+
+        <!-- TABLE FOOTER -->
         <div class="pkr-table-footer">
-            <div>
+
+            <span>
                 <i class="fas fa-shield-alt"></i>
-                <span>Rekapitulasi hasil evaluasi ekstrakurikuler</span>
-            </div>
-            <span class="pkr-footer-period">
-                {{ tahun_ajaran }} · {{ semester }}
+                Rekapitulasi hasil evaluasi ekstrakurikuler
             </span>
+
+            <span>
+                {{ tahun_ajaran }} · Semester {{ semester }}
+            </span>
+
         </div>
 
     </section>
 
-    <!-- FOOTNOTE -->
+
+    <!-- =====================================================
+         INFORMATION NOTE
+    ====================================================== -->
     <div class="pkr-note">
         <i class="fas fa-info-circle"></i>
+
         <p>
-            Nilai akhir merupakan hasil evaluasi berdasarkan indikator
-            penilaian ekstrakurikuler yang telah ditetapkan.
+            Penilaian ekstrakurikuler merupakan evaluasi kualitatif
+            terhadap perkembangan keaktifan, kedisiplinan,
+            tanggung jawab, dan keterampilan peserta didik
+            selama mengikuti kegiatan.
         </p>
     </div>
 
 </div>
+
+
+<!-- =====================================================
+     MODAL IMPORT PENILAIAN EKSTRAKURIKULER
+====================================================== -->
+<div class="pki-modal" id="pkiImportModal" aria-hidden="true">
+
+    <div class="pki-modal-backdrop" data-pki-close></div>
+
+    <div class="pki-modal-dialog pki-import-dialog"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="pkiModalTitle">
+
+        <!-- HEADER -->
+        <div class="pki-modal-header">
+
+            <div class="pki-modal-heading">
+
+                <span class="pki-modal-kicker">
+                    EXTRACURRICULAR ASSESSMENT MANAGEMENT
+                </span>
+
+                <h3 id="pkiModalTitle">
+                    Import Penilaian Ekskul
+                </h3>
+
+                <p>
+                    Perbarui hasil penilaian seluruh anggota
+                    menggunakan template Excel.
+                </p>
+
+            </div>
+
+            <button type="button"
+                    class="pki-modal-close"
+                    data-pki-close
+                    aria-label="Tutup modal">
+                <i class="fas fa-times"></i>
+            </button>
+
+        </div>
+
+        <!-- BODY -->
+        <div class="pki-modal-body">
+
+            <!-- DOWNLOAD TEMPLATE -->
+            <div class="pki-import-guide">
+
+                <div class="pki-import-guide-icon">
+                    <i class="fas fa-file-excel"></i>
+                </div>
+
+                <div class="pki-import-guide-content">
+
+                    <strong>
+                        Gunakan template resmi SMPU
+                    </strong>
+
+                    <p>
+                        Unduh template yang berisi seluruh anggota
+                        beserta nilai yang sudah tersimpan. Perbarui
+                        predikat langsung melalui Microsoft Excel.
+                    </p>
+
+                    <a href="{{ url_for(
+                        'penilaian_ekskul.download_penilaian_ekskul_excel',
+                        ekskul_id=ekskul.id
+                    ) }}"
+                       class="pki-template-link"
+                       data-no-spa
+                       download>
+                        <i class="fas fa-download"></i>
+                        Unduh Template Excel
+                    </a>
+
+                </div>
+
+            </div>
+
+            <!-- PETUNJUK -->
+            <div class="pki-instruction">
+
+                <div class="pki-instruction-title">
+                    <i class="fas fa-circle-info"></i>
+                    Petunjuk Penggunaan
+                </div>
+
+                <ol>
+                    <li>Unduh template Excel yang telah disediakan.</li>
+                    <li>Isi atau perbarui predikat penilaian pada file tersebut.</li>
+                    <li>Jangan mengubah ID siswa atau menghapus baris anggota.</li>
+                    <li>Unggah kembali file Excel setelah selesai diedit.</li>
+                </ol>
+
+            </div>
+
+            <!-- WARNING -->
+            <div class="pki-warning">
+
+                <div class="pki-warning-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+
+                <div class="pki-warning-content">
+
+                    <strong>
+                        Perhatian: data lama dapat ditimpa
+                    </strong>
+
+                    <p>
+                        Nilai yang sudah ditetapkan juga dapat diperbarui.
+                        Sel penilaian yang dikosongkan akan menghapus
+                        nilai lama pada siswa tersebut.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- UPLOAD -->
+            <form id="pkiUploadForm"
+                  method="POST"
+                  enctype="multipart/form-data"
+                  action="{{ url_for(
+                      'penilaian_ekskul.upload_penilaian_ekskul_excel',
+                      ekskul_id=ekskul.id
+                  ) }}"
+                  class="pki-import-form">
+
+                <label class="pki-import-label"
+                       for="pkiExcelFile">
+                    Pilih File Excel
+                </label>
+
+                <label class="pki-dropzone" id="pkiDropzone">
+
+                    <span class="pki-upload-icon">
+                        <i class="fas fa-cloud-arrow-up"></i>
+                    </span>
+
+                    <strong>
+                        Pilih file Excel untuk diunggah
+                    </strong>
+
+                    <span>
+                        Format .xlsx
+                    </span>
+
+                    <span class="pki-file-name"
+                          id="pkiFileName">
+                        Belum ada file dipilih
+                    </span>
+
+                    <input type="file"
+                           name="file_excel"
+                           id="pkiExcelFile"
+                           accept=".xlsx"
+                           required
+                           hidden>
+
+                </label>
+
+                <div class="pki-import-note">
+                    <i class="fas fa-circle-info"></i>
+                    <span>
+                        Pastikan file yang diunggah merupakan template
+                        penilaian dari kegiatan ekstrakurikuler ini.
+                    </span>
+                </div>
+                
+            </form>
+
+        </div>
+
+        <!-- FOOTER: FIXED / TIDAK IKUT SCROLL -->
+        <div class="pki-modal-footer">
+
+            <button type="button"
+                    class="pki-btn pki-btn-light"
+                    data-pki-close>
+                Batal
+            </button>
+
+            <button type="submit"
+                    form="pkiUploadForm"
+                    class="pki-btn pki-btn-primary"
+                    id="pkiSubmitButton"
+                    disabled>
+                <i class="fas fa-file-import"></i>
+                Import Nilai
+            </button>
+
+        </div>
+
+    </div>
+</div>
+
+<script
+    src="{{ url_for('static', filename='js/sections/pembina/rekap_penilaian_ekskul_import.js') }}"
+></script>
+{% endblock %}

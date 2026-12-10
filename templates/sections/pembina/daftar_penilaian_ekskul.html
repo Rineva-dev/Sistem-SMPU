@@ -1,0 +1,504 @@
+
+{% extends "layout.html" %}
+
+{% block title %}Penilaian Ekskul | SMPU Hamzanwadi{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/jabatan/pembina/daftar_penilaian_ekskul.css') }}"
+      data-spa-page-style>
+{% endblock %}
+
+{% block content %}
+<div class="pe-page">
+
+    <div class="pe-ambient pe-ambient-one"></div>
+    <div class="pe-ambient pe-ambient-two"></div>
+
+    <!-- HEADER -->
+    <header class="pe-heading pe-animate">
+
+        <div class="pe-heading-main">
+
+            <div class="pe-breadcrumb">
+                <span>Ruang Pembina</span>
+                <i class="fas fa-chevron-right"></i>
+                <span class="current">Penilaian Ekskul</span>
+            </div>
+
+            <div class="pe-eyebrow">
+                <span class="pe-eyebrow-dot"></span>
+                EXTRACURRICULAR ASSESSMENT
+            </div>
+
+            <h1>Penilaian <span>Ekskul.</span></h1>
+
+            <p class="pe-subtitle">
+                Lakukan penilaian perkembangan peserta didik pada setiap
+                kegiatan ekstrakurikuler di akhir semester.
+            </p>
+
+        </div>
+
+        <div class="pe-heading-side">
+            <div class="pe-heading-art">
+
+                <div class="pe-art-circle circle-one"></div>
+                <div class="pe-art-circle circle-two"></div>
+                <div class="pe-art-circle circle-three"></div>
+
+                <div class="pe-art-icon">
+                    <i class="fas fa-clipboard-check"></i>
+                </div>
+
+                <span class="pe-art-star star-one">✦</span>
+                <span class="pe-art-star star-two">✧</span>
+
+            </div>
+        </div>
+
+    </header>
+
+
+    {% if periode_tidak_tersedia %}
+
+    <section class="pe-alert pe-animate">
+        <div class="pe-alert-icon">
+            <i class="fas fa-calendar-times"></i>
+        </div>
+
+        <div>
+            <strong>Periode akademik belum tersedia</strong>
+            <p>
+                Penilaian ekstrakurikuler akan tersedia setelah tahun
+                pelajaran diaktifkan.
+            </p>
+        </div>
+    </section>
+
+    {% else %}
+
+    <!-- PERIODE -->
+    <section class="pe-period pe-animate">
+
+        <div class="pe-period-icon">
+            <i class="fas fa-calendar-alt"></i>
+        </div>
+
+        <div class="pe-period-info">
+            <span>PERIODE PENILAIAN</span>
+            <strong>{{ tahun_ajaran or '-' }}</strong>
+            <small>Semester {{ 'Ganjil' if semester == 1 else 'Genap' }}</small>
+        </div>
+
+        <div class="pe-period-status">
+            <span class="pe-status-dot"></span>
+            Periode aktif
+        </div>
+
+    </section>
+
+
+    <!-- RINGKASAN -->
+    <section class="pe-overview pe-animate">
+
+        <div class="pe-section-heading">
+            <div>
+                <span class="pe-section-kicker">ASSESSMENT OVERVIEW</span>
+                <h2>Ringkasan Penilaian</h2>
+                <p>Pantau penyelesaian penilaian seluruh kegiatan binaan.</p>
+            </div>
+        </div>
+
+        <div class="pe-stats-grid">
+
+            <article class="pe-stat-card stat-emerald">
+                <div class="pe-stat-top">
+                    <div class="pe-stat-icon">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                    <span class="pe-stat-caption">PROGRAM</span>
+                </div>
+
+                <div class="pe-stat-value">{{ total_ekskul }}</div>
+
+                <div class="pe-stat-bottom">
+                    <div>
+                        <strong>Ekstrakurikuler</strong>
+                        <span>Total kegiatan binaan</span>
+                    </div>
+                </div>
+
+                <div class="pe-stat-watermark">
+                    <i class="fas fa-layer-group"></i>
+                </div>
+            </article>
+
+
+            <article class="pe-stat-card stat-gold">
+                <div class="pe-stat-top">
+                    <div class="pe-stat-icon">
+                        <i class="fas fa-circle-check"></i>
+                    </div>
+                    <span class="pe-stat-caption">COMPLETED</span>
+                </div>
+
+                <div class="pe-stat-value">
+                    {{ daftar_ekskul|selectattr('status_penilaian', 'equalto', 'selesai')|list|length }}
+                </div>
+
+                <div class="pe-stat-bottom">
+                    <div>
+                        <strong>Sudah Ditetapkan</strong>
+                        <span>Penilaian selesai</span>
+                    </div>
+                </div>
+
+                <div class="pe-stat-watermark">
+                    <i class="fas fa-circle-check"></i>
+                </div>
+            </article>
+
+
+            <article class="pe-stat-card stat-blue">
+                <div class="pe-stat-top">
+                    <div class="pe-stat-icon">
+                        <i class="fas fa-hourglass-half"></i>
+                    </div>
+                    <span class="pe-stat-caption">PENDING</span>
+                </div>
+
+                <div class="pe-stat-value">
+                    {{ daftar_ekskul|rejectattr('status_penilaian', 'equalto', 'selesai')|list|length }}
+                </div>
+
+                <div class="pe-stat-bottom">
+                    <div>
+                        <strong>Belum Selesai</strong>
+                        <span>Menunggu penetapan</span>
+                    </div>
+                </div>
+
+                <div class="pe-stat-watermark">
+                    <i class="fas fa-hourglass-half"></i>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+
+    <!-- DAFTAR KEGIATAN -->
+    <section class="pe-program-section pe-animate">
+
+        <div class="pe-section-heading pe-list-heading">
+
+            <div>
+                <span class="pe-section-kicker">YOUR ASSESSMENTS</span>
+                <h2>Daftar Penilaian</h2>
+                <p>Pilih ekstrakurikuler untuk melihat dan menetapkan hasil penilaian.</p>
+            </div>
+
+            <div class="pe-total-pill">
+                <span>{{ total_ekskul }}</span>
+                <small>Program</small>
+            </div>
+
+        </div>
+
+
+        {% if daftar_ekskul %}
+
+        <div class="pe-program-grid">
+
+            {% for item in daftar_ekskul %}
+
+            <article class="pe-program-card"
+                     style="--card-index: {{ loop.index0 }}">
+
+                <div class="pe-card-top">
+
+                    <div class="pe-card-symbol">
+                        <i class="fas fa-award"></i>
+                    </div>
+
+                    <span class="pe-card-number">
+                        {{ '%02d'|format(loop.index) }}
+                    </span>
+
+                </div>
+
+
+                <div class="pe-card-content">
+
+                    <div class="pe-card-label">
+                        <span class="pe-card-dot"></span>
+                        EXTRACURRICULAR ASSESSMENT
+                    </div>
+
+                    <h3>{{ item.nama }}</h3>
+
+                    <p class="pe-card-description">
+                        {{ item.keterangan or
+                           'Penilaian perkembangan dan keterampilan peserta didik dalam kegiatan ekstrakurikuler.' }}
+                    </p>
+
+                </div>
+
+
+                <!-- PROGRESS -->
+                <div class="pe-progress-area">
+
+                    <div class="pe-progress-heading">
+                        <span>Progres penilaian</span>
+
+                        <strong>
+                            {{ item.persentase }}%
+                        </strong>
+                    </div>
+
+                    <div class="pe-progress-track">
+                        <div class="pe-progress-fill"
+                             style="width: {{ item.persentase }}%">
+                        </div>
+                    </div>
+
+                    <div class="pe-progress-meta">
+                        <span>
+                            <i class="fas fa-check-circle"></i>
+                            {{ item.sudah_dinilai }} sudah ditetapkan
+                        </span>
+
+                        <span>
+                            {{ item.belum_dinilai }} belum
+                        </span>
+                    </div>
+
+                </div>
+
+
+                <!-- META -->
+                <div class="pe-card-meta">
+
+                    <div class="pe-meta-item">
+                        <div class="pe-meta-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+
+                        <div>
+                            <strong>{{ item.total_anggota }}</strong>
+                            <span>Peserta didik</span>
+                        </div>
+                    </div>
+
+                    <div class="pe-meta-divider"></div>
+
+                    <div class="pe-meta-item">
+                        <div class="pe-meta-icon">
+                            <i class="fas fa-clipboard-list"></i>
+                        </div>
+
+                        <div>
+                            <strong>5 Indikator</strong>
+                            <span>Penilaian baku</span>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- FOOTER -->
+                <div class="pe-card-footer">
+
+                    {% if item.status_penilaian == 'selesai' %}
+
+                        <span class="pe-status-badge status-complete">
+                            <i class="fas fa-circle-check"></i>
+                            Sudah ditetapkan
+                        </span>
+
+                        <a href="{{ url_for(
+                            'penilaian_ekskul.rekap_penilaian_ekskul',
+                            ekskul_id=item.id
+                        ) }}" class="pe-card-action">
+
+                            Lihat hasil
+                            <i class="fas fa-arrow-right"></i>
+
+                        </a>
+
+                    {% else %}
+
+                        <span class="pe-status-badge
+                            {{ 'status-progress' if item.status_penilaian == 'belum_lengkap' else 'status-pending' }}">
+
+                            <i class="fas fa-clock"></i>
+
+                            {{ 'Belum lengkap' if item.status_penilaian == 'belum_lengkap' else 'Belum dinilai' }}
+
+                        </span>
+
+                        <a href="{{ url_for(
+                            'penilaian_ekskul.rekap_penilaian_ekskul',
+                            ekskul_id=item.id
+                        ) }}" data-debug-url="rekap-{{ item.id }}" class="pe-card-action">
+                            Mulai Penilaian
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="pe-card-glow"></div>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+
+        {% else %}
+
+        <div class="pe-empty">
+
+            <div class="pe-empty-art">
+                <div class="pe-empty-ring"></div>
+
+                <div class="pe-empty-icon">
+                    <i class="fas fa-folder-open"></i>
+                </div>
+
+                <span class="pe-empty-star star-a">✦</span>
+                <span class="pe-empty-star star-b">✧</span>
+            </div>
+
+            <h3>Belum Ada Kegiatan Binaan</h3>
+
+            <p>
+                Belum ada ekstrakurikuler yang ditugaskan kepada Anda
+                pada tahun pelajaran ini.
+            </p>
+
+            <span class="pe-empty-note">
+                <i class="fas fa-circle-info"></i>
+                Hubungi bagian Tata Usaha atau Wakil Kepala Sekolah bidang terkait.
+            </span>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- KETERANGAN -->
+    <section class="pe-information pe-animate">
+
+        <div class="pe-information-icon">
+            <i class="fas fa-circle-info"></i>
+        </div>
+
+        <div>
+            <strong>Informasi Penilaian</strong>
+
+            <p>
+                Penilaian ekstrakurikuler dilakukan satu kali pada akhir
+                semester. Pembina mengisi lima indikator penilaian dan
+                menetapkan hasil akhir. Setelah ditetapkan, hasil penilaian
+                tidak dapat diubah melalui halaman ini.
+            </p>
+        </div>
+
+    </section>
+
+    {% endif %}
+
+
+    <footer class="pe-footer">
+        <span>
+            <i class="fas fa-shield-halved"></i>
+            SMPU HAMZANWADI
+        </span>
+
+        <span>
+            School Management System <b>•</b> Pembina Workspace
+        </span>
+    </footer>
+
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+(function () {
+    "use strict";
+
+    function initPenilaianEkskul() {
+
+        const page = document.querySelector('.pe-page');
+
+        if (!page || page.dataset.initialized === 'true') {
+            return;
+        }
+
+        page.dataset.initialized = 'true';
+
+        const cards = page.querySelectorAll('.pe-program-card');
+
+        if ('IntersectionObserver' in window) {
+
+            const observer = new IntersectionObserver((entries) => {
+
+                entries.forEach((entry) => {
+
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+
+                });
+
+            }, {
+                threshold: 0.12
+            });
+
+            cards.forEach(card => observer.observe(card));
+
+        } else {
+
+            cards.forEach(card => {
+                card.classList.add('is-visible');
+            });
+
+        }
+    }
+
+    // Halaman pertama kali dibuka.
+    if (document.readyState === 'loading') {
+        document.addEventListener(
+            'DOMContentLoaded',
+            initPenilaianEkskul,
+            { once: true }
+        );
+    } else {
+        initPenilaianEkskul();
+    }
+
+    // Halaman dibuka melalui SPA.
+    document.addEventListener(
+        'spa:page-loaded',
+        initPenilaianEkskul
+    );
+
+})();
+</script>
+
+{% endblock %}
