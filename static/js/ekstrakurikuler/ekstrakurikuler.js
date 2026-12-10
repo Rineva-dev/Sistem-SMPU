@@ -98,64 +98,265 @@
         initMemberCounters();
     }
 
+    
     // =====================================================
-    // PENCARIAN TABEL UTAMA
+    // PENCARIAN + PAGINATION TABEL UTAMA
     // =====================================================
 
     function initMainSearch(page) {
         const searchInput = getElement("#ekskulSearch", page);
+        const table = page.querySelector("table");
+        const tbody = table?.querySelector("tbody");
 
-        if (!searchInput) return;
+        if (!tbody) return;
 
         const rows = Array.from(
-            page.querySelectorAll(".ekskul-data-row")
+            tbody.querySelectorAll(".ekskul-data-row")
         );
 
         const emptyData = getElement("#ekskulEmptySearch", page);
         const noResult = getElement("#ekskulNoSearch", page);
 
+        const pagination = getElement("#ekskulPagination", page);
+        const pageSizeSelect = getElement("#ekskulPageSize", page);
+        const pageNumbers = getElement("#ekskulPageNumbers", page);
+
+        const prevButton = getElement("#ekskulPrevPage", page);
+        const nextButton = getElement("#ekskulNextPage", page);
+
+        const startInfo = getElement("#ekskulStart", page);
+        const endInfo = getElement("#ekskulEnd", page);
+        const totalInfo = getElement("#ekskulTotal", page);
+
+        if (!pagination || !pageSizeSelect || !pageNumbers) {
+            return;
+        }
+
+        // Hindari inisialisasi berulang pada elemen yang sama.
+        if (pagination.dataset.initialized === "true") return;
+        pagination.dataset.initialized = "true";
+
+        let currentPage = 1;
+        let pageSize = 10;
+
+        let filteredRows = [...rows];
+
+        function getTotalPages() {
+            if (pageSize === "all") {
+                return filteredRows.length > 0 ? 1 : 0;
+            }
+
+            return Math.ceil(filteredRows.length / pageSize);
+        }
+
+        function renderPagination() {
+            const total = filteredRows.length;
+            const totalPages = getTotalPages();
+
+            if (currentPage > totalPages) {
+                currentPage = Math.max(1, totalPages);
+            }
+
+            const startIndex = pageSize === "all"
+                ? 0
+                : (currentPage - 1) * pageSize;
+
+            const endIndex = pageSize === "all"
+                ? total
+                : Math.min(startIndex + pageSize, total);
+
+            // Sembunyikan seluruh baris terlebih dahulu.
+            rows.forEach(row => {
+                row.hidden = true;
+            });
+
+            // Tampilkan baris sesuai halaman.
+            filteredRows.slice(startIndex, endIndex).forEach(row => {
+                row.hidden = false;
+            });
+
+            // Nomor urut mengikuti halaman.
+            filteredRows.forEach((row, index) => {
+                const numberCell = row.querySelector("td:first-child");
+                const numberText = numberCell?.querySelector(".ekskul-row-number");
+
+                if (numberText) {
+                    numberText.textContent = String(index + 1).padStart(2, "0");
+                } else if (numberCell) {
+                    numberCell.textContent = index + 1;
+                }
+            });
+
+            // Informasi footer.
+            if (startInfo) {
+                startInfo.textContent = total ? startIndex + 1 : 0;
+            }
+
+            if (endInfo) {
+                endInfo.textContent = endIndex;
+            }
+
+            if (totalInfo) {
+                totalInfo.textContent = total;
+            }
+
+            // Status data kosong.
+            if (emptyData) {
+                emptyData.hidden = rows.length !== 0;
+            }
+
+            if (noResult) {
+                noResult.hidden = !searchInput?.value.trim() || total > 0;
+            }
+
+            // Tombol navigasi.
+            if (prevButton) {
+                prevButton.disabled =
+                    currentPage <= 1 || totalPages === 0;
+            }
+
+            if (nextButton) {
+                nextButton.disabled =
+                    currentPage >= totalPages || totalPages === 0;
+            }
+
+            renderPageNumbers(totalPages);
+
+            pagination.hidden = rows.length === 0;
+        }
+
+        function renderPageNumbers(totalPages) {
+            pageNumbers.innerHTML = "";
+
+            if (totalPages <= 1) return;
+
+            const maxButtons = 5;
+
+            let start = Math.max(
+                1,
+                currentPage - Math.floor(maxButtons / 2)
+            );
+
+            let end = Math.min(
+                totalPages,
+                start + maxButtons - 1
+            );
+
+            start = Math.max(1, end - maxButtons + 1);
+
+            function addButton(number) {
+                const button = document.createElement("button");
+
+                button.type = "button";
+                button.className =
+                    "ekskul-page-number" +
+                    (number === currentPage ? " active" : "");
+
+                button.textContent = number;
+                button.setAttribute(
+                    "aria-label",
+                    `Halaman ${number}`
+                );
+
+                if (number === currentPage) {
+                    button.setAttribute("aria-current", "page");
+                }
+
+                button.addEventListener("click", () => {
+                    currentPage = number;
+                    renderPagination();
+                });
+
+                pageNumbers.appendChild(button);
+            }
+
+            if (start > 1) {
+                addButton(1);
+
+                if (start > 2) {
+                    const dots = document.createElement("span");
+                    dots.className = "ekskul-page-dots";
+                    dots.textContent = "…";
+                    pageNumbers.appendChild(dots);
+                }
+            }
+
+            for (let number = start; number <= end; number++) {
+                addButton(number);
+            }
+
+            if (end < totalPages) {
+                if (end < totalPages - 1) {
+                    const dots = document.createElement("span");
+                    dots.className = "ekskul-page-dots";
+                    dots.textContent = "…";
+                    pageNumbers.appendChild(dots);
+                }
+
+                addButton(totalPages);
+            }
+        }
+
         function filterRows() {
-            const keyword = searchInput.value
+            const keyword = (searchInput?.value || "")
                 .trim()
                 .toLowerCase();
 
-            let visibleCount = 0;
-
-            rows.forEach(row => {
+            filteredRows = rows.filter(row => {
                 const searchable = (
                     row.dataset.search ||
                     row.textContent ||
                     ""
                 ).toLowerCase();
 
-                const cocok = searchable.includes(keyword);
-
-                row.hidden = !cocok;
-
-                if (cocok) {
-                    visibleCount++;
-                }
+                return searchable.includes(keyword);
             });
 
-            if (emptyData) {
-                emptyData.hidden = rows.length !== 0;
-            }
-
-            if (noResult) {
-                noResult.hidden = !keyword || visibleCount > 0;
-            }
+            currentPage = 1;
+            renderPagination();
         }
 
-        searchInput.addEventListener("input", filterRows);
+        // Pencarian.
+        if (searchInput) {
+            searchInput.addEventListener("input", filterRows);
 
-        // Shortcut "/" untuk fokus pencarian.
-        searchInput.addEventListener("keydown", event => {
-            if (event.key === "Escape") {
-                searchInput.value = "";
-                filterRows();
-                searchInput.blur();
+            searchInput.addEventListener("keydown", event => {
+                if (event.key === "Escape") {
+                    searchInput.value = "";
+                    filterRows();
+                    searchInput.blur();
+                }
+            });
+        }
+
+        // Pilihan jumlah baris.
+        pageSizeSelect.addEventListener("change", () => {
+            pageSize = pageSizeSelect.value === "all"
+                ? "all"
+                : Number(pageSizeSelect.value);
+
+            currentPage = 1;
+            renderPagination();
+        });
+
+        // Halaman sebelumnya.
+        prevButton?.addEventListener("click", () => {
+            if (currentPage > 1) {
+                currentPage--;
+                renderPagination();
             }
         });
+
+        // Halaman berikutnya.
+        nextButton?.addEventListener("click", () => {
+            if (currentPage < getTotalPages()) {
+                currentPage++;
+                renderPagination();
+            }
+        });
+
+        // Render awal.
+        renderPagination();
     }
 
     // =====================================================

@@ -255,7 +255,7 @@
                                         </button>
                                         {% endif %}
 
-                                        {% if jabatan in ["Admin", "Tata Usaha", "TU", "Admin Sistem"] %}
+                                        {% if jabatan in ["Admin", "Tata Usaha", "TU"] or "Admin Sistem" in daftar_tugas %}
                                         <button type="button" class="ekskul-action-btn action-delete btn-hapus"
                                                 data-id="{{ ekskul.id }}" data-nama="{{ ekskul.nama }}"
                                                 title="Hapus Data" aria-label="Hapus Data">
@@ -289,11 +289,61 @@
                     </tr>
                 </tbody>
             </table>
+
+            <!-- PAGINATION -->
+            <div class="ekskul-pagination-footer" id="ekskulPagination">
+
+                <div class="ekskul-pagination-meta">
+                    <span class="ekskul-pagination-info">
+                        <i class="fas fa-circle-info"></i>
+                        Menampilkan
+                        <strong id="ekskulStart">0</strong>–<strong id="ekskulEnd">0</strong>
+                        dari <strong id="ekskulTotal">0</strong> kegiatan ekstrakurikuler
+                    </span>
+                </div>
+
+                <div class="ekskul-pagination-navigation">
+
+                    <div class="ekskul-pagination-size">
+                        <label for="ekskulPageSize">Tampilkan</label>
+
+                        <select id="ekskulPageSize">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                            <option value="all">Semua</option>
+                        </select>
+
+                        <span>baris</span>
+                    </div>
+
+                    <div class="ekskul-pagination-pages">
+                        <button type="button"
+                                id="ekskulPrevPage"
+                                class="ekskul-page-nav"
+                                aria-label="Halaman sebelumnya">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+
+                        <div id="ekskulPageNumbers"
+                            class="ekskul-page-numbers"></div>
+
+                        <button type="button"
+                                id="ekskulNextPage"
+                                class="ekskul-page-nav"
+                                aria-label="Halaman berikutnya">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
         </div>
     </section>
 
 </div>
-
 
 <!-- =====================================================
      MODAL TAMBAH
@@ -437,45 +487,91 @@
 
 
 <!-- =====================================================
-     MODAL KELOLA ANGGOTA
+     MODAL KELOLA ANGGOTA — PREMIUM RESPONSIVE
 ===================================================== -->
-<div class="modal fade ekskul-modal ekskul-member-modal" id="modalAnggota" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered">
+<div class="modal fade ekskul-modal ekskul-member-modal"
+     id="modalAnggota"
+     tabindex="-1"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-xl">
+
         <div class="modal-content">
+
             <form id="formAnggota" method="POST">
 
-                <div class="modal-header">
+                <!-- HEADER -->
+                <div class="modal-header ekskul-member-header">
+
                     <div class="ekskul-modal-heading">
-                        <div class="ekskul-modal-icon"><i class="fas fa-users"></i></div>
-                        <div>
+                        <div class="ekskul-modal-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+
+                        <div class="ekskul-member-heading-text">
                             <h5 class="modal-title">Kelola Anggota</h5>
-                            <p id="namaEkskul">Ekstrakurikuler</p>
+                            <p>
+                                Atur peserta didik yang mengikuti kegiatan
+                                ekstrakurikuler.
+                            </p>
+                            <span id="namaEkskul" class="ekskul-member-activity">
+                                Ekstrakurikuler
+                            </span>
                         </div>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Tutup"></button>
                 </div>
 
-                <div class="modal-body">
+                <!-- BODY -->
+                <div class="modal-body ekskul-member-body">
+
                     <div class="ekskul-member-info">
-                        <i class="fas fa-info-circle"></i>
-                        Pilih peserta didik dari daftar sebelah kiri, lalu masukkan ke daftar anggota di sebelah kanan.
+                        <span class="ekskul-member-info-icon">
+                            <i class="fas fa-lightbulb"></i>
+                        </span>
+
+                        <div>
+                            <strong>Petunjuk pengelolaan anggota</strong>
+                            <p>
+                                Pilih peserta didik pada salah satu daftar,
+                                kemudian gunakan tombol panah untuk memindahkan
+                                ke daftar anggota atau mengeluarkannya.
+                            </p>
+                        </div>
                     </div>
 
                     <div class="ekskul-member-layout">
 
-                        <!-- BELUM MENJADI ANGGOTA -->
-                        <div class="ekskul-member-panel">
+                        <!-- PANEL BELUM MENJADI ANGGOTA -->
+                        <section class="ekskul-member-panel">
+
                             <div class="ekskul-member-panel-head">
-                                <div>
-                                    <h6>Daftar Peserta Didik</h6>
-                                    <p>Belum menjadi anggota</p>
+
+                                <div class="ekskul-member-panel-title">
+                                    <span class="ekskul-member-panel-icon">
+                                        <i class="fas fa-user-plus"></i>
+                                    </span>
+
+                                    <div>
+                                        <h6>Peserta Didik</h6>
+                                        <p>Belum menjadi anggota</p>
+                                    </div>
                                 </div>
-                                <span class="ekskul-member-counter" id="jmlBelum">0</span>
+
+                                <span class="ekskul-member-counter"
+                                      id="jmlBelum">0</span>
                             </div>
 
                             <div class="ekskul-member-search">
                                 <i class="fas fa-search"></i>
-                                <input type="search" id="cariBelum" placeholder="Cari nama atau NISN...">
+                                <input type="search"
+                                       id="cariBelum"
+                                       placeholder="Cari nama atau NISN..."
+                                       autocomplete="off">
                             </div>
 
                             <div class="ekskul-member-table-wrap">
@@ -488,13 +584,23 @@
                                             <th>Rombel</th>
                                         </tr>
                                     </thead>
+
                                     <tbody id="daftarBelum">
                                         {% for siswa in semua_siswa %}
-                                        <tr class="pilih-siswa" role="button" tabindex="0"
+                                        <tr class="pilih-siswa"
+                                            role="button"
+                                            tabindex="0"
                                             data-id="{{ siswa.id }}"
                                             data-search="{{ (siswa.nisn or '')|lower }} {{ siswa.nama|lower }} {{ (siswa.kelas or '')|lower }} {{ (siswa.rombel or '')|lower }}">
-                                            <td class="ekskul-nisn">{{ siswa.nisn or '-' }}</td>
-                                            <td class="ekskul-student-name">{{ siswa.nama }}</td>
+
+                                            <td class="ekskul-nisn">
+                                                {{ siswa.nisn or '-' }}
+                                            </td>
+
+                                            <td class="ekskul-student-name">
+                                                {{ siswa.nama }}
+                                            </td>
+
                                             <td>{{ siswa.kelas or '-' }}</td>
                                             <td>{{ siswa.rombel or '-' }}</td>
                                         </tr>
@@ -502,34 +608,65 @@
                                     </tbody>
                                 </table>
                             </div>
-                        </div>
 
-                        <!-- TOMBOL PEMINDAH -->
+                            <div class="ekskul-member-panel-foot">
+                                <i class="fas fa-mouse-pointer"></i>
+                                Pilih peserta didik untuk dipindahkan
+                            </div>
+
+                        </section>
+
+                        <!-- KONTROL PEMINDAHAN -->
                         <div class="ekskul-member-transfer">
-                            <button type="button" id="btnTambahSiswa" class="ekskul-transfer-btn transfer-add"
-                                    title="Masukkan siswa terpilih">
+
+                            <span class="ekskul-transfer-label">
+                                PINDAHKAN
+                            </span>
+
+                            <button type="button"
+                                    id="btnTambahSiswa"
+                                    class="ekskul-transfer-btn transfer-add"
+                                    title="Masukkan siswa terpilih"
+                                    aria-label="Masukkan siswa terpilih">
                                 <i class="fas fa-arrow-right"></i>
                             </button>
-                            <button type="button" id="btnKeluarkanSiswa" class="ekskul-transfer-btn transfer-remove"
-                                    title="Keluarkan siswa terpilih">
+
+                            <button type="button"
+                                    id="btnKeluarkanSiswa"
+                                    class="ekskul-transfer-btn transfer-remove"
+                                    title="Keluarkan siswa terpilih"
+                                    aria-label="Keluarkan siswa terpilih">
                                 <i class="fas fa-arrow-left"></i>
                             </button>
-                            <span>Pindahkan</span>
+
                         </div>
 
-                        <!-- SUDAH MENJADI ANGGOTA -->
-                        <div class="ekskul-member-panel is-selected">
+                        <!-- PANEL ANGGOTA TERDAFTAR -->
+                        <section class="ekskul-member-panel is-selected">
+
                             <div class="ekskul-member-panel-head">
-                                <div>
-                                    <h6>Anggota Terdaftar</h6>
-                                    <p>Peserta didik yang mengikuti kegiatan</p>
+
+                                <div class="ekskul-member-panel-title">
+                                    <span class="ekskul-member-panel-icon selected">
+                                        <i class="fas fa-user-check"></i>
+                                    </span>
+
+                                    <div>
+                                        <h6>Anggota Terdaftar</h6>
+                                        <p>Peserta didik yang mengikuti kegiatan</p>
+                                    </div>
                                 </div>
-                                <span class="ekskul-member-counter selected-counter" id="jmlSudah">0</span>
+
+                                <span class="ekskul-member-counter selected-counter"
+                                      id="jmlSudah">0</span>
                             </div>
 
                             <div class="ekskul-member-search">
                                 <i class="fas fa-search"></i>
-                                <input type="search" id="cariSudah" placeholder="Cari nama atau NISN...">
+                                <input type="search"
+                                       id="cariSudah"
+                                       placeholder="Cari nama atau NISN..."
+                                       autocomplete="off">
                             </div>
 
                             <div class="ekskul-member-table-wrap">
@@ -542,25 +679,50 @@
                                             <th>Rombel</th>
                                         </tr>
                                     </thead>
+
                                     <tbody id="daftarSudah"></tbody>
                                 </table>
                             </div>
-                        </div>
+
+                            <div class="ekskul-member-panel-foot">
+                                <i class="fas fa-users"></i>
+                                Daftar anggota ekstrakurikuler terpilih
+                            </div>
+
+                        </section>
 
                     </div>
                 </div>
 
-                <div class="modal-footer">
-                    <button type="button" class="ekskul-btn-light" data-bs-dismiss="modal">Tutup</button>
-                    <button type="submit" class="ekskul-btn-primary" id="btnSimpanAnggota">
-                        <i class="fas fa-save"></i> Simpan Keanggotaan
-                    </button>
+                <!-- FOOTER -->
+                <div class="modal-footer ekskul-member-footer">
+
+                    <div class="ekskul-member-footer-note">
+                        <i class="fas fa-circle-check"></i>
+                        Pastikan keanggotaan sudah sesuai sebelum disimpan.
+                    </div>
+
+                    <div class="ekskul-member-footer-actions">
+                        <button type="button"
+                                class="ekskul-btn-light"
+                                data-bs-dismiss="modal">
+                            Tutup
+                        </button>
+
+                        <button type="submit"
+                                class="ekskul-btn-primary"
+                                id="btnSimpanAnggota">
+                            <i class="fas fa-save"></i>
+                            Simpan Keanggotaan
+                        </button>
+                    </div>
+
                 </div>
+
             </form>
         </div>
     </div>
 </div>
-
 
 <!-- =====================================================
      MODAL HAPUS
