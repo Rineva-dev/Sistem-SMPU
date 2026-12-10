@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash, jsonify
-from models import db, Peminatan, JurnalPeminatan, User, Guru, Siswa, TahunPelajaran, BulanLiburPeminatan, AbsensiJurnalPeminatan
+from models import db, Peminatan, JurnalPeminatan, User, Guru, Siswa, TahunPelajaran, BulanLiburPeminatan, AbsensiJurnalPeminatan, RiwayatKelas
 from functools import wraps
 from datetime import datetime
 from utils.sinkronisasi_tugas import sinkronisasi_tugas_tambahan
@@ -101,7 +101,15 @@ def halaman():
         p.status_otomatis = hitung_status_kegiatan(p)
 
     daftar_guru = Guru.query.order_by(Guru.nama).all()
-    semua_siswa = Siswa.query.filter_by(status='Aktif').order_by(Siswa.nama).all()
+    semua_siswa = Siswa.query.join(
+        RiwayatKelas,
+        RiwayatKelas.siswa_id == Siswa.id
+    ).filter(
+        RiwayatKelas.tahun_pelajaran == kode_tahun_dipilih,
+        Siswa.status == 'Aktif'
+    ).order_by(
+        Siswa.nama.asc()
+    ).all()
 
     return render_template('index.html',
                             user=user,
@@ -252,33 +260,78 @@ def ubah(id):
 def ambil_anggota(id):
     peminatan = Peminatan.query.get_or_404(id)
     daftar = []
+
     for siswa in peminatan.anggota:
+        riwayat = siswa.posisi_di_tahun(peminatan.tahun_pelajaran)
+
+        kelas = "-"
+        rombel = "-"
+
+        if riwayat:
+            kelas = riwayat.tingkat or "-"
+
+            if riwayat.kelas:
+                kelas = riwayat.kelas.jenjang or kelas
+                rombel = riwayat.kelas.nama_kelas or "-"
+
         daftar.append({
             "id": siswa.id,
-            "nisn": siswa.nisn or '-',
+            "nisn": siswa.nisn or "-",
             "nama": siswa.nama,
-            "kelas": getattr(siswa, 'kelas', '-'),
-            "rombel": getattr(siswa, 'rombel', '-')
+            "kelas": kelas,
+            "rombel": rombel
         })
+
     return jsonify({"anggota": daftar})
 
 # --------------------------
-# Simpan Anggota
+# SIMPAN ANGGOTA
 # --------------------------
-@data_peminatan_bp.route('/data-peminatan/anggota/<int:id>', methods=['POST'])
+@data_peminatan_bp.route(
+    '/data-peminatan/anggota/<int:id>',
+    methods=['POST']
+)
 @bisa_kelola_peminatan
 def simpan_anggota(id):
     peminatan = Peminatan.query.get_or_404(id)
+
+    # Ambil ID anggota dari formulir
     id_anggota_baru = request.form.getlist('anggota_id[]')
 
-    peminatan.anggota.clear()
-    for sid in id_anggota_baru:
-        siswa = Siswa.query.get(sid)
-        if siswa:
-            peminatan.anggota.append(siswa)
+    # Pastikan ID berupa angka dan tidak duplikat
+    anggota_ids = list({
+        int(sid)
+        for sid in id_anggota_baru
+        if sid.isdigit()
+    })
+
+    # Ambil hanya siswa aktif yang memiliki riwayat
+    # kelas pada tahun pelajaran Peminatan ini
+    siswa_valid = []
+
+    if anggota_ids:
+        siswa_valid = Siswa.query.join(
+            RiwayatKelas,
+            RiwayatKelas.siswa_id == Siswa.id
+        ).filter(
+            Siswa.id.in_(anggota_ids),
+            Siswa.status == 'Aktif',
+            RiwayatKelas.tahun_pelajaran == peminatan.tahun_pelajaran
+        ).all()
+
+    # Ganti seluruh daftar anggota dengan hasil validasi
+    peminatan.anggota = siswa_valid
+
     db.session.commit()
-    flash('Anggota berhasil diperbarui!', 'success')
-    return redirect(request.referrer or url_for('data_peminatan.halaman'))
+
+    flash(
+        f'{len(siswa_valid)} anggota berhasil diperbarui!',
+        'success'
+    )
+
+    return redirect(
+        request.referrer or url_for('data_peminatan.halaman')
+    )
 
 # --------------------------
 # Hapus Peminatan

@@ -1283,11 +1283,8 @@ class IndikatorPenilaianKegiatan(db.Model):
     )
 
     nama_indikator = db.Column(db.String(150), nullable=False)
-
     bobot = db.Column(db.Numeric(5, 2), nullable=False, default=0)
-
     urutan = db.Column(db.Integer, nullable=False, default=1)
-
     aktif = db.Column(db.Boolean, nullable=False, default=True)
 
     dibuat_pada = db.Column(
