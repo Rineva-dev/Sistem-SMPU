@@ -762,7 +762,7 @@ def edit_jurnal(jurnal_id):
 def daftar_jurnal(mapel_id):
 
     # ==========================================
-    # DATA GURU
+    # 1. DATA GURU
     # ==========================================
     user_id = session.get('user_id')
     user_db = User.query.get(user_id) if user_id else None
@@ -773,7 +773,7 @@ def daftar_jurnal(mapel_id):
         return redirect(url_for('jurnal_mengajar.halaman_jurnal'))
 
     # ==========================================
-    # TAHUN PELAJARAN
+    # 2. TAHUN PELAJARAN
     # ==========================================
     tahun_aktif = TahunPelajaran.query.filter_by(
         aktif=True
@@ -790,7 +790,25 @@ def daftar_jurnal(mapel_id):
         return redirect(url_for('jurnal_mengajar.halaman_jurnal'))
 
     # ==========================================
-    # VALIDASI MAPEL
+    # 3. AMBIL DAN VALIDASI KELAS
+    # ==========================================
+    kelas_id = request.args.get('kelas_id', type=int)
+
+    if not kelas_id:
+        flash(
+            "Kelas belum ditentukan. Silakan pilih Riwayat dari kartu mata pelajaran.",
+            "warning"
+        )
+        return redirect(url_for('jurnal_mengajar.halaman_jurnal'))
+
+    kelas = Kelas.query.get(kelas_id)
+
+    if not kelas:
+        flash("Data kelas tidak ditemukan.", "danger")
+        return redirect(url_for('jurnal_mengajar.halaman_jurnal'))
+
+    # ==========================================
+    # 4. VALIDASI MATA PELAJARAN
     # ==========================================
     mapel = MataPelajaran.query.get(mapel_id)
 
@@ -798,25 +816,30 @@ def daftar_jurnal(mapel_id):
         flash("Mata pelajaran tidak ditemukan.", "danger")
         return redirect(url_for('jurnal_mengajar.halaman_jurnal'))
 
+    # Pastikan guru benar-benar ditugaskan
+    # mengajar mapel tersebut di kelas terpilih.
     penugasan = PengaturanMapelKelas.query.filter_by(
         mata_pelajaran_id=mapel_id,
+        kelas_id=kelas_id,
         guru_id=guru_data.id,
         tahun_pelajaran=kode_tahun
     ).first()
 
     if not penugasan:
         flash(
-            "Kamu tidak memiliki penugasan mata pelajaran ini.",
+            "Anda tidak memiliki penugasan mata pelajaran "
+            "untuk kelas tersebut.",
             "danger"
         )
         return redirect(url_for('jurnal_mengajar.halaman_jurnal'))
 
     # ==========================================
-    # AMBIL JURNAL
+    # 5. AMBIL JURNAL KHUSUS KELAS TERPILIH
     # ==========================================
     daftar_jurnal = JurnalMengajar.query.filter_by(
         guru_id=guru_data.id,
         mata_pelajaran_id=mapel_id,
+        kelas_id=kelas_id,
         tahun_pelajaran=kode_tahun
     ).order_by(
         JurnalMengajar.tanggal.desc(),
@@ -824,7 +847,7 @@ def daftar_jurnal(mapel_id):
     ).all()
 
     # ==========================================
-    # SIAPKAN REKAP JURNAL + ABSENSI
+    # 6. SIAPKAN REKAP JURNAL + ABSENSI
     # ==========================================
     riwayat_data = []
 
@@ -839,26 +862,16 @@ def daftar_jurnal(mapel_id):
     total_sesi_belum = 0
     total_sesi_sebagian = 0
 
+    # Jumlah siswa kelas terpilih pada tahun pelajaran.
+    jumlah_siswa_kelas = RiwayatKelas.query.filter_by(
+        kelas_id=kelas_id,
+        tahun_pelajaran=kode_tahun
+    ).count()
+
     for jurnal in daftar_jurnal:
 
         # --------------------------------------
-        # Nama kelas
-        # --------------------------------------
-        kelas = Kelas.query.get(jurnal.kelas_id)
-        nama_kelas = kelas.nama_kelas if kelas else '-'
-        jenjang = kelas.jenjang if kelas else '-'
-
-        # --------------------------------------
-        # Jumlah siswa dalam kelas pada tahun
-        # jurnal tersebut
-        # --------------------------------------
-        jumlah_siswa = RiwayatKelas.query.filter_by(
-            kelas_id=jurnal.kelas_id,
-            tahun_pelajaran=jurnal.tahun_pelajaran
-        ).count()
-
-        # --------------------------------------
-        # Ambil rekap absensi
+        # Rekap absensi jurnal
         # --------------------------------------
         absensi = AbsensiJurnalMengajar.query.filter_by(
             jurnal_id=jurnal.id
@@ -885,14 +898,14 @@ def daftar_jurnal(mapel_id):
         )
 
         jumlah_belum = max(
-            jumlah_siswa - jumlah_terisi,
+            jumlah_siswa_kelas - jumlah_terisi,
             0
         )
 
         # --------------------------------------
         # Status penyelesaian absensi
         # --------------------------------------
-        if jumlah_siswa == 0:
+        if jumlah_siswa_kelas == 0:
             status_absensi = 'tanpa_siswa'
             label_absensi = 'Data siswa kosong'
 
@@ -900,7 +913,7 @@ def daftar_jurnal(mapel_id):
             status_absensi = 'belum'
             label_absensi = 'Belum diabsen'
 
-        elif jumlah_terisi < jumlah_siswa:
+        elif jumlah_terisi < jumlah_siswa_kelas:
             status_absensi = 'sebagian'
             label_absensi = 'Belum lengkap'
 
@@ -908,22 +921,26 @@ def daftar_jurnal(mapel_id):
             status_absensi = 'lengkap'
             label_absensi = 'Absensi lengkap'
 
+        # --------------------------------------
         # Persentase kelengkapan absensi
+        # --------------------------------------
         persentase = (
-            round((jumlah_terisi / jumlah_siswa) * 100)
-            if jumlah_siswa > 0
+            round(
+                (jumlah_terisi / jumlah_siswa_kelas) * 100
+            )
+            if jumlah_siswa_kelas > 0
             else 0
         )
 
         # --------------------------------------
-        # Akumulasi statistik halaman
+        # Akumulasi statistik
         # --------------------------------------
         total_hadir += jumlah_hadir
         total_sakit += jumlah_sakit
         total_izin += jumlah_izin
         total_alpha += jumlah_alpha
 
-        total_siswa_terdata += jumlah_siswa
+        total_siswa_terdata += jumlah_siswa_kelas
         total_absensi_terisi += jumlah_terisi
         total_absensi_belum += jumlah_belum
 
@@ -939,10 +956,10 @@ def daftar_jurnal(mapel_id):
         # --------------------------------------
         riwayat_data.append({
             'jurnal': jurnal,
-            'nama_kelas': nama_kelas,
-            'jenjang': jenjang,
+            'nama_kelas': kelas.nama_kelas,
+            'jenjang': kelas.jenjang,
 
-            'jumlah_siswa': jumlah_siswa,
+            'jumlah_siswa': jumlah_siswa_kelas,
             'jumlah_terisi': jumlah_terisi,
             'jumlah_belum': jumlah_belum,
 
@@ -957,7 +974,7 @@ def daftar_jurnal(mapel_id):
         })
 
     # ==========================================
-    # DATA USER
+    # 7. DATA USER
     # ==========================================
     user = {
         'nama': session.get('user_name', 'Guru'),
@@ -972,7 +989,7 @@ def daftar_jurnal(mapel_id):
     }
 
     # ==========================================
-    # STATISTIK
+    # 8. STATISTIK KELAS TERPILIH
     # ==========================================
     total_jurnal = len(daftar_jurnal)
 
@@ -991,7 +1008,7 @@ def daftar_jurnal(mapel_id):
     )
 
     # ==========================================
-    # CONTEXT
+    # 9. CONTEXT
     # ==========================================
     context = {
         'user': user,
@@ -999,6 +1016,11 @@ def daftar_jurnal(mapel_id):
         'active_page': 'jurnal_mengajar',
 
         'mapel': mapel,
+        'kelas': kelas,
+        'kelas_id': kelas_id,
+        'nama_kelas': kelas.nama_kelas,
+        'jenjang': kelas.jenjang,
+
         'daftar_jurnal': daftar_jurnal,
         'riwayat_data': riwayat_data,
 
