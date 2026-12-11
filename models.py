@@ -712,7 +712,6 @@ class CatatanPerkembanganSiswa(db.Model):
             f"Tahun:{self.tahun_pelajaran}>"
         )
 
-
 # ==========================================
 # RIWAYAT PEMBINAAN SISWA - WALI KELAS
 # ==========================================
@@ -3126,7 +3125,6 @@ class RentangKetercapaianTP(db.Model):
             name='ck_rentang_tp_min_max'
         ),
     )
-
 
 # ==========================================
 # DESKRIPSI RAPOR PER MATA PELAJARAN

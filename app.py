@@ -410,6 +410,8 @@ from routes.ekstrakurikuler.ekstrakurikuler import data_ekskul_bp
 from routes.ekstrakurikuler.peminatan import data_peminatan_bp
 from routes.ekstrakurikuler.dashboard_ekskul import dashboard_ekskul_bp
 from routes.ekstrakurikuler.penilaian_ekskul import penilaian_ekskul_bp
+from routes.peminatan.dashboard_peminatan import dashboard_peminatan_bp
+from routes.peminatan.penilaian_peminatan import penilaian_peminatan_bp
 from routes.mapel.data_mapel import mapel_bp
 from routes.sections.tu.laporan_administrasi import laporan_admin_bp
 from routes.sections.tu.profil_sekolah import profil_sekolah_bp
@@ -474,6 +476,8 @@ app.register_blueprint(data_ekskul_bp)
 app.register_blueprint(dashboard_ekskul_bp)
 app.register_blueprint(penilaian_ekskul_bp)
 app.register_blueprint(data_peminatan_bp)
+app.register_blueprint(dashboard_peminatan_bp)
+app.register_blueprint(penilaian_peminatan_bp)
 app.register_blueprint(absensi_bp)
 app.register_blueprint(absensi_guru_bp, url_prefix='/absensi-guru')
 app.register_blueprint(rincian_gaji_bp)

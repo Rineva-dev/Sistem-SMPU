@@ -813,6 +813,32 @@
 
           {% endif %}
 
+          <!-- ==========================================
+              PEMBINA KELAS PEMINATAN
+              ========================================== -->
+          {% if halaman_aktif == 'pembina_peminatan' %}
+          <div class="menu-section">
+              <h5 class="menu-title">Manajemen Kelas Peminatan</h5>
+              <ul>
+                  <li>
+                      <a href="{{ url_for('dashboard_peminatan.index') }}"
+                        class="menu-link {% if active_page == 'dashboard_peminatan' %}active{% endif %}">
+                          <i class="fas fa-gauge-high"></i>
+                          <span>Dashboard</span>
+                      </a>
+                  </li>
+
+                  <li>
+                      <a href="{{ url_for('penilaian_peminatan.daftar_penilaian_peminatan') }}"
+                        class="menu-link {% if active_page in ['daftar_penilaian_peminatan', 'form_penilaian_peminatan', 'rekap_penilaian_peminatan'] %}active{% endif %}">
+                          <i class="fas fa-clipboard-check"></i>
+                          <span>Penilaian</span>
+                      </a>
+                  </li>
+              </ul>
+          </div>
+          {% endif %}
+
           <!-- ADMIN SISTEM -->
           {% if halaman_aktif == 'admin_sistem' %}
 

@@ -45,6 +45,12 @@ def index(page='dashboard'):
     if halaman_aktif == 'waka_kurikulum':
         return redirect(url_for('dashboard_wakakur.halaman_dashboard_wakakur'))
 
+    if halaman_aktif == 'pembina_ekskul':
+        return redirect(url_for('dashboard_ekskul.index'))
+
+    if halaman_aktif == 'pembina_peminatan':
+        return redirect(url_for('dashboard_peminatan.index'))
+
     if halaman_aktif == 'utama':
         if jabatan == 'Guru':
             return redirect('/dashboard-guru')
@@ -298,13 +304,21 @@ def pindah_halaman(nama_halaman):
     
     if nama_halaman == 'bendahara':
         return redirect(url_for('bendahara.index'))
+
     elif nama_halaman == 'waka_kurikulum':
         return redirect(url_for('dashboard_wakakur.halaman_dashboard_wakakur'))
+
     elif nama_halaman == 'admin_sistem':
         return redirect(url_for('dashboard_admin.index'))
+
     elif nama_halaman == 'wali_kelas':
         return redirect(url_for('dashboard_wali.index'))
-    elif nama_halaman in ['pembina_ekskul', 'pembina_peminatan']:
+
+    elif nama_halaman == 'pembina_ekskul':
         return redirect(url_for('dashboard_ekskul.index'))
+
+    elif nama_halaman == 'pembina_peminatan':
+        return redirect(url_for('dashboard_peminatan.index'))
+
     else:
         return redirect(url_for('dashboard.index'))

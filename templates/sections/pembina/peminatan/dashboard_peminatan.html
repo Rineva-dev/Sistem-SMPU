@@ -1,0 +1,344 @@
+
+{% extends "layout.html" %}
+
+{% block title %}Dashboard Pembina Peminatan | SMPU HAMZANWADI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/jabatan/pembina/peminatan/dashboard_peminatan.css') }}"
+      data-spa-page-style>
+{% endblock %}
+
+{% block content %}
+<div id="pembinaPeminatanDashboard" class="peminatan-dashboard">
+
+    <!-- HERO -->
+    <section class="peminatan-hero">
+        <div class="peminatan-hero-pattern"></div>
+        <div class="peminatan-hero-content">
+            <div class="peminatan-hero-copy">
+                <div class="peminatan-eyebrow">
+                    <span class="eyebrow-dot"></span>
+                    PEMBINA WORKSPACE
+                </div>
+
+                <h1>Dashboard <span>Pembina Peminatan</span></h1>
+                <p>
+                    Ruang kerja pembina untuk memantau kelas peminatan,
+                    perkembangan peserta didik, kehadiran, dan penilaian
+                    kegiatan dalam satu tempat.
+                </p>
+
+                <div class="peminatan-hero-meta">
+                    <span>
+                        <i class="fas fa-calendar-alt"></i>
+                        Tahun Pelajaran {{ tahun_ajaran or '-' }}
+                    </span>
+                    <span class="hero-meta-divider"></span>
+                    <span>
+                        <i class="fas fa-book-open"></i>
+                        Semester {{ semester or '-' }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="peminatan-hero-art" aria-hidden="true">
+                <div class="hero-orbit orbit-one"></div>
+                <div class="hero-orbit orbit-two"></div>
+                <div class="hero-icon-glass">
+                    <i class="fas fa-lightbulb"></i>
+                </div>
+                <span class="hero-spark spark-one">✦</span>
+                <span class="hero-spark spark-two">✧</span>
+                <span class="hero-spark spark-three">✦</span>
+            </div>
+        </div>
+
+        <div class="peminatan-hero-bottom">
+            <div class="hero-bottom-label">
+                <span class="hero-status-indicator"></span>
+                <span>Area Pembinaan Aktif</span>
+            </div>
+            <span class="hero-bottom-school">SMPU HAMZANWADI</span>
+        </div>
+    </section>
+
+    {% if periode_tidak_tersedia %}
+    <section class="peminatan-empty-period">
+        <div class="empty-period-icon">
+            <i class="fas fa-calendar-xmark"></i>
+        </div>
+        <div>
+            <h3>Periode pembelajaran belum tersedia</h3>
+            <p>
+                Dashboard akan menampilkan data kelas peminatan setelah
+                tahun pelajaran aktif ditetapkan oleh administrator.
+            </p>
+        </div>
+    </section>
+    {% else %}
+
+    <!-- STATISTIK -->
+    <section class="peminatan-section">
+        <div class="peminatan-section-heading">
+            <div>
+                <span class="section-kicker">OVERVIEW</span>
+                <h2>Ringkasan Pembinaan</h2>
+                <p>Pantau aktivitas pembinaan pada periode berjalan.</p>
+            </div>
+            <div class="section-period">
+                <i class="fas fa-calendar-check"></i>
+                <span>{{ kode_tahun_pelajaran or '-' }}</span>
+            </div>
+        </div>
+
+        <div class="peminatan-stat-grid">
+            <article class="peminatan-stat-card stat-emerald">
+                <div class="stat-card-top">
+                    <span class="stat-icon"><i class="fas fa-layer-group"></i></span>
+                    <span class="stat-caption">PROGRAM BINAAN</span>
+                </div>
+                <div class="stat-number"
+                     data-count="{{ statistik.jumlah_peminatan or 0 }}">
+                    {{ statistik.jumlah_peminatan or 0 }}
+                </div>
+                <div class="stat-description">Kelas peminatan yang dibina</div>
+                <div class="stat-card-decoration"><i class="fas fa-layer-group"></i></div>
+            </article>
+
+            <article class="peminatan-stat-card stat-gold">
+                <div class="stat-card-top">
+                    <span class="stat-icon"><i class="fas fa-user-graduate"></i></span>
+                    <span class="stat-caption">PESERTA DIDIK</span>
+                </div>
+                <div class="stat-number"
+                     data-count="{{ statistik.total_peserta or 0 }}">
+                    {{ statistik.total_peserta or 0 }}
+                </div>
+                <div class="stat-description">Peserta didik dalam binaan</div>
+                <div class="stat-card-decoration"><i class="fas fa-user-graduate"></i></div>
+            </article>
+
+            <article class="peminatan-stat-card stat-blue">
+                <div class="stat-card-top">
+                    <span class="stat-icon"><i class="fas fa-book-open"></i></span>
+                    <span class="stat-caption">JURNAL KEGIATAN</span>
+                </div>
+                <div class="stat-number"
+                     data-count="{{ statistik.total_jurnal or 0 }}">
+                    {{ statistik.total_jurnal or 0 }}
+                </div>
+                <div class="stat-description">Jurnal kegiatan tercatat</div>
+                <div class="stat-card-decoration"><i class="fas fa-book-open"></i></div>
+            </article>
+
+            <article class="peminatan-stat-card stat-purple">
+                <div class="stat-card-top">
+                    <span class="stat-icon"><i class="fas fa-clipboard-check"></i></span>
+                    <span class="stat-caption">PENILAIAN</span>
+                </div>
+                <div class="stat-number"
+                     data-count="{{ statistik.total_penilaian or 0 }}">
+                    {{ statistik.total_penilaian or 0 }}
+                </div>
+                <div class="stat-description">Data penilaian tersimpan</div>
+                <div class="stat-card-decoration"><i class="fas fa-clipboard-check"></i></div>
+            </article>
+        </div>
+    </section>
+
+    <!-- CONTENT GRID -->
+    <section class="peminatan-overview-grid">
+
+        <!-- KEHADIRAN -->
+        <article class="peminatan-panel attendance-panel">
+            <div class="panel-heading">
+                <div>
+                    <span class="section-kicker">ATTENDANCE</span>
+                    <h3>Rekap Kehadiran</h3>
+                    <p>Ringkasan kehadiran peserta didik dari jurnal kegiatan.</p>
+                </div>
+                <div class="panel-heading-icon attendance-heading-icon">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+            </div>
+
+            <div class="attendance-main">
+                <div class="attendance-ring"
+                     style="--attendance-progress: {{ hadir_peminatan.persen or 0 }}%;">
+                    <div class="attendance-ring-inner">
+                        <strong>{{ hadir_peminatan.persen or 0 }}%</strong>
+                        <span>Kehadiran</span>
+                    </div>
+                </div>
+
+                <div class="attendance-legend">
+                    <div class="legend-item">
+                        <span class="legend-dot legend-hadir"></span>
+                        <span>Hadir</span>
+                        <strong>{{ hadir_peminatan.hadir or 0 }}</strong>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot legend-sakit"></span>
+                        <span>Sakit</span>
+                        <strong>{{ hadir_peminatan.sakit or 0 }}</strong>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot legend-izin"></span>
+                        <span>Izin</span>
+                        <strong>{{ hadir_peminatan.izin or 0 }}</strong>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot legend-alpha"></span>
+                        <span>Tanpa Keterangan</span>
+                        <strong>{{ hadir_peminatan.alpha or 0 }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-footnote">
+                <i class="fas fa-info-circle"></i>
+                Rekap dihitung berdasarkan data absensi jurnal peminatan.
+            </div>
+        </article>
+
+        <!-- PENILAIAN -->
+        <article class="peminatan-panel assessment-panel">
+            <div class="panel-heading">
+                <div>
+                    <span class="section-kicker">ASSESSMENT</span>
+                    <h3>Status Penilaian</h3>
+                    <p>Pantau penyelesaian penilaian peserta didik.</p>
+                </div>
+                <div class="panel-heading-icon assessment-heading-icon">
+                    <i class="fas fa-award"></i>
+                </div>
+            </div>
+
+            <div class="assessment-total">
+                <div>
+                    <strong>{{ statistik.total_penilaian or 0 }}</strong>
+                    <span>Total data penilaian</span>
+                </div>
+                <div class="assessment-total-icon">
+                    <i class="fas fa-file-signature"></i>
+                </div>
+            </div>
+
+            {% set total_nilai = statistik.total_penilaian or 0 %}
+            {% set total_draft = statistik.penilaian_draft or 0 %}
+            {% set total_selesai = statistik.penilaian_selesai or 0 %}
+            {% set persen_selesai = ((total_selesai / total_nilai) * 100)|round|int if total_nilai else 0 %}
+
+            <div class="assessment-progress-heading">
+                <span>Penilaian disahkan</span>
+                <strong>{{ persen_selesai }}%</strong>
+            </div>
+            <div class="assessment-progress-track">
+                <div class="assessment-progress-fill"
+                     style="width: {{ persen_selesai }}%;"></div>
+            </div>
+
+            <div class="assessment-status-list">
+                <div class="assessment-status-item">
+                    <span class="status-indicator status-complete"></span>
+                    <span>Disahkan</span>
+                    <strong>{{ total_selesai }}</strong>
+                </div>
+                <div class="assessment-status-item">
+                    <span class="status-indicator status-pending"></span>
+                    <span>Draft</span>
+                    <strong>{{ total_draft }}</strong>
+                </div>
+            </div>
+
+            <div class="panel-footnote">
+                <i class="fas fa-info-circle"></i>
+                Status mengikuti data penilaian yang tersimpan.
+            </div>
+        </article>
+    </section>
+
+    <!-- KELAS BINAAN -->
+    <section class="peminatan-section classes-section">
+        <div class="peminatan-section-heading">
+            <div>
+                <span class="section-kicker">YOUR PROGRAMS</span>
+                <h2>Kelas Peminatan Binaan</h2>
+                <p>Daftar kelas peminatan yang menjadi tanggung jawab pembinaan Anda.</p>
+            </div>
+            <div class="classes-count">
+                <strong>{{ daftar_peminatan|length }}</strong>
+                <span>Program</span>
+            </div>
+        </div>
+
+        {% if daftar_peminatan %}
+        <div class="peminatan-class-grid">
+            {% for peminatan in daftar_peminatan %}
+            <article class="peminatan-class-card">
+                <div class="class-card-top">
+                    <div class="class-card-symbol">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <span class="class-card-index">
+                        PROGRAM {{ "%02d"|format(loop.index) }}
+                    </span>
+                </div>
+
+                <div class="class-card-body">
+                    <h3>{{ peminatan.nama }}</h3>
+                    <p>
+                        {{ peminatan.keterangan
+                           if peminatan.keterangan
+                           else 'Program pembinaan minat dan pengembangan potensi peserta didik.' }}
+                    </p>
+                </div>
+
+                <div class="class-card-meta">
+                    <div class="class-meta-item">
+                        <i class="fas fa-users"></i>
+                        <span>{{ peminatan.anggota|length }} peserta didik</span>
+                    </div>
+                    <div class="class-meta-item">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>
+                            {% if peminatan.tgl_mulai %}
+                                {{ peminatan.tgl_mulai.strftime('%d %b %Y') }}
+                            {% else %}
+                                Tanggal belum ditentukan
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="class-card-footer">
+                    <span><i class="fas fa-shield-alt"></i> Dalam binaan Anda</span>
+                    <span class="class-card-arrow"><i class="fas fa-arrow-right"></i></span>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="peminatan-empty-state">
+            <div class="empty-state-icon">
+                <i class="fas fa-lightbulb"></i>
+            </div>
+            <h3>Belum ada kelas peminatan</h3>
+            <p>
+                Belum ada kelas peminatan yang ditugaskan kepada Anda
+                pada tahun pelajaran ini.
+            </p>
+        </div>
+        {% endif %}
+    </section>
+
+    {% endif %}
+
+    <footer class="peminatan-dashboard-footer">
+        <span><i class="fas fa-graduation-cap"></i> SMPU HAMZANWADI</span>
+        <span>PEMBINA PEMINATAN WORKSPACE</span>
+    </footer>
+</div>
+{% endblock %}
+

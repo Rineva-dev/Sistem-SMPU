@@ -1,0 +1,366 @@
+
+{% extends "layout.html" %}
+
+{% block title %}Penilaian Peminatan | SMPU HAMZANWADI{% endblock %}
+
+{% block content %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/jabatan/pembina/peminatan/daftar_penilaian_peminatan.css') }}"
+    data-spa-page-style
+>
+
+<div class="ppd-page" id="ppdPage">
+
+    <!-- HEADER -->
+    <header class="ppd-header">
+        <div class="ppd-header-top">
+            <a href="{{ url_for('dashboard_peminatan.index') }}" class="ppd-back-link">
+                <span class="ppd-back-icon" aria-hidden="true">←</span>
+                <span>Dashboard Pembina</span>
+            </a>
+
+            <span class="ppd-header-context">
+                <span class="ppd-context-dot"></span>
+                RUANG PEMBINA PEMINATAN
+            </span>
+        </div>
+
+        <div class="ppd-heading">
+            <div class="ppd-heading-copy">
+                <span class="ppd-eyebrow">PENGELOLAAN HASIL BELAJAR NONAKADEMIK</span>
+                <h1>Penilaian <span class="bold">Peminatan</span></h1>
+                <p>
+                    Pantau perkembangan minat dan bakat peserta didik,
+                    serta tetapkan hasil penilaian pada setiap program binaan.
+                </p>
+            </div>
+
+            <div class="ppd-heading-mark" aria-hidden="true">
+                <span class="ppd-mark-inner">P</span>
+                <span class="ppd-mark-caption">ASSESSMENT</span>
+            </div>
+        </div>
+
+        <div class="ppd-metadata">
+            <div class="ppd-metadata-item">
+                <span class="ppd-metadata-icon" aria-hidden="true">◷</span>
+                <span class="ppd-metadata-label">Tahun Pelajaran</span>
+                <strong>{{ tahun_ajaran or '-' }}</strong>
+            </div>
+
+            <span class="ppd-metadata-divider"></span>
+
+            <div class="ppd-metadata-item">
+                <span class="ppd-metadata-icon" aria-hidden="true">▤</span>
+                <span class="ppd-metadata-label">Semester</span>
+                <strong>{{ semester or '-' }}</strong>
+            </div>
+        </div>
+    </header>
+
+    {% if periode_tidak_tersedia %}
+    <section class="ppd-period-alert">
+        <div class="ppd-alert-icon" aria-hidden="true">!</div>
+        <div>
+            <strong>Periode penilaian belum tersedia</strong>
+            <p>
+                Belum ada tahun pelajaran aktif yang dapat digunakan
+                untuk melakukan penilaian peminatan.
+            </p>
+        </div>
+    </section>
+    {% else %}
+
+    
+    <section class="ppd-overview">
+
+        <div class="ppd-overview-intro">
+            <span class="ppd-section-index">01</span>
+            <div>
+                <span class="ppd-section-kicker">RINGKASAN PERIODE</span>
+                <h2>Ikhtisar Penilaian</h2>
+                <p>
+                    Gambaran umum penyelesaian penilaian
+                    seluruh program peminatan binaan.
+                </p>
+            </div>
+        </div>
+
+        <div class="ppd-overview-stats">
+
+            <div class="ppd-stat ppd-stat-program">
+                <div class="ppd-stat-top">
+                    <span class="ppd-stat-label">Program Binaan</span>
+                    <span class="ppd-stat-symbol">
+                        <i class="fas fa-layer-group"></i>
+                    </span>
+                </div>
+
+                <div class="ppd-stat-value">
+                    {{ total_peminatan or daftar_peminatan|length }}
+                </div>
+
+                <div class="ppd-stat-description">
+                    Total program aktif
+                </div>
+            </div>
+
+            <div class="ppd-stat ppd-stat-student">
+                <div class="ppd-stat-top">
+                    <span class="ppd-stat-label">Peserta Didik</span>
+                    <span class="ppd-stat-symbol">
+                        <i class="fas fa-users"></i>
+                    </span>
+                </div>
+
+                <div class="ppd-stat-value">
+                    {{ daftar_peminatan|sum(attribute='total_anggota') }}
+                </div>
+
+                <div class="ppd-stat-description">
+                    Total keanggotaan
+                </div>
+            </div>
+
+            <div class="ppd-stat ppd-stat-complete">
+                <div class="ppd-stat-top">
+                    <span class="ppd-stat-label">Sudah Dinilai</span>
+                    <span class="ppd-stat-symbol">
+                        <i class="fas fa-check"></i>
+                    </span>
+                </div>
+
+                <div class="ppd-stat-value">
+                    {{ daftar_peminatan|sum(attribute='sudah_dinilai') }}
+                </div>
+
+                <div class="ppd-stat-description">
+                    Penilaian ditetapkan
+                </div>
+            </div>
+
+            <div class="ppd-stat ppd-stat-pending">
+                <div class="ppd-stat-top">
+                    <span class="ppd-stat-label">Belum Dinilai</span>
+                    <span class="ppd-stat-symbol">
+                        <i class="fas fa-clock"></i>
+                    </span>
+                </div>
+
+                <div class="ppd-stat-value">
+                    {{ daftar_peminatan|sum(attribute='belum_dinilai') }}
+                </div>
+
+                <div class="ppd-stat-description">
+                    Menunggu penilaian
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- PROGRAM WORKSPACE -->
+    <section class="ppd-workspace">
+
+        <div class="ppd-workspace-heading">
+            <div class="ppd-workspace-title">
+                <span class="ppd-section-index">02</span>
+                <div>
+                    <span class="ppd-section-kicker">RUANG KERJA PEMBINA</span>
+                    <h2>Daftar Program Peminatan</h2>
+                    <p>
+                        Pilih program untuk mengisi, menetapkan,
+                        atau melihat hasil penilaian peserta didik.
+                    </p>
+                </div>
+            </div>
+
+            <span class="ppd-total-badge">
+                <strong>{{ daftar_peminatan|length }}</strong>
+                <span>Program</span>
+            </span>
+        </div>
+
+        <!-- TOOLBAR -->
+        <div class="ppd-toolbar">
+            <div class="ppd-search">
+                <span class="ppd-search-icon" aria-hidden="true">⌕</span>
+                <input
+                    type="search"
+                    id="ppdSearch"
+                    placeholder="Cari nama program peminatan..."
+                    autocomplete="off"
+                    aria-label="Cari program peminatan"
+                >
+                <button
+                    type="button"
+                    id="ppdClearSearch"
+                    class="ppd-search-clear"
+                    aria-label="Hapus pencarian"
+                    hidden
+                >×</button>
+            </div>
+
+            <div class="ppd-filter-wrap">
+                <label for="ppdFilter">Filter status</label>
+                <select id="ppdFilter">
+                    <option value="semua">Semua status</option>
+                    <option value="selesai">Sudah selesai</option>
+                    <option value="belum_lengkap">Belum lengkap</option>
+                    <option value="belum_dinilai">Belum dinilai</option>
+                    <option value="tanpa_anggota">Belum ada anggota</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- PROGRAM TABLE -->
+        <div class="ppd-table-shell">
+            <div class="ppd-list-header">
+                <span>PROGRAM PEMINATAN</span>
+                <span>PESERTA</span>
+                <span>PROGRES PENILAIAN</span>
+                <span>STATUS</span>
+                <span class="ppd-action-heading">AKSI</span>
+            </div>
+
+            <div class="ppd-program-list" id="ppdProgramList">
+
+                {% for item in daftar_peminatan %}
+                {% set status = item.status_penilaian or 'belum_dinilai' %}
+
+                <article
+                    class="ppd-program-row"
+                    data-search="{{ (item.nama ~ ' ' ~ (item.keterangan or ''))|lower }}"
+                    data-status="{{ status }}"
+                >
+
+                    <div class="ppd-program-identity">
+                        <div class="ppd-program-symbol" aria-hidden="true">
+                            {{ item.nama[:1]|upper }}
+                        </div>
+
+                        <div class="ppd-program-copy">
+                            <h3>{{ item.nama }}</h3>
+                            <p>
+                                {{ item.keterangan or
+                                'Program pengembangan minat dan bakat peserta didik.' }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="ppd-member-count">
+                        <strong>{{ item.total_anggota }}</strong>
+                        <span>Peserta didik</span>
+                    </div>
+
+                    <div class="ppd-progress">
+                        <div class="ppd-progress-meta">
+                            <strong>{{ item.persentase }}%</strong>
+                            <span>{{ item.sudah_dinilai }}/{{ item.total_anggota }} dinilai</span>
+                        </div>
+
+                        <div
+                            class="ppd-progress-track"
+                            role="progressbar"
+                            aria-valuenow="{{ item.persentase }}"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            aria-label="Progres penilaian {{ item.nama }}"
+                        >
+                            <span style="width: {{ item.persentase }}%"></span>
+                        </div>
+                    </div>
+
+                    <div class="ppd-status-cell">
+                        {% if status == 'selesai' %}
+                            <span class="ppd-status ppd-status-done">
+                                <i></i> Selesai
+                            </span>
+                        {% elif status == 'belum_lengkap' %}
+                            <span class="ppd-status ppd-status-partial">
+                                <i></i> Belum lengkap
+                            </span>
+                        {% elif status == 'tanpa_anggota' %}
+                            <span class="ppd-status ppd-status-empty">
+                                <i></i> Tanpa anggota
+                            </span>
+                        {% else %}
+                            <span class="ppd-status ppd-status-pending">
+                                <i></i> Belum dinilai
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="ppd-actions">
+                        {% if item.total_anggota > 0 %}
+                        <a
+                            href="{{ url_for('penilaian_peminatan.form_penilaian_peminatan', peminatan_id=item.id) }}"
+                            class="ppd-action-primary"
+                        >
+                            {% if item.sudah_dinilai > 0 %}
+                                Lihat penilaian
+                            {% else %}
+                                Isi penilaian
+                            {% endif %}
+                            <span aria-hidden="true">→</span>
+                        </a>
+                        {% else %}
+                        <span class="ppd-action-disabled">Belum tersedia</span>
+                        {% endif %}
+
+                        <a
+                            href="{{ url_for('penilaian_peminatan.rekap_penilaian_peminatan', peminatan_id=item.id) }}"
+                            class="ppd-action-recap"
+                            title="Lihat rekap penilaian"
+                            aria-label="Lihat rekap {{ item.nama }}"
+                        >↗</a>
+                    </div>
+
+                </article>
+                {% else %}
+                <div class="ppd-empty">
+                    <div class="ppd-empty-symbol">P</div>
+                    <h3>Belum ada program peminatan</h3>
+                    <p>
+                        Program peminatan yang menjadi binaan Anda
+                        akan ditampilkan di halaman ini.
+                    </p>
+                </div>
+                {% endfor %}
+
+            </div>
+        </div>
+
+        <!-- SEARCH EMPTY -->
+        <div class="ppd-no-result" id="ppdNoResult" hidden>
+            <div class="ppd-empty-symbol">⌕</div>
+            <h3>Program tidak ditemukan</h3>
+            <p>
+                Tidak ada program yang sesuai dengan kata kunci
+                atau filter yang dipilih.
+            </p>
+            <button type="button" id="ppdResetFilter">
+                Reset pencarian
+            </button>
+        </div>
+
+        <footer class="ppd-list-footer">
+            <span>
+                <span class="ppd-footer-mark"></span>
+                Data penilaian berdasarkan periode aktif.
+            </span>
+            <span>SMPU HAMZANWADI <b>·</b> RUANG PEMBINA</span>
+        </footer>
+
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script
+    src="{{ url_for('static', filename='js/sections/pembina/peminatan/daftar_penilaian_peminatan.js') }}"
+    data-spa-page-script
+></script>
+{% endblock %}
