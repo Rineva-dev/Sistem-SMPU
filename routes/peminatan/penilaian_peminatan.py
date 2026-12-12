@@ -397,92 +397,105 @@ def _gabungkan_frasa(daftar):
 
 def _deskripsi_otomatis_peminatan(detail_nilai):
     """
-    Membuat deskripsi berdasarkan nama indikator dan predikat.
+    Menyusun deskripsi berdasarkan indikator aktif dan
+    predikat yang diperoleh peserta didik.
 
-    Tidak menggunakan daftar indikator yang dikunci pada kode.
-    Dengan demikian, program baru tetap dapat menghasilkan
-    deskripsi berdasarkan indikatornya sendiri.
+    Tidak bergantung pada nama atau jenis program tertentu.
     """
 
-    capaian_sangat_baik = []
-    capaian_sesuai_harapan = []
-    mulai_berkembang = []
-    perlu_bimbingan = []
+    kelompok_capaian = {
+        'Berkembang Sangat Baik': [],
+        'Berkembang Sesuai Harapan': [],
+        'Mulai Berkembang': [],
+        'Perlu Bimbingan': [],
+    }
 
     for detail in detail_nilai:
         nama = (detail.nama_indikator or '').strip()
         predikat = (detail.predikat or '').strip()
 
-        if not nama or not predikat:
+        if not nama or predikat not in kelompok_capaian:
             continue
 
+        # Huruf pertama dibuat kecil agar sesuai dengan
+        # susunan kalimat deskripsi.
         nama_aspek = nama[0].lower() + nama[1:]
 
-        if predikat == 'Berkembang Sangat Baik':
-            capaian_sangat_baik.append(nama_aspek)
-
-        elif predikat == 'Berkembang Sesuai Harapan':
-            capaian_sesuai_harapan.append(nama_aspek)
-
-        elif predikat == 'Mulai Berkembang':
-            mulai_berkembang.append(nama_aspek)
-
-        elif predikat == 'Perlu Bimbingan':
-            perlu_bimbingan.append(nama_aspek)
+        kelompok_capaian[predikat].append(nama_aspek)
 
     kalimat = []
 
     aspek_sangat_baik = _gabungkan_frasa(
-        capaian_sangat_baik
+        kelompok_capaian['Berkembang Sangat Baik']
     )
 
     aspek_sesuai = _gabungkan_frasa(
-        capaian_sesuai_harapan
+        kelompok_capaian['Berkembang Sesuai Harapan']
     )
 
     aspek_mulai = _gabungkan_frasa(
-        mulai_berkembang
+        kelompok_capaian['Mulai Berkembang']
     )
 
     aspek_bimbingan = _gabungkan_frasa(
-        perlu_bimbingan
+        kelompok_capaian['Perlu Bimbingan']
     )
 
+    # Capaian sangat baik
     if aspek_sangat_baik:
         kalimat.append(
-            'Menunjukkan penguasaan sangat baik pada aspek '
+            'memiliki penguasaan yang sangat baik pada aspek '
             + aspek_sangat_baik
-            + '.'
         )
 
+    # Capaian sesuai harapan
     if aspek_sesuai:
         kalimat.append(
-            'Menunjukkan perkembangan sesuai harapan pada aspek '
+            'menunjukkan kemampuan sesuai harapan pada aspek '
             + aspek_sesuai
-            + '.'
         )
 
+    # Capaian mulai berkembang
     if aspek_mulai:
         kalimat.append(
-            'Perlu terus mengembangkan kemampuan pada aspek '
+            'mulai menunjukkan perkembangan pada aspek '
             + aspek_mulai
-            + '.'
         )
 
+    # Capaian yang memerlukan bimbingan
     if aspek_bimbingan:
         kalimat.append(
-            'Masih memerlukan bimbingan dalam mengembangkan aspek '
+            'masih memerlukan bimbingan untuk mengembangkan aspek '
             + aspek_bimbingan
-            + '.'
         )
 
     if not kalimat:
-        return (
-            'Peserta didik menunjukkan perkembangan dalam '
-            'mengikuti program peminatan.'
+        return ''
+
+    # Menggabungkan seluruh capaian menjadi satu paragraf
+    if len(kalimat) == 1:
+        isi_deskripsi = kalimat[0]
+
+    elif len(kalimat) == 2:
+        isi_deskripsi = (
+            kalimat[0] + ', serta ' + kalimat[1]
         )
 
-    return ' '.join(kalimat)
+    else:
+        isi_deskripsi = (
+            '; '.join(kalimat[:-1])
+            + '; serta '
+            + kalimat[-1]
+        )
+
+    deskripsi = (
+        'Peserta didik '
+        + isi_deskripsi
+        + '.'
+    )
+
+    return deskripsi
+
 
 
 # =========================================================

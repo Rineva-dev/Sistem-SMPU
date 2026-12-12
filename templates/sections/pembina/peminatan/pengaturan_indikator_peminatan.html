@@ -4,7 +4,8 @@
 {% block title %}Pengaturan Indikator | SMPU HAMZANWADI{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/jabatan/pembina/peminatan/pengaturan_indikator_peminatan.css') }}">
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/jabatan/pembina/peminatan/pengaturan_indikator_peminatan.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -13,426 +14,681 @@
     {% if peminatan_terpilih %}
 
     <!-- HEADER -->
-    <header class="ipi-hero">
-        <div class="ipi-hero-content">
-            <div class="ipi-breadcrumb">
-                <a href="{{ url_for('penilaian_peminatan.daftar_penilaian_peminatan') }}">
-                    Penilaian Peminatan
-                </a>
-                <i class="fas fa-chevron-right"></i>
-                <span>Pengaturan Indikator</span>
+    <header class="ipi-header">
+
+        <div class="ipi-header-visual">
+
+            <div class="ipi-header-main">
+
+                <div class="ipi-breadcrumb">
+                    <a href="{{ url_for('penilaian_peminatan.daftar_penilaian_peminatan') }}">
+                        <i class="fas fa-arrow-left"></i>
+                        Daftar Penilaian
+                    </a>
+                    <span>/</span>
+                    <span>Pengaturan Indikator</span>
+                </div>
+
+                <div class="ipi-heading">
+
+                    <div class="ipi-heading-copy">
+                        <span class="ipi-overline">
+                            PENGELOLAAN STRUKTUR PENILAIAN
+                        </span>
+
+                        <h1>Pengaturan Indikator</h1>
+
+                        <p>
+                            Atur aspek kompetensi yang menjadi dasar
+                            penilaian dan pengembangan kemampuan
+                            peserta didik dalam program Peminatan.
+                        </p>
+                    </div>
+
+                </div>
+
             </div>
 
-            <div class="ipi-heading">
-                <div class="ipi-heading-icon">
-                    <i class="fas fa-sliders-h"></i>
+            <!-- ILUSTRASI -->
+            <div class="ipi-heading-visual" aria-hidden="true">
+
+                <div class="ipi-visual-orbit"></div>
+
+                <div class="ipi-visual-document">
+
+                    <div class="ipi-document-top">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                    <div class="ipi-document-icon">
+                        <i class="fas fa-sliders-h"></i>
+                    </div>
+
+                    <div class="ipi-document-lines">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                    <div class="ipi-document-check">
+                        <i class="fas fa-check"></i>
+                    </div>
+
                 </div>
-                <div class="ipi-heading-text">
-                    <span class="ipi-eyebrow">ASSESSMENT CONFIGURATION</span>
-                    <h1>Pengaturan Indikator</h1>
-                    <p>
-                        Kelola struktur kompetensi dan aspek penilaian
-                        pada program Peminatan.
-                    </p>
+
+                <div class="ipi-visual-medal">
+                    <i class="fas fa-bullseye"></i>
                 </div>
+
+                <div class="ipi-visual-sparkle">
+                    <i class="fas fa-sparkles"></i>
+                </div>
+
             </div>
 
-            <div class="ipi-hero-meta">
-                <span>
-                    <i class="fas fa-calendar-alt"></i>
-                    Tahun Pelajaran
-                    <strong>{{ tahun_aktif.kode if tahun_aktif else '-' }}</strong>
+        </div>
+
+        <!-- IDENTITAS PROGRAM -->
+        <div class="ipi-program-meta">
+
+            <div class="ipi-program-identity">
+                <span class="ipi-program-icon">
+                    <i class="fas fa-graduation-cap"></i>
                 </span>
-                <span class="ipi-meta-separator"></span>
-                <span>
-                    <i class="fas fa-user-tie"></i>
-                    {{ peminatan_terpilih.pembina.nama if peminatan_terpilih.pembina else 'Pembina belum ditentukan' }}
-                </span>
-            </div>
-        </div>
 
-        <div class="ipi-hero-art" aria-hidden="true">
-            <div class="ipi-art-circle ipi-art-circle-one"></div>
-            <div class="ipi-art-circle ipi-art-circle-two"></div>
-            <div class="ipi-art-icon">
-                <i class="fas fa-chart-pie"></i>
-            </div>
-            <span>LEARNING ASSESSMENT</span>
-        </div>
-    </header>
+                <div class="ipi-program-info">
+                    <strong>{{ peminatan_terpilih.nama }}</strong>
 
-    <!-- PROGRAM IDENTITY -->
-    <section class="ipi-program-card">
-        <div class="ipi-program-main">
-            <div class="ipi-program-icon">
-                <i class="fas fa-graduation-cap"></i>
-            </div>
+                    <div class="ipi-program-details">
+                        <span>
+                            <i class="fas fa-calendar-alt"></i>
+                            {{ tahun_aktif.kode if tahun_aktif else '-' }}
+                        </span>
 
-            <div class="ipi-program-info">
-                <span class="ipi-program-caption">PROGRAM PEMINATAN</span>
-                <h2>{{ peminatan_terpilih.nama }}</h2>
-                <div class="ipi-program-meta">
-                    <span>
-                        <i class="fas fa-user"></i>
-                        {{ peminatan_terpilih.pembina.nama if peminatan_terpilih.pembina else 'Pembina belum ditentukan' }}
-                    </span>
-                    <span>
-                        <i class="fas fa-calendar"></i>
-                        {{ tahun_aktif.kode if tahun_aktif else '-' }}
-                    </span>
+                        <span class="ipi-meta-separator">•</span>
+
+                        <span>
+                            <i class="fas fa-user"></i>
+                            {{ peminatan_terpilih.pembina.nama if peminatan_terpilih.pembina else 'Belum ditentukan' }}
+                        </span>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="ipi-program-status">
             {% if terkunci %}
-            <span class="ipi-status-pill is-locked">
+            <span class="ipi-program-status is-locked">
                 <i class="fas fa-lock"></i>
-                Struktur terkunci
+                Terkunci
             </span>
             {% else %}
-            <span class="ipi-status-pill is-editable">
+            <span class="ipi-program-status is-active">
                 <i class="fas fa-check-circle"></i>
                 Dapat dikelola
             </span>
             {% endif %}
+
         </div>
+
+    </header>
+
+
+    <!-- RINGKASAN -->
+    <section class="ipi-overview">
+
+        <div class="ipi-overview-heading">
+
+            <div>
+                <span class="ipi-section-overline">RINGKASAN STRUKTUR</span>
+                <h2>Ikhtisar Indikator</h2>
+                <p>
+                    Informasi jumlah dan status indikator pada program ini.
+                </p>
+            </div>
+
+            <span class="ipi-overview-caption">
+                <i class="fas fa-chart-pie"></i>
+                Struktur kompetensi
+            </span>
+
+        </div>
+
+        <div class="ipi-stats">
+
+            <article class="ipi-stat ipi-stat-total">
+
+                <div class="ipi-stat-top">
+                    <span class="ipi-stat-label">Total Indikator</span>
+                    <span class="ipi-stat-symbol">
+                        <i class="fas fa-list-ul"></i>
+                    </span>
+                </div>
+
+                <div class="ipi-stat-value">
+                    {{ daftar_indikator|length }}
+                </div>
+
+                <div class="ipi-stat-description">
+                    Seluruh aspek penilaian
+                </div>
+
+            </article>
+
+            <article class="ipi-stat ipi-stat-active">
+
+                <div class="ipi-stat-top">
+                    <span class="ipi-stat-label">Indikator Aktif</span>
+                    <span class="ipi-stat-symbol">
+                        <i class="fas fa-check-circle"></i>
+                    </span>
+                </div>
+
+                <div class="ipi-stat-value">
+                    {{ jumlah_indikator_aktif|default(0) }}
+                </div>
+
+                <div class="ipi-stat-description">
+                    Digunakan dalam penilaian
+                </div>
+
+            </article>
+
+            <article class="ipi-stat ipi-stat-inactive">
+
+                <div class="ipi-stat-top">
+                    <span class="ipi-stat-label">Indikator Nonaktif</span>
+                    <span class="ipi-stat-symbol">
+                        <i class="fas fa-archive"></i>
+                    </span>
+                </div>
+
+                <div class="ipi-stat-value">
+                    {{ jumlah_indikator_nonaktif|default(0) }}
+                </div>
+
+                <div class="ipi-stat-description">
+                    Tersimpan sebagai arsip
+                </div>
+
+            </article>
+
+        </div>
+
     </section>
 
-    <!-- SUMMARY -->
-    <section class="ipi-stat-grid">
-        <article class="ipi-stat-card">
-            <div class="ipi-stat-icon icon-total">
-                <i class="fas fa-list-ul"></i>
-            </div>
-            <div class="ipi-stat-content">
-                <span>Total Indikator</span>
-                <strong>{{ daftar_indikator|length }}</strong>
-                <small>Seluruh aspek penilaian</small>
-            </div>
-        </article>
 
-        <article class="ipi-stat-card">
-            <div class="ipi-stat-icon icon-active">
-                <i class="fas fa-check-circle"></i>
-            </div>
-            <div class="ipi-stat-content">
-                <span>Indikator Aktif</span>
-                <strong>{{ jumlah_indikator_aktif|default(0) }}</strong>
-                <small>Digunakan dalam penilaian</small>
-            </div>
-        </article>
+    <!-- STRUKTUR INDIKATOR -->
+    <section class="ipi-content-section">
 
-        <article class="ipi-stat-card">
-            <div class="ipi-stat-icon icon-inactive">
-                <i class="fas fa-archive"></i>
-            </div>
-            <div class="ipi-stat-content">
-                <span>Indikator Nonaktif</span>
-                <strong>{{ jumlah_indikator_nonaktif|default(0) }}</strong>
-                <small>Tersimpan sebagai arsip</small>
-            </div>
-        </article>
-    </section>
+        <div class="ipi-section-heading">
 
-    <!-- INDICATOR CONTENT -->
-    <section class="ipi-panel">
+            <div class="ipi-section-heading-copy">
+                <span class="ipi-section-overline">
+                    ASSESSMENT STRUCTURE
+                </span>
 
-        <div class="ipi-panel-header">
-            <div class="ipi-panel-title">
-                <div class="ipi-panel-title-icon">
-                    <i class="fas fa-bullseye"></i>
-                </div>
-                <div>
-                    <span class="ipi-eyebrow">ASSESSMENT STRUCTURE</span>
-                    <h2>Daftar Indikator Penilaian</h2>
-                    <p>
-                        Aspek kompetensi yang menjadi dasar penilaian
-                        peserta didik pada program ini.
-                    </p>
-                </div>
+                <h2>Daftar Indikator Penilaian</h2>
+
+                <p>
+                    Kelola aspek kompetensi yang digunakan
+                    sebagai dasar penilaian peserta didik.
+                </p>
             </div>
 
             {% if not terkunci %}
-            <button type="button" class="ipi-primary-btn" id="ipiAddButton">
-                <i class="fas fa-plus"></i>
-                <span>Tambah Indikator</span>
+            <button type="button"
+                    class="ipi-add-button"
+                    id="ipiAddButton">
+
+                <span class="ipi-add-icon">
+                    <i class="fas fa-plus"></i>
+                </span>
+
+                <span>
+                    <strong>Tambah Indikator</strong>
+                    <small>Tambahkan aspek kompetensi</small>
+                </span>
+
+                <i class="fas fa-arrow-right ipi-add-arrow"></i>
+
             </button>
             {% endif %}
+
         </div>
 
+
+        <!-- INFORMASI STATUS -->
         {% if terkunci %}
+
         <div class="ipi-notice ipi-notice-locked">
+
             <div class="ipi-notice-icon">
                 <i class="fas fa-lock"></i>
             </div>
-            <div class="ipi-notice-text">
+
+            <div class="ipi-notice-content">
                 <strong>Struktur indikator telah dikunci</strong>
                 <p>
                     Program ini sudah memiliki riwayat penilaian.
-                    Struktur indikator tidak dapat diubah agar hasil
-                    penilaian yang telah ditetapkan tetap konsisten.
+                    Perubahan struktur indikator dinonaktifkan untuk
+                    menjaga konsistensi hasil penilaian yang telah ditetapkan.
                 </p>
             </div>
+
             <span class="ipi-readonly-label">READ ONLY</span>
+
         </div>
+
         {% else %}
+
         <div class="ipi-notice ipi-notice-info">
-            <i class="fas fa-info-circle"></i>
-            <p>
-                Indikator aktif akan ditampilkan pada formulir penilaian.
-                Indikator nonaktif tetap tersimpan dan dapat diaktifkan kembali.
-            </p>
+
+            <span class="ipi-notice-icon">
+                <i class="fas fa-circle-info"></i>
+            </span>
+
+            <div class="ipi-notice-content">
+                <strong>Informasi pengelolaan indikator</strong>
+                <p>
+                    Indikator aktif akan ditampilkan dalam formulir penilaian.
+                    Indikator nonaktif tetap tersimpan dan dapat diaktifkan kembali.
+                </p>
+            </div>
+
         </div>
+
         {% endif %}
 
-        <div class="ipi-table-heading">
-            <div>
-                <strong>Struktur Kompetensi</strong>
-                <span>{{ daftar_indikator|length }} indikator terdaftar</span>
+
+        <!-- TABEL -->
+        <div class="ipi-table-wrapper">
+
+            <div class="ipi-table-top">
+
+                <div>
+                    <strong>Struktur Kompetensi</strong>
+                    <span>
+                        {{ daftar_indikator|length }} indikator terdaftar
+                    </span>
+                </div>
+
+                <span class="ipi-table-period">
+                    <i class="fas fa-calendar-alt"></i>
+                    {{ tahun_aktif.kode if tahun_aktif else '-' }}
+                </span>
+
             </div>
-            <span class="ipi-period">
-                <i class="fas fa-calendar-alt"></i>
-                {{ tahun_aktif.kode if tahun_aktif else '-' }}
-            </span>
-        </div>
 
-        <div class="ipi-table-wrap">
-            <table class="ipi-table">
-                <thead>
-                    <tr>
-                        <th class="col-number">NO.</th>
-                        <th>INDIKATOR PENILAIAN</th>
-                        <th class="col-order">URUTAN</th>
-                        <th class="col-status">STATUS</th>
-                        <th class="col-action">TINDAKAN</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for indikator in daftar_indikator %}
-                    <tr class="{% if not indikator.aktif %}is-inactive{% endif %}">
-                        <td class="col-number">
-                            <span class="ipi-number">{{ '%02d'|format(loop.index) }}</span>
-                        </td>
+            <div class="ipi-table-scroll">
 
-                        <td>
-                            <div class="ipi-indicator">
-                                <div class="ipi-indicator-icon">
-                                    <i class="fas fa-crosshairs"></i>
+                <table class="ipi-table">
+
+                    <thead>
+                        <tr>
+                            <th class="ipi-col-number">NO.</th>
+                            <th>INDIKATOR PENILAIAN</th>
+                            <th class="ipi-col-order">URUTAN</th>
+                            <th class="ipi-col-status">STATUS</th>
+                            <th class="ipi-col-action">TINDAKAN</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for indikator in daftar_indikator %}
+
+                        <tr class="{% if not indikator.aktif %}is-inactive{% endif %}">
+
+                            <td class="ipi-number-cell">
+                                <span class="ipi-number">
+                                    {{ '%02d'|format(loop.index) }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="ipi-indicator">
+
+                                    <span class="ipi-indicator-icon">
+                                        <i class="fas fa-crosshairs"></i>
+                                    </span>
+
+                                    <div>
+                                        <strong>{{ indikator.nama_indikator }}</strong>
+                                        <small>Aspek kompetensi penilaian</small>
+                                    </div>
+
                                 </div>
-                                <div>
-                                    <strong>{{ indikator.nama_indikator }}</strong>
-                                    <small>Aspek kompetensi penilaian</small>
-                                </div>
-                            </div>
-                        </td>
+                            </td>
 
-                        <td class="col-order">
-                            <span class="ipi-order">{{ indikator.urutan }}</span>
-                        </td>
+                            <td class="ipi-order-cell">
+                                <span class="ipi-order">
+                                    {{ indikator.urutan }}
+                                </span>
+                            </td>
 
-                        <td class="col-status">
-                            {% if indikator.aktif %}
-                            <span class="ipi-indicator-status is-active">
-                                <span></span> Aktif
-                            </span>
-                            {% else %}
-                            <span class="ipi-indicator-status is-inactive">
-                                <span></span> Nonaktif
-                            </span>
-                            {% endif %}
-                        </td>
+                            <td>
 
-                        <td class="col-action">
-                            {% if not terkunci %}
-                            <div class="ipi-actions">
                                 {% if indikator.aktif %}
-                                <button type="button"
-                                    class="ipi-icon-btn ipi-edit-button"
-                                    title="Ubah indikator"
-                                    aria-label="Ubah indikator {{ indikator.nama_indikator }}"
-                                    data-id="{{ indikator.id }}"
-                                    data-name="{{ indikator.nama_indikator }}"
-                                    data-order="{{ indikator.urutan }}">
-                                    <i class="fas fa-pen"></i>
-                                </button>
-
-                                <form method="POST" class="ipi-inline-form"
-                                    onsubmit="return confirm('Nonaktifkan indikator ini?')">
-                                    <input type="hidden" name="peminatan_id" value="{{ peminatan_terpilih.id }}">
-                                    <input type="hidden" name="active_page_asal" value="{{ active_page }}">
-                                    <input type="hidden" name="indikator_id" value="{{ indikator.id }}">
-                                    <input type="hidden" name="aksi" value="hapus">
-                                    <button type="submit"
-                                        class="ipi-icon-btn is-danger"
-                                        title="Nonaktifkan indikator">
-                                        <i class="fas fa-ban"></i>
-                                    </button>
-                                </form>
+                                <span class="ipi-indicator-status is-active">
+                                    <span></span>
+                                    Aktif
+                                </span>
                                 {% else %}
-                                <form method="POST" class="ipi-inline-form"
-                                    onsubmit="return confirm('Aktifkan kembali indikator ini?')">
-                                    <input type="hidden" name="peminatan_id" value="{{ peminatan_terpilih.id }}">
-                                    <input type="hidden" name="active_page_asal" value="{{ active_page }}">
-                                    <input type="hidden" name="indikator_id" value="{{ indikator.id }}">
-                                    <input type="hidden" name="aksi" value="aktifkan">
-                                    <button type="submit"
-                                        class="ipi-icon-btn is-restore"
-                                        title="Aktifkan kembali indikator">
-                                        <i class="fas fa-rotate-left"></i>
-                                    </button>
-                                </form>
+                                <span class="ipi-indicator-status is-inactive">
+                                    <span></span>
+                                    Nonaktif
+                                </span>
                                 {% endif %}
-                            </div>
-                            {% else %}
-                            <span class="ipi-locked-action">
-                                <i class="fas fa-lock"></i>
-                            </span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% else %}
-                    <tr>
-                        <td colspan="5">
-                            <div class="ipi-empty">
-                                <div class="ipi-empty-icon">
-                                    <i class="fas fa-clipboard-list"></i>
-                                </div>
-                                <strong>Belum ada indikator penilaian</strong>
-                                <p>
-                                    Program ini belum memiliki struktur indikator.
-                                    {% if not terkunci %}
-                                    Tambahkan indikator untuk mulai menyusun aspek penilaian.
-                                    {% endif %}
-                                </p>
+
+                            </td>
+
+                            <td>
+
                                 {% if not terkunci %}
-                                <button type="button" class="ipi-secondary-btn"
-                                    onclick="document.getElementById('ipiAddButton')?.click()">
-                                    <i class="fas fa-plus"></i>
-                                    Tambah indikator pertama
-                                </button>
+
+                                <div class="ipi-actions">
+
+                                    {% if indikator.aktif %}
+
+                                    <button type="button"
+                                            class="ipi-icon-btn ipi-edit-button"
+                                            title="Ubah indikator"
+                                            aria-label="Ubah indikator {{ indikator.nama_indikator }}"
+                                            data-id="{{ indikator.id }}"
+                                            data-name="{{ indikator.nama_indikator }}"
+                                            data-order="{{ indikator.urutan }}">
+                                        <i class="fas fa-pen"></i>
+                                    </button>
+
+                                    <form method="POST"
+                                          class="ipi-inline-form"
+                                          onsubmit="return confirm('Nonaktifkan indikator ini?')">
+
+                                        <input type="hidden" name="peminatan_id"
+                                               value="{{ peminatan_terpilih.id }}">
+                                        <input type="hidden" name="active_page_asal"
+                                               value="{{ active_page }}">
+                                        <input type="hidden" name="indikator_id"
+                                               value="{{ indikator.id }}">
+                                        <input type="hidden" name="aksi" value="hapus">
+
+                                        <button type="submit"
+                                                class="ipi-icon-btn is-danger"
+                                                title="Nonaktifkan indikator"
+                                                aria-label="Nonaktifkan indikator {{ indikator.nama_indikator }}">
+                                            <i class="fas fa-ban"></i>
+                                        </button>
+
+                                    </form>
+
+                                    {% else %}
+
+                                    <form method="POST"
+                                          class="ipi-inline-form"
+                                          onsubmit="return confirm('Aktifkan kembali indikator ini?')">
+
+                                        <input type="hidden" name="peminatan_id"
+                                               value="{{ peminatan_terpilih.id }}">
+                                        <input type="hidden" name="active_page_asal"
+                                               value="{{ active_page }}">
+                                        <input type="hidden" name="indikator_id"
+                                               value="{{ indikator.id }}">
+                                        <input type="hidden" name="aksi" value="aktifkan">
+
+                                        <button type="submit"
+                                                class="ipi-icon-btn is-restore"
+                                                title="Aktifkan kembali indikator"
+                                                aria-label="Aktifkan kembali indikator {{ indikator.nama_indikator }}">
+                                            <i class="fas fa-rotate-left"></i>
+                                        </button>
+
+                                    </form>
+
+                                    {% endif %}
+
+                                </div>
+
+                                {% else %}
+
+                                <span class="ipi-locked-action"
+                                      title="Struktur indikator terkunci">
+                                    <i class="fas fa-lock"></i>
+                                </span>
+
                                 {% endif %}
-                            </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5">
+
+                                <div class="ipi-empty">
+
+                                    <div class="ipi-empty-icon">
+                                        <i class="fas fa-clipboard-list"></i>
+                                    </div>
+
+                                    <strong>Belum Ada Indikator Penilaian</strong>
+
+                                    <p>
+                                        Program ini belum memiliki struktur indikator.
+                                        {% if not terkunci %}
+                                        Tambahkan indikator untuk mulai menyusun
+                                        aspek penilaian.
+                                        {% endif %}
+                                    </p>
+
+                                    {% if not terkunci %}
+                                    <button type="button"
+                                            class="ipi-secondary-button"
+                                            onclick="document.getElementById('ipiAddButton')?.click()">
+                                        <i class="fas fa-plus"></i>
+                                        Tambah indikator pertama
+                                    </button>
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="ipi-table-footer">
+
+                <span>
+                    <i class="fas fa-circle-info"></i>
+                    Indikator nonaktif tidak ditampilkan dalam formulir penilaian.
+                </span>
+
+                <span>{{ daftar_indikator|length }} data indikator</span>
+
+            </div>
+
         </div>
 
-        <div class="ipi-panel-footer">
-            <span>
-                <i class="fas fa-info-circle"></i>
-                Indikator nonaktif tidak ditampilkan dalam formulir penilaian.
-            </span>
-            <span>{{ daftar_indikator|length }} data indikator</span>
-        </div>
     </section>
+
+
+    <footer class="ipi-footer">
+        <span>SMPU HAMZANWADI</span>
+        <span>Pengaturan Indikator Peminatan · {{ tahun_aktif.kode if tahun_aktif else '-' }}</span>
+    </footer>
+
 
     {% else %}
 
     <section class="ipi-no-program">
+
         <div class="ipi-no-program-icon">
             <i class="fas fa-folder-open"></i>
         </div>
-        <h2>Program Peminatan tidak ditemukan</h2>
+
+        <h2>Program Peminatan Tidak Ditemukan</h2>
+
         <p>
             Program yang diminta tidak tersedia atau tidak dapat dikelola.
             Silakan kembali ke daftar penilaian Peminatan.
         </p>
+
         <a href="{{ url_for('penilaian_peminatan.daftar_penilaian_peminatan') }}"
-            class="ipi-primary-btn">
+           class="ipi-primary-button">
             <i class="fas fa-arrow-left"></i>
             Kembali ke Daftar Penilaian
         </a>
+
     </section>
 
     {% endif %}
+
 </div>
+
 
 <!-- MODAL TAMBAH / EDIT -->
 {% if peminatan_terpilih and not terkunci %}
+
 <div class="ipi-modal" id="ipiIndicatorModal" aria-hidden="true">
+
     <div class="ipi-modal-backdrop" data-ipi-close></div>
 
-    <div class="ipi-modal-dialog" role="dialog"
-        aria-modal="true" aria-labelledby="ipiModalTitle">
+    <div class="ipi-modal-dialog"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="ipiModalTitle">
 
         <div class="ipi-modal-accent"></div>
 
         <div class="ipi-modal-header">
+
             <div class="ipi-modal-heading">
-                <span class="ipi-eyebrow">PENGATURAN KOMPETENSI</span>
+                <span class="ipi-overline">PENGATURAN KOMPETENSI</span>
                 <h2 id="ipiModalTitle">Tambah Indikator</h2>
                 <p>{{ peminatan_terpilih.nama }}</p>
             </div>
 
-            <button type="button" class="ipi-modal-close"
-                data-ipi-close aria-label="Tutup modal">
+            <button type="button"
+                    class="ipi-modal-close"
+                    data-ipi-close
+                    aria-label="Tutup modal">
                 <i class="fas fa-times"></i>
             </button>
+
         </div>
 
         <form method="POST" id="ipiIndicatorForm">
-            <input type="hidden" name="peminatan_id" value="{{ peminatan_terpilih.id }}">
-            <input type="hidden" name="active_page_asal" value="{{ active_page }}">
-            <input type="hidden" name="indikator_id" id="ipiIndicatorId">
-            <input type="hidden" name="aksi" id="ipiAction" value="tambah">
+
+            <input type="hidden" name="peminatan_id"
+                   value="{{ peminatan_terpilih.id }}">
+
+            <input type="hidden" name="active_page_asal"
+                   value="{{ active_page }}">
+
+            <input type="hidden" name="indikator_id"
+                   id="ipiIndicatorId">
+
+            <input type="hidden" name="aksi"
+                   id="ipiAction" value="tambah">
+
 
             <div class="ipi-modal-program">
-                <span><i class="fas fa-graduation-cap"></i></span>
+
+                <span class="ipi-modal-program-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </span>
+
                 <div>
                     <small>PROGRAM PEMINATAN</small>
                     <strong>{{ peminatan_terpilih.nama }}</strong>
                 </div>
+
             </div>
 
+
             <div class="ipi-form-group">
+
                 <label for="ipiIndicatorName">
                     Nama indikator <span>*</span>
                 </label>
+
                 <input type="text"
-                    id="ipiIndicatorName"
-                    name="nama_indikator"
-                    maxlength="150"
-                    required
-                    autocomplete="off"
-                    placeholder="Contoh: Kemampuan Berpikir Kritis">
+                       id="ipiIndicatorName"
+                       name="nama_indikator"
+                       maxlength="150"
+                       required
+                       autocomplete="off"
+                       placeholder="Contoh: Kemampuan Berpikir Kritis">
+
                 <small>
                     Tuliskan kompetensi atau aspek yang dapat diamati
                     dan dinilai pada kegiatan Peminatan.
                 </small>
+
             </div>
 
+
             <div class="ipi-form-group">
+
                 <label for="ipiIndicatorOrder">
                     Urutan tampilan <span>*</span>
                 </label>
+
                 <input type="number"
-                    id="ipiIndicatorOrder"
-                    name="urutan"
-                    min="1"
-                    step="1"
-                    value="{{ (daftar_indikator|length) + 1 }}"
-                    required>
-                <small>Menentukan posisi indikator pada formulir penilaian.</small>
+                       id="ipiIndicatorOrder"
+                       name="urutan"
+                       min="1"
+                       step="1"
+                       value="{{ (daftar_indikator|length) + 1 }}"
+                       required>
+
+                <small>
+                    Menentukan posisi indikator pada formulir penilaian.
+                </small>
+
             </div>
 
+
             <div class="ipi-modal-footer">
-                <button type="button" class="ipi-cancel-btn" data-ipi-close>
+
+                <button type="button"
+                        class="ipi-cancel-button"
+                        data-ipi-close>
                     Batal
                 </button>
-                <button type="submit" class="ipi-save-btn" id="ipiSaveButton">
+
+                <button type="submit"
+                        class="ipi-save-button"
+                        id="ipiSaveButton">
                     <i class="fas fa-check"></i>
                     <span>Simpan Indikator</span>
                 </button>
+
             </div>
+
         </form>
+
     </div>
+
 </div>
+
 {% endif %}
+
 {% endblock %}
 
+
 {% block extra_js %}
-<script src="{{ url_for('static', filename='js/sections/pembina/peminatan/pengaturan_indikator_peminatan.js') }}" defer></script>
+<script
+    src="{{ url_for('static', filename='js/sections/pembina/peminatan/pengaturan_indikator_peminatan.js') }}"
+    data-spa-page-script
+></script>
 {% endblock %}
