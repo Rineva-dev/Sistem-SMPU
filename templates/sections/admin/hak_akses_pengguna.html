@@ -1,0 +1,293 @@
+
+{% extends "layout.html" %}
+
+{% block title %}Hak Akses Pengguna | Admin Sistem{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/jabatan/admin/hak_akses_pengguna.css') }}"
+      data-spa-page-style>
+{% endblock %}
+
+{% block content %}
+<div class="hau-page">
+
+    <section class="hau-hero">
+        <div class="hau-hero-content">
+            <div class="hau-eyebrow">
+                <span class="hau-eyebrow-line"></span>
+                ADMINISTRASI SISTEM
+            </div>
+
+            <h1>Hak Akses Pengguna</h1>
+            <p>
+                Kelola kewenangan pengguna dalam pengaturan indikator
+                penilaian program peminatan.
+            </p>
+        </div>
+
+        <div class="hau-hero-icon">
+            <i class="fas fa-user-shield"></i>
+        </div>
+    </section>
+
+    <section class="hau-overview">
+        <div class="hau-stat-card">
+            <div class="hau-stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div>
+                <span class="hau-stat-label">Pengguna Terdaftar</span>
+                <strong>{{ total_pengguna }}</strong>
+                <small>Pengguna dalam sistem</small>
+            </div>
+        </div>
+
+        <div class="hau-stat-card hau-stat-card-accent">
+            <div class="hau-stat-icon">
+                <i class="fas fa-user-check"></i>
+            </div>
+            <div>
+                <span class="hau-stat-label">Pemegang Hak Akses</span>
+                <strong>{{ total_izin_aktif }}</strong>
+                <small>Dapat mengelola indikator peminatan</small>
+            </div>
+        </div>
+    </section>
+
+    <section class="hau-panel">
+        <div class="hau-panel-heading">
+            <div>
+                <span class="hau-section-kicker">PENGELOLAAN KEWENANGAN</span>
+                <h2>Daftar Pengguna</h2>
+                <p>Berikan atau cabut hak akses pengaturan indikator peminatan.</p>
+            </div>
+            <div class="hau-panel-symbol">
+                <i class="fas fa-sliders"></i>
+            </div>
+        </div>
+
+        <form method="GET"
+              action="{{ url_for('hak_akses_admin.halaman') }}"
+              class="hau-search-form">
+            <div class="hau-search-box">
+                <i class="fas fa-search"></i>
+                <input type="search"
+                       name="q"
+                       value="{{ kata_kunci }}"
+                       placeholder="Cari username atau jabatan pengguna...">
+                {% if kata_kunci %}
+                <a href="{{ url_for('hak_akses_admin.halaman') }}"
+                   class="hau-clear-search"
+                   title="Hapus pencarian">
+                    <i class="fas fa-times"></i>
+                </a>
+                {% endif %}
+            </div>
+            <button type="submit" class="hau-search-button">
+                Cari Pengguna
+            </button>
+        </form>
+
+        <div class="hau-access-info">
+            <div class="hau-access-info-icon">
+                <i class="fas fa-fingerprint"></i>
+            </div>
+            <div>
+                <strong>Kelola Indikator Peminatan</strong>
+                <p>
+                    Pengguna yang memperoleh akses ini dapat mengelola
+                    pengaturan indikator penilaian program peminatan.
+                </p>
+            </div>
+            <span class="hau-access-code">PEMINATAN</span>
+        </div>
+
+        <div class="hau-table-wrapper">
+            <table class="hau-table">
+                <thead>
+                    <tr>
+                        <th class="hau-col-number">No.</th>
+                        <th>Pengguna</th>
+                        <th>Jabatan</th>
+                        <th>Status Hak Akses</th>
+                        <th class="hau-col-action">Tindakan</th>
+                    </tr>
+                </thead>
+                
+                <tbody>
+                    {% for pengguna in daftar_pengguna %}
+                    {% set akses_pengguna = akses_aktif_per_user.get(pengguna.id, []) %}
+
+                    <tr>
+                        <td class="hau-number">
+                            {{ loop.index }}
+                        </td>
+
+                        <td>
+                            <div class="hau-user">
+                                <div class="hau-avatar">
+                                    {{ (pengguna.username or '?')[:1]|upper }}
+                                </div>
+                                <div class="hau-user-detail">
+                                    <strong>{{ pengguna.username }}</strong>
+                                    <span>ID Pengguna: {{ pengguna.id }}</span>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="hau-role">
+                                {{ pengguna.jabatan or 'Tidak ditentukan' }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if akses_pengguna %}
+                            <span class="hau-status hau-status-active">
+                                <span></span>
+                                {{ akses_pengguna|length }} Hak Akses Aktif
+                            </span>
+                            {% else %}
+                            <span class="hau-status hau-status-inactive">
+                                <span></span>
+                                Belum Memiliki Akses
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="hau-action-form">
+                                <button type="button"
+                                        class="hau-action-button hau-button-grant hau-open-access"
+                                        data-user-id="{{ pengguna.id }}"
+                                        data-user-name="{{ pengguna.username }}"
+                                        data-akses="{{ akses_pengguna|join(',') }}">
+                                    <i class="fas fa-sliders"></i>
+                                    Atur Hak Akses
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="hau-empty">
+                            <i class="fas fa-user-slash"></i>
+                            <strong>Pengguna tidak ditemukan</strong>
+                            <span>Coba gunakan kata kunci pencarian lain.</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        <div class="hau-panel-footer">
+            <i class="fas fa-shield-halved"></i>
+            Perubahan hak akses berlaku pada pengaturan indikator Peminatan.
+        </div>
+
+    </section>
+
+</div>
+<!-- MODAL ATUR HAK AKSES -->
+<div class="hau-modal" id="hauAccessModal" aria-hidden="true">
+
+    <div class="hau-modal-backdrop" data-hau-close></div>
+
+    <div class="hau-modal-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="hauModalTitle">
+
+        <div class="hau-modal-header">
+            <div>
+                <span class="hau-section-kicker">
+                    KONFIGURASI PENGGUNA
+                </span>
+
+                <h2 id="hauModalTitle">Atur Hak Akses</h2>
+
+                <p id="hauModalUser">
+                    Pengaturan kewenangan pengguna.
+                </p>
+            </div>
+
+            <button type="button"
+                    class="hau-modal-close"
+                    data-hau-close
+                    aria-label="Tutup">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <form method="POST"
+                action="{{ url_for('hak_akses_admin.halaman') }}"
+                id="hauAccessForm">
+
+            <input type="hidden" name="aksi" value="simpan">
+            <input type="hidden"
+                    name="user_id"
+                    id="hauModalUserId">
+
+            <div class="hau-modal-body">
+
+                <div class="hau-modal-description">
+                    Pilih satu atau beberapa kewenangan yang akan
+                    diberikan kepada pengguna ini.
+                </div>
+
+                <div class="hau-access-options">
+
+                    {% for opsi in daftar_opsi_akses %}
+                    <label class="hau-option">
+
+                        <input type="checkbox"
+                                name="kode_akses"
+                                value="{{ opsi.kode }}">
+
+                        <span class="hau-option-check">
+                            <i class="fas fa-check"></i>
+                        </span>
+
+                        <span class="hau-option-content">
+                            <span class="hau-option-category">
+                                {{ opsi.kategori }}
+                            </span>
+
+                            <strong>{{ opsi.nama }}</strong>
+
+                            <small>{{ opsi.deskripsi }}</small>
+                        </span>
+
+                    </label>
+                    {% endfor %}
+
+                </div>
+            </div>
+
+            <div class="hau-modal-footer">
+                <button type="button"
+                        class="hau-modal-cancel"
+                        data-hau-close>
+                    Batal
+                </button>
+
+                <button type="submit" class="hau-modal-save">
+                    <i class="fas fa-save"></i>
+                    Simpan Hak Akses
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/sections/admin/hak_akses_pengguna.js') }}"
+        data-spa-page-script></script>
+{% endblock %}

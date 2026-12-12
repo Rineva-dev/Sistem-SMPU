@@ -21,6 +21,7 @@ from models import (
     PenilaianKegiatan,
     IndikatorPenilaianKegiatan,
     DetailPenilaianKegiatan,
+    HakAksesPengguna,
 )
 
 
@@ -126,7 +127,6 @@ def _daftar_tugas_user():
         if str(item).strip()
     ]
 
-
 def _validasi_akses_penilaian_peminatan():
     """Validasi akun Pembina Peminatan dan periode aktif."""
 
@@ -169,6 +169,22 @@ def _validasi_akses_penilaian_peminatan():
 
     return user, guru, tahun_aktif, None
 
+def _boleh_kelola_indikator_peminatan(user):
+    """
+    Memeriksa apakah Pembina Peminatan memiliki izin
+    untuk mengelola indikator program binaannya.
+    """
+
+    if not user:
+        return False
+
+    izin = HakAksesPengguna.query.filter_by(
+        user_id=user.id,
+        kode_akses='kelola_indikator_peminatan',
+        aktif=True
+    ).first()
+
+    return izin is not None
 
 def _validasi_pembina_peminatan(peminatan_id):
     """Pastikan program benar-benar milik pembina yang login."""
@@ -511,6 +527,12 @@ def daftar_penilaian_peminatan():
         .all()
     )
 
+    # Hak untuk mengatur indikator berlaku pada seluruh
+    # program yang menjadi binaan Pembina tersebut.
+    boleh_kelola_indikator = (
+        _boleh_kelola_indikator_peminatan(user)
+    )
+
     daftar_peminatan = []
 
     for peminatan in daftar_db:
@@ -574,6 +596,9 @@ def daftar_penilaian_peminatan():
             'belum_dinilai': jumlah_belum,
             'persentase': persentase,
             'status_penilaian': status,
+
+            # Hak pengaturan indikator.
+            'boleh_kelola_indikator': boleh_kelola_indikator,
         })
 
     return render_template(
@@ -739,7 +764,7 @@ def form_penilaian_peminatan(peminatan_id):
 
     return render_template(
         'sections/pembina/peminatan/penilaian_peminatan.html',
-        active_page='penilaian_peminatan',
+        active_page='form_penilaian_peminatan',
         halaman_aktif='pembina_peminatan',
         user=user,
         guru=guru,
@@ -748,21 +773,26 @@ def form_penilaian_peminatan(peminatan_id):
         tahun_ajaran=tahun_aktif.nama,
         semester=_semester_label(tahun_aktif),
         kode_tahun_pelajaran=tahun_aktif.kode,
-        daftar_indikator=indikator,
+
+        # Indikator aktif untuk formulir penilaian.
+        indikator_aktif=indikator,
+
         daftar_predikat=PREDIKAT_PEMINATAN,
         daftar_predikat_akhir=PREDIKAT_AKHIR_PEMINATAN,
+
         data_siswa=data_siswa,
         total_anggota=total_anggota,
+
         jumlah_sudah_dinilai=jumlah_disahkan,
         jumlah_belum_dinilai=jumlah_belum,
         jumlah_dalam_pengisian=jumlah_draft,
         jumlah_siap_ditetapkan=jumlah_siap,
+
         sudah_ditetapkan=(
             total_anggota > 0
             and jumlah_disahkan == total_anggota
         )
     )
-
 
 # =========================================================
 # SIMPAN DAN TETAPKAN PENILAIAN
@@ -879,6 +909,16 @@ def tetapkan_penilaian_peminatan(peminatan_id):
             )
 
             if not ada_isian:
+
+                if penilaian:
+                    if (penilaian.status or '').strip().lower() != 'disahkan':
+                        for detail in list(penilaian.detail_nilai):
+                            db.session.delete(detail)
+
+                        db.session.delete(penilaian)
+
+                        penilaian_per_siswa.pop(siswa.id, None)
+
                 jumlah_dilewati += 1
                 continue
 

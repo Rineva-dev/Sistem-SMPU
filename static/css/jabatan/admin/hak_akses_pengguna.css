@@ -1,0 +1,891 @@
+
+.hau-page {
+    --hau-emerald: #08745b;
+    --hau-emerald-dark: #075542;
+    --hau-gold: #c7a66a;
+    --hau-text: #20352f;
+    --hau-muted: #82918b;
+    --hau-border: #e8eee9;
+    padding: 28px;
+    color: var(--hau-text);
+    animation: hauPageIn .45s ease both;
+}
+
+@keyframes hauPageIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.hau-hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 190px;
+    padding: 34px 40px;
+    overflow: hidden;
+    border-radius: 22px;
+    color: #fff;
+    background:
+        radial-gradient(circle at 85% 20%, rgba(207, 179, 120, .22), transparent 30%),
+        linear-gradient(115deg, #064b3d, #08745b 65%, #12836a);
+    box-shadow: 0 15px 38px rgba(5, 75, 58, .13);
+}
+
+.hau-hero::after {
+    content: "";
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    right: 90px;
+    bottom: -190px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 50%;
+    box-shadow: 0 0 0 35px rgba(255,255,255,.025),
+                0 0 0 70px rgba(255,255,255,.025);
+}
+
+.hau-hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.hau-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+    color: #e5d3aa;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.hau-eyebrow-line {
+    width: 27px;
+    height: 2px;
+    background: var(--hau-gold);
+}
+
+.hau-hero h1 {
+    margin: 0 0 9px;
+    color: #fff;
+    font-size: clamp(25px, 3vw, 34px);
+    font-weight: 750;
+    letter-spacing: -.8px;
+}
+
+.hau-hero p {
+    max-width: 570px;
+    margin: 0;
+    color: rgba(255,255,255,.76);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.hau-hero-icon {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    width: 94px;
+    height: 94px;
+    flex: 0 0 94px;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 26px;
+    color: #f0d9a7;
+    background: rgba(255,255,255,.09);
+    font-size: 38px;
+    transform: rotate(4deg);
+}
+
+.hau-overview {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin: 22px 0;
+}
+
+.hau-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    min-height: 112px;
+    padding: 22px 25px;
+    border: 1px solid var(--hau-border);
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(24, 54, 43, .035);
+}
+
+.hau-stat-icon {
+    display: grid;
+    width: 51px;
+    height: 51px;
+    flex: 0 0 51px;
+    place-items: center;
+    border-radius: 15px;
+    color: var(--hau-emerald);
+    background: #eaf5f0;
+    font-size: 19px;
+}
+
+.hau-stat-card-accent .hau-stat-icon {
+    color: #a47b35;
+    background: #faf3e6;
+}
+
+.hau-stat-label,
+.hau-stat-card small {
+    display: block;
+    color: var(--hau-muted);
+    font-size: 11px;
+}
+
+.hau-stat-card strong {
+    display: block;
+    margin: 3px 0;
+    color: var(--hau-text);
+    font-size: 27px;
+    font-weight: 750;
+    line-height: 1.2;
+}
+
+.hau-panel {
+    overflow: hidden;
+    border: 1px solid var(--hau-border);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 7px 25px rgba(24, 54, 43, .04);
+}
+
+.hau-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 27px 29px 20px;
+}
+
+.hau-section-kicker {
+    color: #a78348;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+}
+
+.hau-panel-heading h2 {
+    margin: 7px 0 5px;
+    color: var(--hau-text);
+    font-size: 21px;
+    font-weight: 750;
+}
+
+.hau-panel-heading p {
+    margin: 0;
+    color: var(--hau-muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.hau-panel-symbol {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    place-items: center;
+    border-radius: 14px;
+    color: var(--hau-emerald);
+    background: #edf6f1;
+    font-size: 18px;
+}
+
+.hau-search-form {
+    display: flex;
+    gap: 10px;
+    padding: 0 29px 21px;
+}
+
+.hau-search-box {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+    flex: 1;
+    height: 43px;
+    padding: 0 14px;
+    border: 1px solid #e5ece7;
+    border-radius: 11px;
+    color: #91a099;
+    background: #fbfcfb;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.hau-search-box:focus-within {
+    border-color: #83b9a5;
+    box-shadow: 0 0 0 3px rgba(8,116,91,.08);
+}
+
+.hau-search-box input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    color: var(--hau-text);
+    background: transparent;
+    font: inherit;
+    font-size: 12px;
+}
+
+.hau-search-box input::placeholder {
+    color: #a5b0aa;
+}
+
+.hau-clear-search {
+    color: #9aa8a1;
+    text-decoration: none;
+}
+
+.hau-search-button,
+.hau-action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: transform .2s, background .2s, box-shadow .2s;
+}
+
+.hau-search-button {
+    padding: 0 19px;
+    color: #fff;
+    background: var(--hau-emerald);
+}
+
+.hau-search-button:hover,
+.hau-action-button:hover {
+    transform: translateY(-1px);
+}
+
+.hau-search-button:hover {
+    background: var(--hau-emerald-dark);
+    box-shadow: 0 5px 12px rgba(8,116,91,.17);
+}
+
+.hau-access-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 29px 20px;
+    padding: 15px 17px;
+    border: 1px solid #e8efe9;
+    border-radius: 13px;
+    background: linear-gradient(100deg, #f4f9f5, #fcfaf5);
+}
+
+.hau-access-info-icon {
+    display: grid;
+    width: 39px;
+    height: 39px;
+    flex: 0 0 39px;
+    place-items: center;
+    border-radius: 12px;
+    color: var(--hau-emerald);
+    background: #e3f1e9;
+    font-size: 15px;
+}
+
+.hau-access-info strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #285446;
+    font-size: 12px;
+}
+
+.hau-access-info p {
+    margin: 0;
+    color: #82918a;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.hau-access-code {
+    margin-left: auto;
+    padding: 6px 10px;
+    border: 1px solid #e8ddc6;
+    border-radius: 7px;
+    color: #9b7941;
+    background: #fffaf0;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.hau-table-wrapper {
+    overflow-x: auto;
+}
+
+.hau-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.hau-table thead {
+    background: #f7f9f7;
+}
+
+.hau-table th {
+    padding: 13px 16px;
+    color: #84928b;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.hau-table th:first-child,
+.hau-table td:first-child {
+    padding-left: 29px;
+}
+
+.hau-table td {
+    padding: 15px 16px;
+    border-top: 1px solid #edf1ee;
+    color: #53665d;
+    font-size: 11px;
+    vertical-align: middle;
+}
+
+.hau-table tbody tr {
+    transition: background .2s;
+}
+
+.hau-table tbody tr:hover {
+    background: #fbfdfb;
+}
+
+.hau-col-number {
+    width: 55px;
+}
+
+.hau-col-action {
+    width: 150px;
+    text-align: right;
+    padding-right: 29px !important;
+}
+
+.hau-number {
+    color: #9aa79f !important;
+    font-size: 10px !important;
+}
+
+.hau-user {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 180px;
+}
+
+.hau-avatar {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    place-items: center;
+    border-radius: 12px;
+    color: var(--hau-emerald);
+    background: #eaf4ee;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.hau-user-detail strong,
+.hau-user-detail span {
+    display: block;
+}
+
+.hau-user-detail strong {
+    color: #31483e;
+    font-size: 11px;
+}
+
+.hau-user-detail span {
+    margin-top: 3px;
+    color: #9aa69f;
+    font-size: 9px;
+}
+
+.hau-role {
+    display: inline-block;
+    max-width: 190px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    color: #65786e;
+    background: #f2f5f2;
+    font-size: 10px;
+}
+
+.hau-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.hau-status > span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.hau-status-active {
+    color: #16815e;
+}
+
+.hau-status-active > span {
+    background: #20a575;
+    box-shadow: 0 0 0 3px rgba(32,165,117,.11);
+}
+
+.hau-status-inactive {
+    color: #9a8b70;
+}
+
+.hau-status-inactive > span {
+    background: #c9b58d;
+}
+
+.hau-action-form {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.hau-action-button {
+    min-height: 33px;
+    padding: 0 11px;
+    white-space: nowrap;
+}
+
+.hau-button-grant {
+    color: #087454;
+    background: #e9f5ee;
+}
+
+.hau-button-grant:hover {
+    background: #d9eee2;
+}
+
+.hau-button-revoke {
+    color: #a45b50;
+    background: #fbefed;
+}
+
+.hau-button-revoke:hover {
+    background: #f6e1de;
+}
+
+.hau-empty {
+    padding: 48px 20px !important;
+    text-align: center;
+}
+
+.hau-empty i,
+.hau-empty strong,
+.hau-empty span {
+    display: block;
+}
+
+.hau-empty i {
+    margin-bottom: 12px;
+    color: #b7c5bd;
+    font-size: 28px;
+}
+
+.hau-empty strong {
+    color: #52665b;
+    font-size: 13px;
+}
+
+.hau-empty span {
+    margin-top: 5px;
+    color: #9aa69f;
+    font-size: 11px;
+}
+
+.hau-panel-footer {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 15px 29px;
+    border-top: 1px solid #edf1ee;
+    color: #89968f;
+    background: #fcfdfc;
+    font-size: 10px;
+}
+
+.hau-panel-footer i {
+    color: var(--hau-gold);
+}
+
+@media (max-width: 760px) {
+    .hau-page {
+        padding: 17px;
+    }
+
+    .hau-hero {
+        min-height: 160px;
+        padding: 25px;
+    }
+
+    .hau-hero-icon {
+        width: 65px;
+        height: 65px;
+        flex-basis: 65px;
+        border-radius: 19px;
+        font-size: 27px;
+    }
+
+    .hau-overview {
+        gap: 11px;
+    }
+
+    .hau-stat-card {
+        gap: 11px;
+        padding: 16px;
+    }
+
+    .hau-stat-icon {
+        width: 41px;
+        height: 41px;
+        flex-basis: 41px;
+        font-size: 15px;
+    }
+
+    .hau-stat-card strong {
+        font-size: 23px;
+    }
+
+    .hau-panel-heading {
+        padding: 22px 20px 17px;
+    }
+
+    .hau-search-form {
+        padding: 0 20px 18px;
+    }
+
+    .hau-access-info {
+        margin-right: 20px;
+        margin-left: 20px;
+    }
+
+    .hau-table {
+        min-width: 720px;
+    }
+
+    .hau-table th:first-child,
+    .hau-table td:first-child {
+        padding-left: 20px;
+    }
+
+    .hau-panel-footer {
+        padding: 14px 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .hau-page {
+        padding: 12px;
+    }
+
+    .hau-hero {
+        padding: 22px 19px;
+    }
+
+    .hau-hero-icon {
+        width: 49px;
+        height: 49px;
+        flex-basis: 49px;
+        font-size: 21px;
+    }
+
+    .hau-hero p {
+        font-size: 11px;
+    }
+
+    .hau-overview {
+        grid-template-columns: 1fr;
+    }
+
+    .hau-stat-card {
+        min-height: 88px;
+    }
+
+    .hau-search-form {
+        flex-direction: column;
+    }
+
+    .hau-search-button {
+        min-height: 40px;
+    }
+
+    .hau-access-code {
+        display: none;
+    }
+}
+
+/* =========================================
+   MODAL PENGATURAN HAK AKSES
+========================================= */
+
+.hau-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .22s ease, visibility .22s ease;
+}
+
+.hau-modal.is-open {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.hau-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 30, 24, .58);
+    backdrop-filter: blur(5px);
+}
+
+.hau-modal-dialog {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 530px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border: 1px solid rgba(255,255,255,.7);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 25px 80px rgba(0,0,0,.2);
+    transform: translateY(15px) scale(.98);
+    transition: transform .25s ease;
+}
+
+.hau-modal.is-open .hau-modal-dialog {
+    transform: translateY(0) scale(1);
+}
+
+.hau-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 25px 27px 20px;
+    border-bottom: 1px solid #edf1ee;
+}
+
+.hau-modal-header h2 {
+    margin: 7px 0 5px;
+    color: #20352f;
+    font-size: 21px;
+    font-weight: 750;
+}
+
+.hau-modal-header p {
+    margin: 0;
+    color: #84928b;
+    font-size: 11px;
+}
+
+.hau-modal-close {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    place-items: center;
+    border: 0;
+    border-radius: 10px;
+    color: #84928b;
+    background: #f2f5f2;
+    cursor: pointer;
+}
+
+.hau-modal-close:hover {
+    color: #a45b50;
+    background: #fbefed;
+}
+
+.hau-modal-body {
+    padding: 22px 27px;
+}
+
+.hau-modal-description {
+    margin-bottom: 17px;
+    color: #7f8e86;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.hau-access-options {
+    display: grid;
+    gap: 11px;
+}
+
+.hau-option {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 16px;
+    border: 1px solid #e7eee9;
+    border-radius: 13px;
+    background: #fcfdfc;
+    cursor: pointer;
+    transition: border-color .2s, background .2s, box-shadow .2s;
+}
+
+.hau-option:hover {
+    border-color: #a5cbb8;
+    background: #f7fbf8;
+}
+
+.hau-option:has(input:checked) {
+    border-color: #83b9a5;
+    background: #f0f8f3;
+    box-shadow: 0 0 0 2px rgba(8,116,91,.06);
+}
+
+.hau-option input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.hau-option-check {
+    display: grid;
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    place-items: center;
+    margin-top: 2px;
+    border: 1.5px solid #cbd7cf;
+    border-radius: 7px;
+    color: transparent;
+    background: #fff;
+    font-size: 10px;
+    transition: all .2s;
+}
+
+.hau-option input:checked + .hau-option-check {
+    border-color: #08745b;
+    color: #fff;
+    background: #08745b;
+}
+
+.hau-option input:focus-visible + .hau-option-check {
+    outline: 3px solid rgba(8,116,91,.2);
+}
+
+.hau-option-content {
+    display: block;
+    min-width: 0;
+}
+
+.hau-option-category {
+    display: block;
+    margin-bottom: 5px;
+    color: #a78348;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.hau-option-content strong {
+    display: block;
+    color: #31483e;
+    font-size: 12px;
+}
+
+.hau-option-content small {
+    display: block;
+    margin-top: 5px;
+    color: #87958d;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.hau-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 17px 27px 22px;
+    border-top: 1px solid #edf1ee;
+}
+
+.hau-modal-cancel,
+.hau-modal-save {
+    min-height: 40px;
+    padding: 0 17px;
+    border: 0;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+}
+
+.hau-modal-cancel {
+    color: #718078;
+    background: #f0f3f0;
+}
+
+.hau-modal-save {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+    background: #08745b;
+}
+
+.hau-modal-save:hover {
+    background: #075542;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 480px) {
+    .hau-modal {
+        padding: 12px;
+    }
+
+    .hau-modal-header,
+    .hau-modal-body {
+        padding-right: 19px;
+        padding-left: 19px;
+    }
+
+    .hau-modal-footer {
+        padding-right: 19px;
+        padding-left: 19px;
+    }
+}

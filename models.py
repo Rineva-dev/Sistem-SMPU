@@ -78,6 +78,72 @@ class User(db.Model):
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
 
+
+class HakAksesPengguna(db.Model):
+    __tablename__ = 'hak_akses_pengguna'
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    # Akun yang menerima hak akses
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey('users.id', ondelete='CASCADE'),
+        nullable=False,
+        index=True
+    )
+
+    # Kode izin fitur
+    kode_akses = db.Column(
+        db.String(80),
+        nullable=False,
+        default='kelola_indikator_peminatan'
+    )
+
+    # Status izin
+    aktif = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=True
+    )
+
+    # Admin Sistem yang memberikan izin
+    diberikan_oleh_id = db.Column(
+        db.Integer,
+        db.ForeignKey('users.id', ondelete='SET NULL'),
+        nullable=True
+    )
+
+    dibuat_pada = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
+    diperbarui_pada = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow,
+        nullable=False
+    )
+
+    pengguna = db.relationship(
+        'User',
+        foreign_keys=[user_id]
+    )
+
+    pemberi = db.relationship(
+        'User',
+        foreign_keys=[diberikan_oleh_id]
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            'user_id',
+            'kode_akses',
+            name='uq_hak_akses_pengguna_kode'
+        ),
+    )
+
 # --- TABEL SURAT KELUAR ---
 class SuratKeluar(db.Model):
     __tablename__ = 'surat_keluar'
@@ -1256,7 +1322,6 @@ class AbsensiJurnalPeminatan(db.Model):
 
     def __repr__(self):
         return f"<AbsensiJurnalPeminatan {self.jurnal_id} - Siswa {self.siswa_id}: {self.status}>"
-
 
 # ============================================================
 # MODEL INDIKATOR PENILAIAN EKSTRAKURIKULER & PEMINATAN

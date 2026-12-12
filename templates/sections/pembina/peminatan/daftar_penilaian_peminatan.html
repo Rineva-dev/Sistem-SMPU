@@ -293,6 +293,18 @@
                     </div>
 
                     <div class="ppd-actions">
+
+                        {% if item.boleh_kelola_indikator %}
+                        <a href="{{ url_for(
+                            'pengaturan_indikator_peminatan.halaman',
+                            peminatan_id=item.id,
+                            active_page_asal='penilaian_peminatan'
+                        ) }}" class="ppd-action-settings">
+                            <i class="fas fa-sliders-h"></i>
+                            <span>Indikator</span>
+                        </a>
+                        {% endif %}
+
                         {% if item.total_anggota > 0 %}
                         <a
                             href="{{ url_for('penilaian_peminatan.form_penilaian_peminatan', peminatan_id=item.id) }}"
@@ -315,6 +327,7 @@
                             title="Lihat rekap penilaian"
                             aria-label="Lihat rekap {{ item.nama }}"
                         >↗</a>
+
                     </div>
 
                 </article>

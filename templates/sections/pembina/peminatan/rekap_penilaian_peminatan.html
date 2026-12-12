@@ -1,0 +1,485 @@
+
+{% extends "layout.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/jabatan/pembina/peminatan/rekap_penilaian_peminatan.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="ppr-page" id="pprPage">
+
+    <!-- HEADER -->
+    <header class="ppr-header">
+
+        <div class="header-visual">
+            <div class="ppr-header-main">
+
+                <div class="ppr-breadcrumb">
+                    <a href="{{ url_for('penilaian_peminatan.form_penilaian_peminatan', peminatan_id=peminatan.id) }}">
+                        <i class="fas fa-arrow-left"></i>
+                        Penilaian Peminatan
+                    </a>
+                    <span>/</span>
+                    <span>Rekap Penilaian</span>
+                </div>
+
+                <div class="ppr-heading">
+
+                    <div class="ppr-heading-copy">
+                        <span class="ppr-overline">DOKUMENTASI HASIL PENILAIAN</span>
+                        <h1>Rekap Penilaian</h1>
+                        <p>
+                            Hasil akhir perkembangan dan capaian peserta didik
+                            dalam program Kelas Peminatan.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="ppr-heading-visual" aria-hidden="true">
+
+                <div class="ppr-visual-orbit"></div>
+
+                <div class="ppr-visual-document">
+                    <div class="ppr-document-top">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                    <div class="ppr-document-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+
+                    <div class="ppr-document-lines">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                    <div class="ppr-document-chart">
+                        <i class="fas fa-chart-column"></i>
+                    </div>
+                </div>
+
+                <div class="ppr-visual-medal">
+                    <i class="fas fa-award"></i>
+                </div>
+
+                <div class="ppr-visual-sparkle">
+                    <i class="fas fa-sparkles"></i>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="ppr-program-meta">
+
+            <div class="ppr-program-identity">
+                <span class="ppr-program-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </span>
+
+                <div>
+                    <span class="ppr-meta-label">PROGRAM PEMINATAN</span>
+                    <strong>{{ peminatan.nama }}</strong>
+                    {% if peminatan.keterangan %}
+                    <small>{{ peminatan.keterangan }}</small>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="ppr-meta-divider"></div>
+
+            <div class="ppr-meta-item">
+                <span class="ppr-meta-label">TAHUN PELAJARAN</span>
+                <strong>{{ tahun_ajaran }}</strong>
+            </div>
+
+            <div class="ppr-meta-divider"></div>
+
+            <div class="ppr-meta-item">
+                <span class="ppr-meta-label">SEMESTER</span>
+                <strong>{{ semester }}</strong>
+            </div>
+
+            <div class="ppr-meta-divider"></div>
+
+            <div class="ppr-meta-item">
+                <span class="ppr-meta-label">PEMBINA</span>
+                <strong>{{ nama_guru }}</strong>
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- RINGKASAN -->
+    <section class="ppr-overview">
+
+        <div class="ppr-overview-heading">
+            <div>
+                <span class="ppr-section-overline">RINGKASAN HASIL</span>
+                <h2>Ikhtisar Penilaian</h2>
+                <p>
+                    Rekapitulasi status penilaian seluruh anggota program.
+                </p>
+            </div>
+
+            <span class="ppr-overview-caption">
+                <i class="fas fa-chart-pie"></i>
+                Progres penetapan nilai
+            </span>
+        </div>
+
+        <div class="ppr-stats">
+
+            <div class="ppr-stat ppr-stat-total">
+                <div class="ppr-stat-top">
+                    <span class="ppr-stat-label">Total Peserta</span>
+                    <span class="ppr-stat-symbol">
+                        <i class="fas fa-users"></i>
+                    </span>
+                </div>
+                <div class="ppr-stat-value">{{ total_anggota }}</div>
+                <div class="ppr-stat-description">Anggota program peminatan</div>
+            </div>
+
+            <div class="ppr-stat ppr-stat-complete">
+                <div class="ppr-stat-top">
+                    <span class="ppr-stat-label">Sudah Ditetapkan</span>
+                    <span class="ppr-stat-symbol">
+                        <i class="fas fa-check"></i>
+                    </span>
+                </div>
+                <div class="ppr-stat-value">{{ jumlah_ditetapkan }}</div>
+                <div class="ppr-stat-description">Penilaian resmi</div>
+            </div>
+
+            <div class="ppr-stat ppr-stat-draft">
+                <div class="ppr-stat-top">
+                    <span class="ppr-stat-label">Dalam Pengisian</span>
+                    <span class="ppr-stat-symbol">
+                        <i class="fas fa-pen-to-square"></i>
+                    </span>
+                </div>
+                <div class="ppr-stat-value">{{ jumlah_dalam_pengisian }}</div>
+                <div class="ppr-stat-description">Masih berupa draf</div>
+            </div>
+
+            <div class="ppr-stat ppr-stat-pending">
+                <div class="ppr-stat-top">
+                    <span class="ppr-stat-label">Belum Dinilai</span>
+                    <span class="ppr-stat-symbol">
+                        <i class="fas fa-clock"></i>
+                    </span>
+                </div>
+                <div class="ppr-stat-value">{{ jumlah_belum_dinilai }}</div>
+                <div class="ppr-stat-description">Belum ada isian penilaian</div>
+            </div>
+
+        </div>
+
+        {% set progres = (
+            (jumlah_ditetapkan / total_anggota * 100)|round
+            if total_anggota else 0
+        ) %}
+
+        <div class="ppr-progress-summary">
+            <div class="ppr-progress-heading">
+                <span>Progres penetapan penilaian</span>
+                <strong>{{ progres|int }}%</strong>
+            </div>
+
+            <div class="ppr-progress-track">
+                <div class="ppr-progress-fill"
+                     style="width: {{ progres }}%;"></div>
+            </div>
+
+            <div class="ppr-progress-note">
+                {{ jumlah_ditetapkan }} dari {{ total_anggota }}
+                peserta didik telah mendapatkan penilaian resmi.
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- DAFTAR REKAP -->
+    <section class="ppr-result-section">
+
+        <div class="ppr-section-heading">
+
+            <div class="ppr-section-heading-copy">
+                <span class="ppr-section-overline">HASIL PER PESERTA DIDIK</span>
+                <h2>Daftar Hasil Penilaian</h2>
+                <p>
+                    Periksa predikat akhir dan deskripsi capaian
+                    setiap peserta didik.
+                </p>
+            </div>
+
+            <div class="ppr-section-actions">
+
+                <!-- ISI PENILAIAN -->
+                <a
+                    href="{{ url_for(
+                        'penilaian_peminatan.form_penilaian_peminatan',
+                        peminatan_id=peminatan.id
+                    ) }}"
+                    class="ppr-action-button ppr-action-assessment"
+                >
+                    <span class="ppr-action-icon">
+                        <i class="fas fa-clipboard-check"></i>
+                    </span>
+
+                    <span class="ppr-action-label">
+                        <strong>Isi Penilaian</strong>
+                        <small>Kelola penilaian peserta didik</small>
+                    </span>
+
+                    <i class="fas fa-arrow-up-right-from-square ppr-action-arrow"></i>
+                </a>
+
+                <!-- CETAK REKAP -->
+                <button
+                    type="button"
+                    class="ppr-action-button ppr-action-print"
+                    id="pprPrint"
+                >
+                    <span class="ppr-action-icon">
+                        <i class="fas fa-print"></i>
+                    </span>
+
+                    <span class="ppr-action-label">
+                        <strong>Cetak Rekap</strong>
+                        <small>Cetak hasil penilaian peminatan</small>
+                    </span>
+
+                    <i class="fas fa-arrow-up-right-from-square ppr-action-arrow"></i>
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- TOOLBAR -->
+        <div class="ppr-toolbar">
+
+            <div class="ppr-search">
+                <i class="fas fa-search"></i>
+                <input type="search"
+                       id="pprSearch"
+                       placeholder="Cari nama peserta didik..."
+                       autocomplete="off">
+                <button type="button" id="pprClearSearch"
+                        aria-label="Hapus pencarian" hidden>
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="ppr-filter">
+                <i class="fas fa-filter"></i>
+                <select id="pprFilter">
+                    <option value="semua">Semua Status</option>
+                    <option value="disahkan">Sudah Ditetapkan</option>
+                    <option value="draft">Dalam Pengisian</option>
+                    <option value="belum">Belum Dinilai</option>
+                </select>
+            </div>
+
+        </div>
+
+
+        {% if daftar_rekap %}
+
+        <div class="ppr-table-wrapper">
+
+            <div class="ppr-table-top">
+                <div>
+                    <strong>Rekapitulasi Peserta</strong>
+                    <span>{{ total_anggota }} peserta didik terdaftar</span>
+                </div>
+
+                <span class="ppr-table-period">
+                    {{ semester }} · {{ tahun_ajaran }}
+                </span>
+            </div>
+
+            <div class="ppr-table-scroll">
+                <table class="ppr-table">
+
+                    <thead>
+                        <tr>
+                            <th class="ppr-col-number">NO.</th>
+                            <th class="ppr-col-student">PESERTA DIDIK</th>
+                            <th class="ppr-col-predicate">PREDIKAT AKHIR</th>
+                            <th class="ppr-col-status">STATUS</th>
+                            <th class="ppr-col-description">DESKRIPSI CAPAIAN</th>
+                            <th class="ppr-col-detail">RINCIAN</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="pprTableBody">
+
+                        {% for item in daftar_rekap %}
+
+                        <tr class="ppr-row"
+                            data-status="{{ item.status }}"
+                            data-search="{{ item.siswa.nama|lower }}">
+
+                            <td class="ppr-number">
+                                {{ item.nomor }}
+                            </td>
+
+                            <td>
+                                <div class="ppr-student">
+                                    <span class="ppr-student-avatar">
+                                        {{ (item.siswa.nama or '?')[:1]|upper }}
+                                    </span>
+
+                                    <div>
+                                        <strong>{{ item.siswa.nama }}</strong>
+                                        <small>Peserta {{ '%02d'|format(item.nomor) }}</small>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>
+                                {% if item.status == 'disahkan' %}
+                                    <span class="ppr-predicate">
+                                        {{ item.predikat }}
+                                    </span>
+                                {% else %}
+                                    <span class="ppr-predicate-muted">
+                                        {{ item.predikat }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if item.status == 'disahkan' %}
+                                    <span class="ppr-status is-complete">
+                                        <i class="fas fa-check-circle"></i>
+                                        Disahkan
+                                    </span>
+                                {% elif item.status == 'draft' %}
+                                    <span class="ppr-status is-draft">
+                                        <i class="fas fa-pen-to-square"></i>
+                                        Dalam Pengisian
+                                    </span>
+                                {% else %}
+                                    <span class="ppr-status is-pending">
+                                        <i class="fas fa-clock"></i>
+                                        Belum Dinilai
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if item.status == 'disahkan' %}
+                                    <p class="ppr-description">
+                                        {{ item.deskripsi or 'Deskripsi capaian belum tersedia.' }}
+                                    </p>
+                                {% elif item.status == 'draft' %}
+                                    <span class="ppr-not-available">
+                                        Menunggu penetapan penilaian.
+                                    </span>
+                                {% else %}
+                                    <span class="ppr-not-available">
+                                        Belum ada hasil penilaian.
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <details class="ppr-detail">
+                                    <summary>
+                                        <i class="fas fa-list-check"></i>
+                                        <span>Lihat</span>
+                                    </summary>
+
+                                    <div class="ppr-detail-panel">
+                                        <strong>Rincian Indikator</strong>
+
+                                        {% for indikator in daftar_indikator %}
+                                        {% set predikat_indikator = item.predikat_indikator.get(indikator.id, '') %}
+
+                                        <div class="ppr-indicator-row">
+                                            <span>{{ indikator.nama_indikator }}</span>
+
+                                            {% if predikat_indikator %}
+                                                <strong>{{ predikat_indikator }}</strong>
+                                            {% else %}
+                                                <em>Belum diisi</em>
+                                            {% endif %}
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </details>
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+            <div class="ppr-no-result" id="pprNoResult" hidden>
+                <i class="fas fa-magnifying-glass"></i>
+                <strong>Data tidak ditemukan</strong>
+                <span>Coba ubah kata kunci atau filter status.</span>
+                <button type="button" id="pprResetFilter">
+                    Reset pencarian
+                </button>
+            </div>
+
+            <div class="ppr-table-footer">
+                <span>
+                    <i class="fas fa-circle-info"></i>
+                    Rincian indikator menampilkan predikat yang tersimpan
+                    untuk setiap peserta didik.
+                </span>
+                <span>{{ daftar_rekap|length }} data</span>
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="ppr-empty">
+            <div class="ppr-empty-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <h3>Belum Ada Peserta Didik</h3>
+            <p>
+                Program peminatan ini belum memiliki anggota
+                yang dapat ditampilkan dalam rekap penilaian.
+            </p>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+    <footer class="ppr-footer">
+        <span>SMPU HAMZANWADI</span>
+        <span>Rekap Penilaian Peminatan · {{ tahun_ajaran }}</span>
+    </footer>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script
+    src="{{ url_for('static', filename='js/sections/pembina/peminatan/rekap_penilaian_peminatan.js') }}"
+    data-spa-page-script
+></script>
+{% endblock %}

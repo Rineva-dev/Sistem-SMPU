@@ -1,0 +1,515 @@
+
+{% extends "layout.html" %}
+
+{% block title %}
+Penilaian Peminatan | SMPU Hamzanwadi
+{% endblock %}
+
+{% block extra_css %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/jabatan/pembina/penilaian_ekskul.css') }}"
+    data-spa-page-style
+>
+{% endblock %}
+
+{% block content %}
+
+{% set sudah_dinilai = jumlah_sudah_dinilai or 0 %}
+{% set belum_dinilai = total_anggota - sudah_dinilai %}
+
+<div class="pke-page" id="pkePage">
+
+    <header class="pke-header">
+        <div class="pke-header-top">
+            <a
+                href="{{ url_for('penilaian_peminatan.rekap_penilaian_peminatan', peminatan_id=peminatan.id) }}"
+                class="pke-back-link"
+            >
+                <i class="fas fa-arrow-left"></i>
+                Kembali ke Rekap
+            </a>
+
+            <span class="pke-context">
+                <i class="fas fa-graduation-cap"></i>
+                RUANG PEMBINA · PENILAIAN
+            </span>
+        </div>
+
+        <div class="pke-heading">
+            <div class="pke-heading-main">
+                <span class="pke-eyebrow">STUDENT DEVELOPMENT ASSESSMENT</span>
+
+                <h1>Penilaian <span>Peminatan</span></h1>
+
+                <p class="pke-description">
+                    Evaluasi perkembangan pengetahuan, minat, kemampuan,
+                    dan keterampilan peserta didik dalam program peminatan.
+                </p>
+
+                <div class="pke-metadata">
+                    <span><i class="fas fa-lightbulb"></i>{{ peminatan.nama }}</span>
+                    <span class="pke-meta-divider"></span>
+                    <span><i class="far fa-calendar-alt"></i>{{ tahun_ajaran }}</span>
+                    <span class="pke-meta-divider"></span>
+                    <span><i class="fas fa-book-open"></i>Semester {{ semester }}</span>
+                </div>
+            </div>
+
+            <div class="pke-heading-mark">
+                <span>PM</span>
+                <small>ASSESSMENT</small>
+            </div>
+        </div>
+    </header>
+
+    <section class="pke-summary">
+        <article class="pke-summary-card">
+            <span class="pke-summary-icon"><i class="fas fa-users"></i></span>
+            <div>
+                <small>Jumlah Anggota</small>
+                <strong>{{ total_anggota }}</strong>
+                <span>Peserta didik</span>
+            </div>
+        </article>
+
+        <article class="pke-summary-card is-green">
+            <span class="pke-summary-icon"><i class="fas fa-check-circle"></i></span>
+            <div>
+                <small>Sudah Ditetapkan</small>
+                <strong>{{ sudah_dinilai }}</strong>
+                <span>Penilaian telah disahkan</span>
+            </div>
+        </article>
+
+        <article class="pke-summary-card is-gold">
+            <span class="pke-summary-icon"><i class="fas fa-hourglass-half"></i></span>
+            <div>
+                <small>Belum Ditetapkan</small>
+                <strong id="pkePendingCount">{{ belum_dinilai }}</strong>
+                <span>Menunggu penilaian</span>
+            </div>
+        </article>
+    </section>
+
+    {% if data_siswa %}
+
+    <form
+        method="POST"
+        action="{{ url_for('penilaian_peminatan.tetapkan_penilaian_peminatan', peminatan_id=peminatan.id) }}"
+        id="formPenilaianPeminatan"
+        novalidate
+    >
+
+        <section class="pke-workspace">
+
+            <div class="pke-workspace-top">
+                <div>
+                    <span class="pke-section-kicker">FORMULIR EVALUASI</span>
+                    <h2>Penilaian Anggota</h2>
+                    <p>
+                        Pilih peserta didik, lengkapi indikator perkembangan,
+                        kemudian tentukan predikat akhirnya.
+                    </p>
+                </div>
+
+                <span class="pke-fixed-badge">
+                    <i class="fas fa-list-check"></i>
+                    {{ indikator_aktif|length }} Indikator
+                </span>
+            </div>
+
+            <div class="pke-progress">
+                <div class="pke-progress-info">
+                    <div>
+                        <strong id="pkeProgressText">
+                            0 dari {{ total_anggota }} anggota lengkap
+                        </strong>
+                        <span>Progres pengisian formulir</span>
+                    </div>
+
+                    <strong class="pke-progress-percent" id="pkeProgressPercent">0%</strong>
+                </div>
+
+                <div class="pke-progress-track">
+                    <span id="pkeProgressBar" style="width:0%"></span>
+                </div>
+            </div>
+
+            <div class="pke-workspace-body">
+
+                <aside class="pke-student-panel">
+                    <div class="pke-student-panel-head">
+                        <div>
+                            <span class="pke-panel-kicker">DAFTAR PESERTA</span>
+                            <h3>Anggota Peminatan</h3>
+                        </div>
+                        <span class="pke-student-total">{{ total_anggota }}</span>
+                    </div>
+
+                    <div class="pke-search">
+                        <i class="fas fa-search"></i>
+                        <input
+                            type="search"
+                            id="pkeStudentSearch"
+                            placeholder="Cari nama peserta..."
+                            autocomplete="off"
+                        >
+                        <kbd>/</kbd>
+                    </div>
+
+                    <div class="pke-student-list" id="pkeStudentList">
+                        {% for data in data_siswa %}
+                        <button
+                            type="button"
+                            class="pke-student-item {% if loop.first %}is-active{% endif %}"
+                            data-student-target="{{ data.siswa.id }}"
+                            data-student-name="{{ data.siswa.nama or 'Tanpa Nama' }}"
+                            data-locked="{{ 'true' if data.terkunci else 'false' }}"
+                        >
+                            <span class="pke-student-number">{{ "%02d"|format(loop.index) }}</span>
+
+                            <span class="pke-student-avatar">
+                                {{ (data.siswa.nama or '?')[:1]|upper }}
+                            </span>
+
+                            <span class="pke-student-identity">
+                                <strong>{{ data.siswa.nama or 'Tanpa Nama' }}</strong>
+                                <small>NISN {{ data.siswa.nisn or '-' }}</small>
+
+                                <span class="pke-student-status {% if data.terkunci %}is-complete{% endif %}">
+                                    {% if data.terkunci %}
+                                        <i class="fas fa-check-circle"></i> Sudah Disahkan
+                                    {% else %}
+                                        <i class="far fa-circle"></i> Belum Ditetapkan
+                                    {% endif %}
+                                </span>
+                            </span>
+
+                            <i class="fas fa-chevron-right pke-student-arrow"></i>
+                        </button>
+                        {% endfor %}
+
+                        <div class="pke-search-empty" id="pkeSearchEmpty" hidden>
+                            <i class="fas fa-search"></i>
+                            <span>Peserta tidak ditemukan.</span>
+                        </div>
+                    </div>
+
+                    <div class="pke-student-panel-foot">
+                        <span>
+                            <i class="fas fa-lock"></i>
+                            Penilaian yang telah disahkan tidak dapat diubah.
+                        </span>
+                    </div>
+                </aside>
+
+                <main class="pke-editor">
+
+                    <div class="pke-editor-top">
+                        <div>
+                            <span class="pke-panel-kicker">LEMBAR PENILAIAN</span>
+                            <h3 id="pkeEditorTitle">Pilih Peserta Didik</h3>
+                            <p id="pkeEditorSubtitle">
+                                Lengkapi indikator dan tentukan predikat akhir.
+                            </p>
+                        </div>
+
+                        <span class="pke-editor-counter" id="pkeEditorCounter">
+                            01 / {{ "%02d"|format(total_anggota) }}
+                        </span>
+                    </div>
+
+                    <div class="pke-predicate-guide">
+                        <div class="pke-guide-title">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Panduan Predikat</strong>
+                        </div>
+
+                        <div class="pke-guide-items">
+                            <span><b>BSB</b> Berkembang Sangat Baik</span>
+                            <span><b>BSH</b> Berkembang Sesuai Harapan</span>
+                            <span><b>MB</b> Mulai Berkembang</span>
+                            <span><b>PB</b> Perlu Bimbingan</span>
+                        </div>
+                    </div>
+
+                    {% for data in data_siswa %}
+                    <section
+                        class="pke-student-form"
+                        data-student-form="{{ data.siswa.id }}"
+                        {% if not loop.first %}hidden{% endif %}
+                    >
+
+                        <div class="pke-profile">
+                            <div class="pke-profile-avatar">
+                                {{ (data.siswa.nama or '?')[:1]|upper }}
+                            </div>
+
+                            <div class="pke-profile-info">
+                                <span>PESERTA DIDIK</span>
+                                <h4>{{ data.siswa.nama or 'Tanpa Nama' }}</h4>
+                                <p>
+                                    NISN: {{ data.siswa.nisn or '-' }}
+                                    <span>·</span>
+                                    {{ loop.index }} dari {{ total_anggota }} anggota
+                                </p>
+                            </div>
+
+                            {% if data.terkunci %}
+                            <span class="pke-locked-badge">
+                                <i class="fas fa-lock"></i>
+                                Penilaian Disahkan
+                            </span>
+                            {% else %}
+                            <span class="pke-editable-badge">
+                                <i class="fas fa-pen"></i>
+                                Dalam Pengisian
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="pke-indicator-heading">
+                            <div>
+                                <span class="pke-section-kicker">ASPEK PERKEMBANGAN</span>
+                                <h4>Indikator Penilaian</h4>
+                            </div>
+                            <span>{{ "%02d"|format(indikator_aktif|length) }} Indikator</span>
+                        </div>
+
+                        <div class="pke-indicator-list">
+                            {% for indikator in indikator_aktif %}
+                            {% set nilai = data.predikat_indikator.get(indikator.id, '') %}
+
+                            <article class="pke-indicator-card">
+                                <div class="pke-indicator-number">
+                                    {{ "%02d"|format(loop.index) }}
+                                </div>
+
+                                <div class="pke-indicator-info">
+                                    <strong>{{ indikator.nama_indikator }}</strong>
+                                    <span>
+                                        {{ indikator.keterangan or '' }}
+                                    </span>
+                                </div>
+
+                                <div class="pke-indicator-control">
+                                    <div
+                                        class="pke-choice-group"
+                                        data-predicate-group
+                                        data-field-label="{{ indikator.nama_indikator }}"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="predikat_{{ data.siswa.id }}_{{ indikator.id }}"
+                                            value="{{ nilai }}"
+                                            data-student-field="{{ data.siswa.id }}"
+                                            data-pke-value
+                                        >
+
+                                        {% for predikat in daftar_predikat %}
+                                        {% set kode = {
+                                            'Berkembang Sangat Baik': 'BSB',
+                                            'Berkembang Sesuai Harapan': 'BSH',
+                                            'Mulai Berkembang': 'MB',
+                                            'Perlu Bimbingan': 'PB'
+                                        }.get(predikat, predikat) %}
+
+                                        <button
+                                            type="button"
+                                            class="pke-choice-button {% if nilai == predikat %}is-selected{% endif %}"
+                                            data-predicate-choice
+                                            data-value="{{ predikat }}"
+                                            aria-pressed="{{ 'true' if nilai == predikat else 'false' }}"
+                                            title="{{ predikat }}"
+                                            {% if data.terkunci %}disabled{% endif %}
+                                        >{{ kode }}</button>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </article>
+                            {% endfor %}
+                        </div>
+
+                        <div class="pke-final-section">
+                            <div class="pke-final-heading">
+                                <div>
+                                    <span class="pke-section-kicker">KESIMPULAN EVALUASI</span>
+                                    <h4>Predikat Akhir</h4>
+                                    <p>Tentukan predikat umum perkembangan peserta didik.</p>
+                                </div>
+
+                                <span class="pke-final-icon">
+                                    <i class="fas fa-award"></i>
+                                </span>
+                            </div>
+
+                            <div
+                                class="pke-final-options pke-choice-group"
+                                data-predicate-group
+                                data-field-label="Predikat Akhir"
+                            >
+                                <input
+                                    type="hidden"
+                                    name="predikat_akhir_{{ data.siswa.id }}"
+                                    value="{{ data.predikat_akhir or '' }}"
+                                    data-student-field="{{ data.siswa.id }}"
+                                    data-pke-value
+                                >
+
+                                {% for predikat in daftar_predikat_akhir %}
+                                {% set kode = {
+                                    'Berkembang Sangat Baik': 'BSB',
+                                    'Berkembang Sesuai Harapan': 'BSH',
+                                    'Mulai Berkembang': 'MB',
+                                    'Perlu Bimbingan': 'PB'
+                                }.get(predikat, predikat) %}
+
+                                <button
+                                    type="button"
+                                    class="pke-final-option {% if data.predikat_akhir == predikat %}is-selected{% endif %}"
+                                    data-predicate-choice
+                                    data-value="{{ predikat }}"
+                                    aria-pressed="{{ 'true' if data.predikat_akhir == predikat else 'false' }}"
+                                    {% if data.terkunci %}disabled{% endif %}
+                                >
+                                    <span class="pke-final-option-code">{{ kode }}</span>
+                                    <span class="pke-final-option-label">{{ predikat }}</span>
+                                    <i class="fas fa-check-circle"></i>
+                                </button>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="pke-description-section">
+                            <div class="pke-description-heading">
+                                <div>
+                                    <span class="pke-section-kicker">NARASI HASIL PENILAIAN</span>
+                                    <h4>Deskripsi Rapor</h4>
+                                    <p>
+                                        Deskripsi disusun berdasarkan hasil perkembangan
+                                        peserta didik pada indikator peminatan.
+                                    </p>
+                                </div>
+
+                                <span class="pke-description-icon">
+                                    <i class="fas fa-file-alt"></i>
+                                </span>
+                            </div>
+
+                            <textarea
+                                class="pke-description-input"
+                                name="deskripsi_{{ data.siswa.id }}"
+                                data-description-input
+                                data-student-field="{{ data.siswa.id }}"
+                                rows="4"
+                                maxlength="1000"
+                                placeholder="Deskripsi akan dibuat setelah penilaian lengkap..."
+                                {% if data.terkunci %}readonly{% endif %}
+                            >{{ data.deskripsi or '' }}</textarea>
+
+                            <div class="pke-description-footer">
+                                <span data-description-status>
+                                    {% if data.terkunci %}
+                                        <i class="fas fa-lock"></i> Deskripsi telah disahkan
+                                    {% elif data.deskripsi %}
+                                        <i class="fas fa-check-circle"></i> Deskripsi tersedia
+                                    {% else %}
+                                        <i class="fas fa-magic"></i> Menunggu penilaian lengkap
+                                    {% endif %}
+                                </span>
+
+                                <span data-description-counter>0 / 1000</span>
+                            </div>
+                        </div>
+
+                        <div class="pke-student-form-footer">
+                            <span>
+                                <i class="fas fa-info-circle"></i>
+                                {% if data.terkunci %}
+                                    Hasil penilaian telah disahkan dan dikunci.
+                                {% else %}
+                                    Pastikan seluruh indikator dan deskripsi telah lengkap.
+                                {% endif %}
+                            </span>
+
+                            <span
+                                class="pke-student-completion {% if data.terkunci %}is-complete{% endif %}"
+                                data-completion="{{ data.siswa.id }}"
+                            >
+                                {% if data.terkunci %}
+                                    Telah disahkan
+                                {% else %}
+                                    Belum lengkap
+                                {% endif %}
+                            </span>
+                        </div>
+
+                    </section>
+                    {% endfor %}
+
+                    <div class="pke-editor-navigation">
+                        <button type="button" class="pke-nav-button" id="pkePrevious">
+                            <i class="fas fa-arrow-left"></i> Sebelumnya
+                        </button>
+
+                        <div class="pke-nav-position" id="pkeNavPosition">
+                            1 / {{ total_anggota }}
+                        </div>
+
+                        <button type="button" class="pke-nav-button is-next" id="pkeNext">
+                            Berikutnya <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                </main>
+            </div>
+
+            <footer class="pke-workspace-footer">
+                <div class="pke-submit-note">
+                    <span class="pke-submit-note-icon">
+                        <i class="fas fa-info"></i>
+                    </span>
+
+                    <div>
+                        <strong>Periksa sebelum menetapkan</strong>
+                        <span>
+                            Pastikan seluruh indikator, predikat akhir, dan deskripsi
+                            telah diisi. Penilaian yang sudah disahkan tidak dapat diubah.
+                        </span>
+                    </div>
+                </div>
+
+                <button
+                    type="submit"
+                    class="pke-submit-button"
+                    id="btnTetapkanPenilaian"
+                >
+                    <i class="fas fa-save"></i>
+                    Simpan dan Tetapkan Penilaian
+                </button>
+            </footer>
+
+        </section>
+    </form>
+
+    {% else %}
+
+    <section class="pke-empty-state">
+        <div><i class="fas fa-users-slash"></i></div>
+        <h3>Belum Ada Anggota</h3>
+        <p>Belum ada peserta didik yang terdaftar dalam program peminatan ini.</p>
+        <a href="{{ url_for('penilaian_peminatan.daftar_penilaian_peminatan') }}">
+            Kembali ke daftar penilaian
+        </a>
+    </section>
+
+    {% endif %}
+</div>
+
+<script
+    src="{{ url_for('static', filename='js/sections/pembina/peminatan/penilaian_peminatan.js') }}"
+    data-spa-page-script
+></script>
+
+{% endblock %}
