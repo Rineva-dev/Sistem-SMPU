@@ -948,7 +948,6 @@ def pratinjau_dokumen(kelas_id):
         }
 
         if seluruh_siswa_ids:
-
             # ----------------------------------------------
             # EKSTRAKURIKULER
             # ----------------------------------------------
@@ -970,8 +969,6 @@ def pratinjau_dokumen(kelas_id):
                 .all()
             )
 
-            # Susun daftar kegiatan per siswa.
-            # Predikat dan deskripsi diisi dari PenilaianKegiatan.
             for siswa_id, ekskul in data_ekskul:
                 ekskul_by_siswa[siswa_id].append({
                     'ekskul_id': ekskul.id,
@@ -981,21 +978,19 @@ def pratinjau_dokumen(kelas_id):
                     'deskripsi': None
                 })
 
-            # Ambil ID seluruh ekstrakurikuler yang diikuti siswa.
             ekskul_ids = list({
                 ekskul.id
                 for _, ekskul in data_ekskul
             })
 
-            # Ambil penilaian yang sudah ditetapkan Pembina.
-            penilaian_ekskul_by_key = {}
-
             if ekskul_ids:
+
                 daftar_penilaian_ekskul = (
                     PenilaianKegiatan.query
                     .filter(
                         PenilaianKegiatan.siswa_id.in_(seluruh_siswa_ids),
                         PenilaianKegiatan.ekskul_id.in_(ekskul_ids),
+                        PenilaianKegiatan.peminatan_id.is_(None),
                         PenilaianKegiatan.tahun_pelajaran == kode_tp,
                         PenilaianKegiatan.status == 'disahkan'
                     )
@@ -1007,20 +1002,24 @@ def pratinjau_dokumen(kelas_id):
                     for item in daftar_penilaian_ekskul
                 }
 
-            # Masukkan predikat dan deskripsi ke masing-masing kegiatan.
-            for siswa_id, daftar_kegiatan in ekskul_by_siswa.items():
+                for siswa_id, daftar_kegiatan in ekskul_by_siswa.items():
 
-                for kegiatan in daftar_kegiatan:
+                    for kegiatan in daftar_kegiatan:
 
-                    penilaian = penilaian_ekskul_by_key.get(
-                        (siswa_id, kegiatan['ekskul_id'])
-                    )
+                        penilaian = penilaian_ekskul_by_key.get(
+                            (siswa_id, kegiatan['ekskul_id'])
+                        )
 
-                    if not penilaian:
-                        continue
+                        if not penilaian:
+                            continue
 
-                    kegiatan['predikat'] = penilaian.predikat or None
-                    kegiatan['deskripsi'] = penilaian.deskripsi or None
+                        kegiatan['nilai'] = penilaian.nilai_akhir
+                        kegiatan['predikat'] = penilaian.predikat
+                        kegiatan['deskripsi'] = (
+                            penilaian.deskripsi.strip()
+                            if penilaian.deskripsi
+                            else None
+                        )
 
 
             # ----------------------------------------------
@@ -1046,11 +1045,55 @@ def pratinjau_dokumen(kelas_id):
 
             for siswa_id, peminatan in data_peminatan:
                 peminatan_by_siswa[siswa_id].append({
+                    'peminatan_id': peminatan.id,
                     'nama': peminatan.nama,
                     'nilai': None,
+                    'predikat': None,
                     'deskripsi': None
                 })
 
+            peminatan_ids = list({
+                peminatan.id
+                for _, peminatan in data_peminatan
+            })
+
+            if peminatan_ids:
+
+                daftar_penilaian_peminatan = (
+                    PenilaianKegiatan.query
+                    .filter(
+                        PenilaianKegiatan.siswa_id.in_(seluruh_siswa_ids),
+                        PenilaianKegiatan.peminatan_id.in_(peminatan_ids),
+                        PenilaianKegiatan.ekskul_id.is_(None),
+                        PenilaianKegiatan.tahun_pelajaran == kode_tp,
+                        PenilaianKegiatan.status == 'disahkan'
+                    )
+                    .all()
+                )
+
+                penilaian_peminatan_by_key = {
+                    (item.siswa_id, item.peminatan_id): item
+                    for item in daftar_penilaian_peminatan
+                }
+
+                for siswa_id, daftar_kegiatan in peminatan_by_siswa.items():
+
+                    for kegiatan in daftar_kegiatan:
+
+                        penilaian = penilaian_peminatan_by_key.get(
+                            (siswa_id, kegiatan['peminatan_id'])
+                        )
+
+                        if not penilaian:
+                            continue
+
+                        kegiatan['nilai'] = penilaian.nilai_akhir
+                        kegiatan['predikat'] = penilaian.predikat
+                        kegiatan['deskripsi'] = (
+                            penilaian.deskripsi.strip()
+                            if penilaian.deskripsi
+                            else None
+                        )
 
         seluruh_penugasan_ids = [
             item.id for item in daftar_penugasan

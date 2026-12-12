@@ -1435,12 +1435,26 @@
                         </td>
 
                         <td class="text-center">
-                            {{ kegiatan.nilai or '—' }}
-                        </td>
+                        {% if kegiatan.predikat %}
+                            <strong style="color: var(--green);">
+                                {{ kegiatan.predikat }}
+                            </strong>
+                        {% else %}
+                            <span class="empty-description">—</span>
+                        {% endif %}
+                    </td>
 
-                        <td>
-                            {{ kegiatan.deskripsi or '—' }}
-                        </td>
+                    <td>
+                        {% if kegiatan.deskripsi %}
+                            <div class="description">
+                                {{ kegiatan.deskripsi }}
+                            </div>
+                        {% else %}
+                            <span class="empty-description">
+                                Penilaian kelas peminatan belum ditetapkan.
+                            </span>
+                        {% endif %}
+                    </td>
                     </tr>
                 {% endfor %}
 
