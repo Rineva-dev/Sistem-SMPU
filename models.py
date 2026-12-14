@@ -1473,6 +1473,11 @@ class PenilaianKegiatan(db.Model):
         nullable=True
     )
 
+    deskripsi_template = db.Column(
+        db.Text,
+        nullable=True
+    )
+
     # draft / disahkan
     status = db.Column(
         db.String(20),

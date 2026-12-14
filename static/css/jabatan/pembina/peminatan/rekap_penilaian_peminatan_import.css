@@ -1,0 +1,882 @@
+
+/* =========================================================
+   PKI — IMPORT PENILAIAN PEMINATAN
+   Emerald / Champagne Edition
+========================================================= */
+
+:root {
+    --pki-emerald: #047857;
+    --pki-emerald-dark: #065f46;
+    --pki-emerald-soft: #ecfdf5;
+    --pki-gold: #c49a52;
+    --pki-text: #18352d;
+    --pki-muted: #71847d;
+    --pki-border: #e6eee9;
+    --pki-surface: #ffffff;
+}
+
+/* BODY LOCK */
+
+body.pki-modal-open {
+    overflow: hidden !important;
+}
+
+/* OVERLAY */
+
+.pki-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+
+    transition:
+        opacity .22s ease,
+        visibility .22s ease;
+}
+
+.pki-modal.is-open {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.pki-modal-backdrop {
+    position: absolute;
+    inset: 0;
+
+    background: rgba(9, 31, 24, .58);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+}
+
+/* DIALOG */
+
+.pki-modal-dialog {
+    position: relative;
+    z-index: 1;
+
+    width: min(100%, 690px);
+    max-height: min(850px, calc(100dvh - 48px));
+
+    display: flex;
+    flex-direction: column;
+
+    background: var(--pki-surface);
+    border: 1px solid rgba(255,255,255,.65);
+    border-radius: 8px;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 28px 90px rgba(4, 35, 25, .24),
+        0 5px 18px rgba(4, 35, 25, .10);
+
+    transform: translateY(14px) scale(.985);
+
+    transition: transform .24s ease;
+}
+
+.pki-modal.is-open .pki-modal-dialog {
+    transform: translateY(0) scale(1);
+}
+
+/* HEADER */
+
+.pki-modal-header {
+    position: relative;
+    z-index: 3;
+
+    flex: 0 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    padding: 23px 26px;
+
+    background: #fff;
+    border-bottom: 1px solid var(--pki-border);
+}
+
+.pki-modal-heading {
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.pki-modal-icon {
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--pki-emerald);
+    font-size: 23px;
+
+    background: linear-gradient(
+        145deg,
+        #ecfdf5,
+        #d9f5e7
+    );
+
+    border: 1px solid #d7eee2;
+    border-radius: 6px;
+}
+
+.pki-modal-heading-text {
+    min-width: 0;
+}
+
+.pki-modal-overline {
+    display: block;
+
+    margin-bottom: 5px;
+
+    color: var(--pki-gold);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+}
+
+.pki-modal-heading h3 {
+    margin: 0;
+
+    color: var(--pki-text);
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+.pki-modal-heading p {
+    color: var(--pki-muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.pki-modal-close {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+
+    display: grid;
+    place-items: center;
+
+    border: 1px solid var(--pki-border);
+    border-radius: 12px;
+
+    color: #71847d;
+    background: #f8fbf9;
+
+    font-size: 15px;
+    cursor: pointer;
+
+    transition:
+        color .2s ease,
+        background .2s ease,
+        border-color .2s ease,
+        transform .2s ease;
+}
+
+.pki-modal-close:hover {
+    color: #b42318;
+    background: #fff1f0;
+    border-color: #ffd4d0;
+    transform: rotate(5deg);
+}
+
+/* BODY — ONLY SCROLL AREA */
+
+.pki-modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+
+    padding: 23px 26px 26px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #cbded3 transparent;
+}
+
+.pki-modal-body::-webkit-scrollbar {
+    width: 5px;
+}
+
+.pki-modal-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.pki-modal-body::-webkit-scrollbar-thumb {
+    background: #cbded3;
+    border-radius: 20px;
+}
+
+.pki-modal-body::-webkit-scrollbar-thumb:hover {
+    background: #8fb8a1;
+}
+
+/* PROGRAM INFORMATION */
+
+.pki-program-info {
+    padding: 17px 19px;
+    background:
+        linear-gradient(
+            125deg,
+            #f0faf4 0%,
+            #f8fbf8 58%,
+            #fffaf0 100%
+        );
+    border: 1px solid #e0eee5;
+    border-radius: 4px;
+}
+
+.pki-program-info-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.pki-program-info-icon {
+    width: 39px;
+    height: 39px;
+    flex: 0 0 39px;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--pki-emerald);
+    background: #fff;
+    border: 1px solid #e0eee5;
+    border-radius: 12px;
+}
+
+.pki-program-info-heading > div {
+    min-width: 0;
+}
+
+.pki-program-label {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: #7b9287;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.pki-program-info-heading strong {
+    display: block;
+
+    color: var(--pki-text);
+    font-size: 16px;
+    font-weight: 800;
+
+    overflow-wrap: anywhere;
+}
+
+.pki-program-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+
+    padding-top: 13px;
+}
+
+.pki-meta-item {
+    min-width: 0;
+}
+
+.pki-meta-item span {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: #84968e;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.pki-meta-item strong {
+    display: block;
+
+    color: #35564a;
+    font-size: 12px;
+    font-weight: 750;
+
+    overflow-wrap: anywhere;
+}
+
+/* STEP CARD */
+
+.pki-step-card {
+    margin-top: 22px;
+}
+
+.pki-step-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+
+    margin-bottom: 15px;
+}
+
+.pki-step-number {
+    width: 33px;
+    height: 33px;
+    flex: 0 0 33px;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: var(--pki-emerald);
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 4px 10px rgba(4, 120, 87, .15);
+}
+
+.pki-step-copy {
+    min-width: 0;
+    padding-top: 1px;
+}
+
+.pki-step-copy h4 {
+    margin: 0;
+
+    color: var(--pki-text);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.pki-step-copy p {
+    color: var(--pki-muted);
+    font-size: 11px;
+    line-height: 1.65;
+}
+
+/* DOWNLOAD BUTTON */
+
+.pki-download-button {
+    width: 100%;
+    min-height: 70px;
+
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    padding: 12px 15px;
+
+    color: inherit;
+    text-align: left;
+
+    background: #fff;
+    border: 1px solid #dcebe2;
+    border-radius: 4px;
+
+    cursor: pointer;
+
+    transition:
+        border-color .2s ease,
+        background .2s ease,
+        transform .2s ease,
+        box-shadow .2s ease;
+}
+
+.pki-download-button:hover:not(:disabled) {
+    background: #f5fbf7;
+    border-color: #9acbb0;
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 7px 18px rgba(4, 120, 87, .08);
+}
+
+.pki-download-button:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+.pki-download-icon {
+    width: 43px;
+    height: 43px;
+    flex: 0 0 43px;
+
+    display: grid;
+    place-items: center;
+
+    color: #16834f;
+    background: #eaf8ef;
+    border-radius: 12px;
+
+    font-size: 20px;
+}
+
+.pki-download-copy {
+    min-width: 0;
+    flex: 1;
+}
+
+.pki-download-copy strong {
+    display: block;
+
+    color: #24483a;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.pki-download-copy small {
+    display: block;
+
+    margin-top: 4px;
+
+    color: #87968e;
+    font-size: 10px;
+}
+
+.pki-download-action {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--pki-emerald);
+    background: var(--pki-emerald-soft);
+    border-radius: 10px;
+}
+
+.pki-download-status {
+    min-height: 0;
+    margin: 7px 0 0;
+
+    color: var(--pki-muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.pki-download-status:empty {
+    display: none;
+}
+
+.pki-download-status.is-success {
+    color: #16834f;
+}
+
+.pki-download-status.is-error {
+    color: #b42318;
+}
+
+/* DIVIDER */
+
+.pki-section-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    margin: 22px 0 2px;
+
+    color: #a0b3a8;
+    font-size: 11px;
+}
+
+.pki-section-divider span {
+    height: 1px;
+    flex: 1;
+
+    background: #e8efea;
+}
+
+/* UPLOAD AREA */
+
+.pki-upload-area {
+    min-height: 155px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    padding: 20px;
+
+    text-align: center;
+
+    background: #fbfdfb;
+    border: 1.5px dashed #b9d5c4;
+    border-radius: 4px;
+
+    cursor: pointer;
+
+    transition:
+        border-color .2s ease,
+        background .2s ease,
+        box-shadow .2s ease;
+}
+
+.pki-upload-area:hover {
+    background: #f2faf5;
+    border-color: var(--pki-emerald);
+}
+
+.pki-upload-area.has-file {
+    background: #f0faf4;
+    border-color: #65ad83;
+    border-style: solid;
+}
+
+.pki-upload-area.is-invalid {
+    background: #fff8f7;
+    border-color: #dc6b60;
+}
+
+.pki-upload-icon {
+    width: 45px;
+    height: 45px;
+
+    display: grid;
+    place-items: center;
+
+    margin-bottom: 3px;
+
+    color: var(--pki-emerald);
+    background: #eaf7ef;
+    border-radius: 14px;
+
+    font-size: 19px;
+}
+
+.pki-upload-area > strong {
+    color: #24483a;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.pki-upload-area > span:not(.pki-upload-icon):not(.pki-file-name) {
+    color: #87968e;
+    font-size: 10.5px;
+}
+
+.pki-file-name {
+    max-width: 100%;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    margin-top: 5px;
+    padding: 7px 11px;
+
+    color: #83948b;
+    background: #f0f4f1;
+    border-radius: 8px;
+
+    font-size: 10px;
+    font-weight: 650;
+
+    overflow-wrap: anywhere;
+}
+
+.pki-file-name.has-file {
+    color: #137647;
+    background: #e2f5e9;
+}
+
+/* NOTICE */
+
+.pki-import-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+
+    margin-top: 15px;
+    padding: 13px 14px;
+
+    background: #fffaf0;
+    border: 1px solid #f2e5c8;
+    border-radius: 4px;
+}
+
+.pki-notice-icon {
+    width: 29px;
+    height: 29px;
+    flex: 0 0 29px;
+
+    display: grid;
+    place-items: center;
+
+    color: #a97823;
+    background: #fff1d4;
+    border-radius: 9px;
+
+    font-size: 13px;
+}
+
+.pki-import-notice > div {
+    min-width: 0;
+}
+
+.pki-import-notice strong {
+    display: block;
+
+    color: #77551d;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.pki-import-notice p {
+    margin: 4px 0 0;
+
+    color: #8b744e;
+    font-size: 10.5px;
+    line-height: 1.65;
+}
+
+.pki-form-status {
+    margin-top: 10px;
+
+    color: #b42318;
+    font-size: 11px;
+}
+
+.pki-form-status:empty {
+    display: none;
+}
+
+/* FOOTER — ALWAYS VISIBLE */
+
+.pki-modal-footer {
+    position: relative;
+    z-index: 3;
+
+    flex: 0 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    padding: 15px 26px;
+
+    background: #fff;
+    border-top: 1px solid var(--pki-border);
+
+    box-shadow: 0 -5px 18px rgba(20, 50, 35, .025);
+}
+
+.pki-footer-caption {
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color: #84968d;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.pki-footer-caption i {
+    color: var(--pki-emerald);
+    font-size: 13px;
+}
+
+.pki-modal-actions {
+    flex: 0 0 auto;
+
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.pki-cancel-button,
+.pki-submit-button {
+    min-height: 40px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 0 16px;
+
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 750;
+
+    cursor: pointer;
+
+    transition:
+        background .2s ease,
+        color .2s ease,
+        border-color .2s ease,
+        transform .2s ease;
+}
+
+.pki-cancel-button {
+    color: #60756b;
+    background: #fff;
+    border: 1px solid #dfe9e2;
+}
+
+.pki-cancel-button:hover {
+    color: #314d40;
+    background: #f5f8f6;
+    border-color: #c7d8cd;
+}
+
+.pki-submit-button {
+    color: #fff;
+    background: linear-gradient(
+        135deg,
+        #07845e,
+        #056b4c
+    );
+
+    border: 1px solid #07805b;
+
+    box-shadow: 0 4px 11px rgba(4, 120, 87, .16);
+}
+
+.pki-submit-button:hover:not(:disabled) {
+    background: linear-gradient(
+        135deg,
+        #06956a,
+        #047451
+    );
+
+    transform: translateY(-1px);
+}
+
+.pki-submit-button:disabled {
+    opacity: .65;
+    cursor: wait;
+    box-shadow: none;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 640px) {
+    .pki-modal {
+        align-items: flex-end;
+        padding: 10px;
+    }
+
+    .pki-modal-dialog {
+        width: 100%;
+        max-height: calc(100dvh - 20px);
+        border-radius: 19px;
+    }
+
+    .pki-modal-header {
+        padding: 17px;
+        gap: 10px;
+    }
+
+    .pki-modal-icon {
+        width: 43px;
+        height: 43px;
+        flex-basis: 43px;
+        font-size: 19px;
+        border-radius: 13px;
+    }
+
+    .pki-modal-heading {
+        gap: 11px;
+    }
+
+    .pki-modal-heading h3 {
+        font-size: 16px;
+    }
+
+    .pki-modal-heading p {
+        font-size: 10px;
+    }
+
+    .pki-modal-body {
+        padding: 17px;
+    }
+
+    .pki-program-info {
+        padding: 14px;
+    }
+
+    .pki-program-meta {
+        gap: 10px;
+    }
+
+    .pki-meta-item strong {
+        font-size: 10.5px;
+    }
+
+    .pki-modal-footer {
+        padding: 13px 17px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .pki-footer-caption {
+        font-size: 9px;
+    }
+
+    .pki-modal-actions {
+        display: grid;
+        grid-template-columns: .8fr 1.2fr;
+    }
+
+    .pki-cancel-button,
+    .pki-submit-button {
+        min-height: 42px;
+        padding: 0 10px;
+    }
+}
+
+@media (max-width: 360px) {
+    .pki-modal {
+        padding: 6px;
+    }
+
+    .pki-modal-dialog {
+        max-height: calc(100dvh - 12px);
+    }
+
+    .pki-modal-header {
+        padding: 14px;
+    }
+
+    .pki-modal-body {
+        padding: 14px;
+    }
+
+    .pki-modal-heading h3 {
+        font-size: 14px;
+    }
+
+    .pki-program-meta {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .pki-download-copy strong {
+        font-size: 11px;
+    }
+}

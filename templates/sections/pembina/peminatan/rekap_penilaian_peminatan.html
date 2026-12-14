@@ -3,7 +3,9 @@
 
 {% block extra_css %}
 <link rel="stylesheet"
-      href="{{ url_for('static', filename='css/jabatan/pembina/peminatan/rekap_penilaian_peminatan.css') }}">
+        href="{{ url_for('static', filename='css/jabatan/pembina/peminatan/rekap_penilaian_peminatan.css') }}">
+<link rel="stylesheet"
+        href="{{ url_for('static', filename='css/jabatan/pembina/peminatan/rekap_penilaian_peminatan_import.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -224,6 +226,24 @@
             </div>
 
             <div class="ppr-section-actions">
+                <!-- IMPORT EXCEL -->
+                <button
+                    type="button"
+                    class="ppr-action-button ppr-action-import"
+                    id="btnImportNilaiPeminatan"
+                    data-peminatan-id="{{ peminatan.id }}"
+                >
+                    <span class="ppr-action-icon">
+                        <i class="fas fa-file-excel"></i>
+                    </span>
+
+                    <span class="ppr-action-label">
+                        <strong>Import Excel</strong>
+                        <small>Unduh template dan unggah nilai</small>
+                    </span>
+
+                    <i class="fas fa-arrow-up-right-from-square ppr-action-arrow"></i>
+                </button>
 
                 <!-- ISI PENILAIAN -->
                 <a
@@ -468,6 +488,251 @@
         {% endif %}
 
     </section>
+    
+    <!-- =====================================================
+        MODAL IMPORT PENILAIAN PEMINATAN
+    ====================================================== -->
+    <div
+        class="pki-modal"
+        id="pkiImportModal"
+        aria-hidden="true"
+        inert
+    >
+        <div class="pki-modal-backdrop" aria-hidden="true"></div>
+
+        <section
+            class="pki-modal-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pkiModalTitle"
+            aria-describedby="pkiModalDescription"
+            tabindex="-1"
+        >
+
+            <!-- HEADER: TETAP -->
+            <header class="pki-modal-header">
+                <div class="pki-modal-heading">
+                    <span class="pki-modal-icon">
+                        <i class="fas fa-file-excel"></i>
+                    </span>
+
+                    <div class="pki-modal-heading-text">
+                        <span class="pki-modal-overline">
+                            PENGELOLAAN DATA PENILAIAN
+                        </span>
+
+                        <h3 id="pkiModalTitle">
+                            Import Penilaian Peminatan
+                        </h3>
+
+                        <p id="pkiModalDescription">
+                            Perbarui hasil penilaian anggota melalui
+                            template Excel resmi.
+                        </p>
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    class="pki-modal-close"
+                    data-pki-close
+                    aria-label="Tutup modal"
+                    title="Tutup"
+                >
+                    <i class="fas fa-times"></i>
+                </button>
+            </header>
+
+            <!-- BODY: SATU-SATUNYA AREA SCROLL -->
+            <div class="pki-modal-body">
+
+                <!-- IDENTITAS PROGRAM -->
+                <section class="pki-program-info">
+                    <div class="pki-program-info-heading">
+                        <span class="pki-program-info-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </span>
+
+                        <div>
+                            <span class="pki-program-label">
+                                PROGRAM YANG AKAN DIPROSES
+                            </span>
+                            <strong>{{ peminatan.nama }}</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- LANGKAH 01 -->
+                <section class="pki-step-card">
+                    <div class="pki-step-heading">
+                        <span class="pki-step-number">01</span>
+
+                        <div class="pki-step-copy">
+                            <h4>Unduh Template Excel</h4>
+                            <p>
+                                Unduh format penilaian yang telah disesuaikan
+                                dengan indikator program Peminatan ini.
+                            </p>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="pki-download-button"
+                        id="pkiDownloadTemplate"
+                        data-download-url="{{ url_for(
+                            'penilaian_peminatan.download_template_excel_peminatan',
+                            peminatan_id=peminatan.id
+                        ) }}"
+                    >
+                        <span class="pki-download-icon">
+                            <i class="fas fa-file-excel"></i>
+                        </span>
+
+                        <span class="pki-download-copy">
+                            <strong>Unduh Template Penilaian</strong>
+                            <small>Format Microsoft Excel (.xlsx)</small>
+                        </span>
+
+                        <span class="pki-download-action">
+                            <i class="fas fa-download"></i>
+                        </span>
+                    </button>
+
+                    <p
+                        class="pki-download-status"
+                        id="pkiDownloadStatus"
+                        aria-live="polite"
+                    ></p>
+                </section>
+
+                <!-- PEMISAH -->
+                <div class="pki-section-divider">
+                    <span></span>
+                    <i class="fas fa-arrow-down"></i>
+                    <span></span>
+                </div>
+
+                <!-- LANGKAH 02 -->
+                <section class="pki-step-card">
+                    <div class="pki-step-heading">
+                        <span class="pki-step-number">02</span>
+
+                        <div class="pki-step-copy">
+                            <h4>Unggah File Penilaian</h4>
+                            <p>
+                                Isi predikat indikator dan predikat akhir
+                                pada template, kemudian unggah kembali.
+                            </p>
+                        </div>
+                    </div>
+
+                    <form
+                        id="pkiImportForm"
+                        action="{{ url_for(
+                            'penilaian_peminatan.import_penilaian_peminatan_excel',
+                            peminatan_id=peminatan.id
+                        ) }}"
+                        method="POST"
+                        enctype="multipart/form-data"
+                    >
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token() if csrf_token is defined else '' }}"
+                        >
+
+                        <input
+                            type="file"
+                            id="pkiExcelFile"
+                            name="file_excel"
+                            accept=".xlsx"
+                            required
+                            hidden
+                        >
+
+                        <label
+                            for="pkiExcelFile"
+                            class="pki-upload-area"
+                            id="pkiUploadArea"
+                        >
+                            <span class="pki-upload-icon">
+                                <i class="fas fa-cloud-arrow-up"></i>
+                            </span>
+
+                            <strong id="pkiUploadTitle">
+                                Pilih file Excel
+                            </strong>
+
+                            <span id="pkiUploadDescription">
+                                Klik di sini untuk memilih file .xlsx
+                            </span>
+
+                            <span
+                                class="pki-file-name"
+                                id="pkiFileName"
+                            >
+                                <i class="fas fa-file-circle-plus"></i>
+                                Belum ada file dipilih
+                            </span>
+                        </label>
+
+                        <div class="pki-import-notice">
+                            <span class="pki-notice-icon">
+                                <i class="fas fa-triangle-exclamation"></i>
+                            </span>
+
+                            <div>
+                                <strong>Perhatian sebelum import</strong>
+                                <p>
+                                    Import dapat mengganti penilaian yang sudah
+                                    tersimpan, termasuk penilaian yang telah
+                                    disahkan. Pastikan file Excel telah diperiksa
+                                    sebelum melanjutkan.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div
+                            class="pki-form-status"
+                            id="pkiFormStatus"
+                            aria-live="polite"
+                        ></div>
+                    </form>
+                </section>
+
+            </div>
+
+            <!-- FOOTER: TETAP -->
+            <footer class="pki-modal-footer">
+                <div class="pki-footer-caption">
+                    <i class="fas fa-shield-halved"></i>
+                    <span>Pastikan data telah diperiksa sebelum diimport.</span>
+                </div>
+
+                <div class="pki-modal-actions">
+                    <button
+                        type="button"
+                        class="pki-cancel-button"
+                        data-pki-close
+                    >
+                        Batal
+                    </button>
+
+                    <button
+                        type="submit"
+                        form="pkiImportForm"
+                        class="pki-submit-button"
+                        id="pkiImportSubmit"
+                    >
+                        <i class="fas fa-file-import"></i>
+                        <span>Import Penilaian</span>
+                    </button>
+                </div>
+            </footer>
+
+        </section>
+    </div>
 
     <footer class="ppr-footer">
         <span>SMPU HAMZANWADI</span>
@@ -480,6 +745,10 @@
 {% block extra_js %}
 <script
     src="{{ url_for('static', filename='js/sections/pembina/peminatan/rekap_penilaian_peminatan.js') }}"
+    data-spa-page-script
+></script>
+<script
+    src="{{ url_for('static', filename='js/sections/pembina/peminatan/rekap_penilaian_peminatan_import.js') }}"
     data-spa-page-script
 ></script>
 {% endblock %}

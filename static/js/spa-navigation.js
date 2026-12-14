@@ -5,374 +5,374 @@
  // Sidebar + Header tetap terpisah
  // ==========================================
 
- (() => {
-     "use strict";
+(() => {
+    "use strict";
 
-     console.log(
-         "%c SMPU SPA + EMERALD LOADER ",
-         "background:#047857;color:white;padding:6px;font-weight:bold"
-     );
+    console.log(
+        "%c SMPU SPA + EMERALD LOADER ",
+        "background:#047857;color:white;padding:6px;font-weight:bold"
+    );
 
-     const CONTENT_ID = "spa-content";
-     const PAGE_CONTENT_ID = "spa-page-content";
-     const LOADER_ID = "spa-page-loader";
-     const CONNECTION_ID = "spa-connection-state";
+    const CONTENT_ID = "spa-content";
+    const PAGE_CONTENT_ID = "spa-page-content";
+    const LOADER_ID = "spa-page-loader";
+    const CONNECTION_ID = "spa-connection-state";
 
-     let navigating = false;
-     let currentPagePath = location.pathname;
-     let navigationController = null;
-     let navigationSequence = 0;
-     let retryUrl = null;
+    let navigating = false;
+    let currentPagePath = location.pathname;
+    let navigationController = null;
+    let navigationSequence = 0;
+    let retryUrl = null;
 
-     const loadedScripts = new Map();
+    const loadedScripts = new Map();
 
-     // ==========================================
-     // ELEMENT
-     // ==========================================
-
-     function getContent() {
-         return document.getElementById(CONTENT_ID);
-     }
-
-     function getPageContent() {
-         return document.getElementById(PAGE_CONTENT_ID);
-     }
-
-     function getLoader() {
-         return document.getElementById(LOADER_ID);
-     }
-
-     function getConnectionState() {
-         return document.getElementById(CONNECTION_ID);
-     }
-
-     // ==========================================
-    // SPA LOADER POSITION CONTROLLER
+    // ==========================================
+    // ELEMENT
     // ==========================================
 
-    function updateSpaLoaderPosition() {
+    function getContent() {
+        return document.getElementById(CONTENT_ID);
+    }
 
-        const sidebar = document.getElementById('mainSidebar');
+    function getPageContent() {
+        return document.getElementById(PAGE_CONTENT_ID);
+    }
 
-        const sidebarVisible =
-            window.innerWidth > 1024 &&
-            sidebar &&
-            !sidebar.classList.contains('hidden-sidebar');
+    function getLoader() {
+        return document.getElementById(LOADER_ID);
+    }
 
-        const sidebarWidth = sidebarVisible
-            ? sidebar.getBoundingClientRect().width
-            : 0;
+    function getConnectionState() {
+        return document.getElementById(CONNECTION_ID);
+    }
 
-        document.documentElement.style.setProperty(
-            '--spa-content-left',
-            `${sidebarWidth}px`
+    // ==========================================
+// SPA LOADER POSITION CONTROLLER
+// ==========================================
+
+function updateSpaLoaderPosition() {
+
+    const sidebar = document.getElementById('mainSidebar');
+
+    const sidebarVisible =
+        window.innerWidth > 1024 &&
+        sidebar &&
+        !sidebar.classList.contains('hidden-sidebar');
+
+    const sidebarWidth = sidebarVisible
+        ? sidebar.getBoundingClientRect().width
+        : 0;
+
+    document.documentElement.style.setProperty(
+        '--spa-content-left',
+        `${sidebarWidth}px`
+    );
+}
+
+// Perubahan ukuran layar
+window.addEventListener(
+    'resize',
+    updateSpaLoaderPosition
+);
+
+// Perubahan kondisi sidebar
+const sidebarObserver = new MutationObserver(() => {
+    updateSpaLoaderPosition();
+});
+
+function observeSidebarPosition() {
+
+    const sidebar = document.getElementById('mainSidebar');
+
+    if (!sidebar) return;
+
+    sidebarObserver.observe(sidebar, {
+        attributes: true,
+        attributeFilter: ['class', 'style']
+    });
+
+    updateSpaLoaderPosition();
+}
+
+    function getPageUrl(url) {
+        return new URL(url, location.origin);
+    }
+
+    function dispatchPageEvent(name, detail = {}) {
+        document.dispatchEvent(
+            new CustomEvent(name, { detail })
         );
     }
 
-    // Perubahan ukuran layar
-    window.addEventListener(
-        'resize',
-        updateSpaLoaderPosition
-    );
-
-    // Perubahan kondisi sidebar
-    const sidebarObserver = new MutationObserver(() => {
-        updateSpaLoaderPosition();
-    });
-
-    function observeSidebarPosition() {
-
-        const sidebar = document.getElementById('mainSidebar');
-
-        if (!sidebar) return;
-
-        sidebarObserver.observe(sidebar, {
-            attributes: true,
-            attributeFilter: ['class', 'style']
-        });
-
-        updateSpaLoaderPosition();
+    function normalizePath(path) {
+        return path.replace(/\/+$/, "") || "/";
     }
 
-     function getPageUrl(url) {
-         return new URL(url, location.origin);
-     }
+    // ==========================================
+    // LOADING STATE
+    // ==========================================
 
-     function dispatchPageEvent(name, detail = {}) {
-         document.dispatchEvent(
-             new CustomEvent(name, { detail })
-         );
-     }
+    const loadingState = {
+        progress: 0,
+        timer: null,
+        finishTimer: null,
+        active: false,
+        startedAt: 0
+    };
 
-     function normalizePath(path) {
-         return path.replace(/\/+$/, "") || "/";
-     }
+    function setLoaderProgress(value) {
+        const progress = Math.max(
+            0,
+            Math.min(100, Math.round(value))
+        );
 
-     // ==========================================
-     // LOADING STATE
-     // ==========================================
+        loadingState.progress = progress;
 
-     const loadingState = {
-         progress: 0,
-         timer: null,
-         finishTimer: null,
-         active: false,
-         startedAt: 0
-     };
+        const bar = document.getElementById(
+            "spa-loader-progress-bar"
+        );
 
-     function setLoaderProgress(value) {
-         const progress = Math.max(
-             0,
-             Math.min(100, Math.round(value))
-         );
+        const percent = document.getElementById(
+            "spa-loader-percent"
+        );
 
-         loadingState.progress = progress;
-
-         const bar = document.getElementById(
-             "spa-loader-progress-bar"
-         );
-
-         const percent = document.getElementById(
-             "spa-loader-percent"
-         );
-
-         if (bar) {
-             bar.style.width = progress + "%";
-         }
-
-         if (percent) {
-             percent.textContent = progress + "%";
-         }
-     }
-
-     function setLoaderText(title, subtitle, status) {
-         const titleEl = document.getElementById(
-             "spa-loader-title"
-         );
-
-         const subtitleEl = document.getElementById(
-             "spa-loader-subtitle"
-         );
-
-         const statusEl = document.getElementById(
-             "spa-loader-status"
-         );
-
-         if (titleEl) titleEl.textContent = title;
-         if (subtitleEl) subtitleEl.textContent = subtitle;
-         if (statusEl) statusEl.textContent = status;
-     }
-
-     function clearLoadingTimers() {
-         if (loadingState.timer) {
-             clearInterval(loadingState.timer);
-             loadingState.timer = null;
-         }
-
-         if (loadingState.finishTimer) {
-             clearTimeout(loadingState.finishTimer);
-             loadingState.finishTimer = null;
-         }
-     }
-
-     function startLoading() {
-        console.log("[SMPU LOADER] startLoading dipanggil");
-         const loader = getLoader();
-         const content = getContent();
-
-         if (!loader || !content) return;
-
-         clearLoadingTimers();
-
-         loadingState.active = true;
-         loadingState.progress = 0;
-         loadingState.startedAt = performance.now();
-
-         loader.classList.remove("is-leaving");
-         loader.classList.add("is-active");
-
-         loader.setAttribute("aria-hidden", "false");
-
-         content.classList.add("spa-loading");
-
-         setLoaderProgress(0);
-
-         setLoaderText(
-             "Menyiapkan halaman",
-         "Menghubungkan ke sistem SMPU...",
-         "Menghubungkan halaman"
-         );
-
-         // Progress visual:
-         // Tidak mengklaim render selesai sebelum benar-benar siap.
-         loadingState.timer = setInterval(() => {
-
-             if (!loadingState.active) return;
-
-             const progress = loadingState.progress;
-
-             let nextProgress;
-
-             if (progress < 35) {
-                 nextProgress = progress + 3;
-             } else if (progress < 70) {
-                 nextProgress = progress + 1.5;
-             } else if (progress < 88) {
-                 nextProgress = progress + .5;
-             } else {
-                 nextProgress = progress + .12;
-             }
-
-             setLoaderProgress(Math.min(92, nextProgress));
-
-             if (progress < 35) {
-                 setLoaderText(
-                     "Menyiapkan halaman",
-                     "Menghubungkan ke sistem SMPU...",
-                     "Menghubungkan halaman"
-                 );
-             } else if (progress < 70) {
-                 setLoaderText(
-                     "Memuat konten",
-                     "Menyiapkan tampilan halaman...",
-                     "Memuat konten"
-                 );
-             } else {
-                 setLoaderText(
-                     "Menyempurnakan tampilan",
-                     "Menyiapkan komponen halaman...",
-                     "Menyiapkan tampilan"
-                 );
-             }
-
-         }, 120);
-
-     }
-
-     function hideLoading() {
-         const loader = getLoader();
-         const content = getContent();
-
-         clearLoadingTimers();
-
-         loadingState.active = false;
-
-         if (!loader) {
-             if (content) {
-                 content.classList.remove("spa-loading");
-             }
-             return;
-         }
-
-         setLoaderProgress(100);
-
-         setLoaderText(
-             "Halaman siap",
-             "Selamat datang di SMP Unggulan Hamzanwadi",
-             "Selesai"
-         );
-
-         loader.classList.add("is-leaving");
-
-         loadingState.finishTimer = setTimeout(() => {
-
-             loader.classList.remove("is-active");
-             loader.classList.remove("is-leaving");
-
-             loader.setAttribute("aria-hidden", "true");
-
-             if (content) {
-                 content.classList.remove("spa-loading");
-             }
-
-         }, 320);
-
-     }
-
-     // ==========================================
-     // CONNECTION STATE
-     // ==========================================
-
-     function showConnectionError(options = {}) {
-         const state = getConnectionState();
-         const content = getContent();
-
-         const loader = getLoader();
-
-        if (loader) {
-            loader.classList.remove("is-active");
-            loader.classList.remove("is-leaving");
-            loader.setAttribute("aria-hidden", "true");
+        if (bar) {
+            bar.style.width = progress + "%";
         }
 
-         if (!state) return;
+        if (percent) {
+            percent.textContent = progress + "%";
+        }
+    }
 
-         clearLoadingTimers();
+    function setLoaderText(title, subtitle, status) {
+        const titleEl = document.getElementById(
+            "spa-loader-title"
+        );
 
-         loadingState.active = false;
+        const subtitleEl = document.getElementById(
+            "spa-loader-subtitle"
+        );
 
-         if (content) {
-             content.classList.remove("spa-loading");
-         }
+        const statusEl = document.getElementById(
+            "spa-loader-status"
+        );
 
-         state.classList.add("is-active");
-         state.setAttribute("aria-hidden", "false");
+        if (titleEl) titleEl.textContent = title;
+        if (subtitleEl) subtitleEl.textContent = subtitle;
+        if (statusEl) statusEl.textContent = status;
+    }
 
-         const title = document.getElementById(
-             "spa-connection-title"
-         );
+    function clearLoadingTimers() {
+        if (loadingState.timer) {
+            clearInterval(loadingState.timer);
+            loadingState.timer = null;
+        }
 
-         const message = document.getElementById(
-             "spa-connection-message"
-         );
+        if (loadingState.finishTimer) {
+            clearTimeout(loadingState.finishTimer);
+            loadingState.finishTimer = null;
+        }
+    }
 
-         const retryButton = document.getElementById(
-             "spa-retry-button"
-         );
+    function startLoading() {
+    console.log("[SMPU LOADER] startLoading dipanggil");
+        const loader = getLoader();
+        const content = getContent();
 
-         if (options.offline || !navigator.onLine) {
+        if (!loader || !content) return;
 
-             if (title) {
-                 title.textContent = "No Connection";
-             }
+        clearLoadingTimers();
 
-             if (message) {
-                 message.textContent =
-                     "Koneksi internet terputus. " +
-                     "Periksa jaringan Anda lalu coba kembali.";
-             }
+        loadingState.active = true;
+        loadingState.progress = 0;
+        loadingState.startedAt = performance.now();
 
-         } else {
+        loader.classList.remove("is-leaving");
+        loader.classList.add("is-active");
 
-             if (title) {
-                 title.textContent = "Halaman tidak dapat dimuat";
-             }
+        loader.setAttribute("aria-hidden", "false");
 
-             if (message) {
-                 message.textContent =
-                     "Server tidak dapat menyelesaikan permintaan. " +
-                     "Silakan coba kembali beberapa saat lagi.";
-             }
+        content.classList.add("spa-loading");
 
-         }
+        setLoaderProgress(0);
 
-         if (retryButton) {
-             retryButton.disabled = false;
-             retryButton.innerHTML =
-                 '<i class="fa-solid fa-rotate-right"></i>' +
-                 '<span>Coba Lagi</span>';
-         }
+        setLoaderText(
+            "Menyiapkan halaman",
+        "Menghubungkan ke sistem SMPU...",
+        "Menghubungkan halaman"
+        );
 
-     }
+        // Progress visual:
+        // Tidak mengklaim render selesai sebelum benar-benar siap.
+        loadingState.timer = setInterval(() => {
 
-     function hideConnectionError() {
-         const state = getConnectionState();
+            if (!loadingState.active) return;
 
-         if (!state) return;
+            const progress = loadingState.progress;
 
-         state.classList.remove("is-active");
-         state.setAttribute("aria-hidden", "true");
-     }
+            let nextProgress;
+
+            if (progress < 35) {
+                nextProgress = progress + 3;
+            } else if (progress < 70) {
+                nextProgress = progress + 1.5;
+            } else if (progress < 88) {
+                nextProgress = progress + .5;
+            } else {
+                nextProgress = progress + .12;
+            }
+
+            setLoaderProgress(Math.min(92, nextProgress));
+
+            if (progress < 35) {
+                setLoaderText(
+                    "Menyiapkan halaman",
+                    "Menghubungkan ke sistem SMPU...",
+                    "Menghubungkan halaman"
+                );
+            } else if (progress < 70) {
+                setLoaderText(
+                    "Memuat konten",
+                    "Menyiapkan tampilan halaman...",
+                    "Memuat konten"
+                );
+            } else {
+                setLoaderText(
+                    "Menyempurnakan tampilan",
+                    "Menyiapkan komponen halaman...",
+                    "Menyiapkan tampilan"
+                );
+            }
+
+        }, 120);
+
+    }
+
+    function hideLoading() {
+        const loader = getLoader();
+        const content = getContent();
+
+        clearLoadingTimers();
+
+        loadingState.active = false;
+
+        if (!loader) {
+            if (content) {
+                content.classList.remove("spa-loading");
+            }
+            return;
+        }
+
+        setLoaderProgress(100);
+
+        setLoaderText(
+            "Halaman siap",
+            "Selamat datang di SMP Unggulan Hamzanwadi",
+            "Selesai"
+        );
+
+        loader.classList.add("is-leaving");
+
+        loadingState.finishTimer = setTimeout(() => {
+
+            loader.classList.remove("is-active");
+            loader.classList.remove("is-leaving");
+
+            loader.setAttribute("aria-hidden", "true");
+
+            if (content) {
+                content.classList.remove("spa-loading");
+            }
+
+        }, 320);
+
+    }
+
+    // ==========================================
+    // CONNECTION STATE
+    // ==========================================
+
+    function showConnectionError(options = {}) {
+        const state = getConnectionState();
+        const content = getContent();
+
+        const loader = getLoader();
+
+    if (loader) {
+        loader.classList.remove("is-active");
+        loader.classList.remove("is-leaving");
+        loader.setAttribute("aria-hidden", "true");
+    }
+
+        if (!state) return;
+
+        clearLoadingTimers();
+
+        loadingState.active = false;
+
+        if (content) {
+            content.classList.remove("spa-loading");
+        }
+
+        state.classList.add("is-active");
+        state.setAttribute("aria-hidden", "false");
+
+        const title = document.getElementById(
+            "spa-connection-title"
+        );
+
+        const message = document.getElementById(
+            "spa-connection-message"
+        );
+
+        const retryButton = document.getElementById(
+            "spa-retry-button"
+        );
+
+        if (options.offline || !navigator.onLine) {
+
+            if (title) {
+                title.textContent = "No Connection";
+            }
+
+            if (message) {
+                message.textContent =
+                    "Koneksi internet terputus. " +
+                    "Periksa jaringan Anda lalu coba kembali.";
+            }
+
+        } else {
+
+            if (title) {
+                title.textContent = "Halaman tidak dapat dimuat";
+            }
+
+            if (message) {
+                message.textContent =
+                    "Server tidak dapat menyelesaikan permintaan. " +
+                    "Silakan coba kembali beberapa saat lagi.";
+            }
+
+        }
+
+        if (retryButton) {
+            retryButton.disabled = false;
+            retryButton.innerHTML =
+                '<i class="fa-solid fa-rotate-right"></i>' +
+                '<span>Coba Lagi</span>';
+        }
+
+    }
+
+    function hideConnectionError() {
+        const state = getConnectionState();
+
+        if (!state) return;
+
+        state.classList.remove("is-active");
+        state.setAttribute("aria-hidden", "true");
+    }
 
      // ==========================================
      // SIDEBAR ACTIVE MENU
@@ -1133,195 +1133,195 @@
 
      }
 
-     // ==========================================
-     // RETRY
-     // ==========================================
+    // ==========================================
+    // RETRY
+    // ==========================================
 
-     document.addEventListener(
-         "click",
-         function(event) {
+    document.addEventListener(
+        "click",
+        function(event) {
 
-             const button = event.target.closest(
-                 "#spa-retry-button"
-             );
-
-             if (!button) return;
-
-             if (!retryUrl) {
-                 retryUrl = location.href;
-             }
-
-             button.disabled = true;
-
-             button.innerHTML =
-                 '<i class="fa-solid fa-spinner fa-spin"></i>' +
-                 '<span>Mencoba kembali...</span>';
-
-             hideConnectionError();
-
-             navigateTo(
-                 retryUrl,
-                 {
-                     popstate: true
-                 }
-             );
-
-         }
-     );
-
-     // ==========================================
-     // INTERCEPT LINK
-     // ==========================================
-
-     document.addEventListener(
-         "click",
-         function(event) {
-
-             const target =
-                 event.target instanceof Element
-                     ? event.target
-                     : event.target?.parentElement;
-
-             const link = target?.closest("a");
-
-             if (!link) return;
-
-             if (
-                 link.closest(
-                     ".halaman-pemilih-wrapper"
-                 )
-             ) {
-                 return;
-             }
-
-            const isSidebarMenu = link.matches(
-                "#mainSidebar .sidebar-menu-wrapper a.menu-link, " +
-                "#mainSidebar .sidebar-menu-wrapper a.sidebar-link"
+            const button = event.target.closest(
+                "#spa-retry-button"
             );
 
-             if (!isSidebarMenu) {
+            if (!button) return;
 
-                 if (!isPageLink(link, event)) {
-                     return;
-                 }
+            if (!retryUrl) {
+                retryUrl = location.href;
+            }
 
-             } else {
+            button.disabled = true;
 
-                 if (
-                     event.button !== 0 ||
-                     event.ctrlKey ||
-                     event.shiftKey ||
-                     event.altKey ||
-                     event.metaKey ||
-                     (
-                         link.target &&
-                         link.target !== "_self"
-                     ) ||
-                     link.hasAttribute("download") ||
-                     link.hasAttribute("data-no-spa") ||
-                     link.hasAttribute("data-bs-toggle")
-                 ) {
-                     return;
-                 }
+            button.innerHTML =
+                '<i class="fa-solid fa-spinner fa-spin"></i>' +
+                '<span>Mencoba kembali...</span>';
 
-                 const url = getPageUrl(
-                     link.href
-                 );
+            hideConnectionError();
 
-                 if (
-                     url.origin !== location.origin ||
-                     !["http:", "https:"].includes(
-                         url.protocol
-                     )
-                 ) {
-                     return;
-                 }
+            navigateTo(
+                retryUrl,
+                {
+                    popstate: true
+                }
+            );
 
-                 if (
-                     url.pathname === location.pathname &&
-                     url.search === location.search &&
-                     url.hash === location.hash
-                 ) {
+        }
+    );
 
-                     event.preventDefault();
+    // ==========================================
+    // INTERCEPT LINK
+    // ==========================================
 
-                     return;
+    document.addEventListener(
+        "click",
+        function(event) {
 
-                 }
+            const target =
+                event.target instanceof Element
+                    ? event.target
+                    : event.target?.parentElement;
 
-             }
+            const link = target?.closest("a");
 
-             event.preventDefault();
+            if (!link) return;
 
-             saveSidebarScroll();
+            if (
+                link.closest(
+                    ".halaman-pemilih-wrapper"
+                )
+            ) {
+                return;
+            }
 
-             navigateTo(link.href);
+        const isSidebarMenu = link.matches(
+            "#mainSidebar .sidebar-menu-wrapper a.menu-link, " +
+            "#mainSidebar .sidebar-menu-wrapper a.sidebar-link"
+        );
 
-         },
-         true
-     );
+            if (!isSidebarMenu) {
 
-     // ==========================================
-     // BACK / FORWARD
-     // ==========================================
+                if (!isPageLink(link, event)) {
+                    return;
+                }
 
-     window.addEventListener(
-         "popstate",
-         function() {
+            } else {
 
-             const path = location.pathname;
+                if (
+                    event.button !== 0 ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey ||
+                    event.metaKey ||
+                    (
+                        link.target &&
+                        link.target !== "_self"
+                    ) ||
+                    link.hasAttribute("download") ||
+                    link.hasAttribute("data-no-spa") ||
+                    link.hasAttribute("data-bs-toggle")
+                ) {
+                    return;
+                }
 
-             if (path === currentPagePath) {
-                 return;
-             }
+                const url = getPageUrl(
+                    link.href
+                );
 
-             navigateTo(
-                 location.href,
-                 {
-                     popstate: true
-                 }
-             );
+                if (
+                    url.origin !== location.origin ||
+                    !["http:", "https:"].includes(
+                        url.protocol
+                    )
+                ) {
+                    return;
+                }
 
-         }
-     );
+                if (
+                    url.pathname === location.pathname &&
+                    url.search === location.search &&
+                    url.hash === location.hash
+                ) {
 
-     // ==========================================
-     // ONLINE / OFFLINE
-     // ==========================================
+                    event.preventDefault();
 
-     window.addEventListener(
-         "offline",
-         function() {
+                    return;
 
-             if (navigating) {
+                }
 
-                 if (navigationController) {
-                     navigationController.abort();
-                 }
+            }
 
-                 showConnectionError({
-                     offline: true
-                 });
+            event.preventDefault();
 
-             }
+            saveSidebarScroll();
 
-         }
-     );
+            navigateTo(link.href);
 
-     window.addEventListener(
-         "online",
-         function() {
+        },
+        true
+    );
 
-             // Tidak otomatis reload halaman.
-             // User dapat menekan Coba Lagi.
-             console.log(
-                 "[SMPU] Koneksi internet kembali."
-             );
+    // ==========================================
+    // BACK / FORWARD
+    // ==========================================
 
-         }
-     );
+    window.addEventListener(
+        "popstate",
+        function() {
 
-     // ==========================================
+            const path = location.pathname;
+
+            if (path === currentPagePath) {
+                return;
+            }
+
+            navigateTo(
+                location.href,
+                {
+                    popstate: true
+                }
+            );
+
+        }
+    );
+
+    // ==========================================
+    // ONLINE / OFFLINE
+    // ==========================================
+
+    window.addEventListener(
+        "offline",
+        function() {
+
+            if (navigating) {
+
+                if (navigationController) {
+                    navigationController.abort();
+                }
+
+                showConnectionError({
+                    offline: true
+                });
+
+            }
+
+        }
+    );
+
+    window.addEventListener(
+        "online",
+        function() {
+
+            // Tidak otomatis reload halaman.
+            // User dapat menekan Coba Lagi.
+            console.log(
+                "[SMPU] Koneksi internet kembali."
+            );
+
+        }
+    );
+
+    // ==========================================
     // INITIAL PAGE
     // ==========================================
     document.addEventListener(
@@ -1359,33 +1359,33 @@
     );
 
 
-     // ==========================================
-     // SIDEBAR SCROLL
-     // ==========================================
+    // ==========================================
+    // SIDEBAR SCROLL
+    // ==========================================
 
-     document.addEventListener(
-         "DOMContentLoaded",
-         function() {
+    document.addEventListener(
+        "DOMContentLoaded",
+        function() {
 
-             const sidebar =
-                 getSidebarScrollElement();
+            const sidebar =
+                getSidebarScrollElement();
 
-             if (!sidebar) return;
+            if (!sidebar) return;
 
-             sidebar.addEventListener(
-                 "scroll",
-                 saveSidebarScroll,
-                 {
-                     passive: true
-                 }
-             );
+            sidebar.addEventListener(
+                "scroll",
+                saveSidebarScroll,
+                {
+                    passive: true
+                }
+            );
 
-         }
-     );
+        }
+    );
 
-     window.addEventListener(
-         "pagehide",
-         saveSidebarScroll
-     );
+    window.addEventListener(
+        "pagehide",
+        saveSidebarScroll
+    );
 
- })();
+})();
