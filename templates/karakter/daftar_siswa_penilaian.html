@@ -49,6 +49,289 @@
         .ks-no-result{display:none}
         @media(max-width:760px){.ks-header{padding:20px}.ks-header h2{font-size:19px}.ks-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ks-summary-card{padding:12px}.ks-summary-value{font-size:20px}.ks-panel-head{align-items:stretch}.ks-tools{width:100%}.ks-search{width:100%;flex:1}}
         @media(max-width:400px){.ks-summary{grid-template-columns:1fr 1fr}}
+
+        .ks-header-buttons{
+            display:flex;
+            align-items:center;
+            gap:9px;
+            flex-wrap:wrap;
+        }
+
+        .ks-import-btn{
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            gap:8px;
+            padding:11px 16px;
+            border:1px solid rgba(255,255,255,.35);
+            border-radius:10px;
+            background:rgba(255,255,255,.13);
+            color:white;
+            font-size:11px;
+            font-weight:900;
+            cursor:pointer;
+            transition:.2s;
+        }
+
+        .ks-import-btn:hover{
+            background:white;
+            color:#123d32;
+            transform:translateY(-2px);
+        }
+
+        /* MODAL IMPORT */
+        .ks-import-modal{
+            display:none;
+            position:fixed;
+            inset:0;
+            z-index:9999;
+            padding:20px;
+            background:rgba(12,29,23,.62);
+            backdrop-filter:blur(5px);
+            align-items:center;
+            justify-content:center;
+        }
+
+        .ks-import-modal.show{
+            display:flex;
+        }
+
+        .ks-import-dialog{
+            width:100%;
+            max-width:510px;
+            max-height:90vh;
+            overflow-y:auto;
+            background:white;
+            border-radius:18px;
+            box-shadow:0 25px 80px rgba(0,0,0,.25);
+            animation:ksModalIn .22s ease;
+        }
+
+        @keyframes ksModalIn{
+            from{opacity:0;transform:translateY(12px) scale(.98)}
+            to{opacity:1;transform:translateY(0) scale(1)}
+        }
+
+        .ks-import-head{
+            padding:20px 22px;
+            display:flex;
+            align-items:flex-start;
+            justify-content:space-between;
+            gap:15px;
+            border-bottom:1px solid #edf1ee;
+        }
+
+        .ks-import-head h3{
+            color:#123d32;
+            font-size:17px;
+            font-weight:900;
+            margin:0;
+        }
+
+        .ks-import-head p{
+            color:#89958e;
+            font-size:11px;
+            line-height:1.6;
+            margin:6px 0 0;
+        }
+
+        .ks-import-close{
+            width:32px;
+            height:32px;
+            border:0;
+            border-radius:9px;
+            background:#f0f4f1;
+            color:#456052;
+            cursor:pointer;
+            flex-shrink:0;
+        }
+
+        .ks-import-body{
+            padding:21px 22px 23px;
+        }
+
+        .ks-import-step{
+            display:flex;
+            gap:13px;
+            align-items:flex-start;
+            margin-bottom:19px;
+        }
+
+        .ks-import-icon{
+            width:39px;
+            height:39px;
+            border-radius:11px;
+            background:#e8f5ef;
+            color:#087f5b;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            flex-shrink:0;
+            font-size:15px;
+        }
+
+        .ks-import-step-content{
+            flex:1;
+            min-width:0;
+        }
+
+        .ks-import-step-content h4{
+            color:#173e32;
+            font-size:12px;
+            font-weight:900;
+            margin:2px 0 5px;
+        }
+
+        .ks-import-step-content p{
+            color:#87938c;
+            font-size:10px;
+            line-height:1.6;
+            margin:0;
+        }
+
+        .ks-download-link{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:10px;
+            width:100%;
+            margin-top:11px;
+            padding:12px 14px;
+            border:1px solid #e3ece5;
+            border-radius:11px;
+            background:#f8fbf9;
+            color:#087f5b!important;
+            text-decoration:none!important;
+            font-size:11px;
+            font-weight:800;
+            transition:.2s;
+        }
+
+        .ks-download-link:hover{
+            border-color:#087f5b;
+            background:#eef8f2;
+        }
+
+        .ks-upload-area{
+            margin-top:11px;
+            padding:22px 15px;
+            border:1.5px dashed #cbd9cf;
+            border-radius:12px;
+            background:#f9fbf9;
+            text-align:center;
+            cursor:pointer;
+            transition:.2s;
+            width: 100%;
+        }
+
+        .ks-upload-area:hover{
+            border-color:#087f5b;
+            background:#f0f8f3;
+        }
+
+        .ks-upload-area i{
+            color:#087f5b;
+            font-size:25px;
+            margin-bottom:9px;
+        }
+
+        .ks-upload-area strong{
+            display:block;
+            color:#315346;
+            font-size:11px;
+        }
+
+        .ks-upload-area span{
+            display:block;
+            color:#94a098;
+            font-size:10px;
+            margin-top:5px;
+        }
+
+        .ks-upload-filename{
+            display:none;
+            margin-top:9px;
+            padding:9px 11px;
+            border-radius:8px;
+            background:#e8f5ef;
+            color:#087f5b;
+            font-size:10px;
+            font-weight:800;
+            overflow-wrap:anywhere;
+        }
+
+        .ks-import-note{
+            padding:11px 12px;
+            margin-top:17px;
+            border-radius:9px;
+            background:#fff8e8;
+            color:#866b32;
+            font-size:10px;
+            line-height:1.7;
+        }
+
+        .ks-import-submit{
+            width:100%;
+            margin-top:16px;
+            padding:12px;
+            border:0;
+            border-radius:10px;
+            background:#123d32;
+            color:white;
+            font-size:11px;
+            font-weight:900;
+            cursor:pointer;
+            transition:.2s;
+        }
+
+        .ks-import-submit:hover{
+            background:#087f5b;
+        }
+
+        .ks-import-submit:disabled{
+            opacity:.6;
+            cursor:wait;
+        }
+
+        .ks-import-result{
+            display:none;
+            margin-top:13px;
+            padding:12px;
+            border-radius:9px;
+            font-size:10px;
+            line-height:1.7;
+            overflow-wrap:anywhere;
+        }
+
+        .ks-import-result.error{
+            display:block;
+            background:#fff0ef;
+            color:#a13c35;
+        }
+
+        .ks-import-result.success{
+            display:block;
+            background:#e8f5ef;
+            color:#087f5b;
+        }
+
+        .ks-import-result ul{
+            margin:7px 0 0;
+            padding-left:18px;
+        }
+
+        @media(max-width:760px){
+            .ks-header-buttons{
+                width:100%;
+            }
+
+            .ks-header-buttons a,
+            .ks-header-buttons button{
+                flex:1;
+                justify-content:center;
+            }
+        }
+
     </style>
 
     <div class="ks-header">
@@ -67,10 +350,19 @@
                 </div>
             </div>
 
-            <a class="ks-primary"
-               href="{{ url_for('penilaian_karakter.ruang_penilaian', kelas_id=kelas.id) }}">
-                <i class="fas fa-pen-to-square"></i> Input Penilaian
-            </a>
+            <div class="ks-header-buttons">
+                <a class="ks-primary"
+                href="{{ url_for('penilaian_karakter.ruang_penilaian', kelas_id=kelas.id) }}">
+                    <i class="fas fa-pen-to-square"></i>
+                    Input Penilaian
+                </a>
+
+                <button type="button" class="ks-import-btn"
+                        id="btnBukaImportKarakter">
+                    <i class="fas fa-file-import"></i>
+                    Import Nilai
+                </button>
+            </div>
         </div>
     </div>
 
@@ -85,7 +377,7 @@
             <strong class="ks-summary-value">{{ jumlah_lengkap }}</strong>
         </div>
         <div class="ks-summary-card">
-            <span class="ks-summary-label">Draf Sebagian</span>
+            <span class="ks-summary-label">Belum Lengkap</span>
             <strong class="ks-summary-value">{{ jumlah_draf }}</strong>
         </div>
         <div class="ks-summary-card">
@@ -156,9 +448,9 @@
                                 <span class="ks-status ks-status-done">
                                     <i class="fas fa-check-circle"></i> Lengkap
                                 </span>
-                            {% elif item.status_kode == 'draf_sebagian' %}
+                            {% elif item.status_kode == 'belum_lengkap' %}
                                 <span class="ks-status ks-status-draft">
-                                    <i class="fas fa-edit"></i> Draf Sebagian
+                                    <i class="fas fa-edit"></i> Belum Lengkap
                                 </span>
                             {% else %}
                                 <span class="ks-status ks-status-empty">
@@ -172,10 +464,10 @@
                                 <i class="fas fa-edit"></i>
                                 {% if item.status_kode == 'belum' %}
                                     Mulai Menilai
-                                {% elif item.status_kode in ('draf_sebagian',) %}
+                                {% elif item.status_kode == 'belum_lengkap' %}
                                     Lengkapi
                                 {% else %}
-                                    Lihat / Edit
+                                    Edit Nilai
                                 {% endif %}
                             </a>
                         </td>
@@ -198,6 +490,116 @@
                     </tr>
                 </tbody>
             </table>
+        </div>
+    </div>
+</div>
+
+
+<!-- MODAL IMPORT NILAI KARAKTER -->
+<div class="ks-import-modal" id="modalImportKarakter">
+    <div class="ks-import-dialog">
+
+        <div class="ks-import-head">
+            <div>
+                <h3>
+                    <i class="fas fa-file-excel" style="color:#087f5b"></i>
+                    Import Nilai Karakter
+                </h3>
+                <p>
+                    Gunakan template Excel untuk mengisi nilai
+                    karakter seluruh peserta didik.
+                </p>
+            </div>
+
+            <button type="button" class="ks-import-close"
+                    id="btnTutupImportKarakter">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="ks-import-body">
+
+            <!-- DOWNLOAD -->
+            <div class="ks-import-step">
+                <div class="ks-import-icon">
+                    <i class="fas fa-download"></i>
+                </div>
+
+                <div class="ks-import-step-content">
+                    <h4>1. Unduh Template Excel</h4>
+                    <p>
+                        Template sudah berisi daftar peserta didik
+                        kelas {{ kelas.nama_kelas }} dan nilai
+                        yang pernah tersimpan.
+                    </p>
+
+                    <a class="ks-download-link"
+                       href="{{ url_for('penilaian_karakter.unduh_template_excel', kelas_id=kelas.id) }}">
+                        <span>
+                            <i class="fas fa-file-excel"></i>
+                            Template Penilaian Karakter
+                        </span>
+                        <i class="fas fa-arrow-down"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div style="height:1px;background:#edf1ee;margin:17px 0"></div>
+
+            <!-- UPLOAD -->
+            <form id="formImportKarakter"
+                action="{{ url_for('penilaian_karakter.import_nilai_excel', kelas_id=kelas.id) }}"
+                method="POST"
+                enctype="multipart/form-data">
+
+                <div class="ks-import-step">
+                    <div class="ks-import-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+
+                    <div class="ks-import-step-content">
+                        <h4>2. Upload Template yang Sudah Diisi</h4>
+                        <p>
+                            Pilih file Excel berformat .xlsx
+                            yang telah dilengkapi.
+                        </p>
+
+                        <label class="ks-upload-area"
+                               for="fileImportKarakter">
+                            <i class="fas fa-file-arrow-up"></i>
+                            <strong>Pilih File Excel</strong>
+                            <span>Klik untuk memilih file .xlsx</span>
+                        </label>
+
+                        <input type="file"
+                               id="fileImportKarakter"
+                               name="file_excel"
+                               accept=".xlsx"
+                               hidden>
+
+                        <div class="ks-upload-filename"
+                             id="namaFileImportKarakter"></div>
+                    </div>
+                </div>
+
+                <div class="ks-import-note">
+                    <i class="fas fa-info-circle"></i>
+                    Kolom KET 1–KET 4 akan dibuat otomatis oleh
+                    sistem. Jangan mengubah kolom identitas siswa
+                    dan urutan indikator.
+                </div>
+
+                <div class="ks-import-result"
+                     id="hasilImportKarakter"></div>
+
+                <button type="submit"
+                        class="ks-import-submit"
+                        id="btnProsesImportKarakter">
+                    <i class="fas fa-file-import"></i>
+                    Import Nilai
+                </button>
+
+            </form>
         </div>
     </div>
 </div>
@@ -236,5 +638,184 @@
     initCariSiswaKarakter();
     document.addEventListener('spa:page-loaded', initCariSiswaKarakter);
 })();
+
+
+(function () {
+    function initImportKarakter() {
+        const modal = document.getElementById('modalImportKarakter');
+        const tombolBuka = document.getElementById('btnBukaImportKarakter');
+        const tombolTutup = document.getElementById('btnTutupImportKarakter');
+        const form = document.getElementById('formImportKarakter');
+        const inputFile = document.getElementById('fileImportKarakter');
+        const namaFile = document.getElementById('namaFileImportKarakter');
+        const hasil = document.getElementById('hasilImportKarakter');
+        const tombolProses = document.getElementById('btnProsesImportKarakter');
+
+        if (!modal || !tombolBuka || !form || form.dataset.initialized === '1') {
+            return;
+        }
+
+        form.dataset.initialized = '1';
+
+        function bukaModal() {
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function tutupModal() {
+            modal.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        function tampilkanHasil(pesan, jenis, errors) {
+            hasil.className = 'ks-import-result ' + jenis;
+
+            let html = '<strong>' + escapeHtml(pesan) + '</strong>';
+
+            if (errors && errors.length) {
+                html += '<ul>';
+
+                errors.forEach(error => {
+                    html += '<li>' + escapeHtml(error) + '</li>';
+                });
+
+                html += '</ul>';
+            }
+
+            hasil.innerHTML = html;
+        }
+
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, function (char) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                }[char];
+            });
+        }
+
+        tombolBuka.addEventListener('click', bukaModal);
+
+        tombolTutup.addEventListener('click', tutupModal);
+
+        modal.addEventListener('click', function (event) {
+            if (event.target === modal) {
+                tutupModal();
+            }
+        });
+
+        modal.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && modal.classList.contains('show')) {
+                tutupModal();
+            }
+        });
+
+        inputFile.addEventListener('change', function () {
+            const file = this.files[0];
+
+            hasil.className = 'ks-import-result';
+            hasil.innerHTML = '';
+
+            if (!file) {
+                namaFile.style.display = 'none';
+                namaFile.textContent = '';
+                return;
+            }
+
+            if (!file.name.toLowerCase().endsWith('.xlsx')) {
+                this.value = '';
+                namaFile.style.display = 'none';
+
+                tampilkanHasil(
+                    'Format file harus Excel .xlsx.',
+                    'error'
+                );
+                return;
+            }
+
+            namaFile.textContent = '✓ ' + file.name;
+            namaFile.style.display = 'block';
+        });
+
+        form.addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            const file = inputFile.files[0];
+
+            if (!file) {
+                tampilkanHasil(
+                    'Silakan pilih file Excel terlebih dahulu.',
+                    'error'
+                );
+                return;
+            }
+
+            const formData = new FormData(form);
+
+            tombolProses.disabled = true;
+            tombolProses.innerHTML =
+                '<i class="fas fa-spinner fa-spin"></i> Memproses Excel...';
+
+            hasil.className = 'ks-import-result';
+            hasil.innerHTML = '';
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    tampilkanHasil(
+                        data.message || 'Import gagal.',
+                        'error',
+                        data.errors || []
+                    );
+                    return;
+                }
+
+                tampilkanHasil(
+                    data.message || 'Import berhasil.',
+                    'success'
+                );
+
+                tombolProses.innerHTML =
+                    '<i class="fas fa-check"></i> Berhasil Diimpor';
+
+                // Perbarui progres pada halaman setelah berhasil.
+                setTimeout(function () {
+                    window.location.reload();
+                }, 1200);
+
+            } catch (error) {
+                console.error('Import karakter:', error);
+
+                tampilkanHasil(
+                    'Tidak dapat menghubungi server. Silakan coba kembali.',
+                    'error'
+                );
+
+            } finally {
+                if (!hasil.classList.contains('success')) {
+                    tombolProses.disabled = false;
+                    tombolProses.innerHTML =
+                        '<i class="fas fa-file-import"></i> Import Nilai';
+                }
+            }
+        });
+    }
+
+    initImportKarakter();
+    document.addEventListener('spa:page-loaded', initImportKarakter);
+})();
+
 </script>
 {% endblock %}
