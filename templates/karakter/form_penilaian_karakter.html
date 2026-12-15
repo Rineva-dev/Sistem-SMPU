@@ -1010,7 +1010,6 @@
         const root = document.querySelector('.kw-page');
 
         if (!root || root.dataset.initialized === '1') return;
-        root.dataset.initialized = '1';
 
         const buttons = Array.from(
             root.querySelectorAll('[data-student-target]')
@@ -1026,13 +1025,21 @@
         const saveButton = root.querySelector('#kwSaveAll');
 
         const totalIndikator = {{ jumlah_indikator|int }};
-
         const endpoint = {{ url_for(
             'penilaian_karakter.simpan_massal',
             kelas_id=kelas.id
         )|tojson }};
 
-        if (!forms.length) return;
+        if (!forms.length || !saveButton) {
+            console.error(
+                '[Penilaian Karakter] Elemen form atau tombol simpan tidak ditemukan.',
+                { forms: forms.length, saveButton: !!saveButton }
+            );
+            return;
+        }
+
+        // Tandai hanya setelah elemen utama ditemukan.
+        root.dataset.initialized = '1';
 
         let activeIndex = 0;
 
@@ -1064,11 +1071,180 @@
             }).map(indicator => indicator.dataset.indicator);
         }
 
+
+        function gabungkanNama(daftar) {
+            const nama = daftar.slice(0, 3);
+
+            if (!nama.length) return '';
+            if (nama.length === 1) return nama[0];
+            if (nama.length === 2) {
+                return `${nama[0]} dan ${nama[1]}`;
+            }
+
+            return `${nama[0]}, ${nama[1]}, dan ${nama[2]}`;
+        }
+
+        function generateNarrative(form) {
+            const aspekBaik = [];
+            const aspekPerlu = [];
+
+            let totalTerisi = 0;
+            let totalMembudaya = 0;
+            let totalBerkembang = 0;
+
+            const bobot = {
+                BM: 1,
+                MM: 2,
+                B: 3,
+                M: 4
+            };
+
+            form.querySelectorAll('.kw-aspect').forEach(aspek => {
+                const namaAspek =
+                    aspek.querySelector('.kw-aspect-head h3')
+                        ?.textContent.trim() || '';
+
+                const nilai = [];
+
+                aspek.querySelectorAll('[data-indicator]').forEach(indikator => {
+                    const pilihan = indikator.querySelector(
+                        'input[type="radio"]:checked'
+                    );
+
+                    if (!pilihan) return;
+
+                    nilai.push(pilihan.value);
+                    totalTerisi++;
+
+                    if (pilihan.value === 'M') totalMembudaya++;
+                    if (pilihan.value === 'B') totalBerkembang++;
+                });
+
+                if (!nilai.length) return;
+
+                const rataRata = nilai.reduce(
+                    (jumlah, kode) => jumlah + bobot[kode],
+                    0
+                ) / nilai.length;
+
+                if (rataRata >= 2.5) {
+                    aspekBaik.push(namaAspek);
+                } else {
+                    aspekPerlu.push(namaAspek);
+                }
+            });
+
+            // Belum ada indikator yang dinilai.
+            // Jangan menghasilkan catatan yang tidak berdasarkan pengamatan.
+            if (totalTerisi === 0) return;
+
+            const namaBaik = gabungkanNama(aspekBaik);
+            const namaPerlu = gabungkanNama(aspekPerlu);
+
+            const hasil = {
+                catatan_perkembangan: '',
+                kekuatan: '',
+                perlu_dikembangkan: '',
+                rencana_tindak_lanjut: ''
+            };
+
+            // 1. Catatan Perkembangan
+            if (namaBaik && namaPerlu) {
+                hasil.catatan_perkembangan =
+                    `Menunjukkan perkembangan karakter yang positif pada aspek ${namaBaik}. ` +
+                    `Perkembangan pada aspek ${namaPerlu} masih perlu diperkuat ` +
+                    `melalui pembiasaan dan pendampingan secara konsisten.`;
+
+            } else if (namaBaik) {
+                hasil.catatan_perkembangan =
+                    `Menunjukkan perkembangan karakter yang positif pada aspek ${namaBaik}. ` +
+                    `Perilaku positif tersebut perlu dipertahankan dan diterapkan ` +
+                    `secara konsisten dalam kehidupan sehari-hari.`;
+
+            } else {
+                hasil.catatan_perkembangan =
+                    `Sedang mengembangkan karakter pada aspek ${namaPerlu} ` +
+                    `dan masih memerlukan pembiasaan serta pendampingan ` +
+                    `secara berkelanjutan.`;
+            }
+
+            // 2. Kekuatan yang Menonjol
+            if (namaBaik) {
+                let pembuka = 'Menunjukkan perkembangan perilaku positif';
+
+                if (totalMembudaya > 0 && totalBerkembang > 0) {
+                    pembuka = 'Menunjukkan sikap dan kebiasaan positif';
+                } else if (totalMembudaya > 0) {
+                    pembuka = 'Telah membiasakan perilaku positif';
+                }
+
+                hasil.kekuatan = `${pembuka} pada aspek ${namaBaik}.`;
+            } else {
+                hasil.kekuatan =
+                    'Mulai menunjukkan potensi perilaku positif yang perlu ' +
+                    'diperkuat melalui pembiasaan, keteladanan, dan bimbingan.';
+            }
+
+            // 3. Hal yang Perlu Dikembangkan
+            if (namaPerlu) {
+                hasil.perlu_dikembangkan =
+                    `Perlu meningkatkan pembiasaan dan konsistensi perilaku ` +
+                    `positif pada aspek ${namaPerlu}.`;
+            } else {
+                hasil.perlu_dikembangkan =
+                    'Perlu mempertahankan kedisiplinan, tanggung jawab, ' +
+                    'dan konsistensi dalam menerapkan perilaku positif ' +
+                    'di lingkungan sekolah maupun rumah.';
+            }
+
+            // 4. Rencana Tindak Lanjut
+            if (namaPerlu) {
+                hasil.rencana_tindak_lanjut =
+                    `Memberikan pendampingan, keteladanan, dan pembiasaan ` +
+                    `secara berkelanjutan pada aspek ${namaPerlu} ` +
+                    `di lingkungan sekolah dan rumah.`;
+            } else {
+                hasil.rencana_tindak_lanjut =
+                    'Memberikan penguatan positif melalui pembiasaan, keteladanan, ' +
+                    'dan kesempatan menerapkan perilaku baik secara konsisten ' +
+                    'di lingkungan sekolah dan rumah.';
+            }
+
+            isiNarasiOtomatis(form, hasil);
+        }
+
+
+        function isiNarasiOtomatis(form, hasil) {
+            Object.entries(hasil).forEach(([nama, teks]) => {
+                const textarea = form.querySelector(
+                    `textarea[name="${nama}"]`
+                );
+
+                if (!textarea) return;
+
+                // Jangan menimpa catatan yang sudah diedit guru.
+                if (textarea.dataset.manualEdited === '1') return;
+
+                // Isi otomatis boleh diperbarui setiap indikator berubah.
+                if (
+                    textarea.value.trim() &&
+                    textarea.dataset.autoGenerated !== '1'
+                ) {
+                    return;
+                }
+
+                textarea.value = teks;
+                textarea.dataset.autoGenerated = '1';
+            });
+        }
+
+
         function getLocalStatus(form) {
             const filled = getFilled(form);
 
             if (filled === 0) return 'belum';
             if (filled === totalIndikator) return 'disahkan';
+
             return 'dalam_proses';
         }
 
@@ -1077,18 +1253,40 @@
                 return 'Ditetapkan';
             }
 
-            if (status === 'dalam_proses' ||
+            if (
+                status === 'dalam_proses' ||
                 status === 'draf_sebagian' ||
-                status === 'draft') {
+                status === 'draft'
+            ) {
                 return 'Dalam Proses';
             }
 
             return 'Belum Dinilai';
         }
 
+        function showFeedback(type, message) {
+            if (!feedback) return;
+
+            feedback.className = `kw-feedback ${type}`;
+            feedback.textContent = message;
+
+            feedback.scrollIntoView({
+                behavior: 'smooth',
+                block: 'nearest'
+            });
+        }
+
+        function clearFeedback() {
+            if (!feedback) return;
+
+            feedback.className = 'kw-feedback';
+            feedback.textContent = '';
+        }
+
         function updateProgress(form) {
             const filled = getFilled(form);
             const missing = getMissing(form);
+
             const percent = totalIndikator
                 ? Math.round(filled / totalIndikator * 100)
                 : 0;
@@ -1102,7 +1300,9 @@
                     `${filled} dari ${totalIndikator} indikator (${percent}%)`;
             }
 
-            if (bar) bar.style.width = `${percent}%`;
+            if (bar) {
+                bar.style.width = `${percent}%`;
+            }
 
             if (missingText) {
                 missingText.textContent = missing.length
@@ -1118,59 +1318,60 @@
                 indicator.classList.toggle('missing', !selected);
             });
 
-            const button = getButton(form.dataset.studentForm);
+            const studentButton = getButton(form.dataset.studentForm);
 
-            if (button) {
-                const statusElement = button.querySelector(
-                    '.kw-student-status'
+            if (!studentButton) return;
+
+            const statusElement = studentButton.querySelector(
+                '.kw-student-status'
+            );
+
+            const dot = studentButton.querySelector('.kw-dot');
+            const localStatus = getLocalStatus(form);
+
+            if (statusElement) {
+                const savedStatus =
+                    statusElement.dataset.savedStatus || 'belum';
+
+                const label = form.dataset.dirty === '1'
+                    ? `${getStatusLabel(localStatus)} · Belum Disimpan`
+                    : getStatusLabel(savedStatus);
+
+                statusElement.textContent =
+                    `${label} · ${filled}/${totalIndikator}`;
+            }
+
+            if (dot) {
+                dot.classList.toggle(
+                    'done',
+                    localStatus === 'disahkan' &&
+                    form.dataset.dirty === '1'
+                        ? true
+                        : (
+                            form.dataset.dirty !== '1' &&
+                            (
+                                studentButton.querySelector(
+                                    '.kw-student-status'
+                                )?.dataset.savedStatus === 'disahkan'
+                            )
+                        )
                 );
 
-                const dot = button.querySelector('.kw-dot');
-                const localStatus = getLocalStatus(form);
-
-                if (statusElement) {
-                    const savedStatus =
-                        statusElement.dataset.savedStatus || 'belum';
-
-                    const label = form.dataset.dirty === '1'
-                        ? getStatusLabel(localStatus) + ' · Belum Disimpan'
-                        : getStatusLabel(savedStatus);
-
-                    statusElement.textContent =
-                        `${label} · ${filled}/${totalIndikator}`;
-                }
-
-                if (dot) {
-                    dot.classList.toggle(
-                        'done',
-                        localStatus === 'disahkan'
-                    );
-                    dot.classList.toggle(
-                        'draft',
-                        localStatus === 'dalam_proses'
-                    );
-                }
+                dot.classList.toggle(
+                    'draft',
+                    localStatus === 'dalam_proses'
+                );
             }
-        }
-
-        function showFeedback(type, message) {
-            if (!feedback) return;
-
-            feedback.className = `kw-feedback ${type}`;
-            feedback.textContent = message;
-        }
-
-        function clearFeedback() {
-            if (!feedback) return;
-
-            feedback.className = 'kw-feedback';
-            feedback.textContent = '';
         }
 
         function showStudent(index, focusMissing = false) {
             if (!buttons.length) return;
 
-            index = Math.max(0, Math.min(index, buttons.length - 1));
+            index = Math.max(
+                0,
+                Math.min(index, buttons.length - 1)
+            );
+
             activeIndex = index;
 
             const id = buttons[index].dataset.studentTarget;
@@ -1225,80 +1426,60 @@
                 nilai_aspek[kode] = input.value;
             });
 
+            function getNote(name) {
+                return (
+                    form.querySelector(`[name="${name}"]`)?.value || ''
+                ).trim();
+            }
+
             return {
                 siswa_id: Number(form.dataset.studentForm),
                 nilai_aspek,
-                catatan_perkembangan:
-                    form.querySelector('[name="catatan_perkembangan"]')?.value.trim() || '',
-                kekuatan:
-                    form.querySelector('[name="kekuatan"]')?.value.trim() || '',
-                perlu_dikembangkan:
-                    form.querySelector('[name="perlu_dikembangkan"]')?.value.trim() || '',
-                rencana_tindak_lanjut:
-                    form.querySelector('[name="rencana_tindak_lanjut"]')?.value.trim() || ''
+                catatan_perkembangan: getNote('catatan_perkembangan'),
+                kekuatan: getNote('kekuatan'),
+                perlu_dikembangkan: getNote('perlu_dikembangkan'),
+                rencana_tindak_lanjut: getNote('rencana_tindak_lanjut')
             };
-        }
-
-        function hasAnyData(data) {
-            const hasIndicator =
-                Object.keys(data.nilai_aspek).length > 0;
-
-            const hasNotes = [
-                data.catatan_perkembangan,
-                data.kekuatan,
-                data.perlu_dikembangkan,
-                data.rencana_tindak_lanjut
-            ].some(value => value.length > 0);
-
-            return hasIndicator || hasNotes;
         }
 
         function updateSavedStatus(item) {
             const form = getForm(item.siswa_id);
-            const button = getButton(item.siswa_id);
+            const studentButton = getButton(item.siswa_id);
 
-            if (!form || !button || !item.success) return;
+            if (!form || !studentButton || !item.success) return;
 
             const status = item.status_kode || item.status || 'belum';
             const label = item.status_label || getStatusLabel(status);
 
-            const statusElement = button.querySelector(
+            const statusElement = studentButton.querySelector(
                 '.kw-student-status'
             );
 
-            const dot = button.querySelector('.kw-dot');
-            const saveState = form.querySelector('[data-save-state]');
-
-            const filled = item.jumlah_terisi ?? getFilled(form);
+            const dot = studentButton.querySelector('.kw-dot');
 
             if (statusElement) {
                 statusElement.textContent =
-                    `${label} · ${filled}/${totalIndikator}`;
+                    `${label} · ${item.jumlah_terisi}/${totalIndikator}`;
+
                 statusElement.dataset.savedStatus = status;
             }
 
             if (dot) {
                 dot.classList.toggle(
                     'done',
-                    status === 'disahkan' || status === 'ditetapkan'
+                    status === 'disahkan'
                 );
 
                 dot.classList.toggle(
                     'draft',
-                    status === 'dalam_proses' ||
-                    status === 'draf_sebagian' ||
-                    status === 'draft'
+                    status === 'dalam_proses'
                 );
-            }
-
-            if (saveState) {
-                saveState.textContent = `Tersimpan · ${label}`;
             }
 
             form.dataset.hasRecord = item.has_record ? '1' : '0';
             form.dataset.dirty = '0';
 
-            const missing = item.indikator_kosong || getMissing(form);
+            const missing = item.indikator_kosong || [];
             const missingText = form.querySelector('[data-missing-text]');
 
             if (missingText) {
@@ -1320,14 +1501,15 @@
                     '.kw-student-status'
                 );
 
-                const status = statusElement?.dataset.savedStatus || 'belum';
+                const status =
+                    statusElement?.dataset.savedStatus || 'belum';
 
-                if (status === 'disahkan' || status === 'ditetapkan') {
+                if (status === 'disahkan') {
                     done++;
                 } else if (
                     status === 'dalam_proses' ||
-                    status === 'draf_sebagian' ||
-                    status === 'draft'
+                    status === 'draft' ||
+                    status === 'draf_sebagian'
                 ) {
                     draft++;
                 } else {
@@ -1340,6 +1522,15 @@
             root.querySelector('#kwRemaining').textContent = remaining;
         }
 
+        function getCsrfToken() {
+            return (
+                root.querySelector('[name="csrf_token"]')?.value ||
+                document.querySelector('meta[name="csrf-token"]')?.content ||
+                document.querySelector('meta[name="csrf_token"]')?.content ||
+                ''
+            );
+        }
+
         async function saveAll() {
             const changedForms = forms.filter(
                 form => form.dataset.dirty === '1'
@@ -1348,45 +1539,74 @@
             if (!changedForms.length) {
                 showFeedback(
                     'warning',
-                    'Belum ada perubahan penilaian yang perlu disimpan.'
+                    'Belum ada perubahan. Silakan ubah nilai atau catatan terlebih dahulu.'
                 );
                 return;
             }
 
             const daftarSiswa = changedForms.map(collectForm);
 
-            if (!confirm(
+            const confirmed = confirm(
                 `Simpan perubahan penilaian untuk ${daftarSiswa.length} peserta didik?`
-            )) {
-                return;
-            }
+            );
+
+            if (!confirmed) return;
 
             saveButton.disabled = true;
             saveButton.innerHTML =
                 '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
 
+            clearFeedback();
+
             try {
+                const headers = {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                };
+
+                const csrfToken = getCsrfToken();
+
+                if (csrfToken) {
+                    headers['X-CSRFToken'] = csrfToken;
+                }
+
                 const response = await fetch(endpoint, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
+                    credentials: 'same-origin',
+                    headers,
                     body: JSON.stringify({
                         daftar_siswa: daftarSiswa
                     })
                 });
 
-                const result = await response.json();
+                const responseText = await response.text();
+
+                let result;
+
+                try {
+                    result = JSON.parse(responseText);
+                } catch (parseError) {
+                    console.error(
+                        '[Penilaian Karakter] Respons server bukan JSON:',
+                        response.status,
+                        responseText
+                    );
+
+                    throw new Error(
+                        `Server mengembalikan respons yang tidak sesuai (HTTP ${response.status}). Periksa sesi login, CSRF, dan log Flask.`
+                    );
+                }
 
                 if (!response.ok || !result.success) {
                     throw new Error(
-                        result.message || 'Gagal menyimpan penilaian.'
+                        result.message ||
+                        `Gagal menyimpan penilaian (HTTP ${response.status}).`
                     );
                 }
 
                 (result.hasil || []).forEach(updateSavedStatus);
+
                 updateSummary();
 
                 const gagal = (result.hasil || []).filter(
@@ -1394,19 +1614,34 @@
                 );
 
                 if (gagal.length) {
+                    console.error(
+                        '[Penilaian Karakter] Data yang gagal disimpan:',
+                        gagal
+                    );
+
                     showFeedback(
                         'warning',
-                        `${result.message || 'Sebagian penilaian gagal disimpan.'} Periksa kembali data siswa yang gagal.`
+                        `${result.message || 'Sebagian data gagal disimpan.'} Periksa kembali data yang gagal.`
                     );
                 } else {
                     showFeedback(
                         'success',
-                        result.message || 'Seluruh perubahan penilaian berhasil disimpan.'
+                        result.message ||
+                        'Seluruh perubahan penilaian berhasil disimpan.'
                     );
                 }
 
             } catch (error) {
-                showFeedback('error', error.message);
+                console.error(
+                    '[Penilaian Karakter] Kesalahan penyimpanan:',
+                    error
+                );
+
+                showFeedback(
+                    'error',
+                    error.message || 'Terjadi kesalahan saat menyimpan penilaian.'
+                );
+
             } finally {
                 saveButton.disabled = false;
                 saveButton.innerHTML =
@@ -1414,23 +1649,36 @@
             }
         }
 
+        // Navigasi peserta didik.
         buttons.forEach((button, index) => {
-            button.addEventListener('click', () => showStudent(index));
+            button.addEventListener('click', () => {
+                showStudent(index);
+            });
         });
 
+        // Tandai form berubah ketika radio atau catatan diedit.
         forms.forEach(form => {
-            form.querySelectorAll('input[type="radio"]').forEach(input => {
-                input.addEventListener('change', () => {
+            form.addEventListener('change', function (event) {
+                if (event.target.matches('input[type="radio"]')) {
                     form.dataset.dirty = '1';
+
                     updateProgress(form);
-                });
+
+                    // Susun ulang narasi berdasarkan indikator terbaru.
+                    generateNarrative(form);
+                }
             });
 
-            form.querySelectorAll('textarea').forEach(textarea => {
-                textarea.addEventListener('input', () => {
+            form.addEventListener('input', function (event) {
+                if (event.target.matches('textarea')) {
                     form.dataset.dirty = '1';
+
+                    // Tandai bahwa catatan ini sudah diedit secara manual.
+                    event.target.dataset.manualEdited = '1';
+                    delete event.target.dataset.autoGenerated;
+
                     updateProgress(form);
-                });
+                }
             });
 
             form.querySelector('[data-prev]')?.addEventListener(
@@ -1444,10 +1692,22 @@
             );
 
             updateProgress(form);
+
+            // Catatan yang sudah tersimpan dianggap sebagai catatan manual.
+            form.querySelectorAll('.kw-field textarea').forEach(textarea => {
+                if (textarea.value.trim()) {
+                    textarea.dataset.manualEdited = '1';
+                }
+            });
+
+            // Isi otomatis untuk penilaian yang belum memiliki catatan.
+            generateNarrative(form);
         });
 
-        saveButton?.addEventListener('click', saveAll);
+        // Tombol simpan.
+        saveButton.addEventListener('click', saveAll);
 
+        // Pencarian peserta didik.
         if (search) {
             search.addEventListener('input', function () {
                 const keyword = this.value.toLowerCase().trim();
@@ -1459,6 +1719,7 @@
                     ).includes(keyword);
 
                     button.hidden = !match;
+
                     if (match) visible++;
                 });
 
@@ -1472,11 +1733,14 @@
                         button => !button.hidden
                     );
 
-                    if (nextVisible >= 0) showStudent(nextVisible);
+                    if (nextVisible >= 0) {
+                        showStudent(nextVisible);
+                    }
                 }
             });
         }
 
+        // Pilih peserta didik dari parameter URL jika tersedia.
         const params = new URLSearchParams(window.location.search);
         const selectedId = params.get('siswa_id');
 
@@ -1485,15 +1749,36 @@
                 button.dataset.studentTarget === selectedId
             );
 
-            showStudent(selectedIndex >= 0 ? selectedIndex : 0, true);
+            showStudent(
+                selectedIndex >= 0 ? selectedIndex : 0,
+                true
+            );
         } else {
             showStudent(0);
         }
 
         updateSummary();
+
+        console.info(
+            '[Penilaian Karakter] Workspace siap.',
+            {
+                endpoint,
+                jumlahForm: forms.length,
+                tombolSimpan: !!saveButton
+            }
+        );
     }
 
-    initKarakterWorkspace();
+    // Inisialisasi normal dan saat halaman dimuat melalui SPA.
+    if (document.readyState === 'loading') {
+        document.addEventListener(
+            'DOMContentLoaded',
+            initKarakterWorkspace,
+            { once: true }
+        );
+    } else {
+        initKarakterWorkspace();
+    }
 
     document.addEventListener(
         'spa:page-loaded',
