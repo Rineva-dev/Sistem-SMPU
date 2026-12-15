@@ -1,6 +1,9 @@
 from io import BytesIO
 from openpyxl import Workbook, load_workbook
-from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from openpyxl.styles import (
+    Font, PatternFill, Alignment,
+    Border, Side, Protection
+)
 from openpyxl.worksheet.datavalidation import DataValidation
 from flask import send_file
 
@@ -637,7 +640,6 @@ def daftar_siswa(kelas_id):
         active_page='penilaian_karakter'
     )
 
-
 # =========================================================
 # TEMPLATE EXCEL PENILAIAN KARAKTER
 # =========================================================
@@ -661,79 +663,203 @@ def unduh_template_excel(kelas_id):
 
     kode_indikator = _daftar_kode_indikator()
 
+    # =====================================================
+    # PENGATURAN WORKBOOK
+    # =====================================================
+
     wb = Workbook()
     ws = wb.active
     ws.title = 'Penilaian Karakter'
+
     bantu = wb.create_sheet('Bantu')
 
-    # Header
-    headers = [
-        'NO', 'NISN', 'NAMA',
-        *kode_indikator,
-        'KET 1', 'KET 2', 'KET 3', 'KET 4'
+    # Baris identitas: 1-3
+    # Baris 4: kosong
+    # Baris 5: header tabel
+    # Baris 6 dan seterusnya: data siswa
+
+    BARIS_HEADER = 5
+    BARIS_DATA_AWAL = 6
+
+    # =====================================================
+    # IDENTITAS PENILAIAN
+    # =====================================================
+
+    ws.merge_cells('A1:C1')
+    ws['A1'] = 'PENILAIAN KARAKTER'
+
+    ws['A1'].font = Font(
+        name='Arial',
+        size=16,
+        bold=True,
+        color='123D32'
+    )
+
+    ws['A1'].alignment = Alignment(
+        horizontal='left',
+        vertical='center'
+    )
+
+    ws.row_dimensions[1].height = 30
+
+    identitas = [
+        ('Nama Penilaian', 'Karakter'),
+        ('Kelas', tugas.kelas.nama_kelas),
+        ('Tahun Pelajaran', tahun_aktif.kode)
     ]
 
-    ws.append(headers)
+    for nomor, (label, isi) in enumerate(
+        identitas,
+        start=2
+    ):
+        ws.cell(nomor, 1, label)
+        ws.cell(nomor, 2, ':')
 
-    # Styling header
-    warna_header = PatternFill(
-        'solid', fgColor='123D32'
-    )
-    font_header = Font(
-        name='Arial',
-        size=10,
-        bold=True,
-        color='FFFFFF'
-    )
+        ws.cell(nomor, 3, isi)
 
-    for cell in ws[1]:
-        cell.fill = warna_header
-        cell.font = font_header
-        cell.alignment = Alignment(
-            horizontal='center',
-            vertical='center'
+        ws.cell(nomor, 1).font = Font(
+            name='Arial',
+            size=10,
+            bold=True,
+            color='344B43'
         )
 
-    ws.row_dimensions[1].height = 28
-    
-    # Data siswa
-    for nomor, item in enumerate(daftar_siswa, start=1):
+        ws.cell(nomor, 2).alignment = Alignment(
+            horizontal='center'
+        )
+
+        ws.cell(nomor, 3).font = Font(
+            name='Arial',
+            size=10,
+            bold=True,
+            color='123D32'
+        )
+
+        for kolom in range(1, 4):
+            ws.cell(nomor, kolom).alignment = Alignment(
+                vertical='center'
+            )
+
+    ws.row_dimensions[2].height = 22
+    ws.row_dimensions[3].height = 22
+    ws.row_dimensions[4].height = 22
+
+    # =====================================================
+    # HEADER TABEL
+    # =====================================================
+
+    headers = [
+        'NO',
+        'NISN',
+        'NAMA',
+        *kode_indikator,
+        'KET 1',
+        'KET 2',
+        'KET 3',
+        'KET 4'
+    ]
+
+    BARIS_HEADER = 5
+    BARIS_DATA_AWAL = 6
+
+    # Tulis header langsung ke baris 5.
+    # Tidak menggunakan ws.append() agar tidak bergeser.
+
+    for kolom, judul in enumerate(headers, start=1):
+        cell = ws.cell(
+            row=BARIS_HEADER,
+            column=kolom,
+            value=judul
+        )
+
+        cell.fill = PatternFill(
+            'solid',
+            fgColor='123D32'
+        )
+
+        cell.font = Font(
+            name='Arial',
+            size=10,
+            bold=True,
+            color='FFFFFF'
+        )
+
+        cell.alignment = Alignment(
+            horizontal='center',
+            vertical='center',
+            wrap_text=True
+        )
+
+    ws.row_dimensions[BARIS_HEADER].height = 30
+
+    # =====================================================
+    # DATA SISWA DAN FORMULA KETERANGAN
+    # =====================================================
+
+    for nomor, item in enumerate(
+        daftar_siswa,
+        start=1
+    ):
         siswa = item['siswa']
         nilai = item.get('nilai_tersimpan') or {}
 
-        # Kolom keterangan disiapkan kosong terlebih dahulu.
-        # Nantinya akan diisi formula Excel.
         baris = [
             nomor,
             str(siswa.nisn or ''),
             siswa.nama or '',
-            *[nilai.get(kode, '') for kode in kode_indikator],
+            *[
+                nilai.get(kode, '')
+                for kode in kode_indikator
+            ],
             '', '', '', ''
         ]
 
-        ws.append(baris)
+        nomor_baris = BARIS_DATA_AWAL + nomor - 1
 
-        nomor_baris = ws.max_row
+        for kolom, nilai_sel in enumerate(baris, start=1):
+            ws.cell(
+                row=nomor_baris,
+                column=kolom,
+                value=nilai_sel
+            )
 
-        # NISN diperlakukan sebagai teks.
-        ws.cell(nomor_baris, 2).number_format = '@'
+        # NISN sebagai teks.
+        ws.cell(
+            nomor_baris, 2
+        ).number_format = '@'
 
         # Format seluruh sel.
         for kolom in range(1, len(headers) + 1):
-            cell = ws.cell(nomor_baris, kolom)
+            cell = ws.cell(
+                nomor_baris,
+                kolom
+            )
+
             cell.alignment = Alignment(
                 vertical='center',
-                horizontal='left' if kolom in (2, 3) else 'center',
-                wrap_text=kolom >= 30
+                horizontal=(
+                    'left' if kolom in (2, 3)
+                    else 'center'
+                ),
+                wrap_text=kolom >= (
+                    4 + len(kode_indikator)
+                )
             )
 
-        # Warna kolom indikator.
-        for kolom in range(4, 4 + len(kode_indikator)):
-            ws.cell(nomor_baris, kolom).fill = PatternFill(
-                'solid', fgColor='F0F8F3'
+        # Warna khusus kolom indikator.
+        for kolom in range(
+            4,
+            4 + len(kode_indikator)
+        ):
+            ws.cell(
+                nomor_baris,
+                kolom
+            ).fill = PatternFill(
+                'solid',
+                fgColor='F0F8F3'
             )
 
-        # Buat perhitungan otomatis pada sheet Bantu.
+        # Buat perhitungan pada sheet Bantu.
         _isi_sheet_bantu(
             wb,
             ws,
@@ -741,10 +867,11 @@ def unduh_template_excel(kelas_id):
             kode_indikator
         )
 
-        # Posisi awal kolom keterangan.
-        kolom_ket_awal = 4 + len(kode_indikator)
+        # Formula empat keterangan.
+        kolom_ket_awal = (
+            4 + len(kode_indikator)
+        )
 
-        # Pasang empat formula keterangan.
         jenis_keterangan = [
             'catatan',
             'kekuatan',
@@ -752,10 +879,15 @@ def unduh_template_excel(kelas_id):
             'tindak_lanjut'
         ]
 
-        for indeks, jenis in enumerate(jenis_keterangan):
+        for indeks, jenis in enumerate(
+            jenis_keterangan
+        ):
             kolom_excel = kolom_ket_awal + indeks
 
-            cell = ws.cell(nomor_baris, kolom_excel)
+            cell = ws.cell(
+                nomor_baris,
+                kolom_excel
+            )
 
             cell.value = _buat_formula_keterangan(
                 baris_bantu=nomor_baris,
@@ -771,72 +903,188 @@ def unduh_template_excel(kelas_id):
                 wrap_text=True
             )
 
-        # Tinggi baris agar keterangan mudah dibaca.
-        ws.row_dimensions[nomor_baris].height = 75
+        ws.row_dimensions[
+            nomor_baris
+        ].height = 75
 
-    # Dropdown predikat untuk seluruh area indikator.
+    # =====================================================
+    # DROPDOWN PREDIKAT
+    # =====================================================
+
     validasi = DataValidation(
         type='list',
         formula1='"BM,MM,B,M"',
         allow_blank=True
     )
+
     validasi.errorTitle = 'Predikat tidak valid'
-    validasi.error = 'Pilih BM, MM, B, atau M dari daftar.'
+    validasi.error = (
+        'Pilih BM, MM, B, atau M dari daftar.'
+    )
+
     validasi.promptTitle = 'Predikat Karakter'
-    validasi.prompt = 'Pilih salah satu predikat.'
+    validasi.prompt = (
+        'Pilih salah satu predikat.'
+    )
+
     validasi.showErrorMessage = True
     validasi.showInputMessage = True
 
     ws.add_data_validation(validasi)
 
-    baris_akhir = max(ws.max_row, 2)
-    kolom_akhir = 3 + len(kode_indikator)
-
-    validasi.add(
-        f'D2:{ws.cell(baris_akhir, kolom_akhir).coordinate}'
+    baris_akhir = max(
+        ws.max_row,
+        BARIS_DATA_AWAL
     )
 
-    # Lebar kolom
-    ws.column_dimensions['A'].width = 7
+    kolom_indikator_akhir = (
+        3 + len(kode_indikator)
+    )
+
+    validasi.add(
+        f'D{BARIS_DATA_AWAL}:'
+        f'{ws.cell(baris_akhir, kolom_indikator_akhir).coordinate}'
+    )
+
+    # =====================================================
+    # LEBAR KOLOM
+    # =====================================================
+
+    ws.column_dimensions['A'].width = 9
     ws.column_dimensions['B'].width = 18
     ws.column_dimensions['C'].width = 32
 
-    for kolom in range(4, 4 + len(kode_indikator)):
-        ws.column_dimensions[
-            ws.cell(1, kolom).column_letter
-        ].width = 10
+    for kolom in range(
+        4,
+        4 + len(kode_indikator)
+    ):
+        huruf = ws.cell(
+            BARIS_HEADER,
+            kolom
+        ).column_letter
+
+        ws.column_dimensions[huruf].width = 10
 
     for kolom in range(
         4 + len(kode_indikator),
         8 + len(kode_indikator)
     ):
-        ws.column_dimensions[
-            ws.cell(1, kolom).column_letter
-        ].width = 42
+        huruf = ws.cell(
+            BARIS_HEADER,
+            kolom
+        ).column_letter
 
-    ws.freeze_panes = 'D2'
-    ws.auto_filter.ref = ws.dimensions
+        ws.column_dimensions[huruf].width = 42
 
-    # Sembunyikan sheet perhitungan.
+    # =====================================================
+    # FREEZE DAN FILTER
+    # =====================================================
+
+    ws.freeze_panes = 'D6'
+
+    ws.auto_filter.ref = (
+        f'A{BARIS_HEADER}:'
+        f'{ws.cell(ws.max_row, len(headers)).coordinate}'
+    )
+
+    # =====================================================
+    # PROTEKSI SHEET
+    # =====================================================
+
+    # Buka kunci seluruh sel indikator.
+    # Kolom A-C dan kolom KET tetap terkunci.
+
+    for baris in range(
+        BARIS_DATA_AWAL,
+        baris_akhir + 1
+    ):
+        for kolom in range(
+            4,
+            4 + len(kode_indikator)
+        ):
+            cell = ws.cell(baris, kolom)
+
+            cell.protection = Protection(
+                locked=False,
+                hidden=False
+            )
+
+    # Aktifkan proteksi setelah seluruh sel indikator dibuka.
+    ws.protection.sheet = True
+
+    # Pengaturan izin pemilihan sel.
+    # False berarti pengguna BOLEH memilih sel tersebut.
+    ws.protection.selectLockedCells = True
+    ws.protection.selectUnlockedCells = False
+
+    # Izinkan penggunaan filter dan pengurutan.
+    ws.protection.autoFilter = True
+    ws.protection.sort = True
+
+    # Proteksi sheet perhitungan.
     bantu.sheet_state = 'hidden'
+    bantu.protection.sheet = True
+
+    # =====================================================
+    # KALKULASI FORMULA
+    # =====================================================
 
     wb.calculation.fullCalcOnLoad = True
     wb.calculation.forceFullCalc = True
     wb.calculation.calcMode = 'auto'
 
-    # Sheet petunjuk
+    # =====================================================
+    # SHEET PETUNJUK
+    # =====================================================
+
     petunjuk = wb.create_sheet('Petunjuk')
-    petunjuk.append(['PETUNJUK PENGISIAN'])
-    petunjuk.append(['1. Isi nilai indikator menggunakan dropdown BM, MM, B, atau M.'])
-    petunjuk.append(['2. Jangan mengubah kolom NO, NISN, dan NAMA.'])
-    petunjuk.append(['3. Kolom KET 1 sampai KET 4 dibuat otomatis oleh sistem.'])
-    petunjuk.append(['4. Kolom KET hanya sebagai referensi dan tidak diimpor.'])
-    petunjuk.append(['5. Jangan menghapus atau mengganti urutan kolom.'])
-    petunjuk.append(['6. Simpan file dalam format .xlsx sebelum diunggah.'])
-    petunjuk.column_dimensions['A'].width = 100
-    petunjuk['A1'].font = Font(bold=True, color='123D32', size=14)
+
+    petunjuk.append([
+        'PETUNJUK PENGISIAN'
+    ])
+
+    petunjuk.append([
+        '1. Isi nilai indikator menggunakan dropdown BM, MM, B, atau M.'
+    ])
+
+    petunjuk.append([
+        '2. Kolom NO, NISN, NAMA, dan identitas penilaian tidak boleh diubah.'
+    ])
+
+    petunjuk.append([
+        '3. Hanya kolom indikator yang dapat diisi atau diubah.'
+    ])
+
+    petunjuk.append([
+        '4. Kolom KET 1 sampai KET 4 dibuat otomatis oleh Excel.'
+    ])
+
+    petunjuk.append([
+        '5. Kolom KET hanya sebagai referensi dan tidak diimpor.'
+    ])
+
+    petunjuk.append([
+        '6. Jangan menghapus atau mengganti urutan kolom.'
+    ])
+
+    petunjuk.append([
+        '7. Simpan file dalam format .xlsx sebelum diunggah.'
+    ])
+
+    petunjuk.column_dimensions['A'].width = 110
+
+    petunjuk['A1'].font = Font(
+        bold=True,
+        color='123D32',
+        size=14
+    )
+
+    # =====================================================
+    # SIMPAN FILE
+    # =====================================================
 
     output = BytesIO()
+
     wb.save(output)
     output.seek(0)
 
@@ -855,7 +1103,6 @@ def unduh_template_excel(kelas_id):
             'spreadsheetml.sheet'
         )
     )
-
 
 # =========================================================
 # IMPORT NILAI KARAKTER DARI EXCEL
@@ -920,8 +1167,8 @@ def import_nilai_excel(kelas_id):
         headers_file = [
             str(cell or '').strip().upper()
             for cell in next(ws.iter_rows(
-                min_row=1,
-                max_row=1,
+                min_row=5,
+                max_row=5,
                 values_only=True
             ))
         ]
@@ -959,8 +1206,8 @@ def import_nilai_excel(kelas_id):
         nisn_dipakai = set()
 
         for nomor_baris, row in enumerate(
-            ws.iter_rows(min_row=2, values_only=True),
-            start=2
+            ws.iter_rows(min_row=6, values_only=True),
+            start=6
         ):
             if not row or not any(
                 value not in (None, '')
