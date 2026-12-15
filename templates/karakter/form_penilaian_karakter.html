@@ -1,0 +1,1504 @@
+
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="kw-page">
+<style>
+.kw-page {
+    --green: #087f5b;
+    --dark: #123d32;
+    --gold: #d8bd82;
+    --border: #e6ede8;
+    --muted: #87958d;
+    color: #263a31;
+    padding-bottom: 30px;
+}
+.kw-page * { box-sizing: border-box; }
+
+.kw-hero {
+    background: linear-gradient(120deg,#103d32,#087f5b);
+    color: white;
+    padding: 23px 25px;
+    border-radius: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 9px 25px rgba(16,61,50,.12);
+}
+.kw-back {
+    display: inline-flex;
+    gap: 8px;
+    color: #e7d5a6 !important;
+    text-decoration: none !important;
+    font-size: 11px;
+    font-weight: 800;
+    margin-bottom: 13px;
+}
+.kw-hero h2 {
+    color: white;
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0 0 6px;
+}
+.kw-hero p {
+    color: rgba(255,255,255,.76);
+    font-size: 12px;
+    margin: 0;
+}
+.kw-hero-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+.kw-hero-info span {
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 20px;
+    padding: 7px 11px;
+    color: white;
+    font-size: 10px;
+}
+
+.kw-summary {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 11px;
+    margin-bottom: 15px;
+}
+.kw-summary-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 16px;
+}
+.kw-summary-card span {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+}
+.kw-summary-card strong {
+    display: block;
+    color: var(--dark);
+    font-size: 22px;
+    font-weight: 900;
+    margin-top: 4px;
+}
+
+.kw-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 15px;
+    margin-bottom: 12px;
+}
+.kw-action-info {
+    font-size: 10px;
+    color: #718078;
+    line-height: 1.6;
+}
+.kw-button-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.kw-button {
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: .15s;
+}
+.kw-button-draft {
+    background: #edf3ef;
+    color: #315346;
+}
+.kw-button-final {
+    background: var(--dark);
+    color: white;
+}
+.kw-button:disabled {
+    opacity: .55;
+    cursor: wait;
+}
+.kw-button:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+.kw-feedback {
+    display: none;
+    padding: 11px 13px;
+    border-radius: 9px;
+    margin-bottom: 12px;
+    font-size: 11px;
+    line-height: 1.6;
+}
+.kw-feedback.success {
+    display: block;
+    background: #eaf5ee;
+    color: #176346;
+    border: 1px solid #cfe5d5;
+}
+.kw-feedback.error {
+    display: block;
+    background: #fff1f0;
+    color: #a23d34;
+    border: 1px solid #f2cfca;
+}
+.kw-feedback.warning {
+    display: block;
+    background: #fff8e8;
+    color: #85651d;
+    border: 1px solid #efdfb9;
+}
+
+.kw-workspace {
+    display: grid;
+    grid-template-columns: 250px minmax(0,1fr);
+    gap: 14px;
+    align-items: start;
+}
+.kw-sidebar {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 24px);
+    display: flex;
+    flex-direction: column;
+}
+.kw-sidebar-head {
+    padding: 14px;
+    background: #fbfdfb;
+    border-bottom: 1px solid #edf1ee;
+}
+.kw-sidebar-head h3 {
+    margin: 0 0 5px;
+    color: var(--dark);
+    font-size: 13px;
+    font-weight: 900;
+}
+.kw-sidebar-head p {
+    color: var(--muted);
+    font-size: 10px;
+    margin: 0 0 10px;
+}
+.kw-search {
+    width: 100%;
+    height: 36px;
+    border: 1px solid #e2eae4;
+    border-radius: 9px;
+    padding: 0 10px;
+    font-size: 11px;
+    outline: none;
+}
+.kw-search:focus { border-color: var(--green); }
+
+.kw-student-list {
+    padding: 7px;
+    overflow-y: auto;
+}
+.kw-student {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    text-align: left;
+    padding: 9px;
+    border-radius: 9px;
+    cursor: pointer;
+    margin-bottom: 3px;
+}
+.kw-student:hover { background: #f5f9f6; }
+.kw-student.active {
+    background: #eaf5ee;
+    border-color: #cde4d4;
+}
+.kw-avatar {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: #edf4ef;
+    color: #287253;
+    font-size: 12px;
+    font-weight: 900;
+}
+.kw-student.active .kw-avatar {
+    background: var(--dark);
+    color: var(--gold);
+}
+.kw-student-info {
+    min-width: 0;
+    flex: 1;
+}
+.kw-student-info strong {
+    display: block;
+    color: #315346;
+    font-size: 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.kw-student-info small {
+    display: block;
+    color: #94a097;
+    font-size: 9px;
+    margin-top: 4px;
+}
+.kw-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #c5cec8;
+    flex-shrink: 0;
+}
+.kw-dot.draft { background: #d5a443; }
+.kw-dot.done { background: #159765; }
+.kw-no-result {
+    display: none;
+    padding: 16px 8px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 11px;
+}
+
+.kw-main { min-width: 0; }
+
+.kw-guide {
+    background: #fffaf0;
+    border: 1px solid #f0e4c7;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 13px;
+}
+.kw-guide h4 {
+    margin: 0 0 7px;
+    color: #755b20;
+    font-size: 12px;
+    font-weight: 800;
+}
+.kw-guide p {
+    color: #786d55;
+    font-size: 10px;
+    line-height: 1.7;
+    margin: 0;
+}
+.kw-legend {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 7px;
+    margin-top: 11px;
+}
+.kw-legend-item {
+    background: white;
+    border: 1px solid #eee5d1;
+    border-radius: 8px;
+    padding: 7px 4px;
+    text-align: center;
+}
+.kw-legend-item strong {
+    display: block;
+    color: #164b3b;
+    font-size: 14px;
+}
+.kw-legend-item span {
+    display: block;
+    color: #81765e;
+    font-size: 9px;
+    font-weight: 700;
+    margin-top: 3px;
+}
+
+.kw-student-form[hidden] { display: none !important; }
+
+.kw-profile {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.kw-profile-label {
+    color: var(--muted);
+    font-size: 10px;
+    margin-bottom: 4px;
+}
+.kw-profile-name {
+    color: var(--dark);
+    font-size: 16px;
+    font-weight: 900;
+}
+.kw-profile-meta {
+    color: #7f8e85;
+    font-size: 10px;
+    margin-top: 4px;
+}
+.kw-navigation {
+    display: flex;
+    gap: 7px;
+}
+.kw-nav-btn {
+    border: 1px solid #e1eae3;
+    background: #f8faf8;
+    color: #315346;
+    border-radius: 8px;
+    padding: 8px 11px;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.kw-nav-btn:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.kw-progress {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 13px 15px;
+    margin-bottom: 12px;
+}
+.kw-progress-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: #315346;
+    font-size: 10px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+.kw-progress-track {
+    height: 7px;
+    background: #edf2ee;
+    border-radius: 20px;
+    overflow: hidden;
+}
+.kw-progress-bar {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg,#087f5b,#c4a66a);
+    transition: width .2s;
+}
+
+.kw-aspect {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+.kw-aspect-head {
+    background: #f5f9f6;
+    padding: 13px 15px;
+    border-bottom: 1px solid #e8eee9;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.kw-aspect-code {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--dark);
+    color: var(--gold);
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: 13px;
+    flex-shrink: 0;
+}
+.kw-aspect-head h3 {
+    margin: 0;
+    color: #173e32;
+    font-size: 12px;
+    font-weight: 800;
+}
+.kw-aspect-head p {
+    color: #8a9990;
+    font-size: 9px;
+    margin: 4px 0 0;
+}
+.kw-indicator {
+    padding: 14px 15px;
+    border-bottom: 1px solid #eff3f0;
+    scroll-margin-top: 20px;
+}
+.kw-indicator:last-child { border-bottom: 0; }
+.kw-indicator-title {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 5px;
+}
+.kw-indicator-name {
+    color: #244638;
+    font-size: 11px;
+    line-height: 1.6;
+    font-weight: 800;
+}
+.kw-indicator-code {
+    background: #edf5ef;
+    color: var(--green);
+    border-radius: 6px;
+    padding: 4px 7px;
+    font-size: 9px;
+    font-weight: 900;
+    flex-shrink: 0;
+}
+.kw-description {
+    font-size: 10px;
+    color: #89958e;
+    line-height: 1.6;
+    margin-bottom: 9px;
+}
+.kw-rubric {
+    margin-bottom: 10px;
+    border: 1px solid #e9eee9;
+    border-radius: 8px;
+    overflow: hidden;
+}
+.kw-rubric summary {
+    cursor: pointer;
+    padding: 8px 10px;
+    background: #fafcfb;
+    color: #557065;
+    font-size: 10px;
+    font-weight: 800;
+}
+.kw-rubric-content { padding: 7px 10px; }
+.kw-rubric-row {
+    display: grid;
+    grid-template-columns: 30px minmax(0,1fr);
+    gap: 8px;
+    padding: 5px 0;
+    border-bottom: 1px solid #f0f3f1;
+    font-size: 10px;
+    line-height: 1.6;
+    color: #64746b;
+}
+.kw-rubric-row:last-child { border-bottom: 0; }
+.kw-rubric-row strong { color: var(--green); }
+
+.kw-options {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 7px;
+}
+.kw-option {
+    position: relative;
+    min-width: 0;
+}
+.kw-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.kw-option label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 54px;
+    border: 1px solid #e3eae5;
+    border-radius: 9px;
+    cursor: pointer;
+    background: white;
+    text-align: center;
+    padding: 6px 3px;
+    transition: .15s;
+}
+.kw-option label strong {
+    color: #315346;
+    font-size: 14px;
+    margin-bottom: 3px;
+}
+.kw-option label span {
+    color: #8a9990;
+    font-size: 8px;
+    font-weight: 700;
+}
+.kw-option input:checked + label {
+    background: #eaf5ee;
+    border: 2px solid var(--green);
+    box-shadow: 0 0 0 2px rgba(8,127,91,.06);
+}
+.kw-option input:checked + label strong { color: var(--green); }
+.kw-option input:focus-visible + label {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+}
+.kw-indicator.missing { background: #fffaf0; }
+.kw-indicator.missing .kw-indicator-code {
+    background: #fff0cf;
+    color: #946b19;
+}
+
+.kw-notes {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 13px;
+}
+.kw-notes h3 {
+    color: var(--dark);
+    font-size: 13px;
+    margin: 0 0 6px;
+}
+.kw-notes-intro {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.6;
+    margin-bottom: 13px;
+}
+.kw-field { margin-bottom: 11px; }
+.kw-field:last-child { margin-bottom: 0; }
+.kw-field label {
+    display: block;
+    color: #385849;
+    font-size: 10px;
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+.kw-field textarea {
+    width: 100%;
+    min-height: 68px;
+    border: 1px solid #e0e9e2;
+    border-radius: 9px;
+    padding: 10px;
+    color: #344b3f;
+    font-size: 11px;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+}
+.kw-field textarea:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(8,127,91,.06);
+}
+.kw-empty {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 30px;
+    text-align: center;
+    color: #718078;
+    font-size: 12px;
+}
+
+@media(max-width:900px) {
+    .kw-workspace {
+        grid-template-columns: 215px minmax(0,1fr);
+        gap: 10px;
+    }
+}
+@media(max-width:700px) {
+    .kw-workspace { grid-template-columns: 1fr; }
+    .kw-sidebar {
+        position: static;
+        max-height: 250px;
+    }
+    .kw-student-list {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        align-content: start;
+    }
+}
+@media(max-width:520px) {
+    .kw-hero { padding: 19px; }
+    .kw-hero h2 { font-size: 19px; }
+    .kw-summary { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+    .kw-summary-card { padding: 11px; }
+    .kw-summary-card strong { font-size: 19px; }
+    .kw-legend { grid-template-columns: repeat(2,1fr); }
+    .kw-student-list { grid-template-columns: 1fr; }
+    .kw-profile { align-items: flex-start; }
+    .kw-navigation { width: 100%; }
+    .kw-nav-btn { flex: 1; }
+    .kw-indicator { padding: 12px 10px; }
+    .kw-actions { align-items: stretch; }
+    .kw-button-group { width: 100%; }
+    .kw-button-group .kw-button { flex: 1; }
+}
+@media(prefers-reduced-motion:reduce) {
+    .kw-page * { transition: none !important; }
+}
+
+.kw-bottom-save {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    background: linear-gradient(120deg, #103d32, #087f5b);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-top: 16px;
+    color: white;
+    box-shadow: 0 8px 22px rgba(16,61,50,.13);
+}
+
+.kw-bottom-save-info {
+    font-size: 11px;
+    line-height: 1.7;
+    color: rgba(255,255,255,.82);
+}
+
+.kw-bottom-save-info strong {
+    display: block;
+    color: white;
+    font-size: 13px;
+    margin-bottom: 3px;
+}
+
+.kw-button-save {
+    background: #e2c994;
+    color: #173e32;
+    border: 0;
+    border-radius: 9px;
+    padding: 12px 23px;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: .2s;
+}
+
+.kw-button-save:hover:not(:disabled) {
+    background: #f0ddb2;
+    transform: translateY(-2px);
+}
+
+.kw-button-save:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+@media(max-width:520px) {
+    .kw-bottom-save {
+        align-items: stretch;
+    }
+
+    .kw-button-save {
+        width: 100%;
+    }
+}
+</style>
+
+<header class="kw-hero">
+    <a class="kw-back"
+       href="{{ url_for('penilaian_karakter.daftar_siswa', kelas_id=kelas.id) }}">
+        <i class="fas fa-arrow-left"></i>
+        Kembali ke Informasi Kelas
+    </a>
+
+    <h2>Ruang Penilaian Karakter — {{ kelas.nama_kelas }}</h2>
+    <p>Isi, simpan, dan tetapkan penilaian perkembangan karakter seluruh peserta didik.</p>
+
+    <div class="kw-hero-info">
+        <span><i class="fas fa-calendar-alt"></i> {{ tahun_aktif.kode }}</span>
+        <span><i class="fas fa-users"></i> {{ jumlah_total }} Peserta Didik</span>
+        <span><i class="fas fa-list-check"></i> {{ jumlah_indikator }} Indikator</span>
+    </div>
+</header>
+
+<section class="kw-summary">
+    <div class="kw-summary-card">
+        <span>Total Peserta Didik</span>
+        <strong id="kwTotal">{{ jumlah_total }}</strong>
+    </div>
+    <div class="kw-summary-card">
+        <span>Ditetapkan</span>
+        <strong id="kwDone">{{ jumlah_ditetapkan }}</strong>
+    </div>
+    <div class="kw-summary-card">
+        <span>Dalam Proses</span>
+        <strong id="kwDraft">{{ jumlah_draf }}</strong>
+    </div>
+    <div class="kw-summary-card">
+        <span>Belum Dinilai</span>
+        <strong id="kwRemaining">{{ jumlah_belum }}</strong>
+    </div>
+</section>
+
+<div class="kw-feedback" id="kwFeedback" role="status" aria-live="polite"></div>
+
+<div class="kw-workspace">
+    <aside class="kw-sidebar">
+        <div class="kw-sidebar-head">
+            <h3><i class="fas fa-users"></i> Daftar Peserta Didik</h3>
+            <p>Pilih siswa untuk mengisi atau mengedit penilaian.</p>
+
+            <input type="search"
+                   class="kw-search"
+                   id="kwSearch"
+                   placeholder="Cari nama atau NIS..."
+                   autocomplete="off">
+        </div>
+
+        <div class="kw-student-list" id="kwStudentList">
+            {% for item in daftar_siswa %}
+            <button type="button"
+                    class="kw-student {% if loop.first %}active{% endif %}"
+                    data-student-target="{{ item.siswa.id }}"
+                    data-search="{{ (item.siswa.nama ~ ' ' ~ (item.siswa.nis or '') ~ ' ' ~ (item.siswa.nisn or ''))|lower }}">
+
+                <span class="kw-avatar">{{ item.siswa.nama[:1]|upper }}</span>
+
+                <span class="kw-student-info">
+                    <strong>{{ item.siswa.nama }}</strong>
+                    <small class="kw-student-status"
+                           data-saved-status="{{ item.status_kode }}">
+                        {{ item.status_label }} ·
+                        {{ item.jumlah_terisi }}/{{ jumlah_indikator }}
+                    </small>
+                </span>
+
+                <span class="kw-dot
+                    {% if item.status_kode in ('disahkan', 'ditetapkan') %}done
+                    {% elif item.status_kode in ('dalam_proses', 'draf_sebagian', 'draft') %}draft
+                    {% endif %}">
+                </span>
+            </button>
+            {% endfor %}
+
+            <div class="kw-no-result" id="kwNoResult">
+                Peserta didik tidak ditemukan.
+            </div>
+        </div>
+    </aside>
+
+    <main class="kw-main">
+        <div class="kw-guide">
+            <h4><i class="fas fa-info-circle"></i> Panduan Pemberian Predikat</h4>
+            <p>
+                Pilih satu predikat yang paling menggambarkan perkembangan peserta didik
+                berdasarkan pengamatan. Gunakan rubrik setiap indikator sebagai acuan
+                agar penilaian dilakukan secara konsisten. Penilaian yang sudah ditetapkan
+                tetap dapat diedit kembali.
+            </p>
+
+            <div class="kw-legend">
+                {% for kode, predikat in predikat_karakter.items() %}
+                <div class="kw-legend-item">
+                    <strong>{{ kode }}</strong>
+                    <span>{{ predikat.nama }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% for item in daftar_siswa %}
+        {% set siswa = item.siswa %}
+        {% set penilaian = item.penilaian %}
+        {% set nilai_tersimpan = item.nilai_tersimpan %}
+
+        <form class="kw-student-form"
+              data-student-form="{{ siswa.id }}"
+              data-has-record="{{ '1' if penilaian else '0' }}"
+              data-dirty="0"
+              autocomplete="off"
+              {% if not loop.first %}hidden{% endif %}>
+
+            <div class="kw-profile">
+                <div>
+                    <div class="kw-profile-label">Peserta Didik</div>
+                    <div class="kw-profile-name">{{ siswa.nama }}</div>
+                    <div class="kw-profile-meta">
+                        NIS: {{ siswa.nis or '-' }}
+                        · NISN: {{ siswa.nisn or '-' }}
+                        · Kelas: {{ kelas.nama_kelas }}
+                    </div>
+                </div>
+
+                <div class="kw-navigation">
+                    <button type="button" class="kw-nav-btn" data-prev>
+                        <i class="fas fa-chevron-left"></i> Sebelumnya
+                    </button>
+                    <button type="button" class="kw-nav-btn" data-next>
+                        Berikutnya <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="kw-progress">
+                <div class="kw-progress-top">
+                    <span>Kelengkapan Indikator</span>
+                    <span data-progress-text>
+                        {{ item.jumlah_terisi }} dari {{ jumlah_indikator }} indikator
+                    </span>
+                </div>
+
+                <div class="kw-progress-track">
+                    <div class="kw-progress-bar"
+                         data-progress-bar
+                         style="width:{{ item.persentase }}%">
+                    </div>
+                </div>
+
+                <div style="font-size:9px;color:#89958e;margin-top:7px"
+                     data-missing-text>
+                    {% if item.indikator_kosong %}
+                        Belum diisi: {{ item.indikator_kosong|join(', ') }}
+                    {% else %}
+                        Seluruh indikator sudah terisi.
+                    {% endif %}
+                </div>
+            </div>
+
+            {% for aspek in aspek_karakter %}
+            <section class="kw-aspect">
+                <div class="kw-aspect-head">
+                    <div class="kw-aspect-code">{{ aspek.kode }}</div>
+                    <div>
+                        <h3>{{ aspek.nama }}</h3>
+                        <p>{{ aspek.indikator|length }} indikator penilaian</p>
+                    </div>
+                </div>
+
+                {% for indikator in aspek.indikator %}
+                <div class="kw-indicator
+                     {% if indikator.kode in item.indikator_kosong %}missing{% endif %}"
+                     data-indicator="{{ indikator.kode }}">
+
+                    <div class="kw-indicator-title">
+                        <div class="kw-indicator-name">
+                            {{ loop.index }}. {{ indikator.nama }}
+                        </div>
+                        <span class="kw-indicator-code">{{ indikator.kode }}</span>
+                    </div>
+
+                    <div class="kw-description">{{ indikator.deskripsi }}</div>
+
+                    <details class="kw-rubric">
+                        <summary>
+                            <i class="fas fa-book-open"></i>
+                            Lihat rubrik penilaian
+                        </summary>
+
+                        <div class="kw-rubric-content">
+                            {% for kode, predikat in predikat_karakter.items() %}
+                            <div class="kw-rubric-row">
+                                <strong>{{ kode }}</strong>
+                                <span>{{ indikator.rubrik[kode] }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </details>
+
+                    <div class="kw-options">
+                        {% for kode, predikat in predikat_karakter.items() %}
+                        <div class="kw-option">
+                            <input type="radio"
+                                   id="kw_{{ siswa.id }}_{{ indikator.kode }}_{{ kode }}"
+                                   name="nilai_{{ indikator.kode }}"
+                                   value="{{ kode }}"
+                                   {% if nilai_tersimpan.get(indikator.kode) == kode %}checked{% endif %}>
+
+                            <label for="kw_{{ siswa.id }}_{{ indikator.kode }}_{{ kode }}">
+                                <strong>{{ kode }}</strong>
+                                <span>{{ predikat.nama }}</span>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </section>
+            {% endfor %}
+
+            <section class="kw-notes">
+                <h3>
+                    <i class="fas fa-pen-to-square"></i>
+                    Catatan Perkembangan
+                </h3>
+
+                <div class="kw-notes-intro">
+                    Tuliskan gambaran perkembangan karakter peserta didik
+                    secara objektif, jelas, dan konstruktif.
+                </div>
+
+                <div class="kw-field">
+                    <label>Catatan Perkembangan</label>
+                    <textarea name="catatan_perkembangan"
+                              placeholder="Gambaran umum perkembangan karakter...">{{ penilaian.catatan_perkembangan if penilaian and penilaian.catatan_perkembangan else '' }}</textarea>
+                </div>
+
+                <div class="kw-field">
+                    <label>Kekuatan yang Menonjol</label>
+                    <textarea name="kekuatan"
+                              placeholder="Karakter positif yang sudah berkembang...">{{ penilaian.kekuatan if penilaian and penilaian.kekuatan else '' }}</textarea>
+                </div>
+
+                <div class="kw-field">
+                    <label>Hal yang Perlu Dikembangkan</label>
+                    <textarea name="perlu_dikembangkan"
+                              placeholder="Karakter yang masih perlu diperkuat...">{{ penilaian.perlu_dikembangkan if penilaian and penilaian.perlu_dikembangkan else '' }}</textarea>
+                </div>
+
+                <div class="kw-field">
+                    <label>Rencana Tindak Lanjut</label>
+                    <textarea name="rencana_tindak_lanjut"
+                              placeholder="Pendampingan atau pembiasaan yang akan dilakukan...">{{ penilaian.rencana_tindak_lanjut if penilaian and penilaian.rencana_tindak_lanjut else '' }}</textarea>
+                </div>
+            </section>
+
+        </form>
+        {% endfor %}
+
+        {% if not daftar_siswa %}
+        <div class="kw-empty">
+            <i class="fas fa-user-graduate"></i>
+            <br>
+            Belum ada peserta didik pada kelas ini untuk semester aktif.
+        </div>
+        {% endif %}
+
+        {% if daftar_siswa %}
+        <div class="kw-bottom-save">
+            <div class="kw-bottom-save-info">
+                <strong>
+                    <i class="fas fa-clipboard-check"></i>
+                    Simpan Penilaian Karakter
+                </strong>
+                Perubahan seluruh peserta didik akan disimpan sekaligus.
+                Status penilaian ditentukan otomatis berdasarkan kelengkapan indikator.
+            </div>
+
+            <button type="button"
+                    class="kw-button-save"
+                    id="kwSaveAll">
+                <i class="fas fa-save"></i>
+                Simpan Nilai
+            </button>
+        </div>
+        {% endif %}
+    </main>
+</div>
+</div>
+
+<script>
+(function () {
+    function initKarakterWorkspace() {
+        const root = document.querySelector('.kw-page');
+
+        if (!root || root.dataset.initialized === '1') return;
+        root.dataset.initialized = '1';
+
+        const buttons = Array.from(
+            root.querySelectorAll('[data-student-target]')
+        );
+
+        const forms = Array.from(
+            root.querySelectorAll('[data-student-form]')
+        );
+
+        const feedback = root.querySelector('#kwFeedback');
+        const search = root.querySelector('#kwSearch');
+        const noResult = root.querySelector('#kwNoResult');
+        const saveButton = root.querySelector('#kwSaveAll');
+
+        const totalIndikator = {{ jumlah_indikator|int }};
+
+        const endpoint = {{ url_for(
+            'penilaian_karakter.simpan_massal',
+            kelas_id=kelas.id
+        )|tojson }};
+
+        if (!forms.length) return;
+
+        let activeIndex = 0;
+
+        function getForm(id) {
+            return forms.find(
+                form => form.dataset.studentForm === String(id)
+            );
+        }
+
+        function getButton(id) {
+            return buttons.find(
+                button => button.dataset.studentTarget === String(id)
+            );
+        }
+
+        function getFilled(form) {
+            return form.querySelectorAll(
+                'input[type="radio"]:checked'
+            ).length;
+        }
+
+        function getMissing(form) {
+            return Array.from(
+                form.querySelectorAll('[data-indicator]')
+            ).filter(indicator => {
+                return !indicator.querySelector(
+                    'input[type="radio"]:checked'
+                );
+            }).map(indicator => indicator.dataset.indicator);
+        }
+
+        function getLocalStatus(form) {
+            const filled = getFilled(form);
+
+            if (filled === 0) return 'belum';
+            if (filled === totalIndikator) return 'disahkan';
+            return 'dalam_proses';
+        }
+
+        function getStatusLabel(status) {
+            if (status === 'disahkan' || status === 'ditetapkan') {
+                return 'Ditetapkan';
+            }
+
+            if (status === 'dalam_proses' ||
+                status === 'draf_sebagian' ||
+                status === 'draft') {
+                return 'Dalam Proses';
+            }
+
+            return 'Belum Dinilai';
+        }
+
+        function updateProgress(form) {
+            const filled = getFilled(form);
+            const missing = getMissing(form);
+            const percent = totalIndikator
+                ? Math.round(filled / totalIndikator * 100)
+                : 0;
+
+            const text = form.querySelector('[data-progress-text]');
+            const bar = form.querySelector('[data-progress-bar]');
+            const missingText = form.querySelector('[data-missing-text]');
+
+            if (text) {
+                text.textContent =
+                    `${filled} dari ${totalIndikator} indikator (${percent}%)`;
+            }
+
+            if (bar) bar.style.width = `${percent}%`;
+
+            if (missingText) {
+                missingText.textContent = missing.length
+                    ? `Belum diisi: ${missing.join(', ')}`
+                    : 'Seluruh indikator sudah terisi.';
+            }
+
+            form.querySelectorAll('[data-indicator]').forEach(indicator => {
+                const selected = !!indicator.querySelector(
+                    'input[type="radio"]:checked'
+                );
+
+                indicator.classList.toggle('missing', !selected);
+            });
+
+            const button = getButton(form.dataset.studentForm);
+
+            if (button) {
+                const statusElement = button.querySelector(
+                    '.kw-student-status'
+                );
+
+                const dot = button.querySelector('.kw-dot');
+                const localStatus = getLocalStatus(form);
+
+                if (statusElement) {
+                    const savedStatus =
+                        statusElement.dataset.savedStatus || 'belum';
+
+                    const label = form.dataset.dirty === '1'
+                        ? getStatusLabel(localStatus) + ' · Belum Disimpan'
+                        : getStatusLabel(savedStatus);
+
+                    statusElement.textContent =
+                        `${label} · ${filled}/${totalIndikator}`;
+                }
+
+                if (dot) {
+                    dot.classList.toggle(
+                        'done',
+                        localStatus === 'disahkan'
+                    );
+                    dot.classList.toggle(
+                        'draft',
+                        localStatus === 'dalam_proses'
+                    );
+                }
+            }
+        }
+
+        function showFeedback(type, message) {
+            if (!feedback) return;
+
+            feedback.className = `kw-feedback ${type}`;
+            feedback.textContent = message;
+        }
+
+        function clearFeedback() {
+            if (!feedback) return;
+
+            feedback.className = 'kw-feedback';
+            feedback.textContent = '';
+        }
+
+        function showStudent(index, focusMissing = false) {
+            if (!buttons.length) return;
+
+            index = Math.max(0, Math.min(index, buttons.length - 1));
+            activeIndex = index;
+
+            const id = buttons[index].dataset.studentTarget;
+
+            buttons.forEach((button, buttonIndex) => {
+                button.classList.toggle(
+                    'active',
+                    buttonIndex === index
+                );
+            });
+
+            forms.forEach(form => {
+                form.hidden = form.dataset.studentForm !== id;
+            });
+
+            const form = getForm(id);
+            if (!form) return;
+
+            updateProgress(form);
+
+            const previous = form.querySelector('[data-prev]');
+            const next = form.querySelector('[data-next]');
+
+            if (previous) previous.disabled = index === 0;
+            if (next) next.disabled = index === buttons.length - 1;
+
+            if (focusMissing) {
+                const missing = form.querySelector(
+                    '[data-indicator].missing'
+                );
+
+                if (missing) {
+                    requestAnimationFrame(() => {
+                        missing.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'center'
+                        });
+                    });
+                }
+            }
+
+            clearFeedback();
+        }
+
+        function collectForm(form) {
+            const nilai_aspek = {};
+
+            form.querySelectorAll(
+                'input[type="radio"]:checked'
+            ).forEach(input => {
+                const kode = input.name.replace('nilai_', '');
+                nilai_aspek[kode] = input.value;
+            });
+
+            return {
+                siswa_id: Number(form.dataset.studentForm),
+                nilai_aspek,
+                catatan_perkembangan:
+                    form.querySelector('[name="catatan_perkembangan"]')?.value.trim() || '',
+                kekuatan:
+                    form.querySelector('[name="kekuatan"]')?.value.trim() || '',
+                perlu_dikembangkan:
+                    form.querySelector('[name="perlu_dikembangkan"]')?.value.trim() || '',
+                rencana_tindak_lanjut:
+                    form.querySelector('[name="rencana_tindak_lanjut"]')?.value.trim() || ''
+            };
+        }
+
+        function hasAnyData(data) {
+            const hasIndicator =
+                Object.keys(data.nilai_aspek).length > 0;
+
+            const hasNotes = [
+                data.catatan_perkembangan,
+                data.kekuatan,
+                data.perlu_dikembangkan,
+                data.rencana_tindak_lanjut
+            ].some(value => value.length > 0);
+
+            return hasIndicator || hasNotes;
+        }
+
+        function updateSavedStatus(item) {
+            const form = getForm(item.siswa_id);
+            const button = getButton(item.siswa_id);
+
+            if (!form || !button || !item.success) return;
+
+            const status = item.status_kode || item.status || 'belum';
+            const label = item.status_label || getStatusLabel(status);
+
+            const statusElement = button.querySelector(
+                '.kw-student-status'
+            );
+
+            const dot = button.querySelector('.kw-dot');
+            const saveState = form.querySelector('[data-save-state]');
+
+            const filled = item.jumlah_terisi ?? getFilled(form);
+
+            if (statusElement) {
+                statusElement.textContent =
+                    `${label} · ${filled}/${totalIndikator}`;
+                statusElement.dataset.savedStatus = status;
+            }
+
+            if (dot) {
+                dot.classList.toggle(
+                    'done',
+                    status === 'disahkan' || status === 'ditetapkan'
+                );
+
+                dot.classList.toggle(
+                    'draft',
+                    status === 'dalam_proses' ||
+                    status === 'draf_sebagian' ||
+                    status === 'draft'
+                );
+            }
+
+            if (saveState) {
+                saveState.textContent = `Tersimpan · ${label}`;
+            }
+
+            form.dataset.hasRecord = item.has_record ? '1' : '0';
+            form.dataset.dirty = '0';
+
+            const missing = item.indikator_kosong || getMissing(form);
+            const missingText = form.querySelector('[data-missing-text]');
+
+            if (missingText) {
+                missingText.textContent = missing.length
+                    ? `Belum diisi: ${missing.join(', ')}`
+                    : 'Seluruh indikator sudah terisi.';
+            }
+
+            updateProgress(form);
+        }
+
+        function updateSummary() {
+            let done = 0;
+            let draft = 0;
+            let remaining = 0;
+
+            buttons.forEach(button => {
+                const statusElement = button.querySelector(
+                    '.kw-student-status'
+                );
+
+                const status = statusElement?.dataset.savedStatus || 'belum';
+
+                if (status === 'disahkan' || status === 'ditetapkan') {
+                    done++;
+                } else if (
+                    status === 'dalam_proses' ||
+                    status === 'draf_sebagian' ||
+                    status === 'draft'
+                ) {
+                    draft++;
+                } else {
+                    remaining++;
+                }
+            });
+
+            root.querySelector('#kwDone').textContent = done;
+            root.querySelector('#kwDraft').textContent = draft;
+            root.querySelector('#kwRemaining').textContent = remaining;
+        }
+
+        async function saveAll() {
+            const changedForms = forms.filter(
+                form => form.dataset.dirty === '1'
+            );
+
+            if (!changedForms.length) {
+                showFeedback(
+                    'warning',
+                    'Belum ada perubahan penilaian yang perlu disimpan.'
+                );
+                return;
+            }
+
+            const daftarSiswa = changedForms.map(collectForm);
+
+            if (!confirm(
+                `Simpan perubahan penilaian untuk ${daftarSiswa.length} peserta didik?`
+            )) {
+                return;
+            }
+
+            saveButton.disabled = true;
+            saveButton.innerHTML =
+                '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({
+                        daftar_siswa: daftarSiswa
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(
+                        result.message || 'Gagal menyimpan penilaian.'
+                    );
+                }
+
+                (result.hasil || []).forEach(updateSavedStatus);
+                updateSummary();
+
+                const gagal = (result.hasil || []).filter(
+                    item => !item.success
+                );
+
+                if (gagal.length) {
+                    showFeedback(
+                        'warning',
+                        `${result.message || 'Sebagian penilaian gagal disimpan.'} Periksa kembali data siswa yang gagal.`
+                    );
+                } else {
+                    showFeedback(
+                        'success',
+                        result.message || 'Seluruh perubahan penilaian berhasil disimpan.'
+                    );
+                }
+
+            } catch (error) {
+                showFeedback('error', error.message);
+            } finally {
+                saveButton.disabled = false;
+                saveButton.innerHTML =
+                    '<i class="fas fa-save"></i> Simpan Nilai';
+            }
+        }
+
+        buttons.forEach((button, index) => {
+            button.addEventListener('click', () => showStudent(index));
+        });
+
+        forms.forEach(form => {
+            form.querySelectorAll('input[type="radio"]').forEach(input => {
+                input.addEventListener('change', () => {
+                    form.dataset.dirty = '1';
+                    updateProgress(form);
+                });
+            });
+
+            form.querySelectorAll('textarea').forEach(textarea => {
+                textarea.addEventListener('input', () => {
+                    form.dataset.dirty = '1';
+                    updateProgress(form);
+                });
+            });
+
+            form.querySelector('[data-prev]')?.addEventListener(
+                'click',
+                () => showStudent(activeIndex - 1)
+            );
+
+            form.querySelector('[data-next]')?.addEventListener(
+                'click',
+                () => showStudent(activeIndex + 1)
+            );
+
+            updateProgress(form);
+        });
+
+        saveButton?.addEventListener('click', saveAll);
+
+        if (search) {
+            search.addEventListener('input', function () {
+                const keyword = this.value.toLowerCase().trim();
+                let visible = 0;
+
+                buttons.forEach(button => {
+                    const match = (
+                        button.dataset.search || ''
+                    ).includes(keyword);
+
+                    button.hidden = !match;
+                    if (match) visible++;
+                });
+
+                if (noResult) {
+                    noResult.style.display =
+                        visible === 0 ? 'block' : 'none';
+                }
+
+                if (buttons[activeIndex]?.hidden) {
+                    const nextVisible = buttons.findIndex(
+                        button => !button.hidden
+                    );
+
+                    if (nextVisible >= 0) showStudent(nextVisible);
+                }
+            });
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const selectedId = params.get('siswa_id');
+
+        if (selectedId) {
+            const selectedIndex = buttons.findIndex(button =>
+                button.dataset.studentTarget === selectedId
+            );
+
+            showStudent(selectedIndex >= 0 ? selectedIndex : 0, true);
+        } else {
+            showStudent(0);
+        }
+
+        updateSummary();
+    }
+
+    initKarakterWorkspace();
+
+    document.addEventListener(
+        'spa:page-loaded',
+        initKarakterWorkspace
+    );
+})();
+</script>
+{% endblock %}

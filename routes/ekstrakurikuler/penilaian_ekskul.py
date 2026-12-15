@@ -1229,7 +1229,6 @@ def _formula_deskripsi_excel(baris):
         f'{kalimat_positif}&{kalimat_pengembangan})'
     )
 
-
 def _validasi_pembina_ekskul(ekskul_id):
     """
     Memvalidasi akun Pembina dan kepemilikan kegiatan

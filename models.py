@@ -342,6 +342,190 @@ class TahunPelajaran(db.Model):
     def __repr__(self):
         return f"<TahunPelajaran {self.kode}>"
 
+# =========================================================
+# PENILAIAN KARAKTER
+# =========================================================
+
+class PenugasanPenilaiKarakter(db.Model):
+    __tablename__ = 'penugasan_penilai_karakter'
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+
+    kelas_id = db.Column(
+        db.Integer,
+        db.ForeignKey('kelas.id'),
+        nullable=False,
+        index=True
+    )
+
+    guru_id = db.Column(
+        db.String(6),
+        db.ForeignKey('guru.id'),
+        nullable=False,
+        index=True
+    )
+
+    # Kode semester, contoh: 2026/2027-1
+    tahun_pelajaran = db.Column(
+        db.String(20),
+        nullable=False,
+        index=True
+    )
+
+    aktif = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=True
+    )
+
+    dibuat_pada = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
+    diperbarui_pada = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow
+    )
+
+    kelas = db.relationship('Kelas')
+    guru = db.relationship('Guru')
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            'kelas_id',
+            'tahun_pelajaran',
+            name='_penilai_karakter_kelas_semester_uc'
+        ),
+    )
+
+    def __repr__(self):
+        return (
+            f"<PenugasanPenilaiKarakter "
+            f"Kelas:{self.kelas_id} "
+            f"Guru:{self.guru_id} "
+            f"Semester:{self.tahun_pelajaran}>"
+        )
+
+
+class PenilaianKarakter(db.Model):
+    __tablename__ = 'penilaian_karakter'
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+
+    siswa_id = db.Column(
+        db.Integer,
+        db.ForeignKey('siswa.id'),
+        nullable=False,
+        index=True
+    )
+
+    kelas_id = db.Column(
+        db.Integer,
+        db.ForeignKey('kelas.id'),
+        nullable=False,
+        index=True
+    )
+
+    # Guru yang melakukan penilaian.
+    # Disimpan agar riwayat penilai tetap terjaga.
+    guru_id = db.Column(
+        db.String(6),
+        db.ForeignKey('guru.id'),
+        nullable=False,
+        index=True
+    )
+
+    # Kode semester, contoh: 2026/2027-1
+    tahun_pelajaran = db.Column(
+        db.String(20),
+        nullable=False,
+        index=True
+    )
+
+    # Menyimpan kode predikat setiap indikator.
+    # Contoh: {"A1": "M", "A2": "B", "C6": "MM"}
+    nilai_aspek = db.Column(
+        db.JSON,
+        nullable=False,
+        default=dict
+    )
+
+    # Catatan perkembangan peserta didik selama semester.
+    catatan_perkembangan = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    # Ringkasan penilaian.
+    kekuatan = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    perlu_dikembangkan = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    rencana_tindak_lanjut = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    # Diisi jika sudah ada tanggapan orang tua.
+    tanggapan_orang_tua = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    # draft / disahkan
+    status = db.Column(
+        db.String(20),
+        nullable=False,
+        default='draft',
+        index=True
+    )
+
+    dibuat_pada = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
+    diperbarui_pada = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow
+    )
+
+    ditetapkan_pada = db.Column(
+        db.DateTime,
+        nullable=True
+    )
+
+    siswa = db.relationship('Siswa')
+    kelas = db.relationship('Kelas')
+    guru = db.relationship('Guru')
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            'siswa_id',
+            'tahun_pelajaran',
+            name='_penilaian_karakter_siswa_semester_uc'
+        ),
+    )
+
+    def __repr__(self):
+        return (
+            f"<PenilaianKarakter "
+            f"Siswa:{self.siswa_id} "
+            f"Semester:{self.tahun_pelajaran} "
+            f"Status:{self.status}>"
+        )
+
 # ==========================================
 # REKAP KEHADIRAN RAPOR — KOREKSI WALI KELAS
 # ==========================================

@@ -1,0 +1,321 @@
+
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="karakter-guru-page">
+    <style>
+        .karakter-guru-page {
+            --kg-green: #087f5b;
+            --kg-dark: #123d32;
+            --kg-gold: #c6a45c;
+            --kg-muted: #718096;
+            color: #24352f;
+        }
+
+        .kg-header {
+            padding: 26px 28px;
+            border-radius: 20px;
+            background: linear-gradient(120deg, #103d32, #087f5b);
+            color: white;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kg-header::after {
+            content: "";
+            position: absolute;
+            width: 190px;
+            height: 190px;
+            right: -55px;
+            top: -75px;
+            border: 1px solid rgba(255,255,255,.17);
+            border-radius: 50%;
+            box-shadow: 0 0 0 22px rgba(255,255,255,.04),
+                        0 0 0 45px rgba(255,255,255,.03);
+        }
+
+        .kg-eyebrow {
+            color: #e7d5a6;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            margin-bottom: 9px;
+        }
+
+        .kg-header h2 {
+            color: white;
+            font-size: 25px;
+            font-weight: 800;
+            margin: 0 0 8px;
+        }
+
+        .kg-header p {
+            color: rgba(255,255,255,.78);
+            margin: 0;
+            font-size: 13px;
+        }
+
+        .kg-semester {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 18px;
+            padding: 8px 13px;
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 30px;
+            background: rgba(255,255,255,.1);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .kg-section-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--kg-dark);
+            margin: 0 0 5px;
+        }
+
+        .kg-section-subtitle {
+            color: var(--kg-muted);
+            font-size: 12px;
+            margin-bottom: 18px;
+        }
+
+        .kg-class-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 17px;
+        }
+
+        .kg-class-card {
+            background: #fff;
+            border: 1px solid #e8eee9;
+            border-radius: 17px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(20,60,45,.045);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .kg-class-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(20,60,45,.1);
+        }
+
+        .kg-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .kg-class-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            color: var(--kg-green);
+            background: #e8f5ef;
+            font-size: 18px;
+        }
+
+        .kg-class-name {
+            color: var(--kg-dark);
+            font-size: 18px;
+            font-weight: 800;
+            margin: 12px 0 3px;
+        }
+
+        .kg-class-caption {
+            color: var(--kg-muted);
+            font-size: 11px;
+        }
+
+        .kg-status {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 6px 9px;
+            border-radius: 20px;
+            color: #087f5b;
+            background: #e8f5ef;
+            white-space: nowrap;
+        }
+
+        .kg-progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #687b71;
+            margin-bottom: 8px;
+        }
+
+        .kg-progress {
+            height: 7px;
+            border-radius: 10px;
+            background: #edf1ee;
+            overflow: hidden;
+        }
+
+        .kg-progress-bar {
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #087f5b, #c6a45c);
+        }
+
+        .kg-stats {
+            display: flex;
+            gap: 18px;
+            margin: 17px 0;
+        }
+
+        .kg-stat strong {
+            display: block;
+            color: var(--kg-dark);
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .kg-stat span {
+            color: var(--kg-muted);
+            font-size: 10px;
+        }
+
+        .kg-open-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 11px;
+            background: var(--kg-dark);
+            color: white !important;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none !important;
+            transition: background .2s ease;
+        }
+
+        .kg-open-btn:hover {
+            background: var(--kg-green);
+        }
+
+        .kg-empty {
+            padding: 42px 20px;
+            text-align: center;
+            background: #fff;
+            border: 1px dashed #d8e3dc;
+            border-radius: 17px;
+        }
+
+        .kg-empty i {
+            font-size: 30px;
+            color: #9aafa3;
+            margin-bottom: 13px;
+        }
+
+        .kg-empty h4 {
+            color: var(--kg-dark);
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .kg-empty p {
+            color: var(--kg-muted);
+            font-size: 12px;
+            margin: 0;
+        }
+
+        @media(max-width: 600px) {
+            .kg-header { padding: 22px 19px; }
+            .kg-header h2 { font-size: 21px; }
+            .kg-class-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+
+    <div class="kg-header">
+        <div class="kg-eyebrow">Ruang Guru · Pembinaan Karakter</div>
+        <h2>Penilaian Karakter Peserta Didik</h2>
+        <p>Ruang pengisian dan pemantauan perkembangan karakter peserta didik.</p>
+
+        {% if tahun_aktif %}
+        <div class="kg-semester">
+            <i class="fas fa-calendar-alt"></i>
+            Tahun Pelajaran {{ tahun_aktif.kode }}
+        </div>
+        {% endif %}
+    </div>
+
+    <h3 class="kg-section-title">Kelas yang Ditugaskan</h3>
+    <div class="kg-section-subtitle">
+        Pilih kelas untuk melihat daftar peserta didik dan mengisi penilaian karakter.
+    </div>
+
+    {% if not tahun_aktif %}
+        <div class="kg-empty">
+            <i class="fas fa-calendar-times"></i>
+            <h4>Tahun Pelajaran Belum Aktif</h4>
+            <p>Penilaian karakter belum dapat dilakukan karena belum ada semester aktif.</p>
+        </div>
+    {% elif daftar_kelas %}
+        <div class="kg-class-grid">
+            {% for item in daftar_kelas %}
+                {% set persen = ((item.jumlah_dinilai / item.jumlah_siswa * 100) if item.jumlah_siswa else 0) %}
+                <div class="kg-class-card">
+                    <div class="kg-card-top">
+                        <div>
+                            <div class="kg-class-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="kg-class-name">{{ item.kelas.nama_kelas }}</div>
+                            <div class="kg-class-caption">Kelas penilaian karakter</div>
+                        </div>
+                        <span class="kg-status">Ditugaskan</span>
+                    </div>
+
+                    <div class="kg-progress-label">
+                        <span>Progres pengisian</span>
+                        <strong>{{ persen|round|int }}%</strong>
+                    </div>
+                    <div class="kg-progress">
+                        <div class="kg-progress-bar" style="width: {{ [persen, 100]|min }}%"></div>
+                    </div>
+
+                    <div class="kg-stats">
+                        <div class="kg-stat">
+                            <strong>{{ item.jumlah_siswa }}</strong>
+                            <span>Peserta didik</span>
+                        </div>
+                        <div class="kg-stat">
+                            <strong>{{ item.jumlah_dinilai }}</strong>
+                            <span>Sudah dinilai</span>
+                        </div>
+                        <div class="kg-stat">
+                            <strong>{{ item.jumlah_ditetapkan }}</strong>
+                            <span>Ditetapkan</span>
+                        </div>
+                    </div>
+
+                    <a class="kg-open-btn"
+                       href="{{ url_for('penilaian_karakter.daftar_siswa', kelas_id=item.kelas.id) }}">
+                        Buka Daftar Peserta Didik
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="kg-empty">
+            <i class="fas fa-clipboard-list"></i>
+            <h4>Belum Ada Kelas yang Ditugaskan</h4>
+            <p>
+                Saat ini akun Anda belum mendapatkan penugasan sebagai penilai karakter
+                pada semester aktif. Silakan hubungi Admin, TU, atau Waka Kurikulum.
+            </p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

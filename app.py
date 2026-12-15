@@ -446,6 +446,10 @@ from routes.sections.wali_kelas.rapor_wali import rapor_wali_bp
 from routes.sections.wali_kelas.rapor.penilaian_sikap import penilaian_sikap_bp
 from routes.sections.wali_kelas.rapor.catatan_wali import catatan_wali_bp
 
+# --- PENILAIAN KARAKTER ---
+from routes.karakter.pengaturan_penilai import pengaturan_penilai_karakter_bp
+from routes.karakter.penilaian import penilaian_karakter_bp
+
 # --- Daftarkan Sistem Utama ---
 app.register_blueprint(login_bp)
 app.register_blueprint(dashboard_bp, url_prefix='/dashboard')
@@ -502,6 +506,9 @@ app.register_blueprint(riwayat_pembinaan_bp)
 app.register_blueprint(rapor_wali_bp)
 app.register_blueprint(penilaian_sikap_bp)
 app.register_blueprint(catatan_wali_bp)
+
+app.register_blueprint(pengaturan_penilai_karakter_bp)
+app.register_blueprint(penilaian_karakter_bp)
 
 # ✅ SISTEM ABSENSI — beri nama BERBEDA agar tidak bentrok
 from routes.profil import profil_bp as absensi_profil_bp

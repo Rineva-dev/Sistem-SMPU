@@ -1,0 +1,240 @@
+
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="karakter-siswa-page">
+    <style>
+        .karakter-siswa-page{color:#24352f;padding-bottom:30px}
+        .karakter-siswa-page *{box-sizing:border-box}
+        .ks-header{padding:24px 26px;border-radius:18px;background:linear-gradient(120deg,#103d32,#087f5b);color:white;margin-bottom:20px;box-shadow:0 9px 25px rgba(16,61,50,.12)}
+        .ks-back{display:inline-flex;gap:8px;align-items:center;color:#e7d5a6!important;text-decoration:none!important;font-size:11px;font-weight:800;margin-bottom:15px}
+        .ks-header h2{color:white;font-size:23px;font-weight:800;margin:0 0 7px}
+        .ks-header p{color:rgba(255,255,255,.78);font-size:12px;margin:0}
+        .ks-info{margin-top:15px;display:inline-flex;gap:8px;align-items:center;border-radius:20px;padding:8px 13px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.12);font-size:11px;color:white}
+        .ks-header-actions{display:flex;justify-content:space-between;align-items:end;gap:15px;flex-wrap:wrap}
+        .ks-primary{display:inline-flex;align-items:center;gap:8px;background:#e6d3a5;color:#183e32!important;text-decoration:none!important;padding:11px 16px;border-radius:10px;font-size:11px;font-weight:900;transition:.2s}
+        .ks-primary:hover{background:white;transform:translateY(-2px)}
+        .ks-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+        .ks-summary-card{background:white;border:1px solid #e7eee9;border-radius:13px;padding:15px 17px}
+        .ks-summary-label{color:#89958e;font-size:10px;font-weight:700}
+        .ks-summary-value{display:block;color:#173e32;font-size:23px;font-weight:900;margin-top:5px}
+        .ks-panel{background:white;border:1px solid #e8eee9;border-radius:16px;overflow:hidden;box-shadow:0 5px 20px rgba(20,60,45,.04)}
+        .ks-panel-head{padding:19px 20px;border-bottom:1px solid #edf1ee;display:flex;justify-content:space-between;align-items:center;gap:13px;flex-wrap:wrap}
+        .ks-panel-title h3{margin:0;color:#123d32;font-size:16px;font-weight:800}
+        .ks-panel-title p{color:#84928b;font-size:11px;margin:5px 0 0}
+        .ks-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+        .ks-count{color:#087f5b;background:#e8f5ef;padding:7px 11px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap}
+        .ks-search{width:250px;max-width:100%;border:1px solid #e1e9e3;border-radius:10px;padding:10px 12px;font-size:11px;outline:none;color:#315346}
+        .ks-search:focus{border-color:#087f5b;box-shadow:0 0 0 3px rgba(8,127,91,.08)}
+        .ks-table-wrap{overflow-x:auto}
+        .ks-table{width:100%;border-collapse:collapse;min-width:950px}
+        .ks-table th{background:#f7faf8;color:#718078;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.4px;padding:13px 15px;white-space:nowrap}
+        .ks-table td{padding:14px 15px;border-top:1px solid #f0f3f1;font-size:11px;color:#40534a;vertical-align:middle}
+        .ks-table tbody tr:hover{background:#fbfdfb}
+        .ks-name{font-weight:800;color:#173e32;font-size:12px}
+        .ks-sub{color:#8a9991;font-size:10px;margin-top:4px}
+        .ks-status{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:6px 10px;font-size:10px;font-weight:800;white-space:nowrap}
+        .ks-status-draft{color:#936b18;background:#fff5dc}
+        .ks-status-done{color:#087f5b;background:#e8f5ef}
+        .ks-status-empty{color:#718096;background:#eef1f3}
+        .ks-progress{min-width:130px}
+        .ks-progress-label{display:flex;justify-content:space-between;gap:8px;font-size:10px;font-weight:800;color:#456052;margin-bottom:6px}
+        .ks-progress-track{height:6px;background:#edf2ee;border-radius:20px;overflow:hidden}
+        .ks-progress-bar{height:100%;background:linear-gradient(90deg,#087f5b,#c4a66a);border-radius:20px}
+        .ks-missing{max-width:250px;color:#8a6a2d;font-size:10px;line-height:1.7}
+        .ks-missing.complete{color:#087f5b}
+        .ks-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 12px;border-radius:9px;color:white!important;background:#123d32;text-decoration:none!important;font-size:10px;font-weight:800;white-space:nowrap;transition:.18s}
+        .ks-action:hover{background:#087f5b;transform:translateY(-1px)}
+        .ks-empty{padding:40px 20px;text-align:center;color:#718078;font-size:12px}
+        .ks-no-result{display:none}
+        @media(max-width:760px){.ks-header{padding:20px}.ks-header h2{font-size:19px}.ks-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ks-summary-card{padding:12px}.ks-summary-value{font-size:20px}.ks-panel-head{align-items:stretch}.ks-tools{width:100%}.ks-search{width:100%;flex:1}}
+        @media(max-width:400px){.ks-summary{grid-template-columns:1fr 1fr}}
+    </style>
+
+    <div class="ks-header">
+        <div class="ks-header-actions">
+            <div>
+                <a class="ks-back" href="{{ url_for('penilaian_karakter.index') }}">
+                    <i class="fas fa-arrow-left"></i> Kembali ke Kelas Penilaian
+                </a>
+                <h2>Penilaian Karakter — {{ kelas.nama_kelas }}</h2>
+                <p>Informasi kelengkapan penilaian karakter setiap peserta didik.</p>
+                <div class="ks-info">
+                    <i class="fas fa-calendar-alt"></i>
+                    Tahun Pelajaran {{ tahun_aktif.kode }}
+                    <span>·</span>
+                    {{ jumlah_indikator }} Indikator
+                </div>
+            </div>
+
+            <a class="ks-primary"
+               href="{{ url_for('penilaian_karakter.ruang_penilaian', kelas_id=kelas.id) }}">
+                <i class="fas fa-pen-to-square"></i> Input Penilaian
+            </a>
+        </div>
+    </div>
+
+    
+    <div class="ks-summary">
+        <div class="ks-summary-card">
+            <span class="ks-summary-label">Total Peserta Didik</span>
+            <strong class="ks-summary-value">{{ jumlah_total }}</strong>
+        </div>
+        <div class="ks-summary-card">
+            <span class="ks-summary-label">Penilaian Lengkap</span>
+            <strong class="ks-summary-value">{{ jumlah_lengkap }}</strong>
+        </div>
+        <div class="ks-summary-card">
+            <span class="ks-summary-label">Draf Sebagian</span>
+            <strong class="ks-summary-value">{{ jumlah_draf }}</strong>
+        </div>
+        <div class="ks-summary-card">
+            <span class="ks-summary-label">Belum Dinilai</span>
+            <strong class="ks-summary-value">{{ jumlah_belum }}</strong>
+        </div>
+    </div>
+
+
+    <div class="ks-panel">
+        <div class="ks-panel-head">
+            <div class="ks-panel-title">
+                <h3><i class="fas fa-users"></i> Progres Penilaian Peserta Didik</h3>
+                <p>Pilih siswa untuk membuka lembar penilaian dan melengkapi indikator yang kosong.</p>
+            </div>
+            <div class="ks-tools">
+                <span class="ks-count">{{ jumlah_total }} Peserta Didik</span>
+                <input type="search" class="ks-search" id="cariSiswaKarakter"
+                       placeholder="Cari nama, NIS, atau NISN..." autocomplete="off">
+            </div>
+        </div>
+
+        <div class="ks-table-wrap">
+            <table class="ks-table">
+                <thead>
+                    <tr>
+                        <th style="width:45px">No.</th>
+                        <th>Peserta Didik</th>
+                        <th>Kelengkapan</th>
+                        <th>Indikator Belum Diisi</th>
+                        <th>Status</th>
+                        <th style="width:145px">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelSiswaKarakter">
+                    {% for item in daftar_siswa %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>
+                            <div class="ks-name">{{ item.siswa.nama }}</div>
+                            <div class="ks-sub">NIS: {{ item.siswa.nis or '-' }} · NISN: {{ item.siswa.nisn or '-' }}</div>
+                        </td>
+                        <td>
+                            <div class="ks-progress">
+                                <div class="ks-progress-label">
+                                    <span>{{ item.jumlah_terisi }}/{{ jumlah_indikator }}</span>
+                                    <span>{{ item.persentase }}%</span>
+                                </div>
+                                <div class="ks-progress-track">
+                                    <div class="ks-progress-bar" style="width:{{ item.persentase }}%"></div>
+                                </div>
+                                <div class="ks-sub">{{ item.jumlah_kosong }} indikator kosong</div>
+                            </div>
+                        </td>
+                        <td>
+                            {% if item.indikator_kosong %}
+                                <div class="ks-missing">
+                                    {{ item.indikator_kosong|join(', ') }}
+                                </div>
+                            {% else %}
+                                <div class="ks-missing complete">
+                                    <i class="fas fa-check-circle"></i> Semua indikator terisi
+                                </div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.status_kode == 'lengkap' %}
+                                <span class="ks-status ks-status-done">
+                                    <i class="fas fa-check-circle"></i> Lengkap
+                                </span>
+                            {% elif item.status_kode == 'draf_sebagian' %}
+                                <span class="ks-status ks-status-draft">
+                                    <i class="fas fa-edit"></i> Draf Sebagian
+                                </span>
+                            {% else %}
+                                <span class="ks-status ks-status-empty">
+                                    <i class="far fa-circle"></i> Belum Dinilai
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a class="ks-action"
+                               href="{{ url_for('penilaian_karakter.ruang_penilaian', kelas_id=kelas.id, siswa_id=item.siswa.id) }}">
+                                <i class="fas fa-edit"></i>
+                                {% if item.status_kode == 'belum' %}
+                                    Mulai Menilai
+                                {% elif item.status_kode in ('draf_sebagian',) %}
+                                    Lengkapi
+                                {% else %}
+                                    Lihat / Edit
+                                {% endif %}
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="ks-empty">
+                                <i class="fas fa-user-graduate"></i><br>
+                                Belum ada peserta didik pada kelas ini untuk semester aktif.
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                    <tr id="ksNoResult" class="ks-no-result">
+                        <td colspan="6">
+                            <div class="ks-empty">Peserta didik tidak ditemukan.</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    function initCariSiswaKarakter() {
+        const input = document.getElementById('cariSiswaKarakter');
+        const tbody = document.getElementById('tabelSiswaKarakter');
+
+        if (!input || !tbody || input.dataset.initialized === '1') return;
+        input.dataset.initialized = '1';
+
+        const rows = Array.from(
+            tbody.querySelectorAll('tr:not(#ksNoResult)')
+        );
+        const noResult = document.getElementById('ksNoResult');
+
+        input.addEventListener('input', function () {
+            const keyword = this.value.toLowerCase().trim();
+            let ditemukan = 0;
+
+            rows.forEach(row => {
+                const cocok = row.textContent.toLowerCase().includes(keyword);
+                row.style.display = cocok ? '' : 'none';
+                if (cocok) ditemukan++;
+            });
+
+            if (noResult) {
+                noResult.style.display =
+                    ditemukan === 0 && rows.length ? 'table-row' : 'none';
+            }
+        });
+    }
+
+    initCariSiswaKarakter();
+    document.addEventListener('spa:page-loaded', initCariSiswaKarakter);
+})();
+</script>
+{% endblock %}

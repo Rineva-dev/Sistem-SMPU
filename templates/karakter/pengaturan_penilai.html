@@ -1,0 +1,586 @@
+
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="pk-setting-page">
+
+    <style>
+        .pk-setting-page {
+            --pk-emerald: #123f35;
+            --pk-emerald-dark: #0b2d26;
+            --pk-gold: #c6a66a;
+            --pk-ink: #26352f;
+            --pk-muted: #7a8982;
+            --pk-line: #e7ece8;
+            --pk-soft: #f5f8f5;
+            color: var(--pk-ink);
+            padding: 8px 0 32px;
+        }
+
+        .pk-setting-page * {
+            box-sizing: border-box;
+        }
+
+        .pk-editorial-header {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            padding: 30px 32px;
+            margin-bottom: 25px;
+            border-radius: 18px;
+            color: #fff;
+            background:
+                radial-gradient(circle at 90% 10%, rgba(198,166,106,.22), transparent 28%),
+                linear-gradient(120deg, var(--pk-emerald-dark), var(--pk-emerald));
+            box-shadow: 0 12px 30px rgba(18,63,53,.13);
+        }
+
+        .pk-header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .pk-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #dfc99e;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.7px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .pk-editorial-header h2 {
+            color: #fff;
+            font-size: clamp(22px, 3vw, 29px);
+            font-weight: 800;
+            letter-spacing: -.7px;
+            margin: 0 0 8px;
+        }
+
+        .pk-editorial-header p {
+            color: rgba(255,255,255,.72);
+            font-size: 13px;
+            line-height: 1.7;
+            margin: 0;
+            max-width: 620px;
+        }
+
+        .pk-period-box {
+            position: relative;
+            z-index: 1;
+            min-width: 175px;
+            padding: 15px 18px;
+            border: 1px solid rgba(255,255,255,.19);
+            border-radius: 13px;
+            background: rgba(255,255,255,.08);
+            backdrop-filter: blur(8px);
+        }
+
+        .pk-period-box small {
+            display: block;
+            color: #dfc99e;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .pk-period-box strong {
+            display: block;
+            color: #fff;
+            font-size: 15px;
+        }
+
+        .pk-info-strip {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            padding: 16px 18px;
+            margin-bottom: 22px;
+            border: 1px solid #e9dfc9;
+            border-radius: 13px;
+            background: #fbf8f0;
+        }
+
+        .pk-info-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 34px;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            color: #8a6a30;
+            background: #f0e5cc;
+            font-size: 16px;
+        }
+
+        .pk-info-strip strong {
+            display: block;
+            color: #66502b;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .pk-info-strip p {
+            color: #786b52;
+            font-size: 12px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .pk-section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .pk-section-heading h3 {
+            color: var(--pk-emerald-dark);
+            font-size: 16px;
+            font-weight: 800;
+            margin: 0 0 5px;
+        }
+
+        .pk-section-heading p {
+            color: var(--pk-muted);
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .pk-class-count {
+            padding: 7px 12px;
+            border: 1px solid #dce8df;
+            border-radius: 30px;
+            color: var(--pk-emerald);
+            background: #f0f6f1;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .pk-class-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .pk-class-card {
+            min-width: 0;
+            padding: 19px;
+            border: 1px solid var(--pk-line);
+            border-radius: 15px;
+            background: #fff;
+            box-shadow: 0 4px 14px rgba(26,55,43,.035);
+            transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+        }
+
+        .pk-class-card:hover {
+            border-color: #c7d9ce;
+            box-shadow: 0 9px 22px rgba(26,55,43,.07);
+            transform: translateY(-2px);
+        }
+
+        .pk-class-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 17px;
+        }
+
+        .pk-class-identity {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .pk-class-symbol {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 43px;
+            width: 43px;
+            height: 43px;
+            border-radius: 12px;
+            color: #fff;
+            background: linear-gradient(145deg, #1c5a49, #103b31);
+            font-size: 13px;
+            font-weight: 900;
+            box-shadow: 0 5px 12px rgba(18,63,53,.15);
+        }
+
+        .pk-class-identity h4 {
+            color: var(--pk-ink);
+            font-size: 15px;
+            font-weight: 800;
+            margin: 0 0 4px;
+        }
+
+        .pk-class-identity small {
+            color: var(--pk-muted);
+            font-size: 11px;
+        }
+
+        .pk-assignment-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .pk-assignment-status.is-assigned {
+            color: #176447;
+            background: #eaf6ef;
+        }
+
+        .pk-assignment-status.is-empty {
+            color: #8a6a30;
+            background: #fbf3df;
+        }
+
+        .pk-form-label {
+            display: block;
+            color: #53645b;
+            font-size: 11px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .pk-select-wrap {
+            position: relative;
+        }
+
+        .pk-select-wrap select {
+            display: block;
+            width: 100%;
+            min-height: 43px;
+            padding: 10px 36px 10px 12px;
+            border: 1px solid #dfe7e1;
+            border-radius: 9px;
+            outline: none;
+            color: #34473d;
+            background: #fbfcfb;
+            font-family: inherit;
+            font-size: 12px;
+            transition: border-color .2s ease, box-shadow .2s ease;
+        }
+
+        .pk-select-wrap select:focus {
+            border-color: #5c9278;
+            box-shadow: 0 0 0 3px rgba(46,117,84,.10);
+        }
+
+        .pk-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .pk-current-teacher {
+            min-width: 0;
+            color: var(--pk-muted);
+            font-size: 10px;
+            line-height: 1.5;
+        }
+
+        .pk-current-teacher strong {
+            display: block;
+            overflow: hidden;
+            color: #3d5147;
+            font-size: 11px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .pk-save-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            flex-shrink: 0;
+            min-height: 36px;
+            padding: 8px 13px;
+            border: 0;
+            border-radius: 8px;
+            color: #fff;
+            background: var(--pk-emerald);
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background .2s ease, transform .2s ease;
+        }
+
+        .pk-save-btn:hover {
+            background: #1c5a49;
+            transform: translateY(-1px);
+        }
+
+        .pk-save-btn:disabled {
+            opacity: .6;
+            cursor: wait;
+            transform: none;
+        }
+
+        .pk-empty-state {
+            grid-column: 1 / -1;
+            padding: 45px 20px;
+            border: 1px dashed #d9e4dc;
+            border-radius: 15px;
+            text-align: center;
+            background: #fbfcfb;
+        }
+
+        .pk-empty-state .pk-empty-icon {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .pk-empty-state h4 {
+            color: var(--pk-emerald);
+            font-size: 14px;
+            margin: 0 0 6px;
+        }
+
+        .pk-empty-state p {
+            color: var(--pk-muted);
+            font-size: 12px;
+            margin: 0;
+        }
+
+        @media (max-width: 850px) {
+            .pk-class-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .pk-editorial-header {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 23px 20px;
+            }
+
+            .pk-period-box {
+                width: 100%;
+            }
+
+            .pk-section-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .pk-class-card {
+                padding: 16px;
+            }
+        }
+    </style>
+
+    <!-- HEADER -->
+    <section class="pk-editorial-header">
+        <div class="pk-header-content">
+            <div class="pk-eyebrow">
+                <span>✦</span>
+                MANAJEMEN PENILAIAN
+            </div>
+
+            <h2>Pengaturan Penilai Karakter</h2>
+
+            <p>
+                Kelola penugasan guru sebagai penilai karakter peserta didik
+                berdasarkan kelas dan semester berjalan.
+            </p>
+        </div>
+
+        <div class="pk-period-box">
+            <small>Semester Aktif</small>
+            <strong>{{ tahun_aktif.nama }}</strong>
+        </div>
+    </section>
+
+    <!-- INFORMASI -->
+    <div class="pk-info-strip">
+        <div class="pk-info-icon">ⓘ</div>
+        <div>
+            <strong>Ketentuan Penugasan</strong>
+            <p>
+                Setiap kelas hanya memiliki satu guru penilai dalam satu semester.
+                Seorang guru dapat ditugaskan pada beberapa kelas sekaligus.
+                Pilih opsi kosong untuk menonaktifkan penugasan kelas tersebut.
+            </p>
+        </div>
+    </div>
+
+    <!-- DAFTAR KELAS -->
+    <div class="pk-section-heading">
+        <div>
+            <h3>Daftar Kelas dan Penilai</h3>
+            <p>Tentukan guru yang bertanggung jawab melakukan penilaian karakter.</p>
+        </div>
+
+        <span class="pk-class-count">
+            {{ daftar_kelas|length }} Kelas
+        </span>
+    </div>
+
+    <div class="pk-class-list">
+
+        {% for kelas in daftar_kelas %}
+            {% set penugasan = penugasan_per_kelas.get(kelas.id) %}
+
+            <article class="pk-class-card">
+
+                <div class="pk-class-top">
+                    <div class="pk-class-identity">
+                        <div class="pk-class-symbol">
+                            {{ kelas.jenjang }}
+                        </div>
+
+                        <div>
+                            <h4>{{ kelas.nama_kelas }}</h4>
+                            <small>Kelas {{ kelas.jenjang }}</small>
+                        </div>
+                    </div>
+
+                    {% if penugasan %}
+                        <span class="pk-assignment-status is-assigned">
+                            ● Sudah Ditugaskan
+                        </span>
+                    {% else %}
+                        <span class="pk-assignment-status is-empty">
+                            ● Belum Ditugaskan
+                        </span>
+                    {% endif %}
+                </div>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('pengaturan_penilai_karakter.simpan_penugasan') }}"
+                    class="pk-assignment-form"
+                >
+                    <input
+                        type="hidden"
+                        name="kelas_id"
+                        value="{{ kelas.id }}"
+                    >
+
+                    <label class="pk-form-label">
+                        Guru Penilai Karakter
+                    </label>
+
+                    <div class="pk-select-wrap">
+                        <select name="guru_id">
+                            <option value="">
+                                -- Pilih Guru Penilai --
+                            </option>
+
+                            {% for guru in daftar_guru %}
+                                <option
+                                    value="{{ guru.id }}"
+                                    {% if penugasan and penugasan.guru_id == guru.id %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ guru.nama }}
+                                    {% if guru.gelar_depan %}
+                                        ({{ guru.gelar_depan }}
+                                        {% if guru.gelar_belakang %}
+                                            {{ guru.gelar_belakang }}
+                                        {% endif %})
+                                    {% elif guru.gelar_belakang %}
+                                        ({{ guru.gelar_belakang }})
+                                    {% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="pk-card-footer">
+                        <div class="pk-current-teacher">
+                            Penilai saat ini
+                            <strong>
+                                {% if penugasan %}
+                                    {{ penugasan.guru.nama }}
+                                {% else %}
+                                    Belum ada penilai
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                        <button type="submit" class="pk-save-btn">
+                            <span>✓</span>
+                            Simpan
+                        </button>
+                    </div>
+                </form>
+
+            </article>
+
+        {% else %}
+            <div class="pk-empty-state">
+                <div class="pk-empty-icon">▤</div>
+                <h4>Belum Ada Data Kelas</h4>
+                <p>
+                    Tidak ditemukan kelas untuk tahun pelajaran
+                    {{ tahun_aktif.kode }}.
+                </p>
+            </div>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+<script>
+(function () {
+    function initPengaturanPenilaiKarakter() {
+        document.querySelectorAll(
+            '.pk-assignment-form'
+        ).forEach(function (form) {
+            if (form.dataset.pkInitialized === 'true') return;
+
+            form.dataset.pkInitialized = 'true';
+
+            form.addEventListener('submit', function (event) {
+                const select = form.querySelector(
+                    'select[name="guru_id"]'
+                );
+
+                const button = form.querySelector(
+                    '.pk-save-btn'
+                );
+
+                if (button) {
+                    button.disabled = true;
+                    button.innerHTML = 'Menyimpan...';
+                }
+            });
+        });
+    }
+
+    initPengaturanPenilaiKarakter();
+
+    document.addEventListener(
+        'spa:page-loaded',
+        initPengaturanPenilaiKarakter
+    );
+})();
+</script>
+{% endblock %}
