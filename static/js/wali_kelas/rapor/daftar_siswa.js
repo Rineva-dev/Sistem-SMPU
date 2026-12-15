@@ -273,6 +273,12 @@
                 icon: "fa-file-alt"
             },
 
+            karakter: {
+                title: "Rapor Karakter",
+                description: "Laporan perkembangan karakter peserta didik selama satu tahun pelajaran, mencakup penilaian semester 1 dan semester 2.",
+                icon: "fa-award"
+            },
+
             paket_lengkap: {
                 title: "Paket Lengkap",
                 description: "Cover, identitas siswa, identitas sekolah, dan seluruh isi rapor.",
@@ -321,7 +327,13 @@
 
                 const isMassal =
                     currentScope !== "single" &&
-                    ["cover", "identitas_siswa", "isi_rapor"].includes(currentDocument);
+                    [
+                        "cover",
+                        "identitas_siswa",
+                        "isi_rapor",
+                        "karakter",
+                        "paket_lengkap"
+                    ].includes(currentDocument);
 
                 if (isMassal) {
 
@@ -358,7 +370,9 @@
                     const supportedDocuments = [
                         "cover",
                         "identitas_siswa",
-                        "isi_rapor"
+                        "isi_rapor",
+                        "karakter",
+                        "paket_lengkap"
                     ];
 
                     if (
@@ -446,12 +460,20 @@
 
             const isMassal =
                 currentScope !== "single" &&
-                ["cover", "identitas_siswa", "isi_rapor"].includes(currentDocument);
+                [
+                    "cover",
+                    "identitas_siswa",
+                    "isi_rapor",
+                    "karakter",
+                    "paket_lengkap"
+                ].includes(currentDocument);
 
             const namaDokumenMassal = {
                 cover: "Cover Rapor",
                 identitas_siswa: "Identitas Peserta Didik",
-                isi_rapor: "Isi Rapor"
+                isi_rapor: "Isi Rapor",
+                karakter: "Rapor Karakter",
+                paket_lengkap: "Paket Lengkap"
             }[currentDocument] || "Dokumen";
 
             const modalSearchContainer = document.querySelector(
@@ -595,7 +617,9 @@
             const printableDocuments = [
                 "cover",
                 "identitas_siswa",
-                "isi_rapor"
+                "isi_rapor",
+                "karakter",
+                "paket_lengkap"
             ];
 
             const canPrintSchoolIdentity =
@@ -1088,12 +1112,20 @@
 
             const isMassal =
                 currentScope !== "single" &&
-                ["cover", "identitas_siswa", "isi_rapor"].includes(currentDocument);
+                [
+                    "cover",
+                    "identitas_siswa",
+                    "isi_rapor",
+                    "karakter",
+                    "paket_lengkap"
+                ].includes(currentDocument);
 
             const supportedDocuments = [
                 "cover",
                 "identitas_siswa",
-                "isi_rapor"
+                "isi_rapor",
+                "karakter",
+                "paket_lengkap"
             ];
 
             const canPrint =

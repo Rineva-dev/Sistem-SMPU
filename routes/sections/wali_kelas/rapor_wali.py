@@ -21,7 +21,8 @@ from models import (
     CatatanWaliKelas,
     Ekstrakurikuler,
     Peminatan,
-    PenilaianKegiatan
+    PenilaianKegiatan,
+    PenilaianKarakter
 )
 
 from routes.sections.guru.input_nilai import (
@@ -31,6 +32,11 @@ from routes.sections.guru.input_nilai import (
 from routes.sections.wali_kelas.rapor.rapor_absensi import (
     rekap_absensi_rapor,
     ambil_rekap_absensi_final
+)
+
+from utils.karakter.indikator import (
+    ASPEK_KARAKTER,
+    PREDIKAT_KARAKTER
 )
 
 rapor_wali_bp = Blueprint(

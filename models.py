@@ -409,7 +409,6 @@ class PenugasanPenilaiKarakter(db.Model):
             f"Semester:{self.tahun_pelajaran}>"
         )
 
-
 class PenilaianKarakter(db.Model):
     __tablename__ = 'penilaian_karakter'
 
