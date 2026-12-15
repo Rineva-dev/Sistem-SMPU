@@ -1063,7 +1063,7 @@ def buat_template_import(konteks, jenis):
         ('BARIS SISWA', 'Jangan menghapus, menambah, atau menukar baris peserta didik.'),
         ('PENYIMPANAN', 'Simpan file dalam format Excel Workbook (.xlsx).'),
         ('PENGUNGGAHAN', 'Unggah kembali file melalui halaman Rekapitulasi Penilaian Sikap.'),
-        ('STATUS', 'Data hasil import akan masuk sebagai DRAF dan belum ditetapkan.')
+        ('STATUS', 'Data hasil import akan langsung ditetapkan dan dapat diperbarui melalui pengisian maupun import ulang.')
     ]
 
     for nomor, (label, keterangan) in enumerate(isi_petunjuk, start=3):
@@ -1502,13 +1502,18 @@ def isi(kelas_id):
         data_penilaian[str(record.siswa_id)] = {
             'spiritual': parse_json(record.spiritual),
             'sosial': parse_json(record.sosial),
+
             'catatan_spiritual': record.catatan_spiritual or '',
             'catatan_sosial': record.catatan_sosial or '',
+
             'deskripsi_spiritual': record.deskripsi_spiritual or '',
             'deskripsi_sosial': record.deskripsi_sosial or '',
+
             'kesimpulan_spiritual': record.kesimpulan_spiritual or '',
             'kesimpulan_sosial': record.kesimpulan_sosial or '',
-            'status': record.status
+
+            'status_spiritual': record.status_spiritual,
+            'status_sosial': record.status_sosial
         }
 
     return render_template(
@@ -1711,10 +1716,48 @@ def simpan(kelas_id):
                 'message': 'Tentukan kesimpulan akhir Sikap Sosial.'
             }), 400
 
-        status = 'ditetapkan'
+        if aksi == 'tetapkan':
 
-    elif aksi == 'draf':
-        status = 'draf'
+            if not validasi_indikator(
+                spiritual,
+                INDIKATOR_SPIRITUAL
+            ):
+                return jsonify({
+                    'success': False,
+                    'message': 'Lengkapi seluruh indikator Sikap Spiritual.'
+                }), 400
+
+            if not validasi_indikator(
+                sosial,
+                INDIKATOR_SOSIAL
+            ):
+                return jsonify({
+                    'success': False,
+                    'message': 'Lengkapi seluruh indikator Sikap Sosial.'
+                }), 400
+
+            if kesimpulan_spiritual not in KODE_PREDIKAT:
+                return jsonify({
+                    'success': False,
+                    'message': 'Tentukan kesimpulan akhir Sikap Spiritual.'
+                }), 400
+
+            if kesimpulan_sosial not in KODE_PREDIKAT:
+                return jsonify({
+                    'success': False,
+                    'message': 'Tentukan kesimpulan akhir Sikap Sosial.'
+                }), 400
+
+            status = 'ditetapkan'
+
+        elif aksi == 'draf':
+            status = 'draf'
+
+        else:
+            return jsonify({
+                'success': False,
+                'message': 'Aksi penyimpanan tidak dikenali.'
+            }), 400
 
     else:
         return jsonify({
@@ -1750,12 +1793,23 @@ def simpan(kelas_id):
     record.kesimpulan_spiritual = kesimpulan_spiritual or None
     record.kesimpulan_sosial = kesimpulan_sosial or None
 
-    record.status = status
-    record.diperbarui_pada = datetime.utcnow()
+    waktu_sekarang = datetime.utcnow()
+
+    # Status Spiritual
+    record.status_spiritual = status
+
+    # Status Sosial
+    record.status_sosial = status
+
+    record.diperbarui_pada = waktu_sekarang
 
     if status == 'ditetapkan':
-        record.ditetapkan_oleh = user.id
-        record.ditetapkan_pada = datetime.utcnow()
+
+        record.ditetapkan_oleh_spiritual = user.id
+        record.ditetapkan_pada_spiritual = waktu_sekarang
+
+        record.ditetapkan_oleh_sosial = user.id
+        record.ditetapkan_pada_sosial = waktu_sekarang
 
     try:
         db.session.commit()
@@ -1783,7 +1837,6 @@ def simpan(kelas_id):
             record.kesimpulan_sosial, ''
         )
     })
-
 
 # =========================================================
 # BUKA KEMBALI PENILAIAN
@@ -1832,15 +1885,25 @@ def buka_kembali(kelas_id):
             'message': 'Data penilaian belum tersedia.'
         }), 404
 
-    if record.status != 'ditetapkan':
+    if (
+    record.status_spiritual != 'ditetapkan'
+        and record.status_sosial != 'ditetapkan'
+    ):
         return jsonify({
             'success': False,
             'message': 'Penilaian ini belum ditetapkan.'
         }), 400
 
-    record.status = 'draf'
-    record.ditetapkan_oleh = None
-    record.ditetapkan_pada = None
+    # Buka kembali kedua aspek.
+    record.status_spiritual = 'draf'
+    record.status_sosial = 'draf'
+
+    record.ditetapkan_oleh_spiritual = None
+    record.ditetapkan_pada_spiritual = None
+
+    record.ditetapkan_oleh_sosial = None
+    record.ditetapkan_pada_sosial = None
+
     record.diperbarui_pada = datetime.utcnow()
 
     db.session.commit()
@@ -1946,24 +2009,6 @@ def preview_import(kelas_id, jenis):
             'success': False,
             'message': str(error) or 'File Excel tidak dapat dibaca.'
         }), 400
-
-    # Jangan izinkan import jika ada data yang sudah ditetapkan.
-    siswa_ids = [
-        row['siswa_id']
-        for row in rows
-    ]
-
-    records = PenilaianSikapRapor.query.filter(
-        PenilaianSikapRapor.kelas_id == konteks['kelas'].id,
-        PenilaianSikapRapor.tahun_pelajaran == konteks['tp'].kode,
-        PenilaianSikapRapor.siswa_id.in_(siswa_ids)
-    ).all() if siswa_ids else []
-
-    siswa_final = {
-        record.siswa_id
-        for record in records
-        if record.status == 'ditetapkan'
-    }
 
     return jsonify({
         'success': True,
@@ -2159,13 +2204,28 @@ def konfirmasi_import(kelas_id, jenis):
                 record.kesimpulan_sosial = item['kesimpulan']
                 record.deskripsi_sosial = item['deskripsi']
 
-            # Status import selalu draf.
+            # Import langsung menetapkan aspek yang sedang diimpor.
             waktu_tetapkan = datetime.utcnow()
 
-            record.status = 'ditetapkan'
+            setattr(
+                record,
+                f'status_{jenis}',
+                'ditetapkan'
+            )
+
+            setattr(
+                record,
+                f'ditetapkan_oleh_{jenis}',
+                user.id
+            )
+
+            setattr(
+                record,
+                f'ditetapkan_pada_{jenis}',
+                waktu_tetapkan
+            )
+
             record.diperbarui_pada = waktu_tetapkan
-            record.ditetapkan_oleh = user.id
-            record.ditetapkan_pada = waktu_tetapkan
 
         db.session.commit()
 
