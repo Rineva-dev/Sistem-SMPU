@@ -1116,7 +1116,6 @@ class RiwayatPembinaanSiswa(db.Model):
             f"Tahun:{self.tahun_pelajaran}>"
         )
 
-
 # ==========================================
 # ✅ TABEL MATA PELAJARAN
 # ==========================================
