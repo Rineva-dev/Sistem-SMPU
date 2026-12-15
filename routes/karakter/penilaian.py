@@ -285,7 +285,6 @@ def _simpan_data_siswa(
 
     kelengkapan = _hitung_kelengkapan(nilai_aspek)
 
-    # Penetapan otomatis berdasarkan kelengkapan 26 indikator.
     if kelengkapan['status_kode'] == 'disahkan':
         penilaian.status = 'disahkan'
         if not penilaian.ditetapkan_pada:
