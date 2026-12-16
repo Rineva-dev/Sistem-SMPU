@@ -3,6 +3,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rapor Karakter</title>
 
     <style>
@@ -12,7 +13,7 @@
 
         @page {
             size: {{ page_size }};
-            margin: 12mm 14mm 18mm;
+            margin: 12mm 14mm 22mm;
         }
 
         * {
@@ -43,13 +44,10 @@
             padding: 0;
         }
 
-        /*
-         * Setiap .page merupakan satu rangkaian dokumen.
-         * Penilaian, catatan, ringkasan, dan tanda tangan
-         * berada dalam satu .page yang sama.
-         *
-         * Rubrik dibuat sebagai .page tersendiri.
-         */
+        .student-start {
+            page-break-before: always;
+            break-before: page;
+        }
 
         .rubric-page {
             page-break-before: always;
@@ -79,6 +77,7 @@
         .page-header .school-year {
             font-size: 9pt;
             margin-top: 3px;
+            font-weight: bold;
         }
 
         /* ==================================================
@@ -131,6 +130,26 @@
         }
 
         /* ==================================================
+           FORMAT DUA BAHASA
+        ================================================== */
+
+        .en-label {
+            display: block;
+            font-size: 7.5pt;
+            font-weight: normal;
+            font-style: italic;
+            color: #6b756f;
+            letter-spacing: 0;
+        }
+
+        .en-inline {
+            font-size: 7.5pt;
+            font-weight: normal;
+            font-style: italic;
+            color: #e0e9e3;
+        }
+
+        /* ==================================================
            TABEL PENILAIAN
         ================================================== */
 
@@ -165,7 +184,7 @@
         }
 
         .assessment-table .col-indicator {
-            width: 54%;
+            width: 72%;
         }
 
         .assessment-table .col-semester {
@@ -222,12 +241,23 @@
         }
 
         .note-content {
+            display: flex;
+            align-items: center;
             min-height: 24mm;
             border: 1px solid #9ba79f;
             padding: 8px;
+            text-align: left;
+            text-indent: 0;
             white-space: pre-wrap;
             overflow-wrap: break-word;
             line-height: 1.45;
+        }
+
+        .note-content p {
+            margin: 0;
+            padding: 0;
+            text-indent: 0;
+            text-align: left;
         }
 
         .note-content.short {
@@ -275,8 +305,15 @@
             width: 100%;
             border-collapse: collapse;
             table-layout: fixed;
-            font-size: 7.2pt;
+            font-size: 7.1pt;
+            line-height: 1.35;
+        }
+
+        .rubric-table .en-label {
+            font-size: 6.5pt;
             line-height: 1.3;
+            margin-top: 3px;
+            color: #69776f;
         }
 
         .rubric-table th,
@@ -347,6 +384,94 @@
         }
 
         /* ==================================================
+           FOOTER RAPOR KARAKTER
+           Model sama dengan Isi Rapor
+        ================================================== */
+
+        .rk-document-footer {
+            position: absolute !important;
+            left: 14mm !important;
+            right: 14mm !important;
+            bottom: 6mm !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 5px;
+            width: auto !important;
+            height: auto !important;
+            padding-top: 2.5mm !important;
+            border-top: 1px solid #cbd8cf;
+            color: #52675b;
+            font-family: Arial, Helvetica, sans-serif;
+            box-sizing: border-box;
+            z-index: 999;
+            pointer-events: none;
+        }
+
+        .rk-footer-main {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            gap: 10px;
+        }
+
+        .rk-footer-identity,
+        .rk-footer-pagination {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .rk-footer-title {
+            color: #064e3b;
+            font-size: 7.5pt;
+            font-weight: 700;
+            letter-spacing: .3px;
+        }
+
+        .rk-footer-subtitle {
+            color: #89958d;
+            font-size: 6.5pt;
+            letter-spacing: .4px;
+        }
+
+        .rk-footer-student {
+            font-weight: 400;
+            letter-spacing: 0;
+            margin-left: 4px;
+        }
+
+        .rk-footer-pagination {
+            text-align: right;
+        }
+
+        .rk-footer-page {
+            color: #064e3b;
+            font-size: 8pt;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .rk-footer-page-en {
+            color: #89958d;
+            font-size: 6.5pt;
+            white-space: nowrap;
+        }
+
+        .rk-footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding-top: 4px;
+            border-top: 1px solid #edf1ee;
+            color: #8a968e;
+            font-size: 6pt;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+        }
+
+        /* ==================================================
            PREVIEW PAGED.JS
         ================================================== */
 
@@ -405,6 +530,14 @@
                 box-shadow: none !important;
             }
 
+            .rk-document-footer {
+                display: flex !important;
+                position: absolute !important;
+                bottom: 6mm !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
             * {
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
@@ -420,16 +553,6 @@
         window.PagedConfig = {
             auto: false
         };
-
-        window.ResizeObserver = class {
-            constructor(callback) {
-                this.callback = callback;
-            }
-
-            observe() {}
-            unobserve() {}
-            disconnect() {}
-        };
     </script>
 
     <script src="https://unpkg.com/pagedjs@0.4.3/dist/paged.polyfill.js"></script>
@@ -437,27 +560,84 @@
 
 <body>
 
+{# ======================================================
+   FORMAT TAHUN PELAJARAN DAN SEMESTER AKTIF
+====================================================== #}
+
+{% set tahun_ajaran = (tahun_pelajaran.kode or '')|string %}
+{% set tahun_ajaran = tahun_ajaran[:9]|replace('-', '/') %}
+
+{% set semester_aktif = (tahun_pelajaran.semester or '')|string %}
+
+{% set semester_label = {
+    '1': 'Ganjil',
+    '2': 'Genap'
+}.get(semester_aktif, '') %}
+
+
+{# ======================================================
+   MACRO TAMPILAN NILAI
+====================================================== #}
+
 {% macro tampilkan_nilai(record, kode) -%}
     {%- if record and record.nilai_aspek -%}
-        {{- record.nilai_aspek.get(kode, '') or '' -}}
+        {{- record.nilai_aspek.get(kode, '') or '-' -}}
+    {%- else -%}
+        -
     {%- endif -%}
 {%- endmacro %}
 
 
+{# ======================================================
+   LABEL DUA BAHASA INDONESIA - ENGLISH
+====================================================== #}
+
+{% macro dua_bahasa(indonesia, english) %}
+    {{ indonesia }}
+    <span class="en-label">{{ english }}</span>
+{% endmacro %}
+
+
+{# ======================================================
+   IDENTITAS PESERTA DIDIK
+====================================================== #}
+
 {% macro halaman_identitas(siswa_item) %}
+
+{% set tingkat = (siswa_item.tingkat or '')|string|trim %}
+{% set nama_kelas = kelas.nama_kelas if kelas else '' %}
 
 <table class="student-identity">
     <tr>
-        <td class="identity-label">Nama Peserta Didik</td>
-        <td class="identity-value">{{ siswa_item.nama or '' }}</td>
-        <td class="identity-label">Kelas</td>
-        <td class="identity-value">{{ kelas.nama_kelas or '' }}</td>
+        <td class="identity-label">
+            {{ dua_bahasa('Nama', 'Name') }}
+        </td>
+        <td class="identity-value">
+            {{ siswa_item.nama|upper or '' }}
+        </td>
+
+        <td class="identity-label">
+            {{ dua_bahasa('Kelas', 'Class') }}
+        </td>
+        <td class="identity-value">
+            {{ tingkat }} {{ nama_kelas }}
+        </td>
     </tr>
+
     <tr>
-        <td class="identity-label">NIS</td>
-        <td class="identity-value">{{ siswa_item.nis or '' }}</td>
-        <td class="identity-label">NISN</td>
-        <td class="identity-value">{{ siswa_item.nisn or '' }}</td>
+        <td class="identity-label">
+            {{ dua_bahasa('NISN/NIS', 'Student ID') }}
+        </td>
+        <td class="identity-value">
+            {{ siswa_item.nisn or '-' }} / {{ siswa_item.nis or '-' }}
+        </td>
+
+        <td class="identity-label">
+            {{ dua_bahasa('Tahun Pelajaran', 'Academic Year') }}
+        </td>
+        <td class="identity-value">
+            {{ tahun_ajaran }} {{ semester_label }}
+        </td>
     </tr>
 </table>
 
@@ -465,38 +645,61 @@
 
 
 {# ======================================================
-   LEMBAR UTAMA:
-   BAGIAN I + II + III + TANDA TANGAN
+   HALAMAN UTAMA RAPOR KARAKTER
 ====================================================== #}
 
-{% macro halaman_utama(siswa_item, data) %}
+{% macro halaman_utama(siswa_item, data, student_index, student_first) %}
 
-<div class="page">
+{% set data_aktif = data.semester_1 if semester_aktif == '1' else data.semester_2 %}
+
+<div
+    class="page{% if not student_first %} student-start{% endif %}"
+    data-student-index="{{ student_index }}"
+    data-student-name="{{ siswa_item.nama|default('—', true)|upper|e }}"
+>
 
     <div class="page-header">
-        <h1>RAPOR KARAKTER</h1>
-        <div class="school-name">SMP UNGGULAN HAMZANWADI</div>
+        <h1>
+            RAPOR KARAKTER
+            <span class="en-label">CHARACTER REPORT</span>
+        </h1>
+
         <div class="school-year">
-            Tahun Pelajaran {{ tahun_pelajaran.kode.split('-')[0] }}
+            Tahun Pelajaran {{ tahun_ajaran }} Semester {{ semester_label }}
+            <span class="en-label">
+                Academic Year {{ tahun_ajaran }}
+                {% if semester_aktif == '1' %}
+                    Odd Semester
+                {% else %}
+                    Even Semester
+                {% endif %}
+            </span>
         </div>
     </div>
 
     {{ halaman_identitas(siswa_item) }}
 
-
     <!-- I. PENILAIAN PERKEMBANGAN KARAKTER -->
 
     <div class="section-title">
-        I. PENILAIAN PERKEMBANGAN KARAKTER
+        {{ dua_bahasa(
+            'I. PENILAIAN PERKEMBANGAN KARAKTER',
+            'I. CHARACTER DEVELOPMENT ASSESSMENT'
+        ) }}
     </div>
 
     <table class="assessment-table">
         <thead>
             <tr>
-                <th class="col-code">Kode</th>
-                <th class="col-indicator">Indikator Karakter</th>
-                <th class="col-semester">Semester 1</th>
-                <th class="col-semester">Semester 2</th>
+                <th class="col-code">
+                    {{ dua_bahasa('Kode', 'Code') }}
+                </th>
+                <th class="col-indicator">
+                    {{ dua_bahasa('Indikator Karakter', 'Character Indicator') }}
+                </th>
+                <th class="col-semester">
+                    {{ dua_bahasa('Capaian', 'Achievement') }}
+                </th>
             </tr>
         </thead>
 
@@ -504,8 +707,9 @@
             {% for aspek in aspek_karakter %}
 
                 <tr class="aspect-row">
-                    <td colspan="4">
+                    <td colspan="3">
                         {{ aspek.kode }}. {{ aspek.nama }}
+                        <span class="en-label">{{ aspek.nama_en }}</span>
                     </td>
                 </tr>
 
@@ -517,14 +721,11 @@
 
                     <td>
                         {{ indikator.nama }}
+                        <span class="en-label">{{ indikator.nama_en }}</span>
                     </td>
 
                     <td class="indicator-value">
-                        {{ tampilkan_nilai(data.semester_1, indikator.kode) }}
-                    </td>
-
-                    <td class="indicator-value">
-                        {{ tampilkan_nilai(data.semester_2, indikator.kode) }}
+                        {{ tampilkan_nilai(data_aktif, indikator.kode) }}
                     </td>
                 </tr>
                 {% endfor %}
@@ -534,64 +735,67 @@
     </table>
 
     <div class="muted" style="font-size: 7.5pt; margin-top: 7px;">
-        Keterangan: BM = Belum Muncul, MM = Mulai Muncul,
-        B = Berkembang, M = Membudaya.
+        <strong>Keterangan / Description:</strong>
+
+        BM = Belum Muncul / Not Yet Emerging,
+
+        MM = Mulai Muncul / Beginning to Emerge,
+
+        B = Berkembang / Developing,
+
+        M = Membudaya / Consistently Demonstrated.
     </div>
 
 
     <!-- II. CATATAN PERKEMBANGAN -->
 
     <div class="section-title">
-        II. CATATAN PERKEMBANGAN
+        {{ dua_bahasa(
+            'II. CATATAN PERKEMBANGAN',
+            'II. CHARACTER DEVELOPMENT NOTES'
+        ) }}
     </div>
 
     <div class="note-group">
-        <span class="note-label">Semester 1</span>
-        <div class="note-content">
-            {{ data.semester_1.catatan_perkembangan if data.semester_1 else '' }}
-        </div>
-    </div>
-
-    <div class="note-group">
-        <span class="note-label">Semester 2</span>
-        <div class="note-content">
-            {{ data.semester_2.catatan_perkembangan if data.semester_2 else '' }}
-        </div>
+        <div class="note-content">{{ (data_aktif.catatan_perkembangan or '')|trim|replace('&nbsp;', '')|replace('&#160;', '') }}</div>
     </div>
 
 
     <!-- III. RINGKASAN DAN TINDAK LANJUT -->
 
     <div class="section-title">
-        III. RINGKASAN DAN TINDAK LANJUT
+        {{ dua_bahasa(
+            'III. RINGKASAN DAN TINDAK LANJUT',
+            'III. SUMMARY AND FOLLOW-UP'
+        ) }}
     </div>
 
     <div class="note-group">
-        <span class="note-label">Kekuatan Peserta Didik</span>
-        <div class="note-content short">
-            {{ data.semester_2.kekuatan if data.semester_2 else '' }}
-        </div>
+        <span class="note-label">
+            {{ dua_bahasa('Kekuatan Peserta Didik', 'Student Strengths') }}
+        </span>
+        <div class="note-content short">{{ (data_aktif.kekuatan or '')|trim|replace('&nbsp;', '')|replace('&#160;', '') }}</div>
     </div>
 
     <div class="note-group">
-        <span class="note-label">Hal yang Perlu Dikembangkan</span>
-        <div class="note-content short">
-            {{ data.semester_2.perlu_dikembangkan if data.semester_2 else '' }}
-        </div>
+        <span class="note-label">
+            {{ dua_bahasa('Hal yang Perlu Dikembangkan', 'Areas for Improvement') }}
+        </span>
+        <div class="note-content short">{{ (data_aktif.perlu_dikembangkan or '')|trim|replace('&nbsp;', '')|replace('&#160;', '') }}</div>
     </div>
 
     <div class="note-group">
-        <span class="note-label">Rencana Tindak Lanjut</span>
-        <div class="note-content short">
-            {{ data.semester_2.rencana_tindak_lanjut if data.semester_2 else '' }}
-        </div>
+        <span class="note-label">
+            {{ dua_bahasa('Rencana Tindak Lanjut', 'Follow-up Plan') }}
+        </span>
+        <div class="note-content short">{{ (data_aktif.rencana_tindak_lanjut or '')|trim|replace('&nbsp;', '')|replace('&#160;', '') }}</div>
     </div>
 
     <div class="note-group">
-        <span class="note-label">Tanggapan Orang Tua/Wali</span>
-        <div class="note-content parent-response">
-            {{ data.semester_2.tanggapan_orang_tua if data.semester_2 else '' }}
-        </div>
+        <span class="note-label">
+            {{ dua_bahasa('Tanggapan Orang Tua/Wali', 'Parent/Guardian Comments') }}
+        </span>
+        <div class="note-content parent-response">{{ (data_aktif.tanggapan_orang_tua or '')|trim|replace('&nbsp;', '')|replace('&#160;', '') }}</div>
     </div>
 
 
@@ -600,15 +804,21 @@
     <table class="signature-table">
         <tr>
             <td>
-                Mengetahui,<br>
-                Orang Tua/Wali
+                {{ dua_bahasa('Mengetahui,', 'Acknowledged by,') }}
+                <br>
+                {{ dua_bahasa('Orang Tua/Wali', 'Parent/Guardian') }}
+
                 <div class="signature-space"></div>
+
                 (........................................)
             </td>
 
             <td>
-                Wali Kelas
+                <br>
+                {{ dua_bahasa('Wali Kelas', 'Homeroom Teacher') }}
+
                 <div class="signature-space"></div>
+
                 <span class="signature-name">
                     {{ nama_wali_kelas }}
                 </span>
@@ -622,18 +832,33 @@
 
 
 {# ======================================================
-   LEMBAR RUBRIK TERPISAH
+   LEMBAR RUBRIK PENILAIAN
 ====================================================== #}
 
-{% macro halaman_rubrik() %}
+{% macro halaman_rubrik(siswa_item, student_index) %}
 
-<div class="page rubric-page">
+<div
+    class="page rubric-page"
+    data-student-index="{{ student_index }}"
+    data-student-name="{{ siswa_item.nama|default('—', true)|upper|e }}"
+>
 
     <div class="page-header">
-        <h1>RUBRIK PENILAIAN KARAKTER</h1>
-        <div class="school-name">SMP UNGGULAN HAMZANWADI</div>
+        <h1>
+            RUBRIK PENILAIAN KARAKTER
+            <span class="en-label">CHARACTER ASSESSMENT RUBRIC</span>
+        </h1>
+
         <div class="school-year">
-            Tahun Pelajaran {{ tahun_pelajaran.kode.split('-')[0] }}
+            Tahun Pelajaran {{ tahun_ajaran }} {{ semester_label }}
+            <span class="en-label">
+                Academic Year {{ tahun_ajaran }}
+                {% if semester_aktif == '1' %}
+                    Odd Semester
+                {% else %}
+                    Even Semester
+                {% endif %}
+            </span>
         </div>
     </div>
 
@@ -643,23 +868,38 @@
 
             <div class="rubric-aspect-title">
                 {{ aspek.kode }}. {{ aspek.nama }}
+                <span class="en-label">{{ aspek.nama_en }}</span>
             </div>
 
             <table class="rubric-table">
                 <thead>
                     <tr>
-                        <th class="rubric-indicator">Indikator</th>
-                        <th class="rubric-level">
-                            BM<br>Belum Muncul
+                        <th class="rubric-indicator">
+                            {{ dua_bahasa('Indikator', 'Indicator') }}
                         </th>
+
                         <th class="rubric-level">
-                            MM<br>Mulai Muncul
+                            BM<br>
+                            Belum Muncul
+                            <span class="en-label">Not Yet Emerging</span>
                         </th>
+
                         <th class="rubric-level">
-                            B<br>Berkembang
+                            MM<br>
+                            Mulai Muncul
+                            <span class="en-label">Beginning to Emerge</span>
                         </th>
+
                         <th class="rubric-level">
-                            M<br>Membudaya
+                            B<br>
+                            Berkembang
+                            <span class="en-label">Developing</span>
+                        </th>
+
+                        <th class="rubric-level">
+                            M<br>
+                            Membudaya
+                            <span class="en-label">Consistently Demonstrated</span>
                         </th>
                     </tr>
                 </thead>
@@ -671,13 +911,30 @@
                             <div class="rubric-code">
                                 {{ indikator.kode }}
                             </div>
+
                             {{ indikator.nama }}
+                            <span class="en-label">{{ indikator.nama_en }}</span>
                         </td>
 
-                        <td>{{ indikator.rubrik.BM }}</td>
-                        <td>{{ indikator.rubrik.MM }}</td>
-                        <td>{{ indikator.rubrik.B }}</td>
-                        <td>{{ indikator.rubrik.M }}</td>
+                        <td>
+                            {{ indikator.rubrik.BM }}
+                            <span class="en-label">{{ indikator.rubrik_en.BM }}</span>
+                        </td>
+
+                        <td>
+                            {{ indikator.rubrik.MM }}
+                            <span class="en-label">{{ indikator.rubrik_en.MM }}</span>
+                        </td>
+
+                        <td>
+                            {{ indikator.rubrik.B }}
+                            <span class="en-label">{{ indikator.rubrik_en.B }}</span>
+                        </td>
+
+                        <td>
+                            {{ indikator.rubrik.M }}
+                            <span class="en-label">{{ indikator.rubrik_en.M }}</span>
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -692,38 +949,58 @@
 {% endmacro %}
 
 
-<!-- ==================================================
-     CETAK SINGLE / MASSAL
-================================================== -->
+{# ======================================================
+   CETAK SINGLE / MASSAL
+====================================================== #}
 
 {% if mode_massal %}
 
     {% for item in data_karakter_massal %}
 
-        {{ halaman_utama(item.siswa, item.data_karakter) }}
+        {{ halaman_utama(
+            item.siswa,
+            item.data_karakter,
+            loop.index0,
+            loop.first
+        ) }}
 
-        {{ halaman_rubrik() }}
+        {{ halaman_rubrik(
+            item.siswa,
+            loop.index0
+        ) }}
 
     {% endfor %}
 
 {% else %}
 
-    {{ halaman_utama(siswa, data_karakter) }}
+    {{ halaman_utama(
+        siswa,
+        data_karakter,
+        0,
+        true
+    ) }}
 
-    {{ halaman_rubrik() }}
+    {{ halaman_rubrik(
+        siswa,
+        0
+    ) }}
 
 {% endif %}
 
 
 <!-- ==================================================
-     PROSES PAGINASI
+     PAGINATION DAN FOOTER RAPOR KARAKTER
 ================================================== -->
 
 <script>
 (function () {
     "use strict";
 
-    if (window.__rpsPaginationRunning) {
+    // =====================================================
+    // STATUS PAGINATION — HARUS SAMA DENGAN daftar_siswa.js
+    // =====================================================
+
+    if (window.__rpsPaginationRunning || window.__rpsPaginationReady) {
         return;
     }
 
@@ -732,33 +1009,236 @@
     window.__rpsPaginationError = null;
 
     async function renderKarakterPagination() {
+
         try {
+
             if (!window.PagedPolyfill) {
                 throw new Error("Paged.js gagal dimuat.");
             }
 
+            // Jalankan pagination satu kali.
             window.__rpsPaginationPromise =
                 window.PagedPolyfill.preview();
 
             await window.__rpsPaginationPromise;
 
-            const pages = document.querySelectorAll(".pagedjs_page");
+            // Ambil seluruh halaman hasil pagination.
+            const pages = Array.from(
+                document.querySelectorAll(
+                    ".pagedjs_pages .pagedjs_page"
+                )
+            );
 
             if (!pages.length) {
                 throw new Error(
-                    "Halaman Rapor Karakter tidak ditemukan."
+                    "Halaman hasil pagination Rapor Karakter tidak ditemukan."
                 );
             }
 
-            window.__rpsPaginationReady = true;
+            // =================================================
+            // BERSIHKAN FOOTER LAMA
+            // =================================================
 
+            document.querySelectorAll(
+                ".rk-document-footer"
+            ).forEach(function (footer) {
+                footer.remove();
+            });
+
+            // =================================================
+            // IDENTIFIKASI SISWA PADA SETIAP HALAMAN
+            // =================================================
+
+            const pageData = [];
+            const studentGroups = {};
+
+            let activeStudentIndex = "0";
+            let activeStudentName = "—";
+
+            pages.forEach(function (page, pageIndex) {
+
+                const studentElement = page.querySelector(
+                    "[data-student-index][data-student-name]"
+                );
+
+                // Perbarui identitas ketika menemukan awal
+                // dokumen siswa atau awal halaman rubrik.
+                if (studentElement) {
+
+                    activeStudentIndex =
+                        studentElement.getAttribute("data-student-index") || "0";
+
+                    activeStudentName =
+                        studentElement.getAttribute("data-student-name") || "—";
+                }
+
+                pageData.push({
+                    page: page,
+                    studentIndex: activeStudentIndex,
+                    studentName: activeStudentName
+                });
+
+                if (!studentGroups[activeStudentIndex]) {
+
+                    studentGroups[activeStudentIndex] = {
+                        nama: activeStudentName,
+                        total: 0,
+                        current: 0
+                    };
+                }
+
+                studentGroups[activeStudentIndex].total++;
+
+            });
+
+            // =================================================
+            // PASANG FOOTER PADA SETIAP HALAMAN
+            // =================================================
+
+            const tahun = {{ tahun_ajaran|tojson }};
+            const semester = {{ semester_aktif|tojson }};
+
+            const semesterID = semester === "1"
+                ? "GANJIL"
+                : semester === "2"
+                    ? "GENAP"
+                    : "—";
+
+            const semesterEN = semester === "1"
+                ? "ODD SEMESTER"
+                : semester === "2"
+                    ? "EVEN SEMESTER"
+                    : "—";
+
+            pageData.forEach(function (item) {
+
+                const group = studentGroups[item.studentIndex];
+
+                group.current++;
+
+                const nomor = String(group.current).padStart(2, "0");
+                const total = String(group.total).padStart(2, "0");
+
+                const namaSiswa = (
+                    item.studentName || "—"
+                ).toLocaleUpperCase("id-ID");
+
+                const footer = document.createElement("div");
+
+                footer.className = "rk-document-footer";
+
+                // Elemen footer dibuat menggunakan DOM,
+                // bukan memasukkan nama siswa melalui innerHTML.
+                const main = document.createElement("div");
+                main.className = "rk-footer-main";
+
+                const identity = document.createElement("div");
+                identity.className = "rk-footer-identity";
+
+                const title = document.createElement("span");
+                title.className = "rk-footer-title";
+                title.textContent =
+                    "LAPORAN PERKEMBANGAN KARAKTER";
+
+                const subtitle = document.createElement("span");
+                subtitle.className = "rk-footer-subtitle";
+                subtitle.textContent =
+                    "CHARACTER DEVELOPMENT REPORT";
+
+                const studentID = document.createElement("span");
+                studentID.className = "rk-footer-student";
+                studentID.textContent =
+                    namaSiswa + " | " + tahun + " | SEMESTER " + semesterID;
+
+                const studentEN = document.createElement("span");
+                studentEN.className = "rk-footer-student";
+                studentEN.textContent =
+                    namaSiswa + " | " + tahun + " | " + semesterEN;
+
+                title.appendChild(studentID);
+                subtitle.appendChild(studentEN);
+
+                identity.appendChild(title);
+                identity.appendChild(subtitle);
+
+                const pagination = document.createElement("div");
+                pagination.className = "rk-footer-pagination";
+
+                const pageNumber = document.createElement("span");
+                pageNumber.className = "rk-footer-page";
+                pageNumber.textContent =
+                    "HALAMAN " + nomor + " / " + total;
+
+                const pageNumberEN = document.createElement("span");
+                pageNumberEN.className = "rk-footer-page-en";
+                pageNumberEN.textContent =
+                    "PAGE " + nomor + " / " + total;
+
+                pagination.appendChild(pageNumber);
+                pagination.appendChild(pageNumberEN);
+
+                main.appendChild(identity);
+                main.appendChild(pagination);
+
+                const bottom = document.createElement("div");
+                bottom.className = "rk-footer-bottom";
+
+                const school = document.createElement("span");
+                school.textContent = "SMP UNGGULAN HAMZANWADI";
+
+                const documentType = document.createElement("span");
+                documentType.textContent = "OFFICIAL SCHOOL DOCUMENT";
+
+                bottom.appendChild(school);
+                bottom.appendChild(documentType);
+
+                footer.appendChild(main);
+                footer.appendChild(bottom);
+
+                item.page.appendChild(footer);
+
+            });
+
+            // =================================================
+            // PASTIKAN FOOTER SUDAH TERPASANG
+            // =================================================
+
+            const footerCount = document.querySelectorAll(
+                ".rk-document-footer"
+            ).length;
+
+            if (footerCount !== pages.length) {
+                throw new Error(
+                    "Footer belum berhasil dipasang pada seluruh halaman."
+                );
+            }
+
+            // =================================================
+            // STATUS SELESAI — KOMUNIKASI KE daftar_siswa.js
+            // =================================================
+
+            window.__rpsPaginationReady = true;
+            window.__rpsPaginationError = null;
+
+            console.log(
+                "[RAPOR KARAKTER] Pagination selesai:",
+                pages.length,
+                "halaman;",
+                Object.keys(studentGroups).length,
+                "siswa;",
+                footerCount,
+                "footer."
+            );
+
+            // Nama event disamakan dengan sistem RPS.
             window.dispatchEvent(
                 new Event("rps-pagination-ready")
             );
 
         } catch (error) {
+
             console.error(
-                "Rapor Karakter pagination error:",
+                "[RAPOR KARAKTER] Pagination error:",
                 error
             );
 
@@ -767,25 +1247,40 @@
             window.__rpsPaginationError =
                 error && error.message
                     ? error.message
-                    : "Terjadi kesalahan saat menyusun halaman Rapor Karakter.";
+                    : "Terjadi kesalahan saat menyusun Rapor Karakter.";
 
         } finally {
+
             window.__rpsPaginationRunning = false;
+
         }
     }
 
+    // =====================================================
+    // MULAI PAGINATION
+    // =====================================================
+
     if (window.PagedPolyfill) {
+
         renderKarakterPagination();
+
     } else {
+
         window.addEventListener(
             "load",
-            renderKarakterPagination,
+            function () {
+
+                renderKarakterPagination();
+
+            },
             { once: true }
         );
+
     }
 
 })();
 </script>
+
 
 </body>
 </html>

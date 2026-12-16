@@ -684,6 +684,299 @@ ASPEK_KARAKTER = [
     }
 ]
 
+# =========================================================
+# TERJEMAHAN BAHASA INGGRIS
+# =========================================================
+
+TERJEMAHAN_KARAKTER = {
+    "A": {
+        "nama": "Moral Conduct toward Allah and the Prophet",
+        "indikator": {
+            "A1": {
+                "nama": "Performing obligatory prayers on time",
+                "rubrik": {
+                    "BM": "Often fails to perform prayers or performs them only after repeated reminders.",
+                    "MM": "Performs prayers after being reminded or guided.",
+                    "B": "Generally performs prayers on time but occasionally still needs reminders.",
+                    "M": "Consistently performs prayers on time through personal awareness."
+                }
+            },
+            "A2": {
+                "nama": "Showing gratitude",
+                "rubrik": {
+                    "BM": "Rarely shows gratitude and often complains or fails to appreciate the blessings received.",
+                    "MM": "Expresses gratitude or shows appreciation after being reminded.",
+                    "B": "Generally expresses gratitude and appreciates blessings, but is not yet consistent.",
+                    "M": "Consistently expresses gratitude through words and daily actions."
+                }
+            },
+            "A3": {
+                "nama": "Showing proper manners and sincerity in worship",
+                "rubrik": {
+                    "BM": "Often disrupts, jokes around, or behaves inappropriately during worship activities despite being reminded.",
+                    "MM": "Maintains order and proper manners after being guided or reminded.",
+                    "B": "Generally behaves properly and maintains good manners during worship, but occasionally still needs reminders.",
+                    "M": "Consistently maintains cleanliness, order, and sincerity during worship without being reminded."
+                }
+            },
+            "A4": {
+                "nama": "Reciting the Qur'an with proper tartil",
+                "rubrik": {
+                    "BM": "Has not yet developed the habit of reading the Qur'an or still requires intensive guidance.",
+                    "MM": "Reads the Qur'an with guidance; fluency and accuracy still require significant improvement.",
+                    "B": "Reads the Qur'an fairly fluently and begins to pay attention to makhraj and tajwid, but is not yet consistent.",
+                    "M": "Reads the Qur'an regularly and with proper tartil according to ability, while striving to maintain accurate makhraj and tajwid."
+                }
+            },
+            "A5": {
+                "nama": "Developing the habit of reciting salawat",
+                "rubrik": {
+                    "BM": "Has not yet developed the habit of reciting salawat despite being encouraged or reminded.",
+                    "MM": "Recites salawat when guided or reminded.",
+                    "B": "Begins to recite salawat independently but has not yet made it a regular habit.",
+                    "M": "Habitually recites salawat through personal awareness and participates in the school's salawat activities."
+                }
+            }
+        }
+    },
+
+    "B": {
+        "nama": "Moral Conduct toward Parents and Teachers",
+        "indikator": {
+            "B1": {
+                "nama": "Greeting others when meeting and entering or leaving a room",
+                "rubrik": {
+                    "BM": "Does not offer greetings even when reminded.",
+                    "MM": "Offers greetings when reminded.",
+                    "B": "Usually greets teachers and parents but occasionally forgets.",
+                    "M": "Always greets others first in a polite manner."
+                }
+            },
+            "B2": {
+                "nama": "Asking permission when passing others",
+                "rubrik": {
+                    "BM": "Passes others without asking permission, even after being corrected.",
+                    "MM": "Asks permission after being reminded.",
+                    "B": "Usually asks permission but sometimes forgets when in a hurry.",
+                    "M": "Always asks permission politely in every situation."
+                }
+            },
+            "B3": {
+                "nama": "Maintaining eye contact and responding politely",
+                "rubrik": {
+                    "BM": "Ignores others or responds rudely.",
+                    "MM": "Responds politely after being corrected.",
+                    "B": "Generally responds politely but sometimes makes little eye contact or gives brief answers.",
+                    "M": "Always maintains eye contact, responds respectfully, and listens until the speaker has finished."
+                }
+            },
+            "B4": {
+                "nama": "Expressing gratitude and apologizing",
+                "rubrik": {
+                    "BM": "Rarely expresses gratitude or apologizes.",
+                    "MM": "Expresses gratitude or apologizes when reminded.",
+                    "B": "Does so spontaneously but is not always timely or sincere.",
+                    "M": "Expresses gratitude and apologizes spontaneously, appropriately, and sincerely; is also willing to admit mistakes."
+                }
+            },
+            "B5": {
+                "nama": "Listening respectfully to instructions",
+                "rubrik": {
+                    "BM": "Often interrupts others or pays attention to unrelated activities.",
+                    "MM": "Listens when corrected or reminded.",
+                    "B": "Generally listens but is occasionally distracted.",
+                    "M": "Listens attentively, follows instructions correctly, and asks questions politely."
+                }
+            }
+        }
+    },
+
+    "C": {
+        "nama": "Moral Conduct toward Oneself",
+        "indikator": {
+            "C1": {
+                "nama": "Maintaining personal hygiene and neat clothing",
+                "rubrik": {
+                    "BM": "Often appears untidy or unclean despite being corrected.",
+                    "MM": "Maintains a neat appearance after being reminded.",
+                    "B": "Generally maintains a neat appearance but occasionally overlooks certain details.",
+                    "M": "Always maintains personal cleanliness and a neat appearance through personal awareness."
+                }
+            },
+            "C2": {
+                "nama": "Being punctual and preparing learning materials",
+                "rubrik": {
+                    "BM": "Often arrives late and does not bring complete learning materials.",
+                    "MM": "Arrives on time or brings complete learning materials when reminded.",
+                    "B": "Generally arrives on time and brings complete materials but occasionally forgets.",
+                    "M": "Always arrives on time and prepares learning materials without being reminded."
+                }
+            },
+            "C3": {
+                "nama": "Managing emotions",
+                "rubrik": {
+                    "BM": "Often loses control, such as shouting, hitting, or throwing objects, and is difficult to calm down.",
+                    "MM": "Can calm down with the help of a teacher or friend.",
+                    "B": "Usually manages to calm down but still struggles under significant pressure.",
+                    "M": "Can calm oneself, express feelings appropriately, and help calm others."
+                }
+            },
+            "C4": {
+                "nama": "Improving oneself after receiving feedback",
+                "rubrik": {
+                    "BM": "Rejects or ignores feedback.",
+                    "MM": "Makes improvements only after repeated reminders.",
+                    "B": "Accepts feedback and begins to make changes but is not yet consistent.",
+                    "M": "Accepts feedback openly and demonstrates meaningful, lasting improvement."
+                }
+            },
+            "C5": {
+                "nama": "Demonstrating independence",
+                "rubrik": {
+                    "BM": "Always depends on assistance from others.",
+                    "MM": "Completes tasks only when accompanied or supervised.",
+                    "B": "Completes routine tasks independently but remains hesitant when facing new tasks.",
+                    "M": "Acts independently, takes initiative, and completes tasks without being instructed."
+                }
+            },
+            "C6": {
+                "nama": "Reading non-academic books independently",
+                "rubrik": {
+                    "BM": "Has not yet developed the habit of reading non-academic books despite being reminded or guided.",
+                    "MM": "Reads non-academic books when reminded or given guidance.",
+                    "B": "Begins reading non-academic books on personal initiative but does not yet do so regularly.",
+                    "M": "Regularly reads non-academic books independently and demonstrates an interest in broadening knowledge."
+                }
+            }
+        }
+    },
+
+    "D": {
+        "nama": "Moral Conduct toward Others",
+        "indikator": {
+            "D1": {
+                "nama": "Speaking politely and not making fun of friends",
+                "rubrik": {
+                    "BM": "Often makes fun of others or uses offensive language.",
+                    "MM": "Stops the behavior after being corrected.",
+                    "B": "Generally speaks politely but occasionally makes excessive jokes.",
+                    "M": "Always speaks politely and discourages or reminds others to stop making fun of people."
+                }
+            },
+            "D2": {
+                "nama": "Helping friends without being asked",
+                "rubrik": {
+                    "BM": "Shows little concern when friends are experiencing difficulties.",
+                    "MM": "Helps others only when asked.",
+                    "B": "Occasionally offers help, especially to close friends.",
+                    "M": "Shows concern and frequently offers help to anyone in need."
+                }
+            },
+            "D3": {
+                "nama": "Refraining from bullying",
+                "rubrik": {
+                    "BM": "Engages in bullying, whether physical, verbal, or cyberbullying.",
+                    "MM": "Has been involved in bullying but stops after receiving guidance.",
+                    "B": "Does not engage in bullying but remains silent when witnessing such incidents.",
+                    "M": "Does not engage in bullying and stands up for victims or reports incidents to teachers."
+                }
+            },
+            "D4": {
+                "nama": "Working cooperatively in groups",
+                "rubrik": {
+                    "BM": "Refuses to participate in or disrupts group activities.",
+                    "MM": "Participates in group work when assigned or directed.",
+                    "B": "Contributes to group work but still tends to be selective about group members.",
+                    "M": "Actively contributes, listens to other members, and helps the group complete its tasks."
+                }
+            },
+            "D5": {
+                "nama": "Respecting differences",
+                "rubrik": {
+                    "BM": "Disregards or looks down on the opinions or habits of others.",
+                    "MM": "Accepts differences after being reminded.",
+                    "B": "Generally respects differences but sometimes still insists on personal opinions.",
+                    "M": "Respects and responds to differences with openness and courtesy."
+                }
+            }
+        }
+    },
+
+    "E": {
+        "nama": "Moral Conduct toward the Environment",
+        "indikator": {
+            "E1": {
+                "nama": "Disposing of waste in the proper place",
+                "rubrik": {
+                    "BM": "Often disposes of waste carelessly.",
+                    "MM": "Disposes of waste properly after being reminded.",
+                    "B": "Generally disposes of waste properly through personal awareness.",
+                    "M": "Always disposes of waste properly, picks up litter left by others, and reminds friends to do the same."
+                }
+            },
+            "E2": {
+                "nama": "Carrying out classroom cleaning duties",
+                "rubrik": {
+                    "BM": "Ignores the assigned classroom cleaning schedule.",
+                    "MM": "Carries out cleaning duties when reminded.",
+                    "B": "Carries out cleaning duties according to the schedule but the results are sometimes inadequate.",
+                    "M": "Completes cleaning duties thoroughly and carefully, and helps when friends are unable to attend."
+                }
+            },
+            "E3": {
+                "nama": "Taking care of school facilities",
+                "rubrik": {
+                    "BM": "Damages or defaces school facilities.",
+                    "MM": "Takes care of school facilities after being corrected.",
+                    "B": "Generally takes care of school facilities but is occasionally careless.",
+                    "M": "Takes good care of school facilities and reports or helps repair any damage."
+                }
+            },
+            "E4": {
+                "nama": "Conserving water, electricity, and paper",
+                "rubrik": {
+                    "BM": "Wastes resources and shows little concern for the use of water, electricity, or paper.",
+                    "MM": "Uses resources carefully after being reminded.",
+                    "B": "Generally conserves resources but occasionally forgets.",
+                    "M": "Consistently conserves resources and reminds friends to do the same."
+                }
+            },
+            "E5": {
+                "nama": "Caring for plants and the surrounding environment",
+                "rubrik": {
+                    "BM": "Shows little concern for or damages the environment.",
+                    "MM": "Participates in environmental care activities when assigned.",
+                    "B": "Participates in environmental care activities but does not yet take initiative.",
+                    "M": "Takes the initiative to care for the environment and encourages friends to do the same."
+                }
+            }
+        }
+    }
+}
+
+
+# =========================================================
+# MENAMBAHKAN TERJEMAHAN KE DATA ASLI
+# =========================================================
+
+for aspek in ASPEK_KARAKTER:
+    terjemahan_aspek = TERJEMAHAN_KARAKTER.get(aspek["kode"], {})
+
+    aspek["nama_en"] = terjemahan_aspek.get("nama", "")
+
+    for indikator in aspek["indikator"]:
+        terjemahan_indikator = (
+            terjemahan_aspek
+            .get("indikator", {})
+            .get(indikator["kode"], {})
+        )
+
+        indikator["nama_en"] = terjemahan_indikator.get("nama", "")
+
+        indikator["rubrik_en"] = terjemahan_indikator.get(
+            "rubrik",
+            {}
+        )
 
 # =========================================================
 # FUNGSI BANTU
@@ -691,7 +984,8 @@ ASPEK_KARAKTER = [
 
 def daftar_semua_indikator():
     """
-    Menghasilkan seluruh indikator dalam satu daftar.
+    Menghasilkan seluruh indikator dalam satu daftar,
+    termasuk nama aspek dan terjemahan bahasa Inggris.
     """
     hasil = []
 
@@ -700,7 +994,8 @@ def daftar_semua_indikator():
             hasil.append({
                 **indikator,
                 "kode_aspek": aspek["kode"],
-                "nama_aspek": aspek["nama"]
+                "nama_aspek": aspek["nama"],
+                "nama_aspek_en": aspek["nama_en"]
             })
 
     return hasil
@@ -708,7 +1003,8 @@ def daftar_semua_indikator():
 
 def cari_indikator(kode):
     """
-    Mengambil satu indikator berdasarkan kode, misalnya A1 atau C6.
+    Mengambil satu indikator berdasarkan kode,
+    termasuk data terjemahan bahasa Inggris.
     """
     for aspek in ASPEK_KARAKTER:
         for indikator in aspek["indikator"]:
@@ -716,7 +1012,8 @@ def cari_indikator(kode):
                 return {
                     **indikator,
                     "kode_aspek": aspek["kode"],
-                    "nama_aspek": aspek["nama"]
+                    "nama_aspek": aspek["nama"],
+                    "nama_aspek_en": aspek["nama_en"]
                 }
 
     return None
