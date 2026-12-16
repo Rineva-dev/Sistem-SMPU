@@ -886,6 +886,7 @@
 <div
     class="document{% if mode_massal %} massal-document{% endif %}"
     data-student-index="{{ loop.index0 }}"
+    data-student-name="{{ siswa.nama|upper }}"
 >
 
     <!-- =====================================
@@ -973,7 +974,7 @@
                         <span class="label-en">Full Name</span>
                     </td>
                     <td class="colon">:</td>
-                    <td class="value">{{ siswa.nama or '-' }}</td>
+                    <td class="value">{{ siswa.nama|upper or '-' }}</td>
                 </tr>
 
                 <tr>
@@ -1478,11 +1479,19 @@
 
             const identityTitle = document.createElement('span');
             identityTitle.className = 'rps-footer-title';
-            identityTitle.textContent = 'IDENTITAS PESERTA DIDIK';
+
+            const studentName = studentElement
+                ? (studentElement.getAttribute('data-student-name') || '-').toUpperCase()
+                : '-';
+
+            identityTitle.textContent =
+                'IDENTITAS PESERTA DIDIK | ' + studentName;
 
             const identitySubtitle = document.createElement('span');
             identitySubtitle.className = 'rps-footer-subtitle';
-            identitySubtitle.textContent = 'STUDENT IDENTITY RECORD';
+
+            identitySubtitle.textContent =
+                'STUDENT IDENTITY RECORD | ' + studentName;
 
             identity.appendChild(identityTitle);
             identity.appendChild(identitySubtitle);

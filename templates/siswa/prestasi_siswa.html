@@ -1,0 +1,670 @@
+
+{% extends "layout.html" %}
+
+{% block title %}Prestasi Siswa{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/siswa/prestasi_siswa.css') }}">
+
+<div class="ps-page">
+
+    <!-- =====================================================
+         EDITORIAL HEADER
+    ====================================================== -->
+    <header class="ps-header">
+
+        <div class="ps-header-top">
+
+            {% if mode in ['tambah', 'ubah'] %}
+            <a href="{{ url_for('prestasi_siswa.index', tahun=periode.kode) }}"
+               class="ps-back">
+                <i class="fas fa-arrow-left"></i>
+                <span>Kembali ke Daftar Prestasi</span>
+            </a>
+            {% else %}
+            <span class="ps-back">
+                <i class="fas fa-school"></i>
+                <span>Manajemen Peserta Didik</span>
+            </span>
+            {% endif %}
+
+            <div class="ps-header-reference">
+                <span class="ps-reference-dot"></span>
+                SMPU HAMZANWADI
+            </div>
+
+        </div>
+
+        <div class="ps-heading">
+
+            <div class="ps-heading-content">
+
+                <div class="ps-eyebrow">
+                    <span class="ps-eyebrow-line"></span>
+                    PENGEMBANGAN POTENSI PESERTA DIDIK
+                </div>
+
+                <h1>
+                    {% if mode == 'ubah' %}
+                        Ubah Data <span>Prestasi</span>
+                    {% elif mode == 'tambah' %}
+                        Tambah <span>Prestasi</span>
+                    {% else %}
+                        Prestasi <span>Siswa</span>
+                    {% endif %}
+                </h1>
+
+                <p class="ps-description">
+                    {% if mode in ['tambah', 'ubah'] %}
+                        Lengkapi informasi capaian prestasi peserta didik
+                        sebagai bagian dari dokumentasi perkembangan dan
+                        pencapaian siswa.
+                    {% else %}
+                        Pengelolaan dan dokumentasi capaian akademik
+                        maupun nonakademik peserta didik SMPU Hamzanwadi.
+                    {% endif %}
+                </p>
+
+            </div>
+
+            <div class="ps-heading-mark" aria-hidden="true">
+                <i class="fas fa-trophy ps-mark-icon"></i>
+                <span class="ps-mark-text">ACHIEVEMENT</span>
+            </div>
+
+        </div>
+
+        <div class="ps-metadata">
+
+            <div class="ps-meta-item">
+
+                <span class="ps-meta-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </span>
+
+                <span class="ps-meta-content">
+                    <span class="ps-meta-label">Tahun Pelajaran</span>
+                    <strong>
+                        {{ (periode.nama or periode.kode) if periode else 'Belum ditentukan' }}
+                    </strong>
+                </span>
+
+            </div>
+
+            <span class="ps-meta-divider"></span>
+
+            <div class="ps-meta-item">
+
+                <span class="ps-meta-icon">
+                    <i class="fas fa-user-graduate"></i>
+                </span>
+
+                <span class="ps-meta-content">
+                    <span class="ps-meta-label">Pengelolaan Data</span>
+                    <strong>
+                        {% if akses == 'lihat' %}
+                            Akses Monitoring
+                        {% elif akses == 'wali' %}
+                            Wali Kelas
+                        {% else %}
+                            Administrasi Sekolah
+                        {% endif %}
+                    </strong>
+                </span>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    {% if mode in ['tambah', 'ubah'] %}
+
+    <!-- =====================================================
+         FORM TAMBAH / UBAH PRESTASI
+    ====================================================== -->
+    <main class="ps-section">
+
+        <div class="ps-toolbar">
+
+            <div class="ps-toolbar-heading">
+
+                <div class="ps-section-index">01</div>
+
+                <div>
+                    <div class="ps-section-kicker">DATA CAPAIAN SISWA</div>
+
+                    <h2>
+                        {% if mode == 'ubah' %}
+                            Pemutakhiran Data Prestasi
+                        {% else %}
+                            Informasi Prestasi Baru
+                        {% endif %}
+                    </h2>
+
+                    <p class="ps-toolbar-description">
+                        Isi informasi prestasi pada kolom yang tersedia.
+                    </p>
+                </div>
+
+            </div>
+
+            <span class="ps-period">
+                <i class="fas fa-calendar-alt"></i>
+                {{ periode.nama or periode.kode }}
+            </span>
+
+        </div>
+
+
+        <div class="ps-form-body">
+
+            <form method="POST"
+                  action="{% if mode == 'ubah' %}{{ url_for('prestasi_siswa.ubah', prestasi_id=prestasi.id) }}{% else %}{{ url_for('prestasi_siswa.tambah', tahun=periode.kode) }}{% endif %}">
+
+                <input type="hidden"
+                       name="tahun_pelajaran"
+                       value="{{ periode.kode }}">
+
+
+                <!-- IDENTITAS SISWA -->
+                <div class="ps-form-divider">
+                    IDENTITAS PESERTA DIDIK
+                </div>
+
+                <div class="ps-form-grid">
+
+                    <div class="ps-field ps-full">
+
+                        <label class="ps-label">
+                            Nama Siswa <span class="ps-required">*</span>
+                        </label>
+
+                        <select name="siswa_id"
+                                class="ps-select"
+                                required>
+
+                            <option value="">Pilih peserta didik</option>
+
+                            {% for siswa in daftar_siswa %}
+                            <option value="{{ siswa.id }}"
+                                {% if prestasi is defined and prestasi.siswa_id == siswa.id %}selected{% endif %}>
+                                {{ siswa.nama }} — {{ siswa.nis }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <!-- INFORMASI PRESTASI -->
+                <div class="ps-form-divider">
+                    INFORMASI PRESTASI
+                </div>
+
+                <div class="ps-form-grid">
+
+                    <div class="ps-field ps-full">
+
+                        <label class="ps-label">
+                            Nama / Judul Prestasi
+                            <span class="ps-required">*</span>
+                        </label>
+
+                        <input type="text"
+                               name="judul"
+                               class="ps-input"
+                               maxlength="255"
+                               placeholder="Contoh: Juara 1 Olimpiade Matematika"
+                               value="{{ prestasi.judul if prestasi is defined else '' }}"
+                               required>
+
+                    </div>
+
+
+                    <div class="ps-field">
+
+                        <label class="ps-label">
+                            Jenis Prestasi <span class="ps-required">*</span>
+                        </label>
+
+                        <select name="jenis"
+                                class="ps-select"
+                                required>
+
+                            <option value="">Pilih jenis prestasi</option>
+
+                            <option value="Akademik"
+                                {% if prestasi is defined and prestasi.jenis == 'Akademik' %}selected{% endif %}>
+                                Akademik
+                            </option>
+
+                            <option value="Nonakademik"
+                                {% if prestasi is defined and prestasi.jenis == 'Nonakademik' %}selected{% endif %}>
+                                Nonakademik
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="ps-field">
+
+                        <label class="ps-label">
+                            Tingkat Prestasi <span class="ps-required">*</span>
+                        </label>
+
+                        <select name="tingkat_prestasi"
+                                class="ps-select"
+                                required>
+
+                            <option value="">Pilih tingkat</option>
+
+                            {% for tingkat in ['Sekolah', 'Kecamatan', 'Kabupaten', 'Provinsi', 'Nasional', 'Internasional'] %}
+                            <option value="{{ tingkat }}"
+                                {% if prestasi is defined and prestasi.tingkat_prestasi == tingkat %}selected{% endif %}>
+                                {{ tingkat }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="ps-field">
+
+                        <label class="ps-label">
+                            Peringkat / Capaian
+                        </label>
+
+                        <input type="text"
+                               name="peringkat"
+                               class="ps-input"
+                               placeholder="Juara 1, Medali Emas, Finalis"
+                               value="{{ prestasi.peringkat if prestasi is defined and prestasi.peringkat else '' }}">
+
+                    </div>
+
+
+                    <div class="ps-field">
+
+                        <label class="ps-label">
+                            Tahun <span class="ps-required">*</span>
+                        </label>
+
+                        <input type="number"
+                               name="tahun"
+                               class="ps-input"
+                               min="2000"
+                               max="2100"
+                               value="{{ prestasi.tahun if prestasi is defined else periode.tahun_mulai }}"
+                               required>
+
+                    </div>
+
+
+                    <div class="ps-field">
+
+                        <label class="ps-label">
+                            Tanggal Pelaksanaan
+                        </label>
+
+                        <input type="date"
+                               name="tanggal"
+                               class="ps-input"
+                               value="{{ prestasi.tanggal.strftime('%Y-%m-%d') if prestasi is defined and prestasi.tanggal else '' }}">
+
+                    </div>
+
+
+                    <div class="ps-field ps-full">
+
+                        <label class="ps-label">
+                            Penyelenggara
+                        </label>
+
+                        <input type="text"
+                               name="penyelenggara"
+                               class="ps-input"
+                               placeholder="Nama lembaga / penyelenggara"
+                               value="{{ prestasi.penyelenggara if prestasi is defined and prestasi.penyelenggara else '' }}">
+
+                    </div>
+
+
+                    <div class="ps-field ps-full">
+
+                        <label class="ps-label">
+                            Keterangan Tambahan
+                            <span>(Opsional)</span>
+                        </label>
+
+                        <textarea name="keterangan"
+                                  class="ps-textarea"
+                                  placeholder="Tuliskan informasi tambahan mengenai prestasi...">{{ prestasi.keterangan if prestasi is defined and prestasi.keterangan else '' }}</textarea>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FORM ACTION -->
+                <div class="ps-form-footer">
+
+                    <a href="{{ url_for('prestasi_siswa.index', tahun=periode.kode) }}"
+                       class="ps-btn ps-btn-light">
+                        <i class="fas fa-arrow-left"></i>
+                        Batal
+                    </a>
+
+                    <button type="submit"
+                            class="ps-btn ps-btn-primary">
+
+                        <i class="fas fa-save"></i>
+
+                        {% if mode == 'ubah' %}
+                            Simpan Perubahan
+                        {% else %}
+                            Simpan Prestasi
+                        {% endif %}
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+
+    {% else %}
+
+    <!-- =====================================================
+         DAFTAR PRESTASI SISWA
+    ====================================================== -->
+    <main class="ps-section">
+
+        <div class="ps-toolbar">
+
+            <div class="ps-toolbar-heading">
+
+                <div class="ps-section-index">01</div>
+
+                <div>
+                    <div class="ps-section-kicker">DOKUMENTASI CAPAIAN</div>
+
+                    <h2>Daftar Prestasi Peserta Didik</h2>
+
+                    <p class="ps-toolbar-description">
+                        Rekam jejak prestasi akademik dan nonakademik siswa.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="ps-toolbar-actions">
+
+                <div class="ps-filter">
+
+                    <i class="fas fa-calendar-alt"></i>
+
+                    <select class="ps-select" id="psFilterTahun">
+
+                        {% for tp in semua_periode %}
+                        <option value="{{ tp.kode }}"
+                            {% if periode and periode.kode == tp.kode %}selected{% endif %}>
+                            {{ tp.nama }}
+                        </option>
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                {% if akses != 'lihat' %}
+                <a href="{{ url_for('prestasi_siswa.tambah', tahun=periode.kode) }}"
+                   class="ps-btn ps-btn-primary">
+
+                    <i class="fas fa-plus"></i>
+                    Tambah Prestasi
+
+                </a>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        {% if daftar_prestasi %}
+
+        <!-- TABLE -->
+        <div class="ps-table-wrap">
+
+            <table class="ps-table">
+
+                <thead>
+                    <tr>
+                        <th width="48">No.</th>
+                        <th>Peserta Didik</th>
+                        <th>Prestasi</th>
+                        <th>Jenis</th>
+                        <th>Tingkat</th>
+                        <th>Peringkat</th>
+                        <th>Tahun</th>
+
+                        {% if akses != 'lihat' %}
+                        <th width="75">Tindakan</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+
+
+                <tbody>
+
+                    {% for item in daftar_prestasi %}
+
+                    <tr>
+
+                        <td>
+                            <span class="ps-number">
+                                {{ "%02d"|format(loop.index) }}
+                            </span>
+                        </td>
+
+
+                        <td>
+                            <span class="ps-student">
+                                {{ item.siswa.nama }}
+                            </span>
+
+                            <span class="ps-sub">
+                                NIS: {{ item.siswa.nis }}
+                            </span>
+                        </td>
+
+
+                        <td>
+                            <span class="ps-achievement">
+                                {{ item.judul }}
+                            </span>
+
+                            {% if item.penyelenggara %}
+                            <span class="ps-sub">
+                                {{ item.penyelenggara }}
+                            </span>
+                            {% endif %}
+                        </td>
+
+
+                        <td>
+                            <span class="ps-tag {% if item.jenis == 'Nonakademik' %}ps-tag-non{% endif %}">
+                                {{ item.jenis }}
+                            </span>
+                        </td>
+
+
+                        <td>
+                            <span class="ps-level">
+                                {{ item.tingkat_prestasi }}
+                            </span>
+                        </td>
+
+
+                        <td>
+                            <span class="ps-rank">
+                                <i class="fas fa-medal"></i>
+                                {{ item.peringkat or '—' }}
+                            </span>
+                        </td>
+
+
+                        <td>
+                            <strong>{{ item.tahun }}</strong>
+                        </td>
+
+
+                        {% if akses != 'lihat' %}
+                        <td>
+
+                            <a href="{{ url_for(
+                                'prestasi_siswa.ubah',
+                                prestasi_id=item.id,
+                                tahun=periode.kode
+                            ) }}"
+                               class="ps-action"
+                               title="Ubah prestasi"
+                               aria-label="Ubah prestasi">
+
+                                <i class="fas fa-pen"></i>
+
+                            </a>
+
+                        </td>
+                        {% endif %}
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- TABLE FOOTER -->
+        <div class="ps-table-footer">
+
+            <span>
+                <i class="fas fa-circle-info"></i>
+                Data prestasi peserta didik pada periode yang dipilih.
+            </span>
+
+            <span class="ps-footer-label">
+                STUDENT ACHIEVEMENT RECORD
+            </span>
+
+        </div>
+
+
+        {% else %}
+
+        <!-- EMPTY STATE -->
+        <div class="ps-empty">
+
+            <div class="ps-empty-art">
+                <i class="fas fa-trophy"></i>
+            </div>
+
+            <div class="ps-empty-kicker">
+                BELUM ADA DATA
+            </div>
+
+            <h3>Belum Ada Prestasi Siswa</h3>
+
+            <p>
+                Belum terdapat data prestasi peserta didik pada tahun
+                pelajaran ini. Data prestasi yang telah dicapai siswa
+                dapat didokumentasikan melalui halaman ini.
+            </p>
+
+            {% if akses != 'lihat' %}
+            <a href="{{ url_for('prestasi_siswa.tambah', tahun=periode.kode) }}"
+               class="ps-btn ps-btn-primary">
+
+                <i class="fas fa-plus"></i>
+                Tambahkan Prestasi Pertama
+
+            </a>
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+    </main>
+
+    {% endif %}
+
+</div>
+
+
+<!-- =========================================================
+     FILTER TAHUN PELAJARAN
+========================================================== -->
+<script>
+(function () {
+    "use strict";
+
+    function initPrestasiSiswa() {
+        const filterTahun = document.getElementById("psFilterTahun");
+
+        if (!filterTahun || filterTahun.dataset.initialized === "true") {
+            return;
+        }
+
+        filterTahun.dataset.initialized = "true";
+
+        filterTahun.addEventListener("change", function () {
+            if (!this.value) return;
+
+            const url = new URL(
+                "{{ url_for('prestasi_siswa.index') }}",
+                window.location.origin
+            );
+
+            url.searchParams.set("tahun", this.value);
+
+            window.location.href = url.toString();
+        });
+    }
+
+    initPrestasiSiswa();
+
+    if (!window.__prestasiSiswaSpaBound) {
+        window.__prestasiSiswaSpaBound = true;
+
+        document.addEventListener(
+            "spa:page-loaded",
+            initPrestasiSiswa
+        );
+    }
+
+})();
+</script>
+
+{% endblock %}

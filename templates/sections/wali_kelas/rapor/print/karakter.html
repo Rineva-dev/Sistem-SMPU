@@ -150,22 +150,45 @@
         }
 
         /* ==================================================
-           TABEL PENILAIAN
+            TABEL PENILAIAN — LEBAR KOLOM KONSISTEN PAGED.JS
         ================================================== */
 
         .assessment-table {
-            width: 100%;
+            min-width: 100% !important;
+            max-width: 100% !important;
+
             border-collapse: collapse;
-            table-layout: fixed;
+            border-spacing: 0;
+            table-layout: fixed !important;
         }
 
+        /* KUNCI STRUKTUR KOLOM */
+        .assessment-table colgroup {
+            display: table-column-group;
+        }
+
+        .assessment-table col:nth-child(1) {
+            width: 10% !important;
+        }
+
+        .assessment-table col:nth-child(2) {
+            width: 72% !important;
+        }
+
+        .assessment-table col:nth-child(3) {
+            width: 18% !important;
+        }
+
+        /* SELURUH SEL */
         .assessment-table th,
         .assessment-table td {
             border: 1px solid #89958e;
             padding: 5px 6px;
             vertical-align: middle;
+            box-sizing: border-box;
         }
 
+        /* HEADER TABEL */
         .assessment-table thead {
             display: table-header-group;
         }
@@ -178,20 +201,33 @@
             font-weight: bold;
         }
 
-        .assessment-table .col-code {
-            width: 10%;
+        /* KOLOM KODE */
+        .assessment-table th.col-code,
+        .assessment-table td.indicator-code {
+            width: 10% !important;
+            min-width: 10% !important;
+            max-width: 10% !important;
             text-align: center;
         }
 
-        .assessment-table .col-indicator {
-            width: 72%;
+        /* KOLOM INDIKATOR */
+        .assessment-table th.col-indicator,
+        .assessment-table td.indicator-description {
+            width: 72% !important;
+            min-width: 72% !important;
+            max-width: 72% !important;
         }
 
-        .assessment-table .col-semester {
-            width: 18%;
+        /* KOLOM CAPAIAN */
+        .assessment-table th.col-semester,
+        .assessment-table td.indicator-value {
+            width: 18% !important;
+            min-width: 18% !important;
+            max-width: 18% !important;
             text-align: center;
         }
 
+        /* BARIS ASPEK */
         .assessment-table .aspect-row td {
             background: #e8f0eb;
             color: #174b3a;
@@ -199,18 +235,21 @@
             padding: 6px 8px;
         }
 
+        /* ISI KODE */
         .assessment-table .indicator-code {
             text-align: center;
             font-weight: bold;
             color: #174b3a;
         }
 
+        /* ISI CAPAIAN */
         .assessment-table .indicator-value {
             text-align: center;
             font-size: 10pt;
             font-weight: bold;
         }
 
+        /* PEMISAHAN BARIS */
         .assessment-table tbody tr {
             page-break-inside: avoid;
             break-inside: avoid;
@@ -268,33 +307,93 @@
             min-height: 23mm;
         }
 
-        /* ==================================================
-           TANDA TANGAN
-        ================================================== */
+        /* =====================================================
+            TANDA TANGAN RAPOR
+        ===================================================== */
 
-        .signature-table {
+        .signature-area {
             width: 100%;
-            border-collapse: collapse;
-            margin-top: 17px;
             page-break-inside: avoid;
             break-inside: avoid;
         }
 
-        .signature-table td {
-            width: 50%;
-            border: none;
+        /* BARIS ATAS */
+        .signature-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 30px;
+        }
+
+        .signature {
+            width: 45%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             text-align: center;
-            vertical-align: top;
-            padding: 0 10px;
+            font-size: 8.8pt;
+            line-height: 1.5;
+        }
+
+        .signature-position {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
         }
 
         .signature-space {
-            height: 23mm;
+            height: 70px;
+            flex-shrink: 0;
+            width: 100%;
         }
 
         .signature-name {
-            font-weight: bold;
+            width: 100%;
+            font-weight: 700;
+            color: #174b3a;
             text-decoration: underline;
+            text-align: center;
+        }
+
+        /* KEPALA SEKOLAH DI TENGAH BAWAH */
+        .signature-principal {
+            width: 45%;
+            margin: 14px auto 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            font-size: 8.8pt;
+            line-height: 1.5;
+        }
+
+        /* =====================================================
+        TEMPAT DAN TANGGAL RAPOR — BILINGUAL
+        ===================================================== */
+
+        .report-date {
+            width: 100%;
+            text-align: right;
+            margin-top: 24px;
+            margin-bottom: 8px;
+            page-break-after: avoid;
+            break-after: avoid;
+            line-height: 1.5;
+            color: #202923;
+        }
+
+        .report-date-id {
+            font-size: 9pt;
+            font-weight: 600;
+            color: #202923;
+        }
+
+        .report-date-en {
+            font-size: 8pt;
+            font-style: italic;
+            font-weight: 400;
+            color: #6b756f;
         }
 
         /* ==================================================
@@ -574,6 +673,25 @@
     '2': 'Genap'
 }.get(semester_aktif, '') %}
 
+{# ======================================================
+   TEMPAT DAN TANGGAL TANDA TANGAN
+====================================================== #}
+
+{% set tempat_ttd = profil.kota_tanda_tangan|title
+    if profil and profil.kota_tanda_tangan else '' %}
+
+{% set tanggal_ttd = profil.tanggal_rapor
+    if profil and profil.tanggal_rapor else None %}
+
+{% set bulan_indo = [
+    '', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+] %}
+
+{% set bulan_inggris = [
+    '', 'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+] %}
 
 {# ======================================================
    MACRO TAMPILAN NILAI
@@ -665,13 +783,13 @@
         </h1>
 
         <div class="school-year">
-            Tahun Pelajaran {{ tahun_ajaran }} Semester {{ semester_label }}
+            TAHUN PELAJARAN {{ tahun_ajaran }} SEMESTER {{ semester_label|upper }}
             <span class="en-label">
-                Academic Year {{ tahun_ajaran }}
+                ACADEMIC YEAR {{ tahun_ajaran }}
                 {% if semester_aktif == '1' %}
-                    Odd Semester
+                    ODD SEMESTER
                 {% else %}
-                    Even Semester
+                    EVEN SEMESTER
                 {% endif %}
             </span>
         </div>
@@ -689,14 +807,23 @@
     </div>
 
     <table class="assessment-table">
+
+        <colgroup>
+            <col style="width: 10%;">
+            <col style="width: 72%;">
+            <col style="width: 18%;">
+        </colgroup>
+
         <thead>
             <tr>
                 <th class="col-code">
                     {{ dua_bahasa('Kode', 'Code') }}
                 </th>
+
                 <th class="col-indicator">
                     {{ dua_bahasa('Indikator Karakter', 'Character Indicator') }}
                 </th>
+
                 <th class="col-semester">
                     {{ dua_bahasa('Capaian', 'Achievement') }}
                 </th>
@@ -719,7 +846,7 @@
                         {{ indikator.kode }}
                     </td>
 
-                    <td>
+                    <td class="indicator-description">
                         {{ indikator.nama }}
                         <span class="en-label">{{ indikator.nama_en }}</span>
                     </td>
@@ -732,6 +859,7 @@
 
             {% endfor %}
         </tbody>
+
     </table>
 
     <div class="muted" style="font-size: 7.5pt; margin-top: 7px;">
@@ -798,33 +926,99 @@
         <div class="note-content parent-response">{{ (data_aktif.tanggapan_orang_tua or '')|trim|replace('&nbsp;', '')|replace('&#160;', '') }}</div>
     </div>
 
+    <!-- =================================================
+        TEMPAT DAN TANGGAL RAPOR - BILINGUAL
+    ================================================== -->
 
-    <!-- TANDA TANGAN -->
+    <div class="report-date">
 
-    <table class="signature-table">
-        <tr>
-            <td>
-                {{ dua_bahasa('Mengetahui,', 'Acknowledged by,') }}
-                <br>
-                {{ dua_bahasa('Orang Tua/Wali', 'Parent/Guardian') }}
+        <div class="report-date-id">
+            {% if tempat_ttd %}{{ tempat_ttd }}, {% endif %}
+            {% if tanggal_ttd %}
+                {{ tanggal_ttd.day }} {{ bulan_indo[tanggal_ttd.month] }} {{ tanggal_ttd.year }}
+            {% else %}
+                ........................................
+            {% endif %}
+        </div>
+
+        <div class="report-date-en">
+            {% if tempat_ttd %}{{ tempat_ttd }}, {% endif %}
+            {% if tanggal_ttd %}
+                {{ bulan_inggris[tanggal_ttd.month] }} {{ tanggal_ttd.day }}, {{ tanggal_ttd.year }}
+            {% else %}
+                ........................................
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- =================================================
+        TANDA TANGAN RAPOR
+    ================================================== -->
+
+    <div class="signature-area">
+
+        <!-- BARIS ATAS -->
+        <div class="signature-row">
+
+            <!-- ORANG TUA / WALI -->
+            <div class="signature">
+
+                <div class="signature-position">
+                    Mengetahui,<br>
+                    <span class="en-label">Acknowledged by,</span>
+                    Orang Tua / Wali (Parent / Guardian)
+                </div>
 
                 <div class="signature-space"></div>
 
-                (........................................)
-            </td>
+                <div class="signature-name">
+                    ........................................
+                </div>
 
-            <td>
-                <br>
-                {{ dua_bahasa('Wali Kelas', 'Homeroom Teacher') }}
+            </div>
+
+            <!-- WALI KELAS -->
+            <div class="signature">
+
+                <div class="signature-position">
+                    <br>
+                    <br>
+                    Wali Kelas / Homeroom Teacher
+                </div>
 
                 <div class="signature-space"></div>
 
-                <span class="signature-name">
-                    {{ nama_wali_kelas }}
-                </span>
-            </td>
-        </tr>
-    </table>
+                <div class="signature-name">
+                    {{ nama_wali_kelas|default('........................................') }}
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- KEPALA SEKOLAH -->
+        <div class="signature-principal">
+
+            <div class="signature-position">
+                Kepala Sekolah / Principal
+            </div>
+
+            <div class="signature-space"></div>
+
+            <div class="signature-name">
+                {{ profil.nama_kepala_sekolah if profil and profil.nama_kepala_sekolah else '........................................' }}
+            </div>
+
+            {% if profil and profil.nip_kepala_sekolah %}
+                <div style="font-size: 8pt; margin-top: 3px;">
+                    NIP. {{ profil.nip_kepala_sekolah }}
+                </div>
+            {% endif %}
+
+        </div>
+
+    </div>
 
 </div>
 
@@ -850,13 +1044,13 @@
         </h1>
 
         <div class="school-year">
-            Tahun Pelajaran {{ tahun_ajaran }} {{ semester_label }}
+            TAHUN PELAJARAN {{ tahun_ajaran }} SEMESTER {{ semester_label|upper }}
             <span class="en-label">
-                Academic Year {{ tahun_ajaran }}
+                ACADEMIC YEAR {{ tahun_ajaran }}
                 {% if semester_aktif == '1' %}
-                    Odd Semester
+                    ODD SEMESTER
                 {% else %}
-                    Even Semester
+                    EVEN SEMESTER
                 {% endif %}
             </span>
         </div>

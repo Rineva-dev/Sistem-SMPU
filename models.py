@@ -823,6 +823,67 @@ class Siswa(db.Model):
         index=True
     )
 
+class PrestasiSiswa(db.Model):
+    __tablename__ = 'prestasi_siswa'
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+
+    siswa_id = db.Column(
+        db.Integer,
+        db.ForeignKey('siswa.id'),
+        nullable=False,
+        index=True
+    )
+
+    tahun_pelajaran = db.Column(
+        db.String(20),
+        db.ForeignKey('tahun_pelajaran.kode'),
+        nullable=False,
+        index=True
+    )
+
+    judul = db.Column(db.String(200), nullable=False)
+    jenis = db.Column(db.String(30), nullable=False)
+    tingkat_prestasi = db.Column(db.String(30), nullable=False)
+    peringkat = db.Column(db.String(50), nullable=True)
+
+    tahun = db.Column(db.Integer, nullable=False)
+    tanggal = db.Column(db.Date, nullable=True)
+
+    penyelenggara = db.Column(db.String(200), nullable=True)
+    keterangan = db.Column(db.Text, nullable=True)
+
+    dibuat_oleh = db.Column(
+        db.Integer,
+        db.ForeignKey('users.id'),
+        nullable=True
+    )
+
+    dibuat_pada = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
+    diperbarui_pada = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow,
+        nullable=False
+    )
+
+    siswa = db.relationship(
+        'Siswa',
+        backref=db.backref('daftar_prestasi', lazy=True)
+    )
+
+    periode = db.relationship('TahunPelajaran')
+
+    pembuat = db.relationship(
+        'User',
+        foreign_keys=[dibuat_oleh]
+    )
+    
 # ==========================================
 # ✅ TABEL RIWAYAT KELAS
 # ==========================================

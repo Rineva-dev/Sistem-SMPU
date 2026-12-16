@@ -230,7 +230,6 @@
 
         .identity-list .value {
             width: 57%;
-            font-weight: 700;
             color: var(--green-dark);
         }
 
@@ -444,6 +443,7 @@
             background: #fff;
             page-break-inside: avoid;
             break-inside: avoid;
+            min-height: 80px;
         }
 
         .information-panel p {
@@ -466,6 +466,7 @@
             color: var(--muted);
             page-break-inside: avoid;
             break-inside: avoid;
+            min-height: 80px;
         }
 
         /* =====================================================
@@ -494,7 +495,6 @@
 
         .signature-area {
             width: 100%;
-            margin-top: 28px;
             page-break-inside: avoid;
             break-inside: avoid;
         }
@@ -519,14 +519,13 @@
 
         .signature-position {
             width: 100%;
-            height: 66px;
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
         }
 
         .signature-space {
-            height: 58px;
+            height: 70px;
             flex-shrink: 0;
             width: 100%;
         }
@@ -542,7 +541,7 @@
         /* KEPALA SEKOLAH DI TENGAH BAWAH */
         .signature-principal {
             width: 45%;
-            margin: 24px auto 0;
+            margin: 14px auto 0;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -551,15 +550,33 @@
             line-height: 1.5;
         }
 
-        /* TANGGAL DI ATAS TANDA TANGAN */
+        /* =====================================================
+            TEMPAT DAN TANGGAL RAPOR — BILINGUAL
+        ===================================================== */
+
         .report-date {
             width: 100%;
             text-align: right;
-            font-size: 9pt;
             margin-top: 24px;
             margin-bottom: 8px;
             page-break-after: avoid;
-            break-after: avoid; 
+            break-after: avoid;
+            line-height: 1.5;
+            color: var(--text);
+        }
+
+        .report-date-id {
+            font-size: 9pt;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .report-date-en {
+            font-size: 8pt;
+            font-style: italic;
+            font-weight: 400;
+            color: var(--muted);
+            margin-top: 1px;
         }
 
         /* =====================================================
@@ -906,7 +923,8 @@
         'penilaian_sikap': penilaian_sikap,
         'catatan_wali': catatan_wali,
         'daftar_ekskul_rapor': daftar_ekskul_rapor,
-        'daftar_peminatan_rapor': daftar_peminatan_rapor
+        'daftar_peminatan_rapor': daftar_peminatan_rapor,
+        'daftar_prestasi_rapor': daftar_prestasi_rapor
     }] %}
 {% endif %}
 
@@ -919,6 +937,7 @@
     {% set catatan_wali = item_rapor.catatan_wali %}
     {% set ekskul_siswa = item_rapor.daftar_ekskul_rapor|default([], true) %}
     {% set peminatan_siswa = item_rapor.daftar_peminatan_rapor|default([], true) %}
+    {% set prestasi_siswa = item_rapor.daftar_prestasi_rapor|default([], true) %}
 
     <div
         class="rapor-page{% if mode_massal %} massal-document{% endif %}"
@@ -959,8 +978,6 @@
         </span>
     </p>
 
-
-    
     <!-- =================================================
         A. IDENTITAS SEKOLAH DAN PESERTA DIDIK
     ================================================== -->
@@ -978,11 +995,68 @@
             <table class="identity-list">
                 <tr>
                     <td class="label">
+                        Nama Peserta Didik
+                        <span class="english">Student Name</span>
+                    </td>
+                    <td class="separator">:</td>
+                    <td class="value">{{ siswa.nama|default('—', true)|upper }}</td>
+                </tr>
+
+                <tr>
+                    <td class="label">
+                        NISN / NIS
+                        <span class="english">Student ID Number</span>
+                    </td>
+                    <td class="separator">:</td>
+                    <td class="value">
+                        {{ siswa.nisn|default('—') }} / {{ siswa.nis|default('—') }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="label">
+                        Kelas
+                        <span class="english">Class</span>
+                    </td>
+                    <td class="separator">:</td>
+                    <td class="value">
+                        {% set tingkat = kelas.jenjang|default('', true)|trim %}
+                        {% set rombel = kelas.nama_kelas|default('', true)|trim %}
+                        {{ (tingkat ~ ' ' ~ rombel)|trim or '—' }}
+                    </td>
+                </tr>
+                
+            </table>
+
+        </div>
+
+        <!-- KOLOM KANAN -->
+        <div class="identity-column">
+
+            <table class="identity-list">
+                <tr>
+                    <td class="label">
                         Nama Sekolah
                         <span class="english">School Name</span>
                     </td>
                     <td class="separator">:</td>
                     <td class="value">SMP UNGGULAN HAMZANWADI</td>
+                </tr>
+
+                <tr>
+                    <td class="label">
+                        Tahun Pelajaran
+                        <span class="english">Academic Year</span>
+                    </td>
+                    <td class="separator">:</td>
+                    <td class="value">
+                        {{ (tahun_pelajaran.kode|default('—', true)).split('-')[0] }}
+                        {% if tahun_pelajaran.semester|string == '1' %}
+                            Ganjil / Odd Semester
+                        {% elif tahun_pelajaran.semester|string == '2' %}
+                            Genap / Even Semester
+                        {% endif %}
+                    </td>
                 </tr>
 
                 <tr>
@@ -1004,61 +1078,6 @@
                     </td>
                 </tr>
 
-                <tr>
-                    <td class="label">
-                        Nama Peserta Didik
-                        <span class="english">Student Name</span>
-                    </td>
-                    <td class="separator">:</td>
-                    <td class="value">{{ siswa.nama|default('—', true)|upper }}</td>
-                </tr>
-            </table>
-
-        </div>
-
-        <!-- KOLOM KANAN -->
-        <div class="identity-column">
-
-            <table class="identity-list">
-                <tr>
-                    <td class="label">
-                        NIS / NISN
-                        <span class="english">Student ID Number</span>
-                    </td>
-                    <td class="separator">:</td>
-                    <td class="value">
-                        {{ siswa.nis|default('—') }} / {{ siswa.nisn|default('—') }}
-                    </td>
-                </tr>
-
-                <tr>
-                    <td class="label">
-                        Kelas
-                        <span class="english">Class</span>
-                    </td>
-                    <td class="separator">:</td>
-                    <td class="value">
-                        {% set tingkat = kelas.jenjang|default('', true)|trim %}
-                        {% set rombel = kelas.nama_kelas|default('', true)|trim %}
-                        {{ (tingkat ~ ' ' ~ rombel)|trim or '—' }}
-                    </td>
-                </tr>
-
-                <tr>
-                    <td class="label">
-                        Tahun Pelajaran
-                        <span class="english">Academic Year</span>
-                    </td>
-                    <td class="separator">:</td>
-                    <td class="value">
-                        {{ (tahun_pelajaran.kode|default('—', true)).split('-')[0] }}
-                        {% if tahun_pelajaran.semester|string == '1' %}
-                            Ganjil / Odd Semester
-                        {% elif tahun_pelajaran.semester|string == '2' %}
-                            Genap / Even Semester
-                        {% endif %}
-                    </td>
-                </tr>
             </table>
 
         </div>
@@ -1517,8 +1536,27 @@
             </thead>
 
             <tbody>
+                {% for prestasi in prestasi_siswa %}
+                <tr>
+                    <td class="text-center">{{ loop.index }}</td>
+
+                    <td>
+                        {{ prestasi.peringkat or '—' }}
+                    </td>
+
+                    <td>
+                        {{ prestasi.judul or '—' }}
+                    </td>
+
+                    <td class="text-center">
+                        {{ prestasi.tingkat_prestasi or '—' }}
+                    </td>
+                </tr>
+
+                {% else %}
                 <tr>
                     <td class="text-center">—</td>
+
                     <td colspan="3" class="empty-data">
                         Belum ada data prestasi peserta didik.
                         <span class="english">
@@ -1526,6 +1564,7 @@
                         </span>
                     </td>
                 </tr>
+                {% endfor %}
             </tbody>
         </table>
 
@@ -1564,41 +1603,43 @@
     </h3>
 
     <div class="parent-response">
-        Tanggapan:
-        <span class="english">Parent / Guardian's Response</span>
+        
     </div>
 
-
-    <!-- =================================================
-         CATATAN PENJELASAN
-    ================================================== -->
-
-    <div class="note-box">
-
-        <strong>Catatan / Note:</strong>
-
-        Laporan hasil belajar ini disusun berdasarkan data penilaian
-        pembelajaran peserta didik pada periode tahun pelajaran dan semester
-        yang tercantum di atas. Bagian yang belum memiliki data akan
-        dilengkapi setelah proses penginputan melalui sistem sekolah.
-
-        <br>
-
-        This learning report is prepared based on the student's learning
-        assessment data for the academic year and semester stated above.
-        Sections without available data will be completed after the
-        corresponding information has been entered into the school system.
-
-    </div>
-
-
-    
     <!-- =================================================
         I. PENGESAHAN DAN TANDA TANGAN
     ================================================== -->
-    <!-- TANGGAL RAPOR -->
+    <!-- TEMPAT DAN TANGGAL RAPOR - BILINGUAL -->
+    {% set bulan_indo = [
+        '', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ] %}
+
+    {% set bulan_inggris = [
+        '', 'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+    ] %}
+
+    {% set tempat_ttd = profil.kota_tanda_tangan|title if profil and profil.kota_tanda_tangan else '' %}
+
     <div class="report-date">
-        {{ tanggal_rapor|default('........................................') }}
+        <div class="report-date-id">
+            {% if tempat_ttd %}{{ tempat_ttd }}, {% endif %}
+            {% if tanggal_rapor %}
+                {{ tanggal_rapor.day }} {{ bulan_indo[tanggal_rapor.month] }} {{ tanggal_rapor.year }}
+            {% else %}
+                ........................................
+            {% endif %}
+        </div>
+
+        <div class="report-date-en">
+            {% if tempat_ttd %}{{ tempat_ttd }}, {% endif %}
+            {% if tanggal_rapor %}
+                {{ bulan_inggris[tanggal_rapor.month] }} {{ tanggal_rapor.day }}, {{ tanggal_rapor.year }}
+            {% else %}
+                ........................................
+            {% endif %}
+        </div>
     </div>
     
     <div class="signature-area">

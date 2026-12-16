@@ -22,7 +22,8 @@ from models import (
     Ekstrakurikuler,
     Peminatan,
     PenilaianKegiatan,
-    PenilaianKarakter
+    PenilaianKarakter,
+    PrestasiSiswa
 )
 
 from routes.sections.guru.input_nilai import (
@@ -834,6 +835,12 @@ def pratinjau_dokumen(kelas_id):
 
     profil_sekolah = ProfilSekolah.query.first()
 
+    tanggal_rapor = (
+        profil_sekolah.tanggal_rapor
+        if profil_sekolah and profil_sekolah.tanggal_rapor
+        else None
+    )
+
     # --------------------------------------------------
     # SUSUN ALAMAT LENGKAP SEKOLAH
     # --------------------------------------------------
@@ -874,6 +881,9 @@ def pratinjau_dokumen(kelas_id):
     data_rapor_massal = []
     daftar_ekskul_rapor = []
     daftar_peminatan_rapor = []
+
+    # Data prestasi peserta didik
+    daftar_prestasi_rapor = []
 
     def siapkan_data_mapel_rapor(penugasan, siswa_id, deskripsi_by_siswa):
         """
@@ -1050,6 +1060,37 @@ def pratinjau_dokumen(kelas_id):
         seluruh_siswa_ids = [
             item.id for item in seluruh_siswa
         ]
+
+        # --------------------------------------------------
+        # AMBIL PRESTASI PESERTA DIDIK
+        # BERDASARKAN TAHUN PELAJARAN AKTIF
+        # --------------------------------------------------
+
+        prestasi_by_siswa = {
+            siswa_id: []
+            for siswa_id in seluruh_siswa_ids
+        }
+
+        if seluruh_siswa_ids:
+
+            daftar_prestasi = (
+                PrestasiSiswa.query
+                .filter(
+                    PrestasiSiswa.siswa_id.in_(seluruh_siswa_ids),
+                    PrestasiSiswa.tahun_pelajaran == kode_tp
+                )
+                .order_by(
+                    PrestasiSiswa.tanggal.asc(),
+                    PrestasiSiswa.id.asc()
+                )
+                .all()
+            )
+
+            for prestasi in daftar_prestasi:
+
+                prestasi_by_siswa[prestasi.siswa_id].append(
+                    prestasi
+                )
 
         # --------------------------------------------------
         # AMBIL KEGIATAN EKSTRAKURIKULER DAN PEMINATAN
@@ -1336,6 +1377,10 @@ def pratinjau_dokumen(kelas_id):
                 siswa.id, []
             )
 
+            daftar_prestasi_rapor = prestasi_by_siswa.get(
+                siswa.id, []
+            )
+
             rekap_final = ambil_rekap_absensi_final(
                 kelas.id,
                 kode_tp,
@@ -1409,6 +1454,10 @@ def pratinjau_dokumen(kelas_id):
                     'daftar_peminatan_rapor': (
                         peminatan_by_siswa.get(siswa_item.id, [])
                     ),
+
+                    'daftar_prestasi_rapor': (
+                        prestasi_by_siswa.get(siswa_item.id, [])
+                    ),
                 })
 
 
@@ -1430,10 +1479,12 @@ def pratinjau_dokumen(kelas_id):
         daftar_mapel_rapor=daftar_mapel_rapor,
         daftar_ekskul_rapor=daftar_ekskul_rapor,
         daftar_peminatan_rapor=daftar_peminatan_rapor,
+        daftar_prestasi_rapor=daftar_prestasi_rapor,
         rekap_kehadiran=rekap_kehadiran_siswa,
         page_size=ukuran_paper[ukuran_kertas],
         profil=profil_sekolah,
         alamat_sekolah=alamat_sekolah,
+        tanggal_rapor=tanggal_rapor,
         penilaian_sikap=(
         penilaian_sikap_siswa
             if mode == 'single'
