@@ -560,7 +560,9 @@
 
                             {# TINDAKAN #}
                             {% if akses != 'lihat' %}
-                            <td>
+                            <td class="ps-action-cell">
+
+                                <!-- TOMBOL UBAH -->
                                 <a href="{{ url_for(
                                     'prestasi_siswa.ubah',
                                     prestasi_id=item.id,
@@ -573,6 +575,28 @@
                                     <i class="fas fa-pen"></i>
 
                                 </a>
+
+                                <!-- TOMBOL HAPUS -->
+                                <form method="POST"
+                                    action="{{ url_for(
+                                        'prestasi_siswa.hapus',
+                                        prestasi_id=item.id,
+                                        tahun=periode.kode
+                                    ) }}"
+                                    class="ps-delete-form"
+                                    onsubmit="return confirm('Apakah Anda yakin ingin menghapus prestasi {{ item.judul|e }} milik {{ item.siswa.nama|e }}? Data yang dihapus tidak dapat dikembalikan.');">
+
+                                    <button type="submit"
+                                            class="ps-action ps-action-delete"
+                                            title="Hapus prestasi"
+                                            aria-label="Hapus prestasi">
+
+                                        <i class="fas fa-trash-alt"></i>
+
+                                    </button>
+
+                                </form>
+
                             </td>
                             {% endif %}
 

@@ -406,3 +406,26 @@ def ubah(prestasi_id):
         active_page='prestasi_siswa',
         halaman_aktif=session.get('halaman_aktif', 'utama')
     )
+
+
+@prestasi_siswa_bp.route(
+    '/hapus/<int:prestasi_id>',
+    methods=['POST']
+)
+def hapus(prestasi_id):
+
+    prestasi = PrestasiSiswa.query.get_or_404(prestasi_id)
+
+    tahun = request.args.get(
+        'tahun',
+        prestasi.tahun_pelajaran
+    )
+
+    db.session.delete(prestasi)
+    db.session.commit()
+
+    flash('Data prestasi berhasil dihapus.', 'success')
+
+    return redirect(
+        url_for('prestasi_siswa.index', tahun=tahun)
+    )
