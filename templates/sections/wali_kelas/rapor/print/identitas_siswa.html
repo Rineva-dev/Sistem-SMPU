@@ -874,12 +874,8 @@
     {% set alamat_wali_tampil = (siswa.alamat_ortu or '')|trim %}
 {% endif %}
 
-{# TINGKAT KELAS AWAL #}
-{% set tingkat_awal = (
-    siswa.kelas_awal.tingkat
-    if siswa.kelas_awal and siswa.kelas_awal.tingkat
-    else ''
-)|string|trim %}
+{# TINGKAT KELAS #}
+{% set tingkat_awal = (siswa.tingkat or '')|string|trim %}
 
 {% set nama_tingkat_awal = {
     '7': 'Tujuh',
