@@ -472,94 +472,118 @@
                 </thead>
 
 
+                
                 <tbody>
 
-                    {% for item in daftar_prestasi %}
+                    {% for grup in daftar_prestasi|groupby('siswa_id') %}
 
-                    <tr>
+                        {% set daftar_prestasi_siswa = grup.list %}
+                        {% set siswa_item = daftar_prestasi_siswa[0].siswa %}
 
-                        <td>
-                            <span class="ps-number">
-                                {{ "%02d"|format(loop.index) }}
-                            </span>
-                        </td>
+                        {% for item in daftar_prestasi_siswa %}
 
+                        <tr class="{% if loop.first %}ps-student-group-start{% endif %}">
 
-                        <td>
-                            <span class="ps-student">
-                                {{ item.siswa.nama }}
-                            </span>
+                            {# NOMOR URUT: HANYA SEKALI PER SISWA #}
+                            {% if loop.first %}
+                            <td rowspan="{{ daftar_prestasi_siswa|length }}"
+                                class="ps-group-number">
+                                <span class="ps-number">
+                                    {{ "%02d"|format(loop.index0 + 1) }}
+                                </span>
+                            </td>
 
-                            <span class="ps-sub">
-                                NIS: {{ item.siswa.nis }}
-                            </span>
-                        </td>
+                            {# IDENTITAS SISWA: HANYA SEKALI PER SISWA #}
+                            <td rowspan="{{ daftar_prestasi_siswa|length }}"
+                                class="ps-group-student">
 
+                                <span class="ps-student">
+                                    {{ siswa_item.nama }}
+                                </span>
 
-                        <td>
-                            <span class="ps-achievement">
-                                {{ item.judul }}
-                            </span>
+                                <span class="ps-sub">
+                                    NIS: {{ siswa_item.nis }}
+                                </span>
 
-                            {% if item.penyelenggara %}
-                            <span class="ps-sub">
-                                {{ item.penyelenggara }}
-                            </span>
+                                <span class="ps-achievement-count">
+                                    {{ daftar_prestasi_siswa|length }} Prestasi
+                                </span>
+
+                            </td>
                             {% endif %}
-                        </td>
 
 
-                        <td>
-                            <span class="ps-tag {% if item.jenis == 'Nonakademik' %}ps-tag-non{% endif %}">
-                                {{ item.jenis }}
-                            </span>
-                        </td>
+                            {# NAMA PRESTASI #}
+                            <td>
+                                <span class="ps-achievement">
+                                    {{ item.judul }}
+                                </span>
+
+                                {% if item.penyelenggara %}
+                                <span class="ps-sub">
+                                    {{ item.penyelenggara }}
+                                </span>
+                                {% endif %}
+                            </td>
 
 
-                        <td>
-                            <span class="ps-level">
-                                {{ item.tingkat_prestasi }}
-                            </span>
-                        </td>
+                            {# JENIS PRESTASI #}
+                            <td>
+                                <span class="ps-tag {% if item.jenis == 'Nonakademik' %}ps-tag-non{% endif %}">
+                                    {{ item.jenis }}
+                                </span>
+                            </td>
 
 
-                        <td>
-                            <span class="ps-rank">
-                                <i class="fas fa-medal"></i>
-                                {{ item.peringkat or '—' }}
-                            </span>
-                        </td>
+                            {# TINGKAT PRESTASI #}
+                            <td>
+                                <span class="ps-level">
+                                    {{ item.tingkat_prestasi }}
+                                </span>
+                            </td>
 
 
-                        <td>
-                            <strong>{{ item.tahun }}</strong>
-                        </td>
+                            {# PERINGKAT #}
+                            <td>
+                                <span class="ps-rank">
+                                    <i class="fas fa-medal"></i>
+                                    {{ item.peringkat or '—' }}
+                                </span>
+                            </td>
 
 
-                        {% if akses != 'lihat' %}
-                        <td>
+                            {# TAHUN #}
+                            <td>
+                                <strong>{{ item.tahun }}</strong>
+                            </td>
 
-                            <a href="{{ url_for(
-                                'prestasi_siswa.ubah',
-                                prestasi_id=item.id,
-                                tahun=periode.kode
-                            ) }}"
-                               class="ps-action"
-                               title="Ubah prestasi"
-                               aria-label="Ubah prestasi">
 
-                                <i class="fas fa-pen"></i>
+                            {# TINDAKAN #}
+                            {% if akses != 'lihat' %}
+                            <td>
+                                <a href="{{ url_for(
+                                    'prestasi_siswa.ubah',
+                                    prestasi_id=item.id,
+                                    tahun=periode.kode
+                                ) }}"
+                                class="ps-action"
+                                title="Ubah prestasi"
+                                aria-label="Ubah prestasi">
 
-                            </a>
+                                    <i class="fas fa-pen"></i>
 
-                        </td>
-                        {% endif %}
+                                </a>
+                            </td>
+                            {% endif %}
 
-                    </tr>
+                        </tr>
+
+                        {% endfor %}
 
                     {% endfor %}
 
                 </tbody>
+
 
             </table>
 
