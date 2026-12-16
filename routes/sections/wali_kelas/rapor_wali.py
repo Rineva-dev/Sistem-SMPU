@@ -806,7 +806,7 @@ def pratinjau_dokumen(kelas_id):
             bagian.strip()
             for bagian in [
                 kepala_sekolah.gelar_depan or '',
-                kepala_sekolah.nama or ''
+                (kepala_sekolah.nama or '').upper()
             ]
             if bagian and bagian.strip()
         )
