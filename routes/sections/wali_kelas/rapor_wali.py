@@ -646,6 +646,7 @@ def pratinjau_dokumen(kelas_id):
         'identitas_siswa': 'sections/wali_kelas/rapor/print/identitas_siswa.html',
         'identitas_sekolah': 'sections/wali_kelas/rapor/print/identitas_sekolah.html',
         'isi_rapor': 'sections/wali_kelas/rapor/print/isi_rapor.html',
+        'karakter': 'sections/wali_kelas/rapor/print/karakter.html',
     }
 
     template = template_dokumen.get(jenis)
@@ -677,6 +678,33 @@ def pratinjau_dokumen(kelas_id):
     siswa = None
     daftar_siswa_preview = []
 
+        # --------------------------------------------------
+    # ROSTER RAPOR KARAKTER
+    # Semester 2 menjadi acuan kelas dan daftar siswa.
+    # Jika belum tersedia, gunakan roster semester 1.
+    # --------------------------------------------------
+
+    kode_semester_1 = f'{tahun_dasar}-1'
+    kode_semester_2 = f'{tahun_dasar}-2'
+
+    kode_tp_roster = kode_tp
+
+    if jenis == 'karakter':
+
+        jumlah_siswa_semester_2 = (
+            RiwayatKelas.query
+            .filter_by(
+                kelas_id=kelas.id,
+                tahun_pelajaran=kode_semester_2
+            )
+            .count()
+        )
+
+        if jumlah_siswa_semester_2:
+            kode_tp_roster = kode_semester_2
+        else:
+            kode_tp_roster = kode_semester_1
+
     # Identitas Sekolah merupakan dokumen umum.
     # Tidak membutuhkan data siswa.
     if jenis != 'identitas_sekolah':
@@ -706,7 +734,7 @@ def pratinjau_dokumen(kelas_id):
                 .filter(
                     Siswa.id.in_(siswa_ids),
                     RiwayatKelas.kelas_id == kelas.id,
-                    RiwayatKelas.tahun_pelajaran == kode_tp
+                    RiwayatKelas.tahun_pelajaran == kode_tp_roster
                 )
                 .all()
             )
@@ -740,7 +768,7 @@ def pratinjau_dokumen(kelas_id):
                 .filter(
                     Siswa.id == siswa_id,
                     RiwayatKelas.kelas_id == kelas.id,
-                    RiwayatKelas.tahun_pelajaran == kode_tp
+                    RiwayatKelas.tahun_pelajaran == kode_tp_roster
                 )
                 .first()
             )
@@ -895,6 +923,81 @@ def pratinjau_dokumen(kelas_id):
 
     penilaian_sikap_siswa = None
     catatan_wali_siswa = ''
+
+    data_karakter = None
+    data_karakter_massal = []
+
+    if jenis == 'karakter':
+
+        seluruh_siswa = (
+            daftar_siswa_preview
+            if mode == 'massal'
+            else [siswa]
+        )
+
+        seluruh_siswa_ids = [
+            item.id for item in seluruh_siswa
+        ]
+
+        # Ambil rekaman kedua semester sekaligus.
+        daftar_penilaian_karakter = []
+
+        if seluruh_siswa_ids:
+
+            daftar_penilaian_karakter = (
+                PenilaianKarakter.query
+                .filter(
+                    PenilaianKarakter.siswa_id.in_(
+                        seluruh_siswa_ids
+                    ),
+                    PenilaianKarakter.tahun_pelajaran.in_([
+                        kode_semester_1,
+                        kode_semester_2
+                    ])
+                )
+                .all()
+            )
+
+        # Petakan berdasarkan siswa dan semester.
+        penilaian_karakter_by_key = {
+            (
+                item.siswa_id,
+                item.tahun_pelajaran
+            ): item
+            for item in daftar_penilaian_karakter
+        }
+
+        def susun_data_karakter(siswa_id):
+            """
+            Mengambil dua rekaman karakter milik siswa.
+            Nilai dan narasi tetap menggunakan data tersimpan.
+            """
+
+            return {
+                'semester_1': penilaian_karakter_by_key.get(
+                    (siswa_id, kode_semester_1)
+                ),
+                'semester_2': penilaian_karakter_by_key.get(
+                    (siswa_id, kode_semester_2)
+                )
+            }
+
+        if mode == 'single':
+
+            data_karakter = susun_data_karakter(
+                siswa.id
+            )
+
+        else:
+
+            for siswa_item in daftar_siswa_preview:
+
+                data_karakter_massal.append({
+                    'siswa': siswa_item,
+                    'data_karakter': susun_data_karakter(
+                        siswa_item.id
+                    )
+                })
 
     if jenis == 'isi_rapor':
 
@@ -1331,8 +1434,15 @@ def pratinjau_dokumen(kelas_id):
             if mode == 'single'
             else ''
         ),
+        # Data Rapor Karakter
+        data_karakter=data_karakter,
+        data_karakter_massal=data_karakter_massal,
+        aspek_karakter=ASPEK_KARAKTER,
+        predikat_karakter=PREDIKAT_KARAKTER,
+        kode_semester_1=kode_semester_1,
+        kode_semester_2=kode_semester_2,
         active_page='rapor_wali',
-        halaman_aktif='wali_kelas'
+        halaman_aktif='wali_kelas',
     )
 
 @rapor_wali_bp.route('/kelas/<int:kelas_id>/monitoring')

@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Rapor Karakter</title>
+
+    <style>
+        @page {
+            size: {{ page_size }};
+            margin: 12mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 10pt;
+            color: #222;
+            line-height: 1.4;
+        }
+
+        .page {
+            page-break-after: always;
+        }
+
+        .page:last-child {
+            page-break-after: auto;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #174b3a;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .header h2 {
+            margin: 0;
+            color: #174b3a;
+            font-size: 15pt;
+        }
+
+        .identitas {
+            margin-bottom: 15px;
+        }
+
+        .identitas table,
+        .nilai table,
+        .rubrik table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #777;
+            padding: 5px;
+            vertical-align: top;
+        }
+
+        th {
+            background: #e9f0ec;
+            text-align: center;
+        }
+
+        .judul-aspek {
+            background: #e5eee8;
+            font-weight: bold;
+            padding: 7px;
+            margin-top: 12px;
+            border: 1px solid #777;
+        }
+
+        .catatan {
+            min-height: 65px;
+            border: 1px solid #777;
+            padding: 8px;
+            white-space: pre-wrap;
+        }
+
+        .subjudul {
+            color: #174b3a;
+            margin-top: 15px;
+        }
+
+        .rubrik {
+            font-size: 8pt;
+        }
+
+        .rubrik td {
+            width: 20%;
+        }
+
+        .tanda-tangan {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 35px;
+            text-align: center;
+        }
+
+        .ttd {
+            width: 40%;
+        }
+
+        .ttd-space {
+            height: 65px;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .nilai-kode {
+            text-align: center;
+            font-weight: bold;
+            width: 65px;
+        }
+
+        .kosong {
+            color: #aaa;
+        }
+
+        @media screen {
+            body {
+                max-width: 210mm;
+                margin: 20px auto;
+                padding: 15px;
+                background: white;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% macro tampilkan_nilai(record, kode) %}
+    {% if record and record.nilai_aspek %}
+        {{ record.nilai_aspek.get(kode, '') or '' }}
+    {% else %}
+        {{ '' }}
+    {% endif %}
+{% endmacro %}
+
+{% macro halaman_karakter(siswa_item, data) %}
+
+<div class="page">
+
+    <div class="header">
+        <h2>RAPOR KARAKTER</h2>
+        <div>SMP UNGGULAN HAMZANWADI</div>
+        <div>Tahun Pelajaran {{ tahun_dasar }}</div>
+    </div>
+
+    <div class="identitas">
+        <table>
+            <tr>
+                <td width="18%">Nama Peserta Didik</td>
+                <td width="42%">: {{ siswa_item.nama }}</td>
+                <td width="15%">Kelas</td>
+                <td>: {{ kelas.nama_kelas }}</td>
+            </tr>
+            <tr>
+                <td>NIS</td>
+                <td>: {{ siswa_item.nis }}</td>
+                <td>NISN</td>
+                <td>: {{ siswa_item.nisn or '' }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <h3 class="subjudul">BAGIAN I – LEMBAR PENILAIAN KARAKTER</h3>
+
+    <div class="nilai">
+        <table>
+            <thead>
+                <tr>
+                    <th width="7%">Kode</th>
+                    <th>Indikator Karakter</th>
+                    <th width="15%">Semester 1</th>
+                    <th width="15%">Semester 2</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for aspek in aspek_karakter %}
+                    <tr>
+                        <td colspan="4" class="judul-aspek">
+                            {{ aspek.kode }}. {{ aspek.nama }}
+                        </td>
+                    </tr>
+
+                    {% for indikator in aspek.indikator %}
+                    <tr>
+                        <td class="center">{{ indikator.kode }}</td>
+                        <td>{{ indikator.nama }}</td>
+                        <td class="nilai-kode">
+                            {{ tampilkan_nilai(data.semester_1, indikator.kode) }}
+                        </td>
+                        <td class="nilai-kode">
+                            {{ tampilkan_nilai(data.semester_2, indikator.kode) }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h3 class="subjudul">CATATAN PERKEMBANGAN</h3>
+
+    <strong>Semester 1</strong>
+    <div class="catatan">
+        {{ data.semester_1.catatan_perkembangan if data.semester_1 else '' }}
+    </div>
+
+    <strong>Semester 2</strong>
+    <div class="catatan">
+        {{ data.semester_2.catatan_perkembangan if data.semester_2 else '' }}
+    </div>
+
+    <h3 class="subjudul">RINGKASAN DAN TINDAK LANJUT</h3>
+
+    <strong>Kekuatan Peserta Didik</strong>
+    <div class="catatan">
+        {{ data.semester_2.kekuatan if data.semester_2 else '' }}
+    </div>
+
+    <strong>Hal yang Perlu Dikembangkan</strong>
+    <div class="catatan">
+        {{ data.semester_2.perlu_dikembangkan if data.semester_2 else '' }}
+    </div>
+
+    <strong>Rencana Tindak Lanjut</strong>
+    <div class="catatan">
+        {{ data.semester_2.rencana_tindak_lanjut if data.semester_2 else '' }}
+    </div>
+
+    <strong>Tanggapan Orang Tua</strong>
+    <div class="catatan">
+        {{ data.semester_2.tanggapan_orang_tua if data.semester_2 else '' }}
+    </div>
+
+    <div class="tanda-tangan">
+        <div class="ttd">
+            Mengetahui,<br>
+            Orang Tua/Wali
+            <div class="ttd-space"></div>
+            (................................)
+        </div>
+
+        <div class="ttd">
+            Wali Kelas
+            <div class="ttd-space"></div>
+            <strong>{{ nama_wali_kelas }}</strong>
+        </div>
+    </div>
+
+</div>
+
+<div class="page">
+
+    <div class="header">
+        <h2>RUBRIK PENILAIAN KARAKTER</h2>
+        <div>SMP UNGGULAN HAMZANWADI</div>
+    </div>
+
+    {% for aspek in aspek_karakter %}
+
+        <div class="judul-aspek">
+            {{ aspek.kode }}. {{ aspek.nama }}
+        </div>
+
+        <div class="rubrik">
+            <table>
+                <thead>
+                    <tr>
+                        <th width="17%">Indikator</th>
+                        <th>BM<br>Belum Muncul</th>
+                        <th>MM<br>Mulai Muncul</th>
+                        <th>B<br>Berkembang</th>
+                        <th>M<br>Membudaya</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for indikator in aspek.indikator %}
+                    <tr>
+                        <td>
+                            <strong>{{ indikator.kode }}</strong><br>
+                            {{ indikator.nama }}
+                        </td>
+
+                        <td>{{ indikator.rubrik.BM }}</td>
+                        <td>{{ indikator.rubrik.MM }}</td>
+                        <td>{{ indikator.rubrik.B }}</td>
+                        <td>{{ indikator.rubrik.M }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endmacro %}
+
+
+{% if mode_massal %}
+
+    {% for item in data_karakter_massal %}
+        {{ halaman_karakter(item.siswa, item.data_karakter) }}
+    {% endfor %}
+
+{% else %}
+
+    {{ halaman_karakter(siswa, data_karakter) }}
+
+{% endif %}
+
+</body>
+</html>
