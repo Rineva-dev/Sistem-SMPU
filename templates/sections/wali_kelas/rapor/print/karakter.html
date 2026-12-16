@@ -8,7 +8,6 @@
     <style>
         /* ==================================================
            PENGATURAN KERTAS
-           Ukuran mengikuti pilihan A4 / F4 / Legal
         ================================================== */
 
         @page {
@@ -35,20 +34,26 @@
         }
 
         /* ==================================================
-           HALAMAN SUMBER
+           HALAMAN UTAMA DAN RUBRIK
         ================================================== */
 
         .page {
             width: 100%;
             margin: 0;
             padding: 0;
-            page-break-after: always;
-            break-after: page;
         }
 
-        .page:last-child {
-            page-break-after: auto;
-            break-after: auto;
+        /*
+         * Setiap .page merupakan satu rangkaian dokumen.
+         * Penilaian, catatan, ringkasan, dan tanda tangan
+         * berada dalam satu .page yang sama.
+         *
+         * Rubrik dibuat sebagai .page tersendiri.
+         */
+
+        .rubric-page {
+            page-break-before: always;
+            break-before: page;
         }
 
         .page-header {
@@ -114,6 +119,8 @@
             padding: 0 0 5px;
             border-bottom: 1px solid #b9c9bf;
             letter-spacing: .3px;
+            page-break-after: avoid;
+            break-after: avoid;
         }
 
         .section-subtitle {
@@ -210,6 +217,8 @@
             font-weight: bold;
             color: #30473b;
             margin-bottom: 4px;
+            page-break-after: avoid;
+            break-after: avoid;
         }
 
         .note-content {
@@ -320,11 +329,6 @@
             margin-bottom: 3px;
         }
 
-        /*
-         * Aspek rubrik tidak dipaksa utuh dalam satu halaman.
-         * Ini penting agar tabel panjang dapat berlanjut
-         * ke halaman berikutnya tanpa terpotong.
-         */
         .rubric-aspect {
             page-break-inside: auto;
             break-inside: auto;
@@ -417,10 +421,6 @@
             auto: false
         };
 
-        /*
-         * Menonaktifkan ResizeObserver untuk mencegah
-         * konflik pengukuran pada iframe preview.
-         */
         window.ResizeObserver = class {
             constructor(callback) {
                 this.callback = callback;
@@ -464,7 +464,12 @@
 {% endmacro %}
 
 
-{% macro halaman_penilaian(siswa_item, data) %}
+{# ======================================================
+   LEMBAR UTAMA:
+   BAGIAN I + II + III + TANDA TANGAN
+====================================================== #}
+
+{% macro halaman_utama(siswa_item, data) %}
 
 <div class="page">
 
@@ -477,6 +482,9 @@
     </div>
 
     {{ halaman_identitas(siswa_item) }}
+
+
+    <!-- I. PENILAIAN PERKEMBANGAN KARAKTER -->
 
     <div class="section-title">
         I. PENILAIAN PERKEMBANGAN KARAKTER
@@ -530,24 +538,8 @@
         B = Berkembang, M = Membudaya.
     </div>
 
-</div>
 
-{% endmacro %}
-
-
-{% macro halaman_catatan(siswa_item, data) %}
-
-<div class="page">
-
-    <div class="page-header">
-        <h1>CATATAN PERKEMBANGAN KARAKTER</h1>
-        <div class="school-name">SMP UNGGULAN HAMZANWADI</div>
-        <div class="school-year">
-            Tahun Pelajaran {{ tahun_pelajaran.kode.split('-')[0] }}
-        </div>
-    </div>
-
-    {{ halaman_identitas(siswa_item) }}
+    <!-- II. CATATAN PERKEMBANGAN -->
 
     <div class="section-title">
         II. CATATAN PERKEMBANGAN
@@ -555,13 +547,20 @@
 
     <div class="note-group">
         <span class="note-label">Semester 1</span>
-        <div class="note-content">{{ data.semester_1.catatan_perkembangan if data.semester_1 else '' }}</div>
+        <div class="note-content">
+            {{ data.semester_1.catatan_perkembangan if data.semester_1 else '' }}
+        </div>
     </div>
 
     <div class="note-group">
         <span class="note-label">Semester 2</span>
-        <div class="note-content">{{ data.semester_2.catatan_perkembangan if data.semester_2 else '' }}</div>
+        <div class="note-content">
+            {{ data.semester_2.catatan_perkembangan if data.semester_2 else '' }}
+        </div>
     </div>
+
+
+    <!-- III. RINGKASAN DAN TINDAK LANJUT -->
 
     <div class="section-title">
         III. RINGKASAN DAN TINDAK LANJUT
@@ -569,23 +568,34 @@
 
     <div class="note-group">
         <span class="note-label">Kekuatan Peserta Didik</span>
-        <div class="note-content short">{{ data.semester_2.kekuatan if data.semester_2 else '' }}</div>
+        <div class="note-content short">
+            {{ data.semester_2.kekuatan if data.semester_2 else '' }}
+        </div>
     </div>
 
     <div class="note-group">
         <span class="note-label">Hal yang Perlu Dikembangkan</span>
-        <div class="note-content short">{{ data.semester_2.perlu_dikembangkan if data.semester_2 else '' }}</div>
+        <div class="note-content short">
+            {{ data.semester_2.perlu_dikembangkan if data.semester_2 else '' }}
+        </div>
     </div>
 
     <div class="note-group">
         <span class="note-label">Rencana Tindak Lanjut</span>
-        <div class="note-content short">{{ data.semester_2.rencana_tindak_lanjut if data.semester_2 else '' }}</div>
+        <div class="note-content short">
+            {{ data.semester_2.rencana_tindak_lanjut if data.semester_2 else '' }}
+        </div>
     </div>
 
     <div class="note-group">
         <span class="note-label">Tanggapan Orang Tua/Wali</span>
-        <div class="note-content parent-response">{{ data.semester_2.tanggapan_orang_tua if data.semester_2 else '' }}</div>
+        <div class="note-content parent-response">
+            {{ data.semester_2.tanggapan_orang_tua if data.semester_2 else '' }}
+        </div>
     </div>
+
+
+    <!-- TANDA TANGAN -->
 
     <table class="signature-table">
         <tr>
@@ -611,9 +621,13 @@
 {% endmacro %}
 
 
+{# ======================================================
+   LEMBAR RUBRIK TERPISAH
+====================================================== #}
+
 {% macro halaman_rubrik() %}
 
-<div class="page">
+<div class="page rubric-page">
 
     <div class="page-header">
         <h1>RUBRIK PENILAIAN KARAKTER</h1>
@@ -678,17 +692,15 @@
 {% endmacro %}
 
 
-{# ======================================================
-   CETAK SINGLE / MASSAL
-====================================================== #}
+<!-- ==================================================
+     CETAK SINGLE / MASSAL
+================================================== -->
 
 {% if mode_massal %}
 
     {% for item in data_karakter_massal %}
 
-        {{ halaman_penilaian(item.siswa, item.data_karakter) }}
-
-        {{ halaman_catatan(item.siswa, item.data_karakter) }}
+        {{ halaman_utama(item.siswa, item.data_karakter) }}
 
         {{ halaman_rubrik() }}
 
@@ -696,9 +708,7 @@
 
 {% else %}
 
-    {{ halaman_penilaian(siswa, data_karakter) }}
-
-    {{ halaman_catatan(siswa, data_karakter) }}
+    {{ halaman_utama(siswa, data_karakter) }}
 
     {{ halaman_rubrik() }}
 
@@ -727,10 +737,6 @@
                 throw new Error("Paged.js gagal dimuat.");
             }
 
-            /*
-             * Jalankan paginasi secara manual.
-             * Preview iframe akan menunggu status Ready.
-             */
             window.__rpsPaginationPromise =
                 window.PagedPolyfill.preview();
 
@@ -739,7 +745,9 @@
             const pages = document.querySelectorAll(".pagedjs_page");
 
             if (!pages.length) {
-                throw new Error("Halaman Rapor Karakter tidak ditemukan.");
+                throw new Error(
+                    "Halaman Rapor Karakter tidak ditemukan."
+                );
             }
 
             window.__rpsPaginationReady = true;
@@ -749,9 +757,13 @@
             );
 
         } catch (error) {
-            console.error("Rapor Karakter pagination error:", error);
+            console.error(
+                "Rapor Karakter pagination error:",
+                error
+            );
 
             window.__rpsPaginationReady = false;
+
             window.__rpsPaginationError =
                 error && error.message
                     ? error.message
@@ -762,9 +774,6 @@
         }
     }
 
-    /*
-     * Tunggu Paged.js tersedia sebelum memulai.
-     */
     if (window.PagedPolyfill) {
         renderKarakterPagination();
     } else {
