@@ -874,6 +874,18 @@
     {% set alamat_wali_tampil = (siswa.alamat_ortu or '')|trim %}
 {% endif %}
 
+{# TINGKAT KELAS AWAL #}
+{% set tingkat_awal = (
+    siswa.kelas_awal.tingkat
+    if siswa.kelas_awal and siswa.kelas_awal.tingkat
+    else ''
+)|string|trim %}
+
+{% set nama_tingkat_awal = {
+    '7': 'Tujuh',
+    '8': 'Delapan',
+    '9': 'Sembilan'
+}.get(tingkat_awal, '') %}
 
 <div
     class="document{% if mode_massal %} massal-document{% endif %}"
@@ -1147,7 +1159,11 @@
             </td>
             <td class="colon">:</td>
             <td class="value">
-                {{ siswa.kelas_awal.nama_kelas if siswa.kelas_awal else '-' }}
+                {% if tingkat_awal and nama_tingkat_awal %}
+                    {{ tingkat_awal }} ({{ nama_tingkat_awal }})
+                {% else %}
+                    -
+                {% endif %}
             </td>
         </tr>
 

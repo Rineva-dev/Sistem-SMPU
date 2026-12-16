@@ -923,7 +923,7 @@
     <div
         class="rapor-page{% if mode_massal %} massal-document{% endif %}"
         data-student-index="{{ loop.index0 }}"
-        data-student-name="{{ siswa.nama|e }}"
+        data-student-name="{{ siswa.nama|default('—', true)|upper|e }}"
     >
 
     <!-- =================================================
@@ -1010,7 +1010,7 @@
                         <span class="english">Student Name</span>
                     </td>
                     <td class="separator">:</td>
-                    <td class="value">{{ siswa.nama|default('—') }}</td>
+                    <td class="value">{{ siswa.nama|default('—', true)|upper }}</td>
                 </tr>
             </table>
 
@@ -1865,11 +1865,13 @@
                         ? "EVEN SEMESTER"
                         : "—";
 
+                const namaSiswa = (group.nama || "—").toLocaleUpperCase("id-ID");
+
                 const infoID =
-                    group.nama + " | " + tahun + " | SEMESTER " + semesterID;
+                    namaSiswa + " | " + tahun + " | SEMESTER " + semesterID;
 
                 const infoEN =
-                    group.nama + " | " + tahun + " | " + semesterEN;
+                    namaSiswa + " | " + tahun + " | " + semesterEN;
 
                 const studentLabels = footer.querySelectorAll(
                     ".rps-footer-student"
