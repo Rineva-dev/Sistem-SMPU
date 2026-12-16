@@ -840,8 +840,40 @@
 
 <body>
 
+
 {% for siswa_item in (daftar_siswa if mode_massal else [siswa]) %}
 {% set siswa = siswa_item %}
+
+{# NAMA WALI: wali -> ayah -> ibu #}
+{% set nama_wali_tampil = (siswa.nama_wali or '')|trim %}
+{% if not nama_wali_tampil %}
+    {% set nama_wali_tampil = (siswa.nama_ayah or '')|trim %}
+{% endif %}
+{% if not nama_wali_tampil %}
+    {% set nama_wali_tampil = (siswa.nama_ibu or '')|trim %}
+{% endif %}
+
+{# PEKERJAAN WALI: wali -> ayah -> ibu #}
+{% set pekerjaan_wali_tampil = (siswa.pekerjaan_wali or '')|trim %}
+{% if not pekerjaan_wali_tampil %}
+    {% set pekerjaan_wali_tampil = (siswa.pekerjaan_ayah or '')|trim %}
+{% endif %}
+{% if not pekerjaan_wali_tampil %}
+    {% set pekerjaan_wali_tampil = (siswa.pekerjaan_ibu or '')|trim %}
+{% endif %}
+
+{# NOMOR HP WALI: wali -> nomor HP orang tua #}
+{% set no_hp_wali_tampil = (siswa.no_hp_wali or '')|trim %}
+{% if not no_hp_wali_tampil %}
+    {% set no_hp_wali_tampil = (siswa.no_hp_ortu or '')|trim %}
+{% endif %}
+
+{# ALAMAT WALI: alamat wali -> alamat orang tua #}
+{% set alamat_wali_tampil = (siswa.alamat_wali or '')|trim %}
+{% if not alamat_wali_tampil %}
+    {% set alamat_wali_tampil = (siswa.alamat_ortu or '')|trim %}
+{% endif %}
+
 
 <div
     class="document{% if mode_massal %} massal-document{% endif %}"
@@ -1211,7 +1243,7 @@
                 <span class="label-en">Guardian's Name</span>
             </td>
             <td class="colon">:</td>
-            <td class="value">{{ siswa.nama_wali or '-' }}</td>
+            <td class="value">{{ nama_wali_tampil or '-' }}</td>
         </tr>
 
         <tr>
@@ -1220,7 +1252,7 @@
                 <span class="label-en">Guardian's Occupation</span>
             </td>
             <td class="colon">:</td>
-            <td class="value">{{ siswa.pekerjaan_wali or '-' }}</td>
+            <td class="value">{{ pekerjaan_wali_tampil or '-' }}</td>
         </tr>
 
         <tr>
@@ -1229,7 +1261,7 @@
                 <span class="label-en">Guardian's Phone Number</span>
             </td>
             <td class="colon">:</td>
-            <td class="value">{{ siswa.no_hp_wali or '-' }}</td>
+            <td class="value">{{ no_hp_wali_tampil or '-' }}</td>
         </tr>
 
         <tr>
@@ -1238,7 +1270,7 @@
                 <span class="label-en">Guardian's Address</span>
             </td>
             <td class="colon">:</td>
-            <td class="value">{{ siswa.alamat_wali or '-' }}</td>
+            <td class="value">{{ alamat_wali_tampil or '-' }}</td>
         </tr>
 
     </table>
@@ -1270,7 +1302,7 @@
                 <div class="signature-space"></div>
 
                 <span class="signature-name">
-                    {{ siswa.nama_ayah or siswa.nama_ibu or siswa.nama_wali or '................................' }}
+                    {{ nama_wali_tampil or '................................' }}
                 </span>
 
             </div>
