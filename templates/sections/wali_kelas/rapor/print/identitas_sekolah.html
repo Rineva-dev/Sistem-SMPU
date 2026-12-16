@@ -824,20 +824,11 @@
                 <div class="signature-space"></div>
 
                 <div class="signature-name">
-                    {% if profil.kepala_sekolah %}
-                        {{ profil.kepala_sekolah.nama }}
-                    {% else %}
-                        ................................................
-                    {% endif %}
+                    {{ nama_kepala_sekolah or '................................................' }}
                 </div>
 
                 <div class="signature-nip">
-                    NIP.
-                    {% if profil.kepala_sekolah and profil.kepala_sekolah.nip %}
-                        {{ profil.kepala_sekolah.nip }}
-                    {% else %}
-                        -
-                    {% endif %}
+                    NIP. {{ kepala_sekolah.nip if kepala_sekolah and kepala_sekolah.nip else '-' }}
                 </div>
 
             </div>

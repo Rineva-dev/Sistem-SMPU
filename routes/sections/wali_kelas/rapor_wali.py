@@ -1,6 +1,6 @@
 
 from flask import Blueprint, render_template, session, redirect, url_for, abort, request, flash
-from sqlalchemy import func
+from sqlalchemy import func, or_
 
 from models import (
     db,
@@ -776,39 +776,49 @@ def pratinjau_dokumen(kelas_id):
             if not siswa:
                 abort(404)
 
-
     # --------------------------------------------------
     # 7. DATA KEPALA SEKOLAH
+    # Mengambil identitas langsung dari tabel Guru
     # --------------------------------------------------
-    akun_kepala_sekolah = (
-        User.query
+
+    kepala_sekolah = (
+        Guru.query
+        .join(User, User.guru_id == Guru.id)
         .filter(
-            db.func.lower(db.func.trim(User.jabatan)) == 'kepala sekolah',
             User.aktif.is_(True),
-            User.guru_id.isnot(None)
+            User.guru_id.isnot(None),
+            or_(
+                func.lower(func.trim(User.jabatan)) == 'kepala sekolah',
+                func.lower(func.trim(Guru.jabatan)) == 'kepala sekolah',
+                User.tugas_tambahan.ilike('%kepala sekolah%'),
+                Guru.tugas_tambahan.ilike('%kepala sekolah%')
+            )
         )
         .first()
     )
 
-    kepala_sekolah = (
-        akun_kepala_sekolah.guru
-        if akun_kepala_sekolah else None
-    )
-
+    # Susun nama lengkap beserta gelar
     nama_kepala_sekolah = ''
 
     if kepala_sekolah:
+
         nama_kepala_sekolah = ' '.join(
-            bagian for bagian in [
-                kepala_sekolah.gelar_depan,
-                kepala_sekolah.nama
-            ] if bagian
+            bagian.strip()
+            for bagian in [
+                kepala_sekolah.gelar_depan or '',
+                kepala_sekolah.nama or ''
+            ]
+            if bagian and bagian.strip()
         )
 
-        if kepala_sekolah.gelar_belakang:
-            nama_kepala_sekolah += ', ' + kepala_sekolah.gelar_belakang
+        gelar_belakang = (
+            kepala_sekolah.gelar_belakang or ''
+        ).strip()
 
-        # --------------------------------------------------
+        if gelar_belakang:
+            nama_kepala_sekolah += ', ' + gelar_belakang
+
+    # --------------------------------------------------
     # DATA WALI KELAS
     # --------------------------------------------------
 
@@ -1208,7 +1218,7 @@ def pratinjau_dokumen(kelas_id):
             item.id for item in daftar_penugasan
         ]
 
-                # --------------------------------------------------
+        # --------------------------------------------------
         # AMBIL PENILAIAN SIKAP DAN CATATAN WALI KELAS
         # --------------------------------------------------
 
