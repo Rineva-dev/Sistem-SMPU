@@ -839,8 +839,6 @@
 </head>
 
 <body>
-
-
 {% for siswa_item in (daftar_siswa if mode_massal else [siswa]) %}
 {% set siswa = siswa_item %}
 
@@ -1079,7 +1077,19 @@
             </td>
             <td class="colon">:</td>
             <td class="value">
-                {{ siswa.sekolah_asal_pindah or siswa.sekolah_sd or '-' }}
+                {% set sekolah_pindah = (siswa.sekolah_asal_pindah or '')|trim %}
+                {% set sekolah_sd = (siswa.sekolah_sd or '')|trim %}
+
+                {% if siswa.jenis_pendaftaran == 'pindahan'
+                    and sekolah_pindah|lower not in ['', 'none', 'null'] %}
+                    {{ sekolah_pindah }}
+                {% elif sekolah_sd|lower not in ['', 'none', 'null'] %}
+                    {{ sekolah_sd }}
+                {% elif sekolah_pindah|lower not in ['', 'none', 'null'] %}
+                    {{ sekolah_pindah }}
+                {% else %}
+                    -
+                {% endif %}
             </td>
         </tr>
 
@@ -1090,7 +1100,19 @@
             </td>
             <td class="colon">:</td>
             <td class="value">
-                {{ siswa.alamat_sekolah_pindah or siswa.alamat_sekolah_sd or '-' }}
+                {% set alamat_pindah = (siswa.alamat_sekolah_pindah or '')|trim %}
+                {% set alamat_sd = (siswa.alamat_sekolah_sd or '')|trim %}
+
+                {% if siswa.jenis_pendaftaran == 'pindahan'
+                    and alamat_pindah|lower not in ['', 'none', 'null'] %}
+                    {{ alamat_pindah }}
+                {% elif alamat_sd|lower not in ['', 'none', 'null'] %}
+                    {{ alamat_sd }}
+                {% elif alamat_pindah|lower not in ['', 'none', 'null'] %}
+                    {{ alamat_pindah }}
+                {% else %}
+                    -
+                {% endif %}
             </td>
         </tr>
 
