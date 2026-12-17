@@ -1034,6 +1034,49 @@
         .pagedjs_page .prestasi-table td:nth-child(4) {
             width: 20% !important;
         }
+
+        /* =====================================================
+            REKAP JUMLAH DAN RATA-RATA NILAI
+        ===================================================== */
+
+        .grade-summary-row td {
+            background: #edf5f0 !important;
+            color: var(--green-dark);
+            font-weight: 800;
+            vertical-align: middle;
+            border-top: 1.5px solid var(--green);
+            padding: 9px 8px;
+        }
+
+        .grade-summary-row td:first-child {
+            text-align: right;
+            letter-spacing: .3px;
+        }
+
+        .grade-summary-row td:nth-child(2) {
+            text-align: center;
+            font-size: 11pt;
+            color: var(--green);
+        }
+
+        .grade-summary-row .english {
+            display: block;
+            font-size: 7pt;
+            font-weight: 400;
+            font-style: italic;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .grade-summary-row.average td {
+            background: #f8f5eb !important;
+            border-top: 1px solid var(--gold);
+        }
+
+        .grade-summary-row.average td:nth-child(2) {
+            color: #8b681f;
+            font-size: 12pt;
+        }
     </style>
 </head>
 
@@ -1291,6 +1334,9 @@
     {% set kelompok_a = daftar_mapel_rapor
         |selectattr('mata_pelajaran.kelompok', 'equalto', 'Wajib')
         |list %}
+    
+    {# REKAP JUMLAH DAN RATA-RATA NILAI #}
+    {% set rekap_nilai = namespace(jumlah=0, banyak=0) %}
 
     {% set kelompok_b = daftar_mapel_rapor
         |selectattr('mata_pelajaran.kelompok', 'equalto', 'Muatan Lokal')
@@ -1331,6 +1377,10 @@
             </tr>
 
             {% for item in kelompok_a %}
+            {% if item.nilai is not none %}
+                {% set rekap_nilai.jumlah = rekap_nilai.jumlah + (item.nilai|float|round(0, 'common')|int) %}
+                {% set rekap_nilai.banyak = rekap_nilai.banyak + 1 %}
+            {% endif %}
             <tr>
                 <td class="col-no">{{ loop.index }}</td>
 
@@ -1376,6 +1426,10 @@
             </tr>
 
             {% for item in kelompok_b %}
+            {% if item.nilai is not none %}
+                {% set rekap_nilai.jumlah = rekap_nilai.jumlah + (item.nilai|float|round(0, 'common')|int) %}
+                {% set rekap_nilai.banyak = rekap_nilai.banyak + 1 %}
+            {% endif %}
             <tr>
                 <td class="col-no">{{ loop.index }}</td>
 
@@ -1408,6 +1462,37 @@
                 </td>
             </tr>
             {% endfor %}
+            {% endif %}
+
+            <!-- REKAPITULASI NILAI -->
+            {% if rekap_nilai.banyak > 0 %}
+
+            <tr class="grade-summary-row">
+                <td colspan="2">
+                    JUMLAH NILAI
+                    <span class="english">/ TOTAL SCORE</span>
+                </td>
+
+                <td class="col-nilai">
+                    {{ rekap_nilai.jumlah }}
+                </td>
+
+                <td></td>
+            </tr>
+
+            <tr class="grade-summary-row average">
+                <td colspan="2">
+                    RATA-RATA NILAI
+                    <span class="english">/ AVERAGE SCORE</span>
+                </td>
+
+                <td class="col-nilai">
+                    {{ "%.0f"|format(rekap_nilai.jumlah / rekap_nilai.banyak) }}
+                </td>
+
+                <td></td>
+            </tr>
+
             {% endif %}
 
             <!-- JIKA KEDUA KELOMPOK KOSONG -->
