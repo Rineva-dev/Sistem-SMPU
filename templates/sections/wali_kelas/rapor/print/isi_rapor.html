@@ -459,6 +459,31 @@
         }
 
         /* =====================================================
+            CATATAN WALI KELAS
+        ===================================================== */
+
+        .homeroom-note {
+            width: 100%;
+            min-height: 80px;
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--gold);
+            padding: 10px 12px;
+            margin-top: 8px;
+            font-size: 8.8pt;
+            color: var(--text);
+            line-height: 1.6;
+            text-align: justify;
+            background: #fff;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .homeroom-note .pending-text {
+            display: block;
+            padding-top: 3px;
+        }
+
+        /* =====================================================
            CATATAN RAPOR
         ===================================================== */
 
@@ -1682,12 +1707,10 @@
         <span class="english">/ Homeroom Teacher's Remarks</span>
     </h3>
 
-    <div class="information-panel">
+    <div class="homeroom-note">
 
         {% if catatan_wali and catatan_wali|trim %}
-            <p class="description">
-                {{ catatan_wali|trim }}
-            </p>
+            {{ catatan_wali|trim }}
         {% else %}
             <span class="pending-text">
                 Belum ada catatan wali kelas untuk peserta didik ini.
